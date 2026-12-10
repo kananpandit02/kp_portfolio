@@ -167,6 +167,14 @@ background-size:350% 100%,300% 100%;filter:drop-shadow(0 1px 1px #9865df40)}
 .kp-universe .kp-convergence .kp-convergence-caption span:nth-child(4){animation:kpCaptionRise .55s 3.4s both,kpDiamondFlow 4s linear infinite}
 }
 @keyframes kpDiamondFlow{from{background-position:100% 0,0% 0}to{background-position:0% 0,300% 0}}
+</style><style>
+/* Continuous loss-curve replay, independent of neural network visibility. */
+@media(prefers-reduced-motion:no-preference){
+.kp-universe .kp-convergence .kp-loss-curve path{stroke-dasharray:100;animation:kpLossLoop 4s 1.6s linear infinite both}
+.kp-universe .kp-convergence .kp-loss-curve circle{transform-box:fill-box;transform-origin:center;animation:kpLossEndpoint 4s 1.6s ease-in-out infinite both}
+}
+@keyframes kpLossLoop{0%{stroke-dashoffset:100;opacity:1}45%,80%{stroke-dashoffset:0;opacity:1}99%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:100;opacity:0}}
+@keyframes kpLossEndpoint{0%,40%{opacity:0;transform:scale(.7)}50%,75%{opacity:1;transform:scale(1.25)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.7)}}
 </style></head>
 <body id="top">
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="skills.html">Skills</a><a href="projects.html">Projects</a><a href="experience.html">Experience</a><a href="case-studies.html">Applied Work</a><a href="contact.html">Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
