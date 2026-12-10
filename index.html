@@ -11,7 +11,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kanan Pandit — AI/ML Engineer">
 <meta name="twitter:description" content="Explore AI/ML projects, professional experience and engineering interests.">
-<title>Home | KP Verse — Kanan Pandit</title>
+<title>Kanan Pandit — AI/ML Engineer & Developer | ML, AI and Software</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -134,5 +134,8 @@ document.addEventListener("DOMContentLoaded",()=>{const toggle=document.querySel
 </script>
 <script>
 (()=>{const root=document.documentElement,button=document.querySelector('.kp-theme');if(!button)return;let mode='light';try{mode=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch(e){}function apply(){root.dataset.kpTheme=mode;button.textContent=mode==='dark'?'Light':'Dark';button.setAttribute('aria-pressed',String(mode==='dark'));button.setAttribute('aria-label','Switch to '+(mode==='dark'?'light':'dark')+' appearance');document.querySelector('meta[name="theme-color"]').content=mode==='dark'?'#111329':'#f7f7fc'}apply();button.addEventListener('click',()=>{mode=mode==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',mode)}catch(e){}apply()})})();
+</script><script>
+/* Compatibility for previously shared single-page section URLs. */
+(()=>{const routes={about:'about.html',interests:'about.html',more:'about.html',education:'education.html',coursework:'education.html',skills:'skills.html',projects:'projects.html',experience:'experience.html','case-studies':'case-studies.html',contact:'contact.html'};const id=location.hash.slice(1);if(Object.prototype.hasOwnProperty.call(routes,id))location.replace(routes[id]+location.search+'#'+id)})();
 </script></body>
 </html>
