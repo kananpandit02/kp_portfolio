@@ -56,11 +56,25 @@
 
 .footer-thanks{color:#aab6cc;font-size:.8rem}
 </style>
+<style>
+#home.hero{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(18px,3vw,42px)}
+#home .expertise-art{min-width:0;min-height:0;aspect-ratio:1.35;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:clamp(6px,1vw,14px);padding:clamp(10px,2vw,26px);border-radius:28px;overflow:hidden;background:repeating-radial-gradient(ellipse at 50% 100%,transparent 0 26px,#a48ce51a 27px 28px),radial-gradient(ellipse at center,#c6b4fa,#eee9fc 75%);isolation:isolate;align-items:center}
+.expertise-ring{position:absolute;inset:8% 18%;border:1px solid #a080e8;border-radius:50%;z-index:-1;box-shadow:inset 0 0 40px #9c7ce733}
+.expertise-ring:before,.expertise-ring:after{content:"";position:absolute;inset:8%;border:1px dashed #a080e8;border-radius:50%;animation:spin 28s linear infinite}.expertise-ring:after{inset:17%;border-style:solid;opacity:.45}
+.expertise-lines{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.expertise-stack{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,24px);height:86%;min-width:0}
+.expertise-card{display:flex;align-items:center;gap:clamp(5px,.7vw,10px);padding:clamp(7px,1vw,13px);border-radius:15px;background:#ffffffeb;border:1px solid color-mix(in srgb,var(--expertise-color) 30%,white);color:#20243e;box-shadow:0 6px 20px #7155a012;min-width:0;transition:transform .25s,box-shadow .25s}
+.expertise-card span{color:var(--expertise-color);font-size:clamp(18px,2vw,26px);flex:none;line-height:1}.expertise-card b{font-size:clamp(11px,1vw,15px);line-height:1.35;overflow-wrap:anywhere}.expertise-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px #7155a030}
+.expertise-portrait{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid #e8ddff;box-shadow:0 0 0 3px #a18aee,0 0 28px #8658dc99,inset 0 0 24px #fff;background:radial-gradient(circle at 40% 30%,#f5edff,#a88ae4);position:relative}.expertise-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+@media(max-width:1050px){#home.hero{grid-template-columns:1fr}#home .expertise-art{width:min(100%,720px);justify-self:center;grid-row:1}.expertise-card b{font-size:clamp(12px,2vw,16px)}}
+@media(max-width:540px){#home .expertise-art{aspect-ratio:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}.expertise-portrait{grid-column:1/-1;grid-row:1;width:min(62%,220px);justify-self:center}.expertise-stack{height:auto;gap:8px;grid-template-rows:repeat(4,minmax(48px,auto))}.expertise-card{padding:9px}.expertise-lines{display:none}.expertise-ring{inset:4% 15% auto;aspect-ratio:1}.expertise-card b{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.expertise-ring:before,.expertise-ring:after{animation:none}.expertise-card{transition:none}}
+</style>
 </head>
 <body>
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="#home">Kanan <span>Pandit</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#case-studies">Applied work</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div><a class="pill" href="KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
 <main>
-<section class="hero wrap" id="home"><div class="hero-copy"><div class="role-tag">AI/ML Engineer · Machine Learning · Generative AI · Data & Distributed Systems · Full-Stack Development</div><h1>I turn complex problems into <span class="gradient-text">intelligent products.</span></h1><p class="intro">Hi, I’m Kanan Pandit — an AI/ML Engineer working across machine learning, Generative AI, data systems and software development.</p><p class="intro muted-intro">My work spans <span id="typed-focus" class="gradient-text">Machine Learning & Deep Learning</span><span class="typed-cursor accent-cursor">|</span>, LLM applications, computer vision, data platforms and full-stack systems—from experimentation through reliable product delivery.</p><div class="actions"><a class="pill" href="#projects">View My Work <span aria-hidden="true">→</span></a><a class="pill ghost" href="#contact">Contact Me</a></div><div class="socials"><a href="https://github.com/kananpandit02" aria-label="GitHub">GH</a><a href="https://www.linkedin.com/in/kananpandit02/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">in</a><a href="mailto:kananpandit02@gmail.com" aria-label="Email">✉</a></div></div><div class="hero-art" aria-label="Portrait and animated visual accents"><div class="orbit"></div><span class="spark s1"></span><span class="spark s2"></span><div class="float-chip chip-a" aria-live="polite"><b id="orbit-title">AI + LLM</b><small id="orbit-subtitle">Applied intelligence</small></div><div class="float-chip chip-b"><b id="orbit-title-secondary">Build · Ship · Improve</b><small id="orbit-subtitle-secondary">Practical product mindset</small></div><div class="portrait-frame"><img src="my_pic.png" alt="Portrait of Kanan Pandit" onerror="this.onerror=null;this.src='profile.jpg'"><div class="portrait-caption"><strong>Kanan Pandit</strong><span>AI Engineer & Developer</span></div></div></div></section>
+<section class="hero wrap" id="home"><div class="hero-copy"><div class="role-tag">AI/ML Engineer · Machine Learning · Generative AI · Data & Distributed Systems · Full-Stack Development</div><h1>I turn complex problems into <span class="gradient-text">intelligent products.</span></h1><p class="intro">Hi, I’m Kanan Pandit — an AI/ML Engineer working across machine learning, Generative AI, data systems and software development.</p><p class="intro muted-intro">My work spans <span id="typed-focus" class="gradient-text">Machine Learning & Deep Learning</span><span class="typed-cursor accent-cursor">|</span>, LLM applications, computer vision, data platforms and full-stack systems—from experimentation through reliable product delivery.</p><div class="actions"><a class="pill" href="#projects">View My Work <span aria-hidden="true">→</span></a><a class="pill ghost" href="#contact">Contact Me</a></div><div class="socials"><a href="https://github.com/kananpandit02" aria-label="GitHub">GH</a><a href="https://www.linkedin.com/in/kananpandit02/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">in</a><a href="mailto:kananpandit02@gmail.com" aria-label="Email">✉</a></div></div><div class="hero-art expertise-art" aria-label="Portrait and eight areas of expertise"><div class="expertise-ring" aria-hidden="true"></div><svg class="expertise-lines" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"><path d="M300 200L90 50M300 200L90 150M300 200L90 250M300 200L90 350M300 200L510 50M300 200L510 150M300 200L510 250M300 200L510 350" fill="none" stroke="#9874e8" stroke-width="1.5" stroke-dasharray="7 7"/></svg><div class="expertise-stack"><div class="expertise-card" style="--expertise-color:#8050db"><span aria-hidden="true">⌗</span><b>Artificial Intelligence</b></div><div class="expertise-card" style="--expertise-color:#167ac0"><span aria-hidden="true">▥</span><b>Data Science</b></div><div class="expertise-card" style="--expertise-color:#c82b87"><span aria-hidden="true">✧</span><b>Generative AI &amp; LLMs</b></div><div class="expertise-card" style="--expertise-color:#a65b12"><span aria-hidden="true">∑</span><b>Mathematics</b></div></div><div class="expertise-portrait"><img src="my_pic.png" alt="Portrait of Kanan Pandit" onerror="this.onerror=null;this.src='profile.jpg'"></div><div class="expertise-stack"><div class="expertise-card" style="--expertise-color:#008b7b"><span aria-hidden="true">⌘</span><b>Machine Learning</b></div><div class="expertise-card" style="--expertise-color:#167ac0"><span aria-hidden="true">♩</span><b>NLP &amp; Voice AI</b></div><div class="expertise-card" style="--expertise-color:#b46712"><span aria-hidden="true">◇</span><b>Agentic AI</b></div><div class="expertise-card" style="--expertise-color:#0085a5"><span aria-hidden="true">☁</span><b>MLOps &amp; Deployment</b></div></div></div></section>
 <section class="section" id="about"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">About me</div><h2>Curious mind. Practical builder.</h2></div><p class="section-lead">I enjoy turning complex ideas into useful, user-focused technology.</p></div><div class="about-grid"><article class="glass about-copy reveal"><div class="eyebrow">A little about me</div><p>I work across machine learning, deep learning, Generative AI, data engineering and full-stack development. I enjoy moving between experimentation, problem-solving and building practical, reliable software.</p><a class="pill ghost" href="#experience">Explore my journey →</a></article><article class="glass reveal"><div class="feature"><div class="feature-icon">✳</div><div><h3>AI & Machine Learning</h3><p>Predictive models, deep learning, LLM applications and intelligent workflows.</p></div></div><div class="feature"><div class="feature-icon">⌘</div><div><h3>Software Engineering</h3><p>Frontend, backend services, APIs and end-to-end product development.</p></div></div><div class="feature"><div class="feature-icon">↗</div><div><h3>Data & Systems</h3><p>Data platforms, distributed computing, retrieval and system reliability.</p></div></div></article></div></div></section>
 <section class="section" id="education"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">Academic background</div><h2>Education & certifications</h2></div><p class="section-lead">A foundation in mathematics, data analytics, and computing.</p></div><div class="education-grid">
 <article class="glass education-card reveal"><div class="education-icon">01</div><div class="eyebrow">Postgraduate</div><h3>M.Sc. in Big Data Analytics</h3><p class="education-institution">Ramakrishna Mission Vivekananda Educational and Research Institute (RKMVERI)</p></article>
@@ -147,42 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
-<script>
-document.addEventListener("DOMContentLoaded",()=>{
- const art=document.querySelector(".hero-art");
- const portrait=document.querySelector(".portrait-frame");
- const cards=[
-  {el:document.querySelector(".chip-a"),title:document.getElementById("orbit-title"),sub:document.getElementById("orbit-subtitle"),items:[
-   ["AI + LLM","Applied intelligence"],["Machine Learning","Models that learn"],["Computer Vision","Seeing patterns in images"],["Generative AI","Creating new possibilities"],["NLP & RAG","Grounded language systems"]
-  ]},
-  {el:document.querySelector(".chip-b"),title:document.getElementById("orbit-title-secondary"),sub:document.getElementById("orbit-subtitle-secondary"),items:[
-   ["Build · Ship · Improve","Practical product mindset"],["Distributed Systems","Scale beyond one machine"],["AI Agents","Tools that get work done"],["Data to Decisions","Analytics with purpose"],["Full-Stack Engineering","From interface to API"]
-  ]}
- ];
- if(!art||!portrait||cards.some(c=>!c.el||!c.title||!c.sub))return;
- const positions=[
-  [{top:"12px",right:"0",bottom:"auto",left:"auto"},{top:"auto",right:"0",bottom:"12px",left:"auto"}],
-  [{top:"12px",right:"auto",bottom:"auto",left:"0"},{top:"auto",right:"auto",bottom:"12px",left:"0"}],
-  [{top:"auto",right:"0",bottom:"12px",left:"auto"},{top:"12px",right:"auto",bottom:"auto",left:"0"}],
-  [{top:"auto",right:"auto",bottom:"12px",left:"0"},{top:"12px",right:"0",bottom:"auto",left:"auto"}]
- ];
- let index=0;
- function moveCards(){
-  index=(index+1)%positions.length;
-  cards.forEach((card,i)=>{
-   const p=positions[index][i];
-   card.el.classList.add("is-changing");
-   Object.assign(card.el.style,p);
-   const item=card.items[(index+i)%card.items.length];
-   card.title.textContent=item[0];card.sub.textContent=item[1];
-   window.setTimeout(()=>card.el.classList.remove("is-changing"),420);
-  });
- }
- // Keep cards pinned to the four outer corners; the portrait remains above neither card.
- cards.forEach(card=>card.el.style.position="absolute");
- window.setInterval(moveCards,3200);
-});
-</script>
+
 
 <!-- Preserve the original production chatbot loader and its /chatbot/chatbot.js integration. -->
 <div id="ai-chatbot-root"></div>
