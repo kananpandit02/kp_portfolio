@@ -374,15 +374,11 @@ background-size:350% 100%,300% 100%;opacity:1;animation:kpDiamondFlow 8s linear 
 .kp-impact-grid strong{display:block;font-size:clamp(1.1rem,2vw,1.65rem);color:#7542ce;overflow-wrap:anywhere}
 [data-kp-theme="dark"] .kp-impact-grid strong{color:#c7a4ff}
 .kp-impact-grid small{display:block;margin-top:6px;color:inherit;line-height:1.45}
-#kp-kai-toggle{position:fixed;right:24px;bottom:88px;z-index:999;min-width:44px;min-height:44px;border:1px solid #9464db66;border-radius:50%;background:var(--surface,#fff);color:inherit;cursor:pointer;font-size:20px}
-.ai-chatbot-btn.kp-compact .chatbot-label{display:none}
-.ai-chatbot-btn.kp-compact{min-width:48px;width:48px;padding-inline:0;justify-content:center}
-#kp-kai-toggle[hidden]{display:none}
-.kp-scroll-invite a:focus-visible,#kp-kai-toggle:focus-visible{outline:3px solid #9464db;outline-offset:3px}
+.kp-scroll-invite a:focus-visible{outline:3px solid #9464db;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){.kp-scroll-invite span{animation:kpScrollHint 1.8s ease-in-out infinite}}
 @keyframes kpScrollHint{50%{transform:translateY(4px)}}
 @media(max-width:900px){.kp-impact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kp-universe .hero-copy,.kp-universe .kp-hero-visual{min-width:0;max-width:100%}.kp-universe .kp-liquid-actions{flex-wrap:wrap}.kp-universe .kp-expertise-line{max-width:100%}}
-@media(max-width:600px){.kp-impact-grid article{padding:12px}.kp-universe .kp-liquid-actions .pill{min-height:44px}.kp-universe .kp-magnetic-socials a{min-width:44px;min-height:44px}#kp-kai-toggle{right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:600px){.kp-impact-grid article{padding:12px}.kp-universe .kp-liquid-actions .pill{min-height:44px}.kp-universe .kp-magnetic-socials a{min-width:44px;min-height:44px}}
 @media(forced-colors:active){.kp-universe .kp-name,.kp-universe .kp-convergence .kp-quote-word{background:none;color:CanvasText;-webkit-text-fill-color:CanvasText}}
 </style><style>
 /* Dark-mode greeting: remove pale matte visually without editing original GIF. */
@@ -622,9 +618,9 @@ document.addEventListener("DOMContentLoaded",()=>{
 </script>
 
 <!-- Preserve the original production chatbot loader and its /chatbot/chatbot.js integration. -->
-<div id="ai-chatbot-root"></div><button type="button" id="kp-kai-toggle" aria-label="Collapse chatbot launcher" aria-expanded="true" title="Collapse chatbot launcher">−</button>
+<div id="ai-chatbot-root"></div>
 <button type="button" onclick="loadAIChatbot()" class="ai-chatbot-btn" aria-label="Open Message Me AI chatbot" title="Chat with KAI">
-  <span aria-hidden="true">🤖</span><span class="chatbot-label">Chat with KAI</span><span class="ai-ripple"></span>
+  <span class="kai-hyperverse" aria-hidden="true"><svg viewBox="0 0 138 138" focusable="false"><path class="kai-links" d="M18 38L43 15L95 15L119 38L126 73L111 99L69 122L25 99L12 73Z M18 38L69 60L119 38M12 73L69 60L126 73M25 99L69 60L111 99M43 15L69 60L95 15"/><path class="kai-spiral" d="M69 60C79 49 88 64 76 76C58 92 35 71 44 48C55 18 99 22 114 55C135 102 80 137 35 112C-4 89 2 38 32 16"/><circle class="kai-node" cx="18" cy="38" r="4"/><circle class="kai-node" cx="43" cy="15" r="4"/><circle class="kai-node" cx="95" cy="15" r="4"/><circle class="kai-node" cx="119" cy="38" r="4"/><circle class="kai-node" cx="126" cy="73" r="4"/><circle class="kai-node" cx="111" cy="99" r="4"/><circle class="kai-node" cx="25" cy="99" r="4"/><circle class="kai-node" cx="12" cy="73" r="4"/><circle class="kai-packet" r="3.5"/></svg><span class="kai-cube"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="kai-sigma">∑</span><span class="kai-brand">KAI</span></span>
 </button>
 <script>
   function loadAIChatbot() {
@@ -739,7 +735,7 @@ portrait.setAttribute('tabindex','0');portrait.setAttribute('aria-controls','kp-
 </script><script>
 (()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{if(sessionStorage.getItem('kp-entry-burst-seen'))return;sessionStorage.setItem('kp-entry-burst-seen','1')}catch(e){}const el=document.createElement('div');el.id='kp-entry-burst';el.setAttribute('aria-hidden','true');el.innerHTML='<div class="kp-entry-copy"><div style="font-size:42px">🙏</div><h2>A Heartfelt Welcome!</h2><div>Thank you for being here.</div><h2 style="letter-spacing:4px">KP VERSE</h2><p>Stay a little longer. Explore my journey.</p><div class="kp-entry-signoff">With heartfelt gratitude,</div><div class="kp-entry-signature">Kanan Pandit</div></div>';const colors=['#ffd36b','#ff91ce','#35d9ff','#bd85ff','#48efbd'];for(let i=0;i<36;i++){const b=document.createElement('span');b.className='kp-entry-bubble';const a=i*2.39996,d=120+(i%7)*65;b.style.cssText='--size:'+(12+i%6*8)+'px;--color:'+colors[i%5]+';--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px;--delay:'+(i%5*.07)+'s';el.append(b)}let timer;const close=()=>{clearTimeout(timer);el.remove();window.removeEventListener('pointerdown',close,true);window.removeEventListener('keydown',close,true)};document.body.append(el);timer=setTimeout(close,4000);window.addEventListener('pointerdown',close,true);window.addEventListener('keydown',close,true)})();
 </script><script>
-(()=>{const toggle=document.getElementById('kp-kai-toggle'),launcher=document.querySelector('.ai-chatbot-btn');if(!toggle||!launcher)return;function setCompact(compact){launcher.classList.toggle('kp-compact',compact);toggle.setAttribute('aria-expanded',String(!compact));toggle.setAttribute('aria-label',compact?'Expand chatbot launcher':'Collapse chatbot launcher');toggle.title=toggle.getAttribute('aria-label');toggle.textContent=compact?'+':'−'}setCompact(matchMedia('(max-width:600px)').matches);toggle.addEventListener('click',()=>setCompact(!launcher.classList.contains('kp-compact')));launcher.addEventListener('click',()=>{toggle.hidden=true});})();
+
 </script><script>
 (()=>{const section=document.getElementById('kp-impact'),count=section?.querySelector('.kp-mx-count');if(!section||!count||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const observer=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();section.classList.add('kp-mx-seen');const start=performance.now();function tick(now){const p=Math.min(1,(now-start)/1800);count.textContent=Math.round(1600*(1-Math.pow(1-p,3))).toLocaleString('en-IN')+'+';if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)},{threshold:.2});observer.observe(section)})();
 </script><script>
