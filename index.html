@@ -27,16 +27,16 @@
 .kp-universe{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
 .kp-universe:after{mask-image:radial-gradient(ellipse at 70% 50%,#000 35%,transparent 85%)}
 .kp-universe .hero-art{grid-template-rows:repeat(4,minmax(68px,1fr));gap:14px;min-height:420px;padding:0;align-items:center;justify-items:center;background:radial-gradient(ellipse at center,#a78bfa30,transparent 72%)}
-.kp-universe .hero-art .portrait-frame{height:auto;aspect-ratio:1;align-self:center;justify-self:center;animation:none;transform:none}
+.kp-universe .hero-art .portrait-frame{height:auto;aspect-ratio:1;align-self:center;justify-self:center;animation:none;transform:none;width:min(115%,391px);max-width:calc(100% + 20px)}
 .kp-universe .hero-art .portrait-frame img{width:100%;height:100%;aspect-ratio:1;object-fit:contain}
-.kp-universe .hero-art .orbit{inset:50% auto auto 50%;width:65%;max-width:420px;height:auto;aspect-ratio:1;translate:-50% -50%;margin:0}
+.kp-universe .hero-art .orbit{inset:50% auto auto 50%;width:58.5%;max-width:378px;height:auto;aspect-ratio:1;translate:-50% -50%;margin:0}
 .kp-universe .kp-orbit-label{height:100%;min-height:68px;max-height:78px;align-self:center;animation:none}
 .kp-universe .kp-orbit-label:hover,.kp-universe .kp-orbit-label:focus-visible{transform:translateY(-2px)}
 @media(max-width:1000px){.kp-universe{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
-.kp-universe .hero-art{grid-template-rows:auto repeat(4,auto);gap:10px;min-height:0}
-.kp-universe .hero-art .portrait-frame{width:min(65%,240px)}
-.kp-universe .hero-art .orbit{inset:0 auto auto 50%;width:min(65%,240px);translate:-50% 0}
+.kp-universe .hero-art{grid-template-rows:auto repeat(4,auto);gap:10px;min-height:0;container-type:inline-size}
+.kp-universe .hero-art .portrait-frame{width:min(74.75%,276px);max-width:100%}
+.kp-universe .hero-art .orbit{inset:0 auto auto 50%;width:min(67.275%,248.4px);translate:-50% 0;top:calc((min(74.75cqw,276px) - min(67.275cqw,248.4px))/2)}
 .kp-universe .kp-orbit-label{min-height:54px;max-height:none}
 .kp-universe .ol-0,.kp-universe .ol-4{grid-row:2}
 .kp-universe .ol-1,.kp-universe .ol-5{grid-row:3}
