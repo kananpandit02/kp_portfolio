@@ -47,6 +47,39 @@
 }
 @media(prefers-reduced-motion:reduce){.kp-universe .hero-art .orbit{animation:none}.kp-universe .kp-orbit-label:hover,.kp-universe .kp-orbit-label:focus-visible{transform:none}}
 </style>
+<style>
+/* KP Verse — Quantum Intelligence X: motion only; existing geometry retained. */
+@media(prefers-reduced-motion:no-preference){
+.kp-universe .hero-art{animation:none}
+.kp-universe .hero-art .portrait-frame{animation:kpQuantumCore 1s cubic-bezier(.16,1,.3,1) backwards}
+.kp-universe .hero-art .portrait-frame img{animation:kpQuantumGlow 6s 1.8s ease-in-out infinite}
+.kp-universe .hero-art .orbit{animation:kpQuantumRing 1.2s ease-out backwards}
+.kp-universe .hero-art .orbit:before{animation:spin 28s linear infinite}
+.kp-universe .hero-art .orbit:after{animation:kp-ring 36s linear infinite}
+.kp-universe .hero-art .kp-orbit-label{animation:kpQuantumCard .85s var(--qd) cubic-bezier(.16,1,.3,1) backwards;transition:transform .2s,box-shadow .2s,border-color .2s}
+.kp-universe .ol-0,.kp-universe .ol-1,.kp-universe .ol-2,.kp-universe .ol-3{--qx:110%}
+.kp-universe .ol-4,.kp-universe .ol-5,.kp-universe .ol-6,.kp-universe .ol-7{--qx:-110%}
+.kp-universe .ol-0,.kp-universe .ol-4{--qy:140%;--qd:.45s}
+.kp-universe .ol-1,.kp-universe .ol-5{--qy:45%;--qd:.6s}
+.kp-universe .ol-2,.kp-universe .ol-6{--qy:-45%;--qd:.75s}
+.kp-universe .ol-3,.kp-universe .ol-7{--qy:-140%;--qd:.9s}
+.kp-universe .kp-orbit-connections path{animation:kpQuantumLine .65s var(--ld) ease-out backwards,kp-line 12s 1.8s linear infinite}
+.kp-universe .kp-orbit-connections path:nth-child(4n+1){--ld:.55s}
+.kp-universe .kp-orbit-connections path:nth-child(4n+2){--ld:.7s}
+.kp-universe .kp-orbit-connections path:nth-child(4n+3){--ld:.85s}
+.kp-universe .kp-orbit-connections path:nth-child(4n+4){--ld:1s}
+.kp-universe .hero-art:has(.kp-orbit-label:focus-visible) .kp-orbit-label{animation:none}
+@media(max-width:600px){.kp-universe .hero-art .kp-orbit-label{--qx:0%;--qy:-35%}}
+}
+@keyframes kpQuantumCore{0%{opacity:0;scale:.35}70%{opacity:1;scale:1.035}100%{opacity:1;scale:1}}
+@keyframes kpQuantumRing{from{opacity:0;scale:.25}to{opacity:1;scale:1}}
+@keyframes kpQuantumCard{from{opacity:0;transform:translate(var(--qx),var(--qy)) scale(.35)}to{opacity:1;transform:none}}
+@keyframes kpQuantumLine{from{opacity:0;stroke-dashoffset:100}to{opacity:1;stroke-dashoffset:0}}
+@keyframes kpQuantumGlow{0%,100%{filter:drop-shadow(0 8px 18px #7542cc26)}50%{filter:drop-shadow(0 8px 25px #9670df70)}}
+@media(prefers-reduced-motion:reduce){
+.kp-universe .hero-art,.kp-universe .hero-art .portrait-frame,.kp-universe .hero-art .portrait-frame img,.kp-universe .hero-art .orbit,.kp-universe .hero-art .orbit:before,.kp-universe .hero-art .orbit:after,.kp-universe .hero-art .kp-orbit-label,.kp-universe .kp-orbit-connections path{animation:none}
+}
+</style>
 </head>
 <body id="top">
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="skills.html">Skills</a><a href="projects.html">Projects</a><a href="experience.html">Experience</a><a href="case-studies.html">Applied Work</a><a href="contact.html">Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
