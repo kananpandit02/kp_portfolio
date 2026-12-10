@@ -99,7 +99,7 @@
 .kp-loss-curve{display:block;width:min(230px,70%);height:auto;margin:12px auto 4px;color:#9464db}
 .kp-convergence-caption{font-size:.78rem;letter-spacing:.06em;margin:0;color:inherit;opacity:.8}
 @media(prefers-reduced-motion:no-preference){
-.kp-convergence.epoch-reveal{animation:kpEpochReveal .85s ease-out both}
+.kp-convergence.epoch-reveal{animation:none}
 .kp-convergence.epoch-reveal .kp-loss-curve path{stroke-dasharray:100;animation:kpEpochCurve 1.2s .2s ease-out both}
 .kp-convergence.epoch-reveal .kp-loss-curve circle{animation:kpEpochReveal .3s 1.3s both}
 }
@@ -119,10 +119,10 @@
 .kp-universe .kp-convergence-caption span:nth-child(3){color:#c24489}
 .kp-universe .kp-convergence-caption span:nth-child(4){color:#07866e}
 @media(prefers-reduced-motion:no-preference){
-.kp-universe .kp-convergence.epoch-reveal .kp-quote-word{animation:kpQuoteWord .65s var(--wd) both}
-.kp-universe .kp-convergence.epoch-reveal .kp-quote-gradient{animation:kpQuoteWord .65s var(--wd) both,kpQuoteFlow 6s linear infinite}
-.kp-universe .kp-convergence.epoch-reveal .kp-loss-curve path{animation-delay:1.6s}
-.kp-universe .kp-convergence.epoch-reveal .kp-loss-curve circle{animation-delay:2.8s}
+.kp-universe .kp-convergence .kp-quote-word{animation:kpQuoteWord .65s var(--wd) both}
+.kp-universe .kp-convergence .kp-quote-gradient{animation:kpQuoteWord .65s var(--wd) both,kpQuoteFlow 6s linear infinite}
+.kp-universe .kp-convergence .kp-loss-curve path{stroke-dasharray:100;animation:kpEpochCurve 1.2s 1.6s ease-out both}
+.kp-universe .kp-convergence .kp-loss-curve circle{animation:kpEpochReveal .3s 2.8s both}
 }
 @keyframes kpQuoteWord{from{opacity:0;transform:translateY(7px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
 @keyframes kpQuoteFlow{to{background-position:300% 0}}
