@@ -143,6 +143,17 @@
 }
 @keyframes kpSignatureEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes kpCaptionRise{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+</style><style>
+/* Continuous chromatic signature; entrance remains once per load. */
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+.kp-universe .kp-convergence .kp-quote-word,.kp-universe .kp-convergence .kp-convergence-caption span{
+background-image:linear-gradient(100deg,#8054c9,#287fc2,#b83e83,#07866e,#8054c9);background-size:300% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.kp-universe .kp-convergence .kp-quote-word{animation:kpQuoteWord .65s var(--wd) both,kpQuoteFlow 9s linear infinite;animation-delay:var(--wd),var(--wd)}
+.kp-universe .kp-convergence .kp-convergence-caption span:nth-child(1){animation:kpCaptionRise .55s 2.8s both,kpQuoteFlow 9s 2.8s linear infinite}
+.kp-universe .kp-convergence .kp-convergence-caption span:nth-child(2){animation:kpCaptionRise .55s 3s both,kpQuoteFlow 9s 3s linear infinite}
+.kp-universe .kp-convergence .kp-convergence-caption span:nth-child(3){animation:kpCaptionRise .55s 3.2s both,kpQuoteFlow 9s 3.2s linear infinite}
+.kp-universe .kp-convergence .kp-convergence-caption span:nth-child(4){animation:kpCaptionRise .55s 3.4s both,kpQuoteFlow 9s 3.4s linear infinite}
+}
 </style></head>
 <body id="top">
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="skills.html">Skills</a><a href="projects.html">Projects</a><a href="experience.html">Experience</a><a href="case-studies.html">Applied Work</a><a href="contact.html">Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
