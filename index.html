@@ -471,6 +471,15 @@ background-size:350% 100%,300% 100%;opacity:1;animation:kpDiamondFlow 8s linear 
 @keyframes kpGwFlow{to{background-position:200% 0}}@keyframes kpGwBeat{50%{transform:scale(1.25)}}
 @media(max-width:650px){.page-directory .page-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.page-directory h2{font-size:27px}.kp-gw-footer .footer-brand{font-size:36px}}
 @media(forced-colors:active){.kp-gw-footer .footer-brand{background:none;color:CanvasText;-webkit-text-fill-color:CanvasText}}
+</style><style>
+/* Correct gateway and footer alignment against legacy glass styles. */
+.page-directory.wrap .page-directory-grid>a.glass{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px;text-align:center}
+.page-directory.wrap .page-directory-grid>a.glass>span,.page-directory.wrap .page-directory-grid>a.glass>strong,.page-directory.wrap .page-directory-grid>a.glass>small{display:block!important;width:100%;margin:0;line-height:1.4}
+.page-directory.wrap .page-directory-grid>a.glass>small{font-weight:400}
+footer.footer.kp-gw-footer{display:flex!important;flex-direction:column!important;align-items:center!important;gap:16px;text-align:center}
+footer.footer.kp-gw-footer>.footer-main,footer.footer.kp-gw-footer>.footer-bottom,footer.footer.kp-gw-footer>.kp-gw-signature{width:100%;max-width:none;justify-content:center;margin-inline:auto;text-align:center}
+footer.footer.kp-gw-footer>.kp-gw-signature{margin-block:0}
+.kp-gw-footer .footer-socials svg{width:24px;height:24px;fill:currentColor}
 </style></head>
 <body id="top"><svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><filter id="kp-dark-greeting-key" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.333 -0.333 -0.334 0 1" result="matte"/><feComponentTransfer in="matte" result="mask"><feFuncA type="linear" slope="7" intercept="-0.35"/></feComponentTransfer><feComponentTransfer in="SourceGraphic" result="bright"><feFuncR type="linear" slope="0.8" intercept="0.18"/><feFuncG type="linear" slope="0.8" intercept="0.18"/><feFuncB type="linear" slope="0.8" intercept="0.18"/></feComponentTransfer><feComposite in="bright" in2="mask" operator="in"/></filter></defs></svg>
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="skills.html">Skills</a><a href="projects.html">Projects</a><a href="experience.html">Experience</a><a href="case-studies.html">Applied Work</a><a href="contact.html">Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
@@ -479,15 +488,15 @@ background-size:350% 100%,300% 100%;opacity:1;animation:kpDiamondFlow 8s linear 
     <a class="footer-brand" href="index.html#home" aria-label="Kanan Pandit — back to top">KP Verse<span>.</span></a>
     <p class="footer-note">Building intelligent systems, one idea at a time.</p>
     <nav class="footer-socials" aria-label="Social links">
-      <a href="https://github.com/kananpandit02" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" style="--gw-social:#242936"><span aria-hidden="true">⌘</span></a>
+      <a href="https://github.com/kananpandit02" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" style="--gw-social:#242936"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 .72 2.5.72 3.27.54.1-.73.39-1.23.71-1.51-2.49-.28-5.1-1.25-5.1-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.49c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8z"/></svg></a>
       <a href="https://www.linkedin.com/in/kananpandit02/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" style="--gw-social:#075b9d"><span aria-hidden="true">in</span></a>
       <a href="mailto:kananpandit02@gmail.com" aria-label="Email" title="Email" style="--gw-social:#a94d27"><span aria-hidden="true">✉</span></a>
-      <a href="tel:+917384661310" aria-label="Call" title="Call" style="--gw-social:#08765d"><span aria-hidden="true">☎</span></a>
+      <a href="tel:+917384661310" aria-label="Call" title="Call" style="--gw-social:#08765d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2h3l1.4 5-2.3 2.3a15 15 0 0 0 6 6l2.3-2.3 5 1.4v3c0 2-1.5 4-4 4C9.5 21.4 2.6 14.5 2.6 6c0-2.5 2-4 4-4z"/></svg></a>
     </nav>
   </div>
   <div class="kp-gw-signature"><p>Thank you for being part of my journey.</p><strong>Kanan Pandit</strong></div><div class="footer-bottom">
     <span>© 2026 Kanan Pandit. All rights reserved.</span>
-    <span>Designed & built with <span class="footer-heart" aria-label="love">♥</span> and a little bit of AI.</span>
+    <span>Designed & built with <span class="footer-heart" aria-label="love">♥</span></span>
     <span class="footer-thanks">Thank you for visiting my profile!</span>
     <a href="#top" class="back-to-top">Back to top ↑</a>
   </div>
