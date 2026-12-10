@@ -118,19 +118,23 @@ html{scroll-padding-top:110px}
 @media(max-width:480px){.topbar .brand{font-size:18px}.topbar .kp-theme{min-width:34px;min-height:34px;padding:4px}.topbar .nav>.pill{padding:8px;font-size:11px}}
 
 
-/* KAI Aurora Quantum Signature — shared launcher, no additional network assets. */
-.ai-chatbot-btn{--kai-size:58px;box-sizing:border-box;min-height:68px;padding:5px 16px 5px 5px;gap:9px;border:1px solid #a8b5f0;background:linear-gradient(135deg,#171b3b,#30265c 60%,#16475b);color:#fff;box-shadow:0 6px 24px #6553c64d;animation:none;right:22px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-.ai-chatbot-btn>span:first-child{position:relative;isolation:isolate;display:grid;place-items:center;flex:0 0 var(--kai-size);width:var(--kai-size);height:var(--kai-size);font-size:0;line-height:1;border-radius:50%;background:#171b35;box-shadow:0 0 12px #a278ff80}
-.ai-chatbot-btn>span:first-child::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ff65b8,#a47aff,#42dfff,#5af5b3,#ffe48b,#ff65b8);animation:kaiAuroraSpin 5s linear infinite;box-shadow:0 0 9px #70dfff88}
-.ai-chatbot-btn>span:first-child::after{content:"KAI";position:absolute;inset:5px;display:grid;place-items:center;border-radius:50%;border:1px solid #d9d7ffb0;background:radial-gradient(circle at 30% 18%,#a2dfff 0%,#6553bb 36%,#25234d 76%);color:white;font:800 15px/1 system-ui,sans-serif;letter-spacing:1px;text-shadow:0 0 7px #fff9;box-shadow:inset 0 0 8px #c6b7ff88}
-.ai-chatbot-btn .ai-ripple{inset:1px;border:1px solid #9ceaff88;animation:kaiAuroraHalo 3.4s ease-out infinite;pointer-events:none}
-.ai-chatbot-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px #8b5cf680}
-.ai-chatbot-btn:active{transform:scale(.96)}
-.ai-chatbot-btn:focus-visible{outline:3px solid #39c9ef;outline-offset:4px}
-.ai-chatbot-btn.opened .ai-ripple{animation:none;opacity:0}
-.ai-chatbot-btn.kp-compact{width:68px;min-width:68px;padding:4px;justify-content:center}
-@keyframes kaiAuroraSpin{to{transform:rotate(360deg)}}
-@keyframes kaiAuroraHalo{0%{transform:scale(1);opacity:.65}100%{transform:scale(1.12);opacity:0}}
-@media(max-width:650px){.ai-chatbot-btn{--kai-size:46px;min-height:56px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:4px 12px 4px 4px}.ai-chatbot-btn.kp-compact{width:56px;min-width:56px;padding:4px}.ai-chatbot-btn>span:first-child::after{font-size:12px;inset:4px}}
-@media(prefers-reduced-motion:reduce){.ai-chatbot-btn,.ai-chatbot-btn>span:first-child::before,.ai-chatbot-btn .ai-ripple{animation:none!important;transition:none!important}}
-@media(forced-colors:active){.ai-chatbot-btn>span:first-child::after{color:ButtonText;background:ButtonFace;border:1px solid ButtonText}.ai-chatbot-btn{border:1px solid ButtonText}}
+
+/* KAI Neural Hyperverse X */
+.ai-chatbot-btn{--kai-size:72px;--kai-surface:#f5f4ff;--kai-ink:#493195;--kai-a:#245dcc;--kai-b:#8c39bd;--kai-c:#008e82;--kai-d:#a66b12;--kai-glow:#8d75da55;box-sizing:border-box;width:var(--kai-size);height:var(--kai-size);min-width:var(--kai-size);min-height:var(--kai-size);padding:0;gap:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--kai-b);background:var(--kai-surface);color:var(--kai-ink);box-shadow:0 5px 20px var(--kai-glow);animation:none;bottom:calc(24px + env(safe-area-inset-bottom,0px));right:22px}
+:root[data-kp-theme="dark"] .ai-chatbot-btn{--kai-surface:#121b33;--kai-ink:#f0e5ff;--kai-a:#5bdcff;--kai-b:#c18aff;--kai-c:#50efb8;--kai-d:#ffce7b;--kai-glow:#62cfff55}
+.ai-chatbot-btn>.kai-hyperverse{position:relative;display:block;width:100%;height:100%;pointer-events:none;border-radius:50%;perspective:150px}
+.kai-hyperverse svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.kai-links{stroke:var(--kai-a);fill:none;stroke-width:1.3;opacity:.65}
+.kai-node{fill:var(--kai-b);animation:kaiBeat 2s ease-in-out infinite}.kai-node:nth-child(even){fill:var(--kai-c);animation-delay:.7s}
+.kai-spiral{fill:none;stroke:var(--kai-d);stroke-width:1.7;stroke-dasharray:12 5;animation:kaiFlow 4s linear infinite}
+.kai-packet{fill:var(--kai-c);offset-path:path("M 18 38 L 69 60 L 119 38 L 111 99 L 69 60 L 25 99 Z");animation:kaiTravel 3.8s linear infinite}
+.kai-cube{position:absolute;width:28%;height:28%;left:36%;top:30%;transform-style:preserve-3d;animation:kaiRotate 9s linear infinite}
+.kai-cube i{position:absolute;inset:0;border:1px solid var(--kai-a);background:transparent;box-sizing:border-box}
+.kai-cube i:nth-child(1){transform:translateZ(calc(var(--kai-size)*.14))}.kai-cube i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--kai-size)*.14))}.kai-cube i:nth-child(3){transform:rotateY(90deg) translateZ(calc(var(--kai-size)*.14))}.kai-cube i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--kai-size)*.14))}.kai-cube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--kai-size)*.14))}.kai-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--kai-size)*.14))}
+.kai-sigma{position:absolute;top:32%;left:0;width:100%;text-align:center;font:700 calc(var(--kai-size)*.23)/1 Georgia,serif;color:var(--kai-ink);text-shadow:0 0 4px var(--kai-surface)}
+.kai-brand{position:absolute;bottom:13%;left:0;width:100%;text-align:center;font:800 10px/1 system-ui,sans-serif;letter-spacing:1px;color:var(--kai-ink)}
+.ai-chatbot-btn:hover{transform:translateY(-2px);box-shadow:0 7px 25px var(--kai-glow)}.ai-chatbot-btn:active{transform:scale(.96)}.ai-chatbot-btn:focus-visible{outline:3px solid var(--kai-a);outline-offset:4px}
+@keyframes kaiBeat{50%{opacity:.4}}@keyframes kaiFlow{to{stroke-dashoffset:-68}}@keyframes kaiTravel{to{offset-distance:100%}}@keyframes kaiRotate{from{transform:rotateX(25deg) rotateY(0)}to{transform:rotateX(385deg) rotateY(360deg)}}
+@media(max-width:650px){.ai-chatbot-btn{--kai-size:56px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}.kai-brand{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.ai-chatbot-btn,.kai-hyperverse *{animation:none!important;transition:none!important}.kai-packet{display:none}}
+@media(forced-colors:active){.ai-chatbot-btn{border:2px solid ButtonText;background:ButtonFace}.kai-sigma,.kai-brand{color:ButtonText}.kai-links,.kai-spiral{stroke:ButtonText}.kai-node{fill:ButtonText}}
