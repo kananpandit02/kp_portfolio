@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kananpandit02.github.io/kp-portfolio/sitemap.xml
