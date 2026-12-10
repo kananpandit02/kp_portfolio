@@ -183,6 +183,16 @@ background-image:linear-gradient(110deg,transparent 32%,#8b63c9 44%,#a47727 50%,
 background-size:350% 100%,300% 100%;opacity:1;animation:kpDiamondFlow 8s linear infinite!important;filter:none}
 .kp-universe .kp-convergence,.kp-universe .kp-convergence.epoch-reveal,.kp-universe .kp-convergence-caption{animation:none;opacity:1}
 }
+</style><style>
+/* Hero alignment: keep orbital artwork near the introduction, not the full copy height. */
+@media(min-width:1001px){
+.hero.kp-universe{align-items:start}
+.kp-universe .hero-art{align-self:start;margin:clamp(70px,9vw,145px) auto 0;grid-template-rows:repeat(4,minmax(88px,1fr));min-height:420px}
+.kp-universe .kp-greeting{margin-block:0}
+.kp-universe .kp-greeting .kp-wave-gif{margin-block:-40px}
+}
+.kp-universe .hero-art .portrait-frame{min-height:0;overflow:visible}
+.kp-universe .hero-art .portrait-frame img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;clip-path:none;max-height:none}
 </style></head>
 <body id="top">
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="education.html">Education</a><a href="skills.html">Skills</a><a href="projects.html">Projects</a><a href="experience.html">Experience</a><a href="case-studies.html">Applied Work</a><a href="contact.html">Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
