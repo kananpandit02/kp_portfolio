@@ -116,3 +116,21 @@ html{scroll-padding-top:110px}
 @media(min-width:1201px){.topbar .navlinks a{padding:8px 6px}.topbar .nav{height:76px}}
 @media(max-width:1200px){.topbar .navlinks{margin:0;max-height:70vh;overflow:auto}.topbar .navlinks a{flex-direction:row}}
 @media(max-width:480px){.topbar .brand{font-size:18px}.topbar .kp-theme{min-width:34px;min-height:34px;padding:4px}.topbar .nav>.pill{padding:8px;font-size:11px}}
+
+
+/* KAI Aurora Quantum Signature — shared launcher, no additional network assets. */
+.ai-chatbot-btn{--kai-size:58px;box-sizing:border-box;min-height:68px;padding:5px 16px 5px 5px;gap:9px;border:1px solid #a8b5f0;background:linear-gradient(135deg,#171b3b,#30265c 60%,#16475b);color:#fff;box-shadow:0 6px 24px #6553c64d;animation:none;right:22px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.ai-chatbot-btn>span:first-child{position:relative;isolation:isolate;display:grid;place-items:center;flex:0 0 var(--kai-size);width:var(--kai-size);height:var(--kai-size);font-size:0;line-height:1;border-radius:50%;background:#171b35;box-shadow:0 0 12px #a278ff80}
+.ai-chatbot-btn>span:first-child::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ff65b8,#a47aff,#42dfff,#5af5b3,#ffe48b,#ff65b8);animation:kaiAuroraSpin 5s linear infinite;box-shadow:0 0 9px #70dfff88}
+.ai-chatbot-btn>span:first-child::after{content:"KAI";position:absolute;inset:5px;display:grid;place-items:center;border-radius:50%;border:1px solid #d9d7ffb0;background:radial-gradient(circle at 30% 18%,#a2dfff 0%,#6553bb 36%,#25234d 76%);color:white;font:800 15px/1 system-ui,sans-serif;letter-spacing:1px;text-shadow:0 0 7px #fff9;box-shadow:inset 0 0 8px #c6b7ff88}
+.ai-chatbot-btn .ai-ripple{inset:1px;border:1px solid #9ceaff88;animation:kaiAuroraHalo 3.4s ease-out infinite;pointer-events:none}
+.ai-chatbot-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px #8b5cf680}
+.ai-chatbot-btn:active{transform:scale(.96)}
+.ai-chatbot-btn:focus-visible{outline:3px solid #39c9ef;outline-offset:4px}
+.ai-chatbot-btn.opened .ai-ripple{animation:none;opacity:0}
+.ai-chatbot-btn.kp-compact{width:68px;min-width:68px;padding:4px;justify-content:center}
+@keyframes kaiAuroraSpin{to{transform:rotate(360deg)}}
+@keyframes kaiAuroraHalo{0%{transform:scale(1);opacity:.65}100%{transform:scale(1.12);opacity:0}}
+@media(max-width:650px){.ai-chatbot-btn{--kai-size:46px;min-height:56px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:4px 12px 4px 4px}.ai-chatbot-btn.kp-compact{width:56px;min-width:56px;padding:4px}.ai-chatbot-btn>span:first-child::after{font-size:12px;inset:4px}}
+@media(prefers-reduced-motion:reduce){.ai-chatbot-btn,.ai-chatbot-btn>span:first-child::before,.ai-chatbot-btn .ai-ripple{animation:none!important;transition:none!important}}
+@media(forced-colors:active){.ai-chatbot-btn>span:first-child::after{color:ButtonText;background:ButtonFace;border:1px solid ButtonText}.ai-chatbot-btn{border:1px solid ButtonText}}
