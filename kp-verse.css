@@ -149,3 +149,8 @@ html{scroll-padding-top:110px}
 .topbar .navlinks a[href="experience.html"]{--kp-nav-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%207h18v14H3z%20M8%207V3h8v4%20M3%2012h18%20M10%2012v3h4v-3%22%20fill%3D%22none%22%20stroke%3D%22%230891b2%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
 .topbar .navlinks a[href="case-studies.html"]{--kp-nav-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203v5%20M5%2016v-4h14v4%20M12%208v4%20M2%2016h6v5H2z%20M16%2016h6v5h-6z%20M9%202h6v6H9z%22%20fill%3D%22none%22%20stroke%3D%22%23047857%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
 .topbar .navlinks a[href="contact.html"]{--kp-nav-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%205h20v14H2z%20M2%205l10%208L22%205%22%20fill%3D%22none%22%20stroke%3D%22%23db2777%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+
+/* Inline SVG navigation: no generated icon or external image dependency. */
+.topbar .navlinks a::before{content:none!important;display:none!important}
+.topbar .navlinks a>svg{display:block!important;flex:none;width:19px;height:19px;color:var(--ac,var(--accent));stroke:currentColor}
+@media(min-width:1250px){.topbar .navlinks a>svg{width:23px;height:23px}}
