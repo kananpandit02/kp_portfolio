@@ -1,116 +1,41 @@
-(function () {
-  const root = document.getElementById("ai-chatbot-root");
-  const launcher = document.querySelector(".ai-chatbot-btn");
-  if (!root || !launcher || window.__aiChatbotUI) return;
-  window.__aiChatbotUI = true;
-
-  const box = document.createElement("div");
-  box.style.cssText = `
-    position:fixed; bottom:100px; right:20px; width:min(360px,calc(100vw - 32px));
-    height:min(480px,calc(100vh - 130px)); background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
-    color:white; border-radius:16px; box-shadow:0 25px 60px rgba(0,0,0,.6);
-    display:none; flex-direction:column; z-index:9998; font-family:system-ui,-apple-system,BlinkMacSystemFont;
-    overflow:hidden;
-  `;
-  box.innerHTML = `
-    <div style="padding:14px;background:linear-gradient(135deg,#7ffcff,#00c6ff);color:#000;font-weight:800;display:flex;justify-content:space-between;align-items:center">
-      🤖 KAI · Kanan’s AI Assistant
-      <button id="ai-close" aria-label="Close chat" style="cursor:pointer;border:0;background:transparent;font-size:18px">✕</button>
-    </div>
-    <div id="log" role="log" aria-live="polite" style="flex:1;padding:12px;overflow:auto;font-size:14px;line-height:1.5"></div>
-    <div style="display:flex;align-items:center;gap:6px;padding:10px;border-top:1px solid rgba(255,255,255,.15);background:#0b1c22">
-      <button id="mic" title="Voice input" aria-label="Voice input" style="background:#00c6ff;border:0;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:18px">🎤</button>
-      <input id="inp" aria-label="Ask KAI a question" placeholder="Ask about Kanan..." style="min-width:0;flex:1;padding:10px;border:0;outline:none;background:transparent;color:white;font-size:14px"/>
-      <button id="send" style="background:#00c6ff;border:0;border-radius:8px;padding:10px 14px;font-weight:800;cursor:pointer">➤</button>
-    </div>`;
-  root.appendChild(box);
-
-  const log = box.querySelector("#log");
-  const inp = box.querySelector("#inp");
-  const send = box.querySelector("#send");
-  const mic = box.querySelector("#mic");
-
-  function openChat() {
-    box.style.display = "flex";
-    launcher.classList.add("opened");
-    inp.focus();
-  }
-  function closeChat() {
-    box.style.display = "none";
-    launcher.classList.remove("opened");
-  }
-  launcher.addEventListener("click", openChat);
-  box.querySelector("#ai-close").addEventListener("click", closeChat);
-
-  function add(who, text) {
-    const item = document.createElement("div");
-    item.style.margin = "8px 0";
-    const label = document.createElement("b");
-    label.textContent = who + ": ";
-    const content = document.createElement("span");
-    content.textContent = text;
-    item.append(label, content);
-    log.appendChild(item);
-    log.scrollTop = log.scrollHeight;
-    return content;
-  }
-
-  add("KAI", "Hi! 👋 I'm KAI, Kanan's AI assistant. Ask me about his experience, skills, projects, education, or AI work.");
-
-  let sending = false;
-  async function sendMessage() {
-    const message = inp.value.trim();
-    if (!message || sending) return;
-    add("You", message);
-    inp.value = "";
-    const answer = add("KAI", "Thinking…");
-    sending = true;
-    send.disabled = true;
-    send.style.opacity = ".55";
-    try {
-      const response = await fetch("/.netlify/functions/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        answer.textContent = data.reply || `KAI couldn't respond (HTTP ${response.status}). Please try again.`;
-      } else {
-        answer.textContent = data.reply || "KAI returned an empty response. Please try again.";
-      }
-    } catch (error) {
-      console.error("KAI chat request failed:", error);
-      answer.textContent = "I couldn't reach KAI's server. Please check your connection and try again.";
-    } finally {
-      sending = false;
-      send.disabled = false;
-      send.style.opacity = "1";
-      inp.focus();
-    }
-  }
-
-  send.addEventListener("click", sendMessage);
-  inp.addEventListener("keydown", event => {
-    if (event.key === "Enter") sendMessage();
-  });
-
-  mic.addEventListener("click", () => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      add("KAI", "Voice input isn't supported in this browser. You can type your question instead.");
-      return;
-    }
-    const recognition = new SpeechRecognition();
-    recognition.lang = "en-US";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    add("KAI", "🎤 Listening…");
-    recognition.onresult = event => {
-      inp.value = event.results[0][0].transcript;
-      sendMessage();
-    };
-    recognition.onerror = () => add("KAI", "Voice recognition failed. Please type your question instead.");
-    recognition.start();
-  });
+(()=>{'use strict';
+const root=document.getElementById('ai-chatbot-root'),launcher=document.querySelector('.ai-chatbot-btn');if(!root||!launcher||window.__aiChatbotUI)return;window.__aiChatbotUI=true;
+let mathReady;function loadMath(){if(mathReady)return mathReady;mathReady=new Promise(resolve=>{const style=document.createElement('link');style.rel='stylesheet';style.href='/chatbot/vendor/katex/katex.min.css';document.head.append(style);const script=document.createElement('script');script.src='/chatbot/vendor/katex/katex.min.js';script.onerror=()=>resolve(false);script.onload=()=>{const auto=document.createElement('script');auto.src='/chatbot/vendor/katex/auto-render.min.js';auto.onload=()=>resolve(true);auto.onerror=()=>resolve(false);document.head.append(auto);};document.head.append(script);});return mathReady;}
+function math(target,text){if(!/\\\(|\\\[|\$\$/.test(text))return;loadMath().then(ok=>{if(ok&&target.isConnected&&window.renderMathInElement)window.renderMathInElement(target,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true},{left:'$$',right:'$$',display:true}],throwOnError:false,trust:false,maxExpand:100,maxSize:20,ignoredTags:['script','noscript','style','textarea','pre','code','a']});});}
+const css=document.createElement('link');css.rel='stylesheet';css.href='/chatbot/kai.css';document.head.append(css);
+const box=document.createElement('section');box.className='kai-x';box.hidden=true;box.setAttribute('aria-label','KAI Personal Intelligence X');
+box.innerHTML='<header><span class="kai-x-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><circle class="kx-orbit-a" cx="24" cy="24" r="20"/><ellipse class="kx-orbit-b" cx="24" cy="24" rx="9" ry="21"/><circle class="kx-orbit-dot" cx="24" cy="4" r="2.5"/><path class="kx-sigma" d="M31 14H17l9 10-9 10h14"/></svg></span><div class="kai-x-title"><strong>KAI</strong><small>Personal Intelligence X</small></div><button data-action="new" aria-label="New conversation" title="New conversation">＋</button><button data-action="expand" aria-label="Expand chat" title="Expand">⤢</button><button data-action="minimize" aria-label="Minimize chat" title="Minimize">−</button><button data-action="close" aria-label="Close chat" title="Close">×</button></header><div class="kai-x-log" role="log" aria-live="polite"></div><div class="kai-x-suggestions"></div><form><button type="button" data-action="voice" aria-label="English voice input">🎙</button><textarea rows="1" maxlength="2000" aria-label="Ask KAI" placeholder="Ask about Kanan…"></textarea><button type="submit" aria-label="Send question">➤</button></form><footer>AI-assisted · Public professional information · English</footer>';
+root.append(box);
+const log=box.querySelector('.kai-x-log'),input=box.querySelector('textarea'),form=box.querySelector('form'),send=form.querySelector('[type=submit]'),suggest=box.querySelector('.kai-x-suggestions');
+let history=[],active=null,sequence=0,recognition=null;
+const node=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
+function safeLink(url){try{const u=new URL(url,location.origin);return (u.origin===location.origin&&/^https?:$/.test(u.protocol))||u.protocol==='https:'?u.href:null}catch{return null;}}
+function inline(target,text){const re=/(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<]+|\*\*[^*]+\*\*|`[^`]+`)/g;let pos=0;for(const m of text.matchAll(re)){target.append(document.createTextNode(text.slice(pos,m.index)));const s=m[0],link=s.match(/^\[([^\]]+)\]\((.+)\)$/);if(link||s.startsWith('http')){const href=safeLink(link?link[2]:s);if(href){const a=node('a',link?link[1]:s);a.href=href;a.rel='noopener noreferrer';target.append(a);}else target.append(document.createTextNode(s));}else target.append(node(s.startsWith('**')?'strong':'code',s.startsWith('**')?s.slice(2,-2):s.slice(1,-1)));pos=m.index+s.length;}target.append(document.createTextNode(text.slice(pos)));}
+function render(target,text){target.replaceChildren();let code=null,table=null;for(const line of text.split('\n')){if(line.startsWith('```')){if(code){code=null;}else{const pre=node('pre');code=node('code','');pre.append(code);target.append(pre);}continue;}if(code){code.textContent+=line+'\n';continue;}if(/^\s*\|.*\|\s*$/.test(line)){if(/^[\s|:-]+$/.test(line))continue;if(!table){table=node('table');target.append(table);}const tr=node('tr');for(const value of line.trim().slice(1,-1).split('|')){const td=node('td');inline(td,value.trim());tr.append(td);}table.append(tr);continue;}table=null;if(!line.trim())continue;const heading=line.match(/^#{1,6}\s+(.*)/);const p=node(heading?'h4':'p');inline(p,heading?heading[1]:line);target.append(p);}math(target,text);}
+function button(text,label,fn){const b=node('button',text);b.type='button';b.setAttribute('aria-label',label);b.onclick=fn;return b;}
+function add(role,text){const item=node('article',null,'kai-x-message '+role),content=node('div',null,'kai-x-content');item.append(node('small',role==='user'?'YOU':'KAI'),content);if(role==='user')content.textContent=text;else render(content,text);log.append(item);log.scrollTop=log.scrollHeight;return {item,content};}
+function actions(item,text,sources=[]){if(sources.length){const links=node('div',null,'kai-x-sources');links.append(node('small','PORTFOLIO SOURCES'));for(const source of sources){if(!source||typeof source.url!=='string')continue;const href=safeLink(source.url);if(!href)continue;const u=new URL(href);if(u.origin!==location.origin&&!(u.protocol==='https:'&&u.hostname==='github.com'&&/^\/kananpandit02\/[A-Za-z0-9_.-]+\/?$/i.test(u.pathname)))continue;const a=node('a',(source.number?'['+source.number+'] ':'')+(source.title||'Portfolio'));a.href=href;if(u.origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer';}links.append(a);}item.append(links);}const bar=node('div',null,'kai-x-actions');bar.append(button('Copy','Copy answer',async()=>{try{await navigator.clipboard.writeText(text);bar.firstChild.textContent='Copied';}catch{bar.firstChild.textContent='Copy unavailable';}}),button('Read aloud','Read answer aloud',()=>{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u);}),button('Helpful','Mark answer helpful',()=>feedback(bar,true)),button('Not helpful','Mark answer not helpful',()=>feedback(bar,false)));item.append(bar);}
+function feedback(bar,helpful){for(const b of [...bar.children].slice(-2))b.disabled=true;bar.append(node('small',helpful?'Thanks for your feedback.':'Thanks. Try rephrasing your question.'));try{const key='kai-feedback-'+(helpful?'positive':'negative');sessionStorage.setItem(key,String((Number(sessionStorage.getItem(key))||0)+1));}catch{}}
+function suggestions(list){suggest.replaceChildren();for(const q of list.slice(0,3))if(typeof q==='string'&&q.trim())suggest.append(button(q.slice(0,200),q.slice(0,200),()=>{if(active)return;input.value=q.slice(0,200);form.requestSubmit();}));}
+function reset(){sequence++;active?.abort();active=null;if(recognition){try{recognition.abort();}catch{}recognition=null;}if(window.speechSynthesis)speechSynthesis.cancel();input.value='';history=[];log.replaceChildren();send.disabled=false;add('assistant',"Hello! I’m KAI, Kanan’s professional AI assistant. What would you like to explore?");suggestions(['Professional experience','AI projects','Technical skills']);}
+function open(){box.hidden=false;launcher.classList.add('opened');launcher.setAttribute('aria-expanded','true');input.focus();}
+function close(){box.hidden=true;if(recognition){try{recognition.stop();}catch{}}launcher.classList.remove('opened');launcher.setAttribute('aria-expanded','false');if(window.speechSynthesis)speechSynthesis.cancel();launcher.focus();}
+launcher.addEventListener('click',()=>box.hidden?open():close());box.querySelector('[data-action=close]').onclick=close;box.querySelector('[data-action=minimize]').onclick=close;box.querySelector('[data-action=new]').onclick=reset;
+box.querySelector('[data-action=expand]').onclick=e=>{const expanded=box.classList.toggle('expanded');e.currentTarget.setAttribute('aria-pressed',String(expanded));};
+box.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+box.querySelector('[data-action=voice]').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('assistant','Voice input is unavailable in this browser. Please type your question.');return;}if(recognition){recognition.stop();return;}recognition=new SR();recognition.lang='en-US';recognition.onresult=e=>{input.value=e.results[0][0].transcript;input.focus();};recognition.onerror=()=>add('assistant','Voice input failed. Please type your question.');recognition.onend=()=>{recognition=null;};try{recognition.start();}catch{recognition=null;}};
+async function readAnswer(response,target,isCurrent){
+ if(!response.headers.get('content-type')?.includes('application/x-ndjson')||!response.body)return response.json();
+ const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',reply='',meta={},complete=false;
+ function consume(line){if(!line.trim())return;const event=JSON.parse(line);if(!event||typeof event!=='object')throw Error('Invalid stream event');if(event.type==='meta')meta=event;else if(event.type==='delta'&&typeof event.text==='string'){if(reply.length+event.text.length>24000)throw Error('Response limit');reply+=event.text;if(isCurrent()){target.textContent=reply;log.scrollTop=log.scrollHeight;}}else if(event.type==='done')complete=event.complete===true;}
+ try{
+  while(true){const {done,value}=await reader.read();if(done){buffer+=decoder.decode();break;}if(!isCurrent()){await reader.cancel();return {reply,complete:false};}buffer+=decoder.decode(value,{stream:true});if(buffer.length>262144)throw Error('Invalid stream');let i;while((i=buffer.indexOf('\n'))!==-1){consume(buffer.slice(0,i));buffer=buffer.slice(i+1);}}
+  if(buffer.trim())consume(buffer);
+ }catch(error){if(!reply)throw error;complete=false;}finally{try{await reader.cancel();}catch{}reader.releaseLock();}
+ return {...meta,reply:reply||'KAI returned no answer.',complete};
+}
+form.onsubmit=async e=>{e.preventDefault();const message=input.value.trim();if(!message||message.length>2000||active)return;const id=++sequence,controller=new AbortController();active=controller;send.disabled=true;input.value='';add('user',message);const answer=add('assistant','');answer.content.append(node('span','Searching public knowledge · KAI is thinking…','kai-x-wait'));const timeout=setTimeout(()=>controller.abort(),30000);
+try{const response=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/x-ndjson'},signal:controller.signal,body:JSON.stringify({message,history,page:location.pathname})});const data=await readAnswer(response,answer.content,()=>id===sequence);if(id!==sequence)return;const text=typeof data?.reply==='string'&&data.reply.trim()?data.reply:'KAI returned no answer.';render(answer.content,text);if(data?.complete===false){answer.item.append(node('small','Response interrupted. Please retry.'));}else if(response.ok&&typeof data?.reply==='string'&&data.reply.trim()){history.push({role:'user',content:message},{role:'assistant',content:text});history=history.slice(-8);actions(answer.item,text,Array.isArray(data?.sources)?data.sources:[]);suggestions(Array.isArray(data?.suggestions)?data.suggestions:[]);}}catch{if(id===sequence)render(answer.content,'KAI could not connect. Please try again.');}finally{clearTimeout(timeout);if(id===sequence){active=null;send.disabled=false;log.scrollTop=log.scrollHeight;if(!box.hidden)input.focus();}}};
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}});
+reset();open();
 })();

@@ -1,5 +1,12 @@
 [build]
+  command = "npm run kai:assets && npm run kai:index && npm run test:kai"
   functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
 
 [[redirects]]
   from = "/api/chat"
