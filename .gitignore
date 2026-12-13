@@ -2,3 +2,6 @@ node_modules/
 chatbot/vendor/
 playwright-report/
 test-results/
+
+/chatbot/kai-version.json
+/chatbot/kai-version.json.tmp

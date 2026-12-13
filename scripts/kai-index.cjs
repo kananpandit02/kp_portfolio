@@ -34,5 +34,5 @@ async function build({root:sourceRoot=root,dest:output=dest,sourceApprovals=appr
  const version=crypto.createHash('sha256').update(JSON.stringify([chunks,profile])).digest('hex').slice(0,16);
  const index={version,chunks,profile,semantic:buildSemantic(chunks)};fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest+'.tmp',JSON.stringify(index));fs.renameSync(dest+'.tmp',dest);console.log('KAI index',version,chunks.length);return index;
 }
-if(require.main===module){build().catch(e=>{console.error('Knowledge sync failed:',e.message);process.exitCode=1;});}
+if(require.main===module){build().then(index=>{const manifest=path.join(root,'chatbot/kai-version.json');fs.writeFileSync(manifest+'.tmp',JSON.stringify({version:index.version}));fs.renameSync(manifest+'.tmp',manifest);}).catch(e=>{console.error('Knowledge sync failed:',e.message);process.exitCode=1;});}
 module.exports={build};

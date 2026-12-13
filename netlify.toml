@@ -12,3 +12,8 @@
   from = "/api/chat"
   to = "/.netlify/functions/chat"
   status = 200
+
+[[headers]]
+  for = "/chatbot/kai-version.json"
+  [headers.values]
+    Cache-Control = "no-store, max-age=0"

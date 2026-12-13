@@ -48,3 +48,5 @@
 .kai-x .kx-stream-cursor{display:inline-block;width:3px;height:15px;background:var(--kx-violet);border-radius:2px;vertical-align:middle;animation:kx-pulse .8s ease-in-out infinite;margin-left:3px}.kai-x-content.streaming{white-space:normal}.kai-x-content.streaming p{white-space:pre-wrap}.kai-x>footer{padding:7px 8px}
 @media(max-width:520px){.kai-x .kx-welcome h3{font-size:18px}.kai-x .kx-discovery{gap:7px}.kai-x .kx-discovery button{padding:9px 8px}.kai-x>form{margin:4px 8px 0;padding:7px 9px}.kai-x>form textarea{font-size:16px}.kai-x-content .kx-fact-detail{font-size:12px}.kai-x .kx-voice-status{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.kai-x .kx-wave i,.kai-x .kx-stream-cursor{animation:none!important}.kai-x .kx-discovery button{transition:none!important}}
+
+.kai-x .kx-clear-cache{font:inherit;color:var(--kx-muted);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.kai-x .kx-clear-cache:focus-visible{outline:2px solid var(--kx-violet);outline-offset:2px}
