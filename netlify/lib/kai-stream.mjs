@@ -7,6 +7,7 @@ export async function* providerDeltas(body){
   if(data==='[DONE]')return {done:true};
   const event=JSON.parse(data);
   if(event.error||event.choices?.[0]?.finish_reason==='error')throw Error('Provider stream error');
+  if(['length','content_filter','tool_calls'].includes(event.choices?.[0]?.finish_reason))throw Error('Provider response incomplete');
   return {text:event.choices?.[0]?.delta?.content};
  }
  try{
