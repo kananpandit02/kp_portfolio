@@ -1,5 +1,5 @@
 [build]
-  command = "npm run kai:assets && npm run kai:index && npm run test:kai && npm run test:business && npm run test:analytics && npm run test:announcements && npm run test:professional"
+  command = "npm run kai:assets && npm run kai:index && npm run test:kai && npm run test:business && npm run test:analytics && npm run test:announcements && npm run test:professional && npm run test:release"
   functions = "netlify/functions"
 
 [build.environment]

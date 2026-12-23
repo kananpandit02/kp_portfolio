@@ -94,6 +94,7 @@ main .project-visual{border-radius:18px 18px 0 0}main .tags{gap:8px}main .tags s
 <meta property="og:image" content="https://kananpanditportfolio.netlify.app/kp-orbit.png">
 <meta name="twitter:image" content="https://kananpanditportfolio.netlify.app/kp-orbit.png">
 <link rel="stylesheet" href="professional.css">
+<link rel="stylesheet" href="/chatbot/kai.css?v=release-7">
 </head>
 <body id="top"><canvas id="kp-academic-universe" aria-hidden="true"></canvas>
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="experience.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="business.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Business</a><a href="contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
@@ -190,7 +191,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 <!-- Preserve the original production chatbot loader and its /chatbot/chatbot.js integration. -->
 <div id="ai-chatbot-root"></div>
-<button type="button" onclick="loadAIChatbot()" class="ai-chatbot-btn" aria-label="Open Message Me AI chatbot" title="Chat with KAI">
+<button type="button" onclick="loadAIChatbot()" class="ai-chatbot-btn" aria-expanded="false" aria-controls="kai-chat-panel" aria-label="Open Message Me AI chatbot" title="Chat with KAI">
   <span class="kai-hyperverse" aria-hidden="true"><svg viewBox="0 0 138 138" focusable="false"><path class="kai-links" d="M18 38L43 15L95 15L119 38L126 73L111 99L69 122L25 99L12 73Z M18 38L69 60L119 38M12 73L69 60L126 73M25 99L69 60L111 99M43 15L69 60L95 15"/><path class="kai-spiral" d="M69 60C79 49 88 64 76 76C58 92 35 71 44 48C55 18 99 22 114 55C135 102 80 137 35 112C-4 89 2 38 32 16"/><circle class="kai-node" cx="18" cy="38" r="4"/><circle class="kai-node" cx="43" cy="15" r="4"/><circle class="kai-node" cx="95" cy="15" r="4"/><circle class="kai-node" cx="119" cy="38" r="4"/><circle class="kai-node" cx="126" cy="73" r="4"/><circle class="kai-node" cx="111" cy="99" r="4"/><circle class="kai-node" cx="25" cy="99" r="4"/><circle class="kai-node" cx="12" cy="73" r="4"/><circle class="kai-packet" r="3.5"/></svg><span class="kai-cube"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="kai-sigma">∑</span><span class="kai-brand">KAI</span></span>
 </button>
 <script>
@@ -198,11 +199,22 @@ document.addEventListener("DOMContentLoaded",()=>{
     if (window.__aiChatbotLoaded) return;
     window.__aiChatbotLoaded = true;
     const s = document.createElement("script");
-    s.src = "/chatbot/chatbot.js";
+    s.src = "/chatbot/chatbot.js?v=release-7";
     s.async = true;
-    document.body.appendChild(s);
     const button = document.querySelector(".ai-chatbot-btn");
-    if (button) button.classList.add("opened");
+    if (button) {
+      button.classList.add("opened");
+      button.setAttribute("aria-busy","true");
+    }
+    s.onload = () => button?.removeAttribute("aria-busy");
+    s.onerror = () => {
+      window.__aiChatbotLoaded = false;
+      button?.classList.remove("opened");
+      button?.removeAttribute("aria-busy");
+      button?.setAttribute("aria-label","KAI unavailable. Click to retry");
+      s.remove();
+    };
+    document.body.appendChild(s);
   }
 </script>
 

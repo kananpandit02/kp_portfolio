@@ -92,6 +92,14 @@ The last eight successful conversation messages are retained in the current brow
 
 Run `node --test scripts/kai.business.test.mjs` for isolated Phase 6 routing and safety checks. For the complete suite, install dependencies and run `npm run kai:index` before `npm run test:kai` (the Netlify build does this automatically). The index must contain the generated public profile and semantic index; the older checked-in fallback snapshot does not. Verify mobile keyboard open/close, mode switching, streaming, stop/retry, session reload, dark/light contrast, source links and the manual service handoff on a branch preview before release.
 
+## Production readiness (Phase 7)
+
+The release validation command is `npm run test:release`, which checks all twelve public/private/error HTML pages for local assets, navigation and anchor targets, unique IDs, headings, metadata, image alternative text, script syntax and KAI loader recovery, and exercises 50 additional realistic assistant questions. Netlify runs it after the knowledge sync and existing regression suites. The lockfile makes dependency versions reproducible; KaTeX is updated to a patched version and Cheerio is a build-only development dependency (used by indexing and QA, not by deployed request handlers).
+
+For visual QA run `npx playwright install chromium` then `npm run test:kai:browser`. The release matrix covers twelve widths from 320px through 2560px, light/dark layouts and first-open loader recovery; the existing KAI browser tests cover streaming, controls and real local handler responses. Deploy the branch preview and verify the mobile keyboard, portrait popups, touch, announcements, service enquiry handoff and page navigation on actual devices before approving production. The test server is a local fixture, not production infrastructure.
+
+Release gates: verify genuine Resend delivery and real Supabase opt-in counts/dashboard authorization using the correct deploy context; do not merge until these checks, browser QA, and dependency review are accepted. A successful local API mock is not proof of live delivery or database persistence. Run `npm audit` as well as `npm audit --omit=dev` to distinguish build-only advisories from production dependencies. The indexer deliberately omits inaccessible/unverified external sources instead of retaining stale material; rerun the sync when a source is temporarily unavailable.
+
 ## Contact
 
 [LinkedIn](https://www.linkedin.com/in/kananpandit02/) · [GitHub](https://github.com/kananpandit02)

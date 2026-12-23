@@ -1,4 +1,4 @@
-const http=require('node:http'),fs=require('node:fs'),path=require('node:path');const {Readable}=require('node:stream');const root=path.resolve(__dirname,'..');const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.gif':'image/gif','.jpg':'image/jpeg','.pdf':'application/pdf'};
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');const {Readable}=require('node:stream');const root=path.resolve(__dirname,'..');const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.ico':'image/x-icon','.vcf':'text/vcard;charset=utf-8','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.gif':'image/gif','.jpg':'image/jpeg','.pdf':'application/pdf'};
 // Exercise the actual production handler and generated index, without external credentials.
 delete process.env.OPENROUTER_API_KEY;
 const handler=import('../netlify/functions/chat.mjs').then(m=>m.default);
