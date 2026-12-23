@@ -8,6 +8,7 @@
     "kai:index": "node scripts/kai-index.cjs",
     "test:kai": "node --test scripts/kai.test.cjs scripts/kai.edge.test.cjs scripts/kai.sync.test.cjs scripts/kai.visitor.test.cjs",
     "kai:assets": "node scripts/kai-assets.cjs",
+    "test:business": "node --test scripts/business-enquiry.test.mjs",
     "test:kai:browser": "playwright test -c scripts/kai.playwright.config.cjs"
   },
   "keywords": [],
