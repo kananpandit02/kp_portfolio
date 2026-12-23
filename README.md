@@ -84,6 +84,14 @@ Legacy Render contact backend: the old unauthenticated GET /messages route is no
 
 Run `npm run test:professional` for static routing, search, canonical metadata, privacy and contact security tests; perform full responsive/browser and live backend deployment tests before production. Privacy disclosures need owner review (including provider retention settings). No production configuration was changed by this phase.
 
+## KAI business intelligence (Phase 6)
+
+KAI supports automatic topic detection and four selectable conversation modes: Ask KAI, Recruitment, Business and Research. Business recommendations are based on the public collaboration catalogue in `netlify/lib/kai-business.mjs`; keep those six service labels aligned with the checkboxes in `business.html`. Service links preselect only a listed service, never submit the form, and never copy chat text or personal data to it. Pricing, availability and timelines require confirmation directly with Kanan. No chatbot database or new model API is required.
+
+The last eight successful conversation messages are retained in the current browser tab session, with best-effort filtering for likely phone numbers, email addresses and credentials. New conversation clears that stored history. Do not share confidential information. The existing optional external model configuration and public knowledge indexing remain unchanged.
+
+Run `node --test scripts/kai.business.test.mjs` for isolated Phase 6 routing and safety checks. For the complete suite, install dependencies and run `npm run kai:index` before `npm run test:kai` (the Netlify build does this automatically). The index must contain the generated public profile and semantic index; the older checked-in fallback snapshot does not. Verify mobile keyboard open/close, mode switching, streaming, stop/retry, session reload, dark/light contrast, source links and the manual service handoff on a branch preview before release.
+
 ## Contact
 
 [LinkedIn](https://www.linkedin.com/in/kananpandit02/) · [GitHub](https://github.com/kananpandit02)

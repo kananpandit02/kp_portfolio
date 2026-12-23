@@ -9,6 +9,10 @@
   const fields = document.getElementById('enquiry-fields');
   const serviceError = document.getElementById('enquiry-service-error');
   const choices = [...form.querySelectorAll('[name="services"]')];
+  // KAI can preselect only a public service; no submission or contact data.
+  const proposed = new URLSearchParams(location.search).get('service');
+  const match = choices.find(choice => choice.value === proposed);
+  if (match) match.checked = true;
   let pending = false, previous = '', submissionId = '';
   const setStatus = (message, state='') => {status.textContent = message; status.dataset.state = state;};
   const selected = () => choices.filter(x => x.checked).map(x => x.value);

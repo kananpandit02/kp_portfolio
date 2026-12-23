@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "kai:index": "node scripts/kai-index.cjs",
-    "test:kai": "node --test scripts/kai.test.cjs scripts/kai.edge.test.cjs scripts/kai.sync.test.cjs scripts/kai.visitor.test.cjs",
+    "test:kai": "node --test scripts/kai.test.cjs scripts/kai.edge.test.cjs scripts/kai.sync.test.cjs scripts/kai.visitor.test.cjs scripts/kai.business.test.mjs",
     "kai:assets": "node scripts/kai-assets.cjs",
     "test:professional": "node --test scripts/professional.test.mjs",
     "test:announcements": "node --test scripts/announcements.test.mjs",
