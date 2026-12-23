@@ -2,13 +2,18 @@
   "name": "contact-form-backend",
   "version": "1.0.0",
   "description": "Backend for portfolio chatbot and contact form",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "start": "node index.js",
+    "start": "node server.js",
     "kai:index": "node scripts/kai-index.cjs",
-    "test:kai": "node --test scripts/kai.test.cjs scripts/kai.edge.test.cjs scripts/kai.sync.test.cjs scripts/kai.visitor.test.cjs",
+    "test:kai": "node --test scripts/kai.test.cjs scripts/kai.edge.test.cjs scripts/kai.sync.test.cjs scripts/kai.visitor.test.cjs scripts/kai.business.test.mjs",
     "kai:assets": "node scripts/kai-assets.cjs",
-    "test:kai:browser": "playwright test -c scripts/kai.playwright.config.cjs"
+    "test:professional": "node --test scripts/professional.test.mjs",
+    "test:announcements": "node --test scripts/announcements.test.mjs",
+    "test:analytics": "node --test scripts/analytics.test.mjs",
+    "test:business": "node --test scripts/business-enquiry.test.mjs",
+    "test:kai:browser": "playwright test -c scripts/kai.playwright.config.cjs",
+    "test:release": "node --test scripts/release.test.cjs scripts/kai.release.test.mjs"
   },
   "keywords": [],
   "author": "Kanan Pandit",
@@ -16,13 +21,13 @@
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^5.1.0",
-    "openai": "^4.0.0",
+    "katex": "0.19.1",
     "langfuse": "^2.0.0",
-    "cheerio": "1.0.0",
-    "pdfjs-dist": "4.10.38",
-    "katex": "0.16.22"
+    "openai": "^4.0.0",
+    "pdfjs-dist": "4.10.38"
   },
   "devDependencies": {
-    "@playwright/test": "1.51.1"
+    "@playwright/test": "1.66.1",
+    "cheerio": "1.0.0"
   }
 }

@@ -1,5 +1,5 @@
 [build]
-  command = "npm run kai:assets && npm run kai:index && npm run test:kai"
+  command = "npm run kai:assets && npm run kai:index && npm run test:kai && npm run test:business && npm run test:analytics && npm run test:announcements && npm run test:professional && npm run test:release"
   functions = "netlify/functions"
 
 [build.environment]
@@ -12,3 +12,22 @@
   from = "/api/chat"
   to = "/.netlify/functions/chat"
   status = 200
+
+# Prevent the legacy contact file/backend source from being served by the static site.
+[[redirects]]
+  from = "/messages.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/server.js"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/contact-security.cjs"
+  to = "/404.html"
+  status = 404
+  force = true

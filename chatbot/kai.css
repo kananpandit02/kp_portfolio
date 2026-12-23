@@ -48,3 +48,22 @@
 .kai-x .kx-stream-cursor{display:inline-block;width:3px;height:15px;background:var(--kx-violet);border-radius:2px;vertical-align:middle;animation:kx-pulse .8s ease-in-out infinite;margin-left:3px}.kai-x-content.streaming{white-space:normal}.kai-x-content.streaming p{white-space:pre-wrap}.kai-x>footer{padding:7px 8px}
 @media(max-width:520px){.kai-x .kx-welcome h3{font-size:18px}.kai-x .kx-discovery{gap:7px}.kai-x .kx-discovery button{padding:9px 8px}.kai-x>form{margin:4px 8px 0;padding:7px 9px}.kai-x>form textarea{font-size:16px}.kai-x-content .kx-fact-detail{font-size:12px}.kai-x .kx-voice-status{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.kai-x .kx-wave i,.kai-x .kx-stream-cursor{animation:none!important}.kai-x .kx-discovery button{transition:none!important}}
+
+/* Phase 6 — mode-aware business assistant, without altering the page layout. */
+.kai-x .kx-mode-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:var(--kx-panel);border-bottom:1px solid var(--kx-line);flex:none;min-width:0}
+.kai-x .kx-mode-row label{font-size:11px;color:var(--kx-muted);font-weight:600}
+.kai-x .kx-mode-row select{max-width:65%;min-width:0;min-height:36px;padding:6px 8px;font:inherit;font-size:13px;font-weight:600;color:var(--kx-text);background:var(--kx-bg);border:1px solid var(--kx-line);border-radius:10px}
+.kai-x .kx-mode-row select:focus-visible,.kai-x .kx-service-action:focus-visible{outline:2px solid var(--kx-violet);outline-offset:2px}
+.kai-x .kx-service-action{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:9px 12px;margin:10px 0 0;border-radius:12px;background:linear-gradient(120deg,#5138a9,#176c83);color:#fff;text-decoration:none;font-weight:650;font-size:13px;overflow-wrap:anywhere}
+.kai-x .kx-service-action:hover{box-shadow:0 3px 10px #5138a950;color:#fff}
+.kai-x .kx-service-action svg{width:17px;height:17px}
+.kai-x-log{overscroll-behavior:contain;flex:1 1 auto}
+@media(max-width:520px){.kai-x .kx-mode-row{padding:6px 10px}.kai-x .kx-mode-row select{font-size:16px;min-height:40px}.kai-x.kx-keyboard-open{bottom:calc(var(--kx-keyboard-inset,0px) + 6px);height:min(680px,calc(var(--kx-visible-height,100dvh) - 12px));max-height:none}.kai-x.kx-keyboard-open>header{padding:8px 10px}.kai-x.kx-keyboard-open>footer{display:none}}
+
+/* Release QA: keep panel dimensions inside the viewport, even on short screens. */
+.kai-x,.kai-x *,.kai-x *::before,.kai-x *::after{box-sizing:border-box}
+.kai-x .kai-x-title{min-width:0;flex:1}
+.kai-x .kai-x-title small{overflow-wrap:anywhere}
+.kai-x .kai-x-log{min-height:0;min-width:0}
+@media(max-width:360px){.kai-x>header{padding:8px;gap:4px}.kai-x .kai-x-title small{font-size:10px}.kai-x>header>button{flex-shrink:0}.kai-x .kx-mode-row{gap:4px}}
+@media(max-height:450px) and (orientation:landscape){.kai-x:not(.kx-keyboard-open){bottom:6px;height:calc(100dvh - 12px)}.kai-x>header{padding:6px 9px}.kai-x>footer{display:none}.kai-x .kx-mode-row{padding:4px 8px}}

@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeEvent,makeSummary,makeAdmin} from '../netlify/lib/analytics.mjs';
+import {config as eventConfig} from '../netlify/functions/analytics-event.mjs';
+import {config as adminConfig} from '../netlify/functions/analytics-admin.mjs';
+const origin='https://branch.example.test',env={ANALYTICS_SUPABASE_URL:'https://example.supabase.co',ANALYTICS_SUPABASE_KEY:'sb_secret_fake',ANALYTICS_HASH_SECRET:'h'.repeat(40),ANALYTICS_ADMIN_TOKEN:'t'.repeat(40)};
+const event={consent:true,visitor:'c340df87-7f97-49d2-b722-5cd19dff87a8',id:'a340df87-7f97-49d2-b722-5cd19dff87a8',kind:'page_view',page:'index',device:'desktop',source:'direct'};
+const aggregate={visitors:3,views:7,today:2,active:1,countries:2,since:'2026-12-23T00:00:00Z'};
+const report={since:aggregate.since,totals:{visitors:3},daily:[],pages:[],devices:[],sources:[],countries:[]};
+const req=(path,data=event,headers={},method='POST')=>new Request(origin+path,{method,headers:{origin,'content-type':'application/json','user-agent':'Mozilla/5.0 Test',...headers},...(method==='POST'?{body:typeof data==='string'?data:JSON.stringify(data)}:{})});
+function create(result=true,envOverride=env){
+ const calls=[];const fetchImpl=async(url,options)=>{calls.push({url:String(url),headers:options.headers,body:JSON.parse(options.body)});return Response.json(result);};
+ return {calls,event:makeEvent({env:envOverride,fetchImpl}),summary:makeSummary({env:envOverride,fetchImpl}),admin:makeAdmin({env:envOverride,fetchImpl})};
+}
+test('isolated rate limits',()=>{assert.equal(eventConfig.path,'/api/analytics/event');assert.equal(adminConfig.path,'/api/analytics/admin');assert.ok(adminConfig.rateLimit.windowLimit<eventConfig.rateLimit.windowLimit);});
+test('valid event uses HMAC, country only, and server secret',async()=>{
+ const h=create();const r=await h.event(req('/api/analytics/event'),{geo:{country:{code:'IN'},city:'Private city'},ip:'192.0.2.1'});
+ assert.deepEqual(await r.json(),{recorded:true});assert.equal(h.calls.length,1);const c=h.calls[0];
+ assert.match(c.body.p_visitor,/^[a-f0-9]{64}$/);assert.notEqual(c.body.p_visitor,event.visitor);assert.equal(c.body.p_country,'IN');assert.equal(c.body.p_id,event.id);
+ assert.equal(c.headers.apikey,env.ANALYTICS_SUPABASE_KEY);assert.equal(c.headers.Authorization,undefined);assert.ok(!JSON.stringify(c.body).includes('192.0.2.1'));assert.ok(!JSON.stringify(c.body).includes('Private city'));
+ await h.event(req('/api/analytics/event'));assert.equal(h.calls[1].body.p_visitor,c.body.p_visitor);assert.equal(h.calls[1].body.p_id,c.body.p_id);assert.equal(h.calls[1].body.p_country,null);
+});
+test('idempotent event acknowledgment and hash stable across pages',async()=>{
+ const h=create();await h.event(req('/api/analytics/event'));await h.event(req('/api/analytics/event',{...event,page:'business',id:crypto.randomUUID()}));assert.equal(h.calls[0].body.p_visitor,h.calls[1].body.p_visitor);assert.notEqual(h.calls[0].body.p_id,h.calls[1].body.p_id);
+});
+for(const [name,patch] of [['missing consent',{consent:false}],['unknown page',{page:'analytics'}],['bad event',{kind:'message'}],['raw referrer',{referrer:'https://other.test/private'}],['raw email',{email:'test@example.test'}],['bad ID',{id:'bad'}],['bad visitor',{visitor:'bad'}],['bad device',{device:'anything'}],['bad source',{source:'https://other.test'}],['enquiry on wrong page',{kind:'enquiry_success'}]])test('rejects '+name,async()=>{const h=create();const r=await h.event(req('/api/analytics/event',{...event,...patch}));assert.equal(r.status,400);assert.equal(h.calls.length,0);});
+for(const headers of [{'sec-gpc':'1'},{dnt:'1'},{'user-agent':'Googlebot'},{'user-agent':''}])test('privacy/bot filter '+JSON.stringify(headers),async()=>{const h=create();assert.deepEqual(await (await h.event(req('/api/analytics/event',event,headers))).json(),{recorded:false});assert.equal(h.calls.length,0);});
+test('event rejects invalid origin, GET, malformed and large request',async()=>{const h=create();assert.equal((await h.event(req('/api/analytics/event',event,{origin:'https://wrong.test'}))).status,403);assert.equal((await h.event(req('/api/analytics/event',event,{},'GET'))).status,405);assert.equal((await h.event(req('/api/analytics/event','{bad'))).status,400);assert.equal((await h.event(req('/api/analytics/event','x'.repeat(5000)))).status,400);assert.equal(h.calls.length,0);});
+test('public summary returns ONLY approved aggregate fields, not raw data',async()=>{const h=create({...aggregate,private:'must not leak'});const r=await h.summary(req('/api/analytics/summary',{}, {},'GET'));assert.deepEqual(await r.json(),aggregate);assert.equal(r.headers.get('cache-control'),'no-store');assert.match(h.calls[0].url,/kp_analytics_summary$/);});
+test('summary does not fabricate a zero count when configuration/data unavailable',async()=>{let h=create(aggregate,{});assert.equal((await h.summary(req('/api/analytics/summary',{}, {},'GET'))).status,503);assert.equal(h.calls.length,0);h=create({visitors:0});assert.equal((await h.summary(req('/api/analytics/summary',{}, {},'GET'))).status,503);});
+test('summary accepts genuine zero counts',async()=>{const zero={visitors:0,views:0,today:0,active:0,countries:0,since:aggregate.since};const h=create(zero);assert.deepEqual(await (await h.summary(req('/api/analytics/summary',{}, {},'GET'))).json(),zero);});
+test('admin requires correct token and origin, no DB access on failure',async()=>{const h=create(report);assert.equal((await h.admin(req('/api/analytics/admin',{days:7}))).status,401);assert.equal((await h.admin(req('/api/analytics/admin',{days:7},{authorization:'Bearer wrong'}))).status,401);assert.equal((await h.admin(req('/api/analytics/admin',{days:7},{origin:'https://wrong.test',authorization:'Bearer '+env.ANALYTICS_ADMIN_TOKEN}))).status,403);assert.equal(h.calls.length,0);});
+test('admin rejects unsupported ranges, unlocks valid range only',async()=>{const h=create(report);const headers={authorization:'Bearer '+env.ANALYTICS_ADMIN_TOKEN};assert.equal((await h.admin(req('/api/analytics/admin',{days:-1},headers))).status,400);assert.equal(h.calls.length,0);const r=await h.admin(req('/api/analytics/admin',{days:7},headers));assert.equal(r.status,200);assert.deepEqual(await r.json(),report);assert.deepEqual(h.calls[0].body,{p_days:7});assert.ok(!JSON.stringify(h.calls[0]).includes(env.ANALYTICS_ADMIN_TOKEN));});
+test('legacy service-role key sends bearer header',async()=>{const legacy={...env,ANALYTICS_SUPABASE_KEY:'legacy-test-jwt'};const h=create(aggregate,legacy);assert.equal((await h.summary(req('/api/analytics/summary',{}, {},'GET'))).status,200);assert.equal(h.calls[0].headers.Authorization,'Bearer legacy-test-jwt');});
+test('failure is generic and does not log or return storage error',async()=>{const handler=makeSummary({env,fetchImpl:async()=>{throw Error('private data');}});const r=await handler(req('/api/analytics/summary',{}, {},'GET'));assert.equal(r.status,503);assert.deepEqual(await r.json(),{error:'Analytics unavailable.'});});

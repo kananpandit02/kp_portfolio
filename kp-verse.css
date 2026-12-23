@@ -154,3 +154,16 @@ html{scroll-padding-top:110px}
 .topbar .navlinks a::before{content:none!important;display:none!important}
 .topbar .navlinks a>svg{display:block!important;flex:none;width:19px;height:19px;color:var(--ac,var(--accent));stroke:currentColor}
 @media(min-width:1250px){.topbar .navlinks a>svg{width:23px;height:23px}}
+
+/* Business navigation: preserve existing Contact accent and keep the expanded menu scrollable. */
+.topbar .navlinks a[href="business.html"]{--ac:#08765d;--nav-item-accent:#08765d}
+.topbar .navlinks a[href="contact.html"]{--ac:#be327c}
+:root[data-kp-theme="dark"] .topbar .navlinks a[href="business.html"]{--ac:#79e3c1;--nav-item-accent:#79e3c1}
+:root[data-kp-theme="dark"] .topbar .navlinks a[href="contact.html"]{--ac:#f9a8d4}
+@media(max-width:1249px){
+ .topbar .menu-toggle{display:block;margin-left:auto}
+ .topbar .navlinks{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 12px 30px #30205022;align-items:stretch;max-height:70vh;max-height:min(70dvh,calc(100dvh - 105px));overflow:auto;overscroll-behavior:contain}
+ .topbar .navlinks.open{display:flex;flex-direction:column}
+ .topbar .navlinks a{flex-direction:row;min-height:44px;padding:10px 12px;gap:12px}
+ .topbar .navlinks a[aria-current="page"]:after{display:none}
+}

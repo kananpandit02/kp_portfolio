@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://kananpandit02.github.io/kp-portfolio/</loc></url>
-  <url><loc>https://kananpandit02.github.io/kp-portfolio/about.html</loc></url>
-  <url><loc>https://kananpandit02.github.io/kp-portfolio/education.html</loc></url>
-  <url><loc>https://kananpandit02.github.io/kp-portfolio/skills.html</loc></url>
-  <url><loc>https://kananpandit02.github.io/kp-portfolio/projects.html</loc></url>
-  <url><loc>https://kananpandit02.github.io/kp-portfolio/experience.html</loc></url>
-  <url><loc>https://kananpandit02.github.io/kp-portfolio/case-studies.html</loc></url>
-  <url><loc>https://kananpandit02.github.io/kp-portfolio/contact.html</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/about.html</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/education.html</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/skills.html</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/projects.html</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/experience.html</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/case-studies.html</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/business.html</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/contact.html</loc></url>
+  <url><loc>https://kananpanditportfolio.netlify.app/privacy.html</loc></url>
 </urlset>
