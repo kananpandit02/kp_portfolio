@@ -1,3 +1,22 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), payment=()
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+/analytics.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/analytics
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/404.html
+  X-Robots-Tag: noindex, nofollow
 /sitemap_index.xml
   Content-Type: application/xml
-
+/sitemap.xml
+  Content-Type: application/xml
+/kanan-pandit.vcf
+  Content-Type: text/vcard; charset=utf-8
+/portfolio-offline.js
+  Cache-Control: no-cache

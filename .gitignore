@@ -2,3 +2,8 @@ node_modules/
 chatbot/vendor/
 playwright-report/
 test-results/
+
+messages.json.*.tmp
+contact-data/
+.env
+.env.*
