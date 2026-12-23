@@ -64,6 +64,7 @@
       const result = await response.json().catch(() => null);
       if (response.ok && result?.ok === true && /^KP-[A-F0-9]{24}$/.test(result.reference)) {
         reference.textContent = result.reference;
+        document.dispatchEvent(new Event("kp:enquiry-success"));
         form.reset(); previous = ''; submissionId = '';
         form.hidden = true; success.hidden = false;
         success.focus({preventScroll:true});

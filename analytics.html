@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Private Analytics | KP Verse</title>
+<link rel="stylesheet" href="kp-verse.css">
+<link rel="stylesheet" href="analytics-dashboard.css">
+<script src="analytics-dashboard.js" defer></script>
+</head>
+<body>
+<main class="ka wrap">
+<header class="ka-top"><a href="index.html">KP Verse.</a><button id="ka-theme" type="button">Switch theme</button></header>
+<section class="ka-card"><h1>Website analytics</h1><p>Private, aggregated activity from opted-in visitors.</p>
+<form id="ka-login" method="post" action="/api/analytics/admin"><label for="ka-token">Owner access token</label><div class="ka-controls"><input id="ka-token" type="password" required minlength="32" maxlength="512" autocomplete="off" placeholder="Enter your secure access token"><button type="submit" id="ka-unlock">Unlock analytics</button></div></form>
+<p id="ka-status" role="status" aria-live="polite"></p></section>
+<div id="ka-report" hidden>
+<section class="ka-card ka-toolbar"><div><label for="ka-range">Reporting period</label><select id="ka-range"><option value="1">Today (IST)</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="0">Lifetime</option></select></div><div class="ka-controls"><button id="ka-refresh" type="button">Refresh</button><button id="ka-export" type="button">Export CSV</button><button id="ka-lock" type="button">Lock dashboard</button></div><p id="ka-since"></p></section>
+<section class="ka-metrics" aria-label="Summary metrics"></section>
+<section class="ka-card"><h2>Daily activity</h2><p>Last 30 days at most · IST calendar days</p><div id="ka-daily"></div></section>
+<div class="ka-columns">
+<section class="ka-card"><h2>Most visited pages</h2><div id="ka-pages"></div></section>
+<section class="ka-card"><h2>Devices</h2><div id="ka-devices"></div></section>
+<section class="ka-card"><h2>Referral categories</h2><div id="ka-sources"></div></section>
+<section class="ka-card"><h2>Countries</h2><div id="ka-countries"></div></section>
+</div>
+</div>
+</main>
+</body>
+</html>

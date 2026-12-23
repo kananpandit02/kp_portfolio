@@ -1,0 +1,12 @@
+.ka{max-width:1120px;padding-block:24px 50px;display:grid;gap:16px;color:var(--text)}
+.ka h1,.ka h2,.ka p{margin:0}.ka h1{font-size:clamp(1.9rem,5vw,3rem)}.ka h2{font-size:1.25rem}.ka p{color:var(--muted);line-height:1.5}
+.ka [hidden]{display:none!important}.ka-top,.ka-controls,.ka-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.ka-top{justify-content:space-between;font-weight:750}
+.ka-card{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:clamp(16px,3vw,25px);display:grid;gap:12px;min-width:0}
+.ka-toolbar{display:flex;justify-content:space-between}.ka-toolbar p{flex-basis:100%}
+.ka-card label{font-weight:650;display:block;margin-bottom:8px}.ka input,.ka select,.ka button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:var(--text);background:var(--panel2);box-sizing:border-box}
+.ka input{min-width:0;flex:1}.ka button{cursor:pointer}.ka button:disabled{opacity:.65;cursor:wait}.ka :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.ka-metrics,.ka-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-block:16px}.ka-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ka-metric strong{font-size:clamp(1.2rem,3vw,2rem);color:var(--accent);font-variant-numeric:tabular-nums}.ka-metric span{color:var(--muted);font-size:.9rem}
+.ka-bar{display:grid;gap:6px;margin:12px 0}.ka-bar div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}.ka-track{height:9px;background:var(--panel2);border-radius:8px;overflow:hidden}.ka-track span{height:100%;display:block;background:var(--violet);border-radius:8px}
+.ka table{width:100%;border-collapse:collapse}.ka td,.ka th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);font-size:.88rem;font-variant-numeric:tabular-nums}.ka th{color:var(--muted)}.ka #ka-daily{max-height:400px;overflow:auto}
+@media(max-width:680px){.ka-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ka-columns{grid-template-columns:minmax(0,1fr)}.ka-controls{align-items:stretch}.ka input{flex-basis:100%}}

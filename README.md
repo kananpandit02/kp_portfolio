@@ -50,6 +50,22 @@ The function enforces same-origin JSON POSTs, payload size bounds, field allowli
 
 Run `npm run test:business` for isolated server tests with a fake email provider; no real messages are sent. For an end-to-end check, deploy a branch preview with the variables above and send a clearly labeled test enquiry to the owner's mailbox. Confirm both receipt and the matching reference before releasing to main. Direct email is provided as a fallback.
 
+## Live presence and private analytics (Phase 3)
+
+The clock and dynamic year work locally without a backend. Public counters show only real, opt-in aggregated data or “Unavailable”. Browser IDs estimate unique browsers, not people; clearing storage or changing device starts a new browser identity. Counts begin when the schema is installed. Days use Asia/Kolkata. Active means a recorded browser seen in the last five minutes, not proof of current online presence. Resume clicks, KAI opens and successful enquiry events are client-side engagement estimates, not verified downloads or sales.
+
+Deployment checklist (use a separate test project/branch context before production):
+1. Create or choose a **dedicated Supabase analytics project** with Data API enabled. Review and run `scripts/analytics-schema.sql` in that project’s SQL Editor. It grants public RPC access only to `service_role`, enables RLS on all analytics tables and revokes public/anon/authenticated access. No live database changes are made by the repository commit.
+2. Configure Netlify server-side variables for the appropriate deploy context:
+   - `ANALYTICS_SUPABASE_URL` — project HTTPS URL.
+   - `ANALYTICS_SUPABASE_KEY` — project server-only secret key or legacy service-role JWT.
+   - `ANALYTICS_HASH_SECRET` — stable random secret, at least 32 characters. Rotating it changes browser identity counts.
+   - `ANALYTICS_ADMIN_TOKEN` — independent high-entropy random token (at least 32 characters). Enter only on the site's HTTPS `/analytics.html` page; never put it in URLs, frontend code or commits.
+3. Verify anonymous/authenticated direct table reads and RPC calls fail; use test data to verify count and retry semantics, then run the Supabase security/performance advisors. `scripts/analytics-schema-test.sql` is a rollback-only integration check for the dedicated **empty test database** after schema setup. It is not run against production by CI.
+4. Run `npm run test:analytics` and `npm run test:business`. On an actual branch preview, opt in, navigate, reload, opt out, test public counts and private dashboard auth/export; verify real database persistence and Netlify rate limiting before merge. Keep preview and production storage separate.
+
+Privacy: analytics is off by default and respects DNT/GPC. No IP addresses, raw user agents, URLs/referrers, names/emails, enquiry content or chatbot messages are stored by the analytics application. A random browser ID is stored locally only after opt-in, hashed server-side, and removed on opt-out; recorded pseudonymous events remain in the database. Coarse country comes from platform context if available. Infrastructure providers may retain their own operational logs under their policies. Historical pseudonymous event records are retained to calculate lifetime counts; configure an appropriate retention policy and disclose it before public release. If data is removed, lifetime counts necessarily change. Bot detection and duplicate filtering are best-effort; the public site does not promise exact human visitor counts. New/returning is based on the first seen date and visits across different days in the selected range. Country and device breakdowns count page views. No analytics data is embedded in the static dashboard; private aggregate reports require the owner token per request and a rate-limited same-origin endpoint.
+
 ## Contact
 
 [LinkedIn](https://www.linkedin.com/in/kananpandit02/) · [GitHub](https://github.com/kananpandit02)
