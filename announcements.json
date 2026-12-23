@@ -1,0 +1,50 @@
+{
+  "enabled": true,
+  "tickerSpeed": 52,
+  "popupDelayMs": 6000,
+  "announcements": [
+    {
+      "id": "business-collaboration",
+      "version": 1,
+      "category": "Business",
+      "priority": "important",
+      "title": "Introducing Business & Collaboration",
+      "message": "Explore AI engineering, research and practical automation solutions. Let's discuss your next project.",
+      "cta": "Explore Business",
+      "href": "business.html",
+      "start": null,
+      "end": null,
+      "pages": ["*"],
+      "popupPages": ["index"],
+      "channels": ["ticker", "popup", "center"]
+    },
+    {
+      "id": "project-enquiries",
+      "version": 1,
+      "category": "Business",
+      "priority": "success",
+      "title": "Have a project in mind?",
+      "message": "Share your requirements and explore how we can collaborate.",
+      "cta": "Discuss Your Project",
+      "href": "business.html#enquiry",
+      "start": null,
+      "end": null,
+      "pages": ["index", "business"],
+      "channels": ["ticker", "banner", "center"]
+    },
+    {
+      "id": "research-applied-work",
+      "version": 1,
+      "category": "Research",
+      "priority": "info",
+      "title": "Explore AI research and applied work",
+      "message": "Discover projects across GraphRAG, machine learning and AI engineering.",
+      "cta": "View Projects",
+      "href": "projects.html",
+      "start": null,
+      "end": null,
+      "pages": ["*"],
+      "channels": ["ticker", "center"]
+    }
+  ]
+}
