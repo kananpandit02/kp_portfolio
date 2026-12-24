@@ -63,7 +63,15 @@ async function* streamOpenRouter({ message, query, hits, history, models, system
     if (signal.aborted) stop();
     const timeout = setTimeout(stop, Math.min(remaining, 11000));
     try {
-      const response = await fetch(OPENROUTER_ENDPOINT, {
+      const requestBody = {
+        model,
+        stream: true,
+        reasoning: { enabled: false },
+        messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: message }],
+        temperature: 0.2,
+        max_tokens: /detail|explain|technical|project|experience|skills|education/i.test(message) ? 1400 : 700
+      };
+      let response = await fetch(OPENROUTER_ENDPOINT, {
         method: 'POST',
         signal: controller.signal,
         headers: {
@@ -71,14 +79,22 @@ async function* streamOpenRouter({ message, query, hits, history, models, system
           'Content-Type': 'application/json',
           'X-Title': 'KAI Portfolio'
         },
-        body: JSON.stringify({
-          model,
-          stream: true,
-          messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: message }],
-          temperature: 0.2,
-          max_tokens: /detail|explain|technical|project|experience|skills|education/i.test(message) ? 1400 : 700
-        })
+        body: JSON.stringify(requestBody)
       });
+      if (response.status === 400) {
+        await response.body?.cancel();
+        delete requestBody.reasoning;
+        response = await fetch(OPENROUTER_ENDPOINT, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            Authorization: 'Bearer ' + process.env.OPENROUTER_API_KEY,
+            'Content-Type': 'application/json',
+            'X-Title': 'KAI Portfolio'
+          },
+          body: JSON.stringify(requestBody)
+        });
+      }
       if (!response.ok || !response.body) {
         await response.body?.cancel();
         continue;
@@ -194,10 +210,11 @@ export async function POST(request) {
     suggestions: suggestions(query, safeHistory)
   };
   const kind = mode === 'personal' ? intent(message) : mode;
-  const models = [...new Set([
-    process.env.OPENROUTER_MODEL || 'arcee-ai/trinity-large-preview:free',
-    ...(process.env.OPENROUTER_FALLBACK_MODELS || 'openrouter/free').split(',')
-  ].map(x => x.trim()).filter(Boolean))].slice(0, 3);
+  const rawModels = [
+    process.env.OPENROUTER_MODEL || 'openrouter/free',
+    ...(process.env.OPENROUTER_FALLBACK_MODELS || 'nvidia/nemotron-3.5-lightning:free,openrouter/free').split(',')
+  ].map(x => x.trim()).filter(x => x && x !== 'arcee-ai/trinity-large-preview:free');
+  const models = [...new Set(rawModels.length ? rawModels : ['openrouter/free', 'nvidia/nemotron-3.5-lightning:free'])].slice(0, 3);
 
   const system =
     'You are KAI, Kanan Pandit’s professional portfolio assistant, not Kanan himself. ' +
