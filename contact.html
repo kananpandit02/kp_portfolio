@@ -142,10 +142,16 @@ document.addEventListener("DOMContentLoaded", () => {
     try{
       const response=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
       if(!response.ok)throw new Error("Contact service returned "+response.status);
-      status.style.color="#78f0bd";status.textContent="Message sent successfully. Thank you — I’ll get back to you!";
+      const isDark=document.documentElement.dataset.kpTheme==="dark";
+      status.style.fontWeight="650";
+      status.style.color=isDark?"#6ee7b7":"#047857";
+      status.textContent="Message sent successfully. Thank you — I’ll get back to you!";
       form.reset();
     }catch(error){
-      status.style.color="#ff9baf";status.textContent="Could not send right now. Please try again or email kananpandit02@gmail.com directly.";
+      const isDark=document.documentElement.dataset.kpTheme==="dark";
+      status.style.fontWeight="650";
+      status.style.color=isDark?"#fda4af":"#b91c1c";
+      status.textContent="Could not send right now. Please try again or email kananpandit02@gmail.com directly.";
       console.error("Contact form error:",error);
     }finally{button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">→</span>';}
   });
