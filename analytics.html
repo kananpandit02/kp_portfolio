@@ -18,80 +18,125 @@
 <body class="ka-body">
 <div class="ka-aurora" aria-hidden="true"></div>
 
-<!-- Auth Gate -->
+<!-- Auth Gate: Executive Split-Screen -->
 <section id="ka-auth-gate" class="ka-auth-shell" aria-labelledby="ka-auth-title">
-  <div class="ka-auth-card">
-    <div class="ka-auth-top">
-      <a href="index.html" class="ka-brand"><span class="ka-brand-dot" aria-hidden="true"></span>KP <span>Verse.</span></a>
-      <button id="ka-auth-theme" class="ka-icon-btn" type="button" aria-label="Switch theme">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-      </button>
+  <div class="ka-auth-frame">
+    <aside class="ka-auth-brand" aria-label="Owner Hub highlights">
+      <div class="ka-auth-grid-bg" aria-hidden="true"></div>
+      <div class="ka-auth-orb o1" aria-hidden="true"></div>
+      <div class="ka-auth-orb o2" aria-hidden="true"></div>
+      <div class="ka-auth-brand-inner">
+        <div class="ka-auth-brand-top">
+          <a href="index.html" class="ka-brand ka-brand-light">
+            <svg class="ka-atom" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true"><ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-30 18 18)"/><ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(35 18 18)"/><circle cx="18" cy="18" r="3.4" fill="#22d3ee"/></svg>
+            <span>KP</span><span class="ka-accent-txt">Verse.</span>
+          </a>
+          <span class="ka-live-badge"><i class="ka-beep-sm" aria-hidden="true"></i>Live</span>
+        </div>
+
+        <div class="ka-auth-pitch">
+          <span class="ka-kicker-light">Private Command Center</span>
+          <p class="ka-auth-hero">Control your entire <em>KP Verse</em> in real time.</p>
+          <p class="ka-auth-hero-sub">One secure workspace for live traffic, enquiries, waitlist signups, KAI quality, and instant website announcements.</p>
+        </div>
+
+        <ul class="ka-auth-features">
+          <li>
+            <span class="ka-feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg></span>
+            <div><strong>Live Analytics &amp; Telemetry</strong><small>Animated traffic trends, devices, retention &amp; countries.</small></div>
+          </li>
+          <li>
+            <span class="ka-feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+            <div><strong>Leads &amp; Waitlist CRM</strong><small>Filter, reply with ref ID, copy email, or remove spam.</small></div>
+          </li>
+          <li>
+            <span class="ka-feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a2 2 0 0 0 2 2h2l4 4v-14l-4 4H5a2 2 0 0 0-2 2Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span>
+            <div><strong>Live Announcements &amp; Ticker</strong><small>Update the floating Updates bar instantly — zero redeploy.</small></div>
+          </li>
+        </ul>
+
+        <div class="ka-auth-sec-row">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Neon Auth · HttpOnly Session · Public Sign-up Disabled</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="ka-auth-card">
+      <div class="ka-auth-top">
+        <a href="index.html" class="ka-back-link">← Back to portfolio</a>
+        <button id="ka-auth-theme" class="ka-icon-btn" type="button" aria-label="Switch theme">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+      </div>
+      <div class="ka-auth-heading">
+        <span class="ka-kicker">Owner Access</span>
+        <h1 id="ka-auth-title">Welcome back</h1>
+        <p class="ka-auth-sub">Sign in to manage analytics, leads, KAI health, and live announcements.</p>
+      </div>
+
+      <div class="ka-auth-tabs" role="tablist" aria-label="Sign-in method">
+        <button type="button" class="ka-seg is-active" data-auth-mode="password" role="tab" aria-selected="true">Neon Auth Login</button>
+        <button type="button" class="ka-seg" data-auth-mode="token" role="tab" aria-selected="false">Access Token</button>
+      </div>
+
+      <form id="ka-login-password" class="ka-auth-form" method="post" action="/api/auth/login">
+        <div class="ka-field">
+          <label for="ka-email">Owner email</label>
+          <input id="ka-email" type="email" required autocomplete="username" placeholder="you@example.com">
+        </div>
+        <div class="ka-field">
+          <div class="ka-label-row">
+            <label for="ka-password">Password</label>
+            <button type="button" id="ka-forgot-link" class="ka-link-btn">Forgot password?</button>
+          </div>
+          <div class="ka-pw-wrap">
+            <input id="ka-password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+            <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="ka-signin-btn" class="ka-btn-primary">Sign in securely →</button>
+      </form>
+
+      <form id="ka-forgot-form" class="ka-auth-form" method="post" action="/api/auth/forgot-password" hidden>
+        <div class="ka-field">
+          <label for="ka-forgot-email">Owner email for reset link</label>
+          <input id="ka-forgot-email" type="email" required autocomplete="email" placeholder="you@example.com">
+        </div>
+        <button type="submit" id="ka-forgot-btn" class="ka-btn-primary">Send reset link →</button>
+        <button type="button" id="ka-back-signin" class="ka-btn-ghost">← Back to sign in</button>
+      </form>
+
+      <form id="ka-reset-form" class="ka-auth-form" method="post" action="/api/auth/reset-password" hidden>
+        <div class="ka-field">
+          <label for="ka-new-password">New password (8+ chars)</label>
+          <div class="ka-pw-wrap">
+            <input id="ka-new-password" type="password" required minlength="8" maxlength="256" autocomplete="new-password" placeholder="Enter new strong password">
+            <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-new-password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="ka-field">
+          <label for="ka-confirm-password">Confirm new password</label>
+          <input id="ka-confirm-password" type="password" required minlength="8" maxlength="256" autocomplete="new-password" placeholder="Repeat new password">
+        </div>
+        <button type="submit" id="ka-reset-btn" class="ka-btn-primary">Save new password →</button>
+        <button type="button" id="ka-reset-cancel" class="ka-btn-ghost">← Back to sign in</button>
+      </form>
+
+      <form id="ka-login" class="ka-auth-form" method="post" action="/api/analytics/admin" hidden>
+        <div class="ka-field">
+          <label for="ka-token">Owner access token</label>
+          <div class="ka-pw-wrap">
+            <input id="ka-token" type="password" required minlength="32" maxlength="512" autocomplete="off" placeholder="Enter your ANALYTICS_ADMIN_TOKEN">
+            <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-token" aria-label="Show token">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="ka-unlock" class="ka-btn-primary">Unlock with token →</button>
+      </form>
+
+      <p id="ka-status" class="ka-auth-status" role="status" aria-live="polite"></p>
+      <p class="ka-auth-foot">Protected by Neon Auth (Better Auth) &amp; strict owner allowlist. Public visitors cannot sign up.</p>
     </div>
-    <span class="ka-kicker">Private Command Center</span>
-    <h1 id="ka-auth-title">Owner Hub &amp; Analytics</h1>
-    <p class="ka-auth-sub">Monitor live traffic, leads, waitlist demand, KAI quality, and Neon pgvector RAG in one place.</p>
-
-    <div class="ka-auth-tabs" role="tablist" aria-label="Sign-in method">
-      <button type="button" class="ka-seg is-active" data-auth-mode="password" role="tab" aria-selected="true">Neon Auth Login</button>
-      <button type="button" class="ka-seg" data-auth-mode="token" role="tab" aria-selected="false">Access Token</button>
-    </div>
-
-    <form id="ka-login-password" class="ka-auth-form" method="post" action="/api/auth/login">
-      <div class="ka-field">
-        <label for="ka-email">Owner email</label>
-        <input id="ka-email" type="email" required autocomplete="username" placeholder="you@example.com">
-      </div>
-      <div class="ka-field">
-        <div class="ka-label-row">
-          <label for="ka-password">Password</label>
-          <button type="button" id="ka-forgot-link" class="ka-link-btn">Forgot password?</button>
-        </div>
-        <div class="ka-pw-wrap">
-          <input id="ka-password" type="password" required autocomplete="current-password" placeholder="Enter your Neon Auth password">
-          <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-password" aria-label="Show password">Show</button>
-        </div>
-      </div>
-      <button type="submit" id="ka-signin-btn" class="ka-btn-primary">Sign in securely →</button>
-    </form>
-
-    <form id="ka-forgot-form" class="ka-auth-form" method="post" action="/api/auth/forgot-password" hidden>
-      <div class="ka-field">
-        <label for="ka-forgot-email">Owner email for reset link</label>
-        <input id="ka-forgot-email" type="email" required autocomplete="email" placeholder="you@example.com">
-      </div>
-      <button type="submit" id="ka-forgot-btn" class="ka-btn-primary">Send reset link →</button>
-      <button type="button" id="ka-back-signin" class="ka-btn-ghost">← Back to sign in</button>
-    </form>
-
-    <form id="ka-reset-form" class="ka-auth-form" method="post" action="/api/auth/reset-password" hidden>
-      <div class="ka-field">
-        <label for="ka-new-password">New password (8+ chars)</label>
-        <div class="ka-pw-wrap">
-          <input id="ka-new-password" type="password" required minlength="8" maxlength="256" autocomplete="new-password" placeholder="Enter new strong password">
-          <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-new-password" aria-label="Show password">Show</button>
-        </div>
-      </div>
-      <div class="ka-field">
-        <label for="ka-confirm-password">Confirm new password</label>
-        <input id="ka-confirm-password" type="password" required minlength="8" maxlength="256" autocomplete="new-password" placeholder="Repeat new password">
-      </div>
-      <button type="submit" id="ka-reset-btn" class="ka-btn-primary">Save new password →</button>
-      <button type="button" id="ka-reset-cancel" class="ka-btn-ghost">← Back to sign in</button>
-    </form>
-
-    <form id="ka-login" class="ka-auth-form" method="post" action="/api/analytics/admin" hidden>
-      <div class="ka-field">
-        <label for="ka-token">Owner access token</label>
-        <div class="ka-pw-wrap">
-          <input id="ka-token" type="password" required minlength="32" maxlength="512" autocomplete="off" placeholder="Enter your ANALYTICS_ADMIN_TOKEN">
-          <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-token" aria-label="Show token">Show</button>
-        </div>
-      </div>
-      <button type="submit" id="ka-unlock" class="ka-btn-primary">Unlock with token →</button>
-    </form>
-
-    <p id="ka-status" class="ka-auth-status" role="status" aria-live="polite"></p>
-    <p class="ka-auth-foot">Public sign-ups are disabled · Protected by Neon Auth (Better Auth) &amp; owner allowlist.</p>
   </div>
 </section>
 

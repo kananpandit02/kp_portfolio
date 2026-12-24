@@ -262,6 +262,49 @@ button:disabled{opacity:.6;cursor:wait}
   .ka-toast{animation:kaToastIn .26s cubic-bezier(.22,1,.36,1)}
 }
 
+/* Executive Split-Screen Login Frame */
+.ka-auth-frame{width:min(100%,980px);display:grid;grid-template-columns:1.08fr .92fr;border-radius:28px;overflow:hidden;border:1px solid var(--ka-border);box-shadow:0 32px 84px rgba(14,10,42,.24);background:var(--ka-surface)}
+[data-kp-theme="dark"] .ka-auth-frame{box-shadow:0 36px 96px rgba(0,0,0,.62)}
+.ka-auth-brand{position:relative;overflow:hidden;padding:34px 32px;background:linear-gradient(145deg,#0b1026 0%,#16123a 48%,#0a2335 100%);color:#f3f6ff;display:flex}
+.ka-auth-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse 85% 85% at 50% 45%,#000 35%,transparent 100%)}
+.ka-auth-orb{position:absolute;border-radius:999px;filter:blur(52px);opacity:.48;pointer-events:none}
+.ka-auth-orb.o1{width:240px;height:240px;top:-60px;left:-40px;background:#7c3aed}
+.ka-auth-orb.o2{width:220px;height:220px;bottom:-60px;right:-30px;background:#06b6d4}
+.ka-auth-brand-inner{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;gap:26px;width:100%}
+.ka-auth-brand-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ka-brand-light{color:#fff!important;font-size:1.22rem}
+.ka-brand-light .ka-accent-txt{color:#22d3ee}
+.ka-atom{color:#a78bfa}
+.ka-live-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.7rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#6ee7b7;background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.35)}
+.ka-beep-sm{width:7px;height:7px;border-radius:999px;background:#34d399;display:inline-block}
+.ka-kicker-light{display:inline-flex;width:fit-content;padding:4px 11px;border-radius:999px;font-size:.69rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#c4b5fd;background:rgba(167,139,250,.15);border:1px solid rgba(196,181,253,.3);margin-bottom:10px}
+.ka-auth-hero{margin:0 0 10px;font-family:var(--ka-display);font-size:clamp(1.65rem,3vw,2.25rem);font-weight:700;line-height:1.12;letter-spacing:-.025em;color:#fff}
+.ka-auth-hero em{font-style:normal;background:linear-gradient(95deg,#c4b5fd,#22d3ee,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ka-auth-hero-sub{margin:0;font-size:.9rem;line-height:1.55;color:rgba(226,232,255,.78)}
+.ka-auth-features{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.ka-auth-features li{display:flex;align-items:flex-start;gap:12px;padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(8px)}
+.ka-feat-ico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;color:#22d3ee;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.25)}
+.ka-auth-features strong{display:block;font-size:.86rem;color:#fff;margin-bottom:2px}
+.ka-auth-features small{display:block;font-size:.77rem;color:rgba(214,224,255,.72);line-height:1.4}
+.ka-auth-sec-row{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:600;color:rgba(167,243,208,.9);padding-top:6px;border-top:1px solid rgba(255,255,255,.12)}
+.ka-auth-frame .ka-auth-card{width:auto;border:0;border-radius:0;box-shadow:none;padding:34px 32px;background:var(--ka-surface);justify-content:center;gap:16px}
+.ka-auth-heading{display:grid;gap:6px}
+.ka-back-link{font-size:.82rem;font-weight:650;color:var(--ka-muted);text-decoration:none;transition:color .15s}
+.ka-back-link:hover{color:var(--ka-accent)}
+.ka-field input:focus{border-color:var(--ka-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ka-accent) 18%,transparent);background:var(--ka-surface)}
+@media(prefers-reduced-motion:no-preference){
+  .ka-beep-sm{animation:kaRadar 1.8s ease-out infinite}
+  .ka-auth-orb.o1{animation:kaAuroraDrift 11s ease-in-out infinite}
+  .ka-auth-orb.o2{animation:kaAuroraDrift 14s ease-in-out infinite reverse}
+  .ka-auth-frame{animation:kaCardPop .45s cubic-bezier(.22,1,.36,1)}
+}
+@media(max-width:860px){
+  .ka-auth-frame{grid-template-columns:minmax(0,1fr);max-width:460px;border-radius:24px}
+  .ka-auth-brand{padding:24px 22px}
+  .ka-auth-features,.ka-auth-sec-row{display:none}
+  .ka-auth-frame .ka-auth-card{padding:26px 22px}
+}
+
 /* Responsive */
 @media(max-width:1024px){
   .ka-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
