@@ -42,16 +42,27 @@
 </nav>
 </div>
 
-<section class="hub-studio-hero" style="--hero-a:#d97706;--hero-b:#be185d" aria-labelledby="startups-hero-title">
+<section class="hub-studio-hero" aria-labelledby="startups-hero-title">
+<div class="hub-hero-grid">
 <div class="hub-hero-copy">
 <span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>For Startups &amp; Founders</span>
 <h1 id="startups-hero-title">Go from idea to <em>working prototype.</em></h1>
 <p>Validate feasibility, design practical AI architecture, and build focused MVPs with clear milestones agreed together.</p>
-<div class="biz-actions"><a class="biz-btn primary" href="business.html?service=Web+%26+API+development#enquiry">Start an MVP Enquiry →</a><a class="biz-btn" href="hub-products.html">Explore Products →</a></div>
+<div class="hub-hero-tags" aria-label="MVP studio highlights"><span>4-Step Sprint</span><span>RAG &amp; Voice MVPs</span><span>Web &amp; API Apps</span><span>Clean Handover</span></div>
+<div class="biz-actions"><a class="biz-btn primary" href="business.html?service=Web+%26+API+development#enquiry">Start an MVP Enquiry →</a><a class="biz-btn" href="#mvp-blueprints">See MVP Blueprints ↓</a><button type="button" class="biz-btn" onclick="loadAIChatbot()">Ask KAI →</button></div>
+</div>
+<aside class="hub-launchpad" aria-label="Startup quick actions">
+<h2>Quick access</h2>
+<a class="hub-launch-row" href="#sprint-process"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#be123c,#c2410c)" aria-hidden="true">04</span><div><strong>Sprint Process</strong><small>Discovery to clean handover</small></div><span aria-hidden="true">→</span></a>
+<a class="hub-launch-row" href="#mvp-blueprints"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#c2410c,#d97706)" aria-hidden="true">MV</span><div><strong>MVP Blueprints</strong><small>RAG, Voice, Agent &amp; API builds</small></div><span aria-hidden="true">→</span></a>
+<a class="hub-launch-row" href="#principles"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#059669,#be123c)" aria-hidden="true">✓</span><div><strong>Engineering Principles</strong><small>Focused, evaluated &amp; documented</small></div><span aria-hidden="true">→</span></a>
+<a class="hub-launch-row" href="#startup-faq"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#4f46e5,#be123c)" aria-hidden="true">?</span><div><strong>Founder FAQ</strong><small>Scope, handover &amp; next steps</small></div><span aria-hidden="true">→</span></a>
+<a class="hub-launch-row" href="business.html?demo=1#enquiry"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#be123c,#db2777)" aria-hidden="true">↗</span><div><strong>Request an MVP Demo</strong><small>Pre-fills demo request form</small></div><span aria-hidden="true">→</span></a>
+</aside>
 </div>
 </section>
 
-<section aria-labelledby="sprint-process-title">
+<section id="sprint-process" aria-labelledby="sprint-process-title">
 <div class="biz-head"><span class="biz-kicker" style="--lane:var(--biz-amber)">Build Process</span><h2 id="sprint-process-title">How collaboration works</h2><p>A transparent 4-step workflow from problem definition to handover.</p></div>
 <ol class="biz-process">
 <li style="--lane:var(--biz-ac)"><h3>Discovery</h3><p>Understand the problem, target users, available data, and constraints.</p></li>
@@ -61,11 +72,40 @@
 </ol>
 </section>
 
-<section aria-labelledby="startup-ready-title">
+<section id="mvp-blueprints" aria-labelledby="mvp-tracks-title">
+<div class="biz-head"><span class="biz-kicker" style="--lane:var(--biz-pink)">MVP Blueprints</span><h2 id="mvp-tracks-title">What you can prototype first</h2><p>Focused starting points matched to real, proven engineering experience.</p></div>
+<div class="biz-grid cols-2">
+<article class="biz-card" style="--lane:var(--biz-ac)"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">RAG</span><span class="hub-status live">Blueprint</span></div><h3>AI Knowledge &amp; Document MVP</h3><p>Searchable RAG or GraphRAG assistant over your docs with grounded answers, citations, and safety checks.</p><div class="hub-tags"><span>Python</span><span>FAISS</span><span>Neo4j</span><span>LLM</span></div><div class="biz-actions"><a class="biz-btn primary sm" href="business.html?service=Generative+AI#enquiry">Discuss RAG MVP →</a><a class="biz-btn sm" href="business.html?service=Generative+AI&amp;demo=1#enquiry">Request demo</a></div></article>
+<article class="biz-card" style="--lane:var(--biz-blue)"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">VA</span><span class="hub-status live">Blueprint</span></div><h3>Real-Time Voice Agent MVP</h3><p>Conversational voice assistant connecting speech input/output, tool calls, and live state updates.</p><div class="hub-tags"><span>LiveKit</span><span>Pipecat</span><span>STT/TTS</span><span>LangGraph</span></div><div class="biz-actions"><a class="biz-btn primary sm" href="business.html?service=Voice+AI#enquiry">Discuss Voice MVP →</a><a class="biz-btn sm" href="business.html?service=Voice+AI&amp;demo=1#enquiry">Request demo</a></div></article>
+<article class="biz-card" style="--lane:var(--biz-green)"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">AG</span><span class="hub-status live">Blueprint</span></div><h3>Multi-Agent Workflow Automation</h3><p>Coordinate specialized agents, APIs, and human-in-the-loop approvals for repeatable operational tasks.</p><div class="hub-tags"><span>LangGraph</span><span>FastAPI</span><span>Redis</span></div><div class="biz-actions"><a class="biz-btn primary sm" href="business.html?service=Agentic+AI#enquiry">Discuss Agent MVP →</a><a class="biz-btn sm" href="business.html?service=Agentic+AI&amp;demo=1#enquiry">Request demo</a></div></article>
+<article class="biz-card" style="--lane:var(--biz-amber)"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">API</span><span class="hub-status live">Blueprint</span></div><h3>Data / ML API &amp; Web App</h3><p>Turn a predictive model or analytics workflow into a clean web interface and testable backend API.</p><div class="hub-tags"><span>FastAPI</span><span>Docker</span><span>scikit-learn</span></div><div class="biz-actions"><a class="biz-btn primary sm" href="business.html?service=Web+%26+API+development#enquiry">Discuss Web/API MVP →</a><a class="biz-btn sm" href="business.html?service=Web+%26+API+development&amp;demo=1#enquiry">Request demo</a></div></article>
+</div>
+</section>
+
+<section id="principles" aria-labelledby="principles-title">
+<div class="biz-head"><span class="biz-kicker" style="--lane:var(--biz-amber)">How It's Built</span><h2 id="principles-title">Engineering principles</h2></div>
+<div class="biz-grid">
+<article class="biz-card" style="--lane:var(--biz-amber)"><h3>Start small &amp; focused</h3><p>Prioritize the core user flow first so you can test real feedback before scaling complexity.</p></article>
+<article class="biz-card" style="--lane:var(--biz-green)"><h3>Grounded &amp; evaluated</h3><p>Combine structured testing, guardrails, and API checks instead of relying on guesswork.</p></article>
+<article class="biz-card" style="--lane:var(--biz-blue)"><h3>Clean handover</h3><p>Clear documentation, maintainable structure, and agreed next steps after prototype delivery.</p></article>
+</div>
+</section>
+
+<section id="startup-faq" aria-labelledby="startup-faq-title">
+<div class="biz-head"><span class="biz-kicker" style="--lane:var(--biz-pink)">Questions</span><h2 id="startup-faq-title">Founder FAQ</h2></div>
+<div class="biz-faq">
+<details data-faq-cat="startups"><summary><span class="biz-faq-meta"><span class="biz-faq-tag">Scope</span>How do you decide what goes into an MVP?</span></summary><p>We focus strictly on the single core workflow that proves your idea with real users — keeping the architecture modular so extra features can be added cleanly later.</p></details>
+<details data-faq-cat="startups"><summary><span class="biz-faq-meta"><span class="biz-faq-tag">Handover</span>Do we get documentation and clean code at handover?</span></summary><p>Yes — source structure, setup docs, API notes, and agreed next steps are always part of delivery scope defined before development begins.</p></details>
+<details data-faq-cat="startups"><summary><span class="biz-faq-meta"><span class="biz-faq-tag">Timeline</span>How are timelines and pricing decided?</span></summary><p>Both depend on scope, integrations, data readiness, and desired polish. Share a high-level idea first so we can propose a realistic plan before any commitment.</p></details>
+<details data-faq-cat="startups"><summary><span class="biz-faq-meta"><span class="biz-faq-tag">Validation</span>Can I start with a quick feasibility check before building?</span></summary><p>Yes — a short discovery or technical architecture review helps clarify what's realistic, what data you need, and which stack fits best before investing in a full build.</p></details>
+</div>
+</section>
+
+<section id="startup-ready" aria-labelledby="startup-ready-title">
 <div class="biz-final">
 <h2 id="startup-ready-title">Ready to validate your idea?</h2>
 <p>Share a short overview of your product goal, target audience, and timeline to start the conversation.</p>
-<div class="biz-actions"><a class="biz-btn primary" href="business.html?service=Web+%26+API+development#enquiry">Discuss Your MVP →</a><a class="biz-btn" href="hub-clients.html">See All Capabilities →</a></div>
+<div class="biz-actions"><a class="biz-btn primary" href="business.html?service=Web+%26+API+development#enquiry">Discuss Your MVP →</a><a class="biz-btn" href="business.html?demo=1#enquiry">Request a Demo →</a><a class="biz-btn" href="mailto:kananpandit02@gmail.com?subject=Startup%20MVP%20Enquiry">Email Directly</a><button type="button" class="biz-btn" onclick="loadAIChatbot()">Ask KAI First →</button></div>
 </div>
 </section>
 </main>

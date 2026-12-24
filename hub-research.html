@@ -42,21 +42,134 @@
 </nav>
 </div>
 
-<section class="hub-studio-hero" style="--hero-a:#0284c7;--hero-b:#0d9488" aria-labelledby="research-hero-title">
+<section class="hub-studio-hero" aria-labelledby="research-hero-title">
+<div class="hub-hero-grid">
 <div class="hub-hero-copy">
 <span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>For Researchers &amp; Academics</span>
 <h1 id="research-hero-title">Applied AI research &amp; <em>experimentation.</em></h1>
-<p>Open to genuine research collaboration, reproducible ML experiments, GraphRAG exploration, and demo-ready technical prototypes.</p>
-<div class="biz-actions"><a class="biz-btn primary" href="business.html?service=Research+%26+consulting#enquiry">Propose Collaboration →</a><a class="biz-btn" href="education.html#research-spotlight">View Dissertation →</a></div>
+<p>Open to genuine research collaboration, reproducible ML benchmarks, GraphRAG exploration, and demo-ready technical prototypes.</p>
+<div class="hub-hero-tags" aria-label="Research themes"><span>GraphRAG</span><span>Robust NLP</span><span>Distributed ML</span><span>Reproducible Eval</span></div>
+<div class="biz-actions"><a class="biz-btn primary" href="#studies">Explore Studies ↓</a><a class="biz-btn" href="business.html?service=Research+%26+consulting#enquiry">Propose Collaboration →</a><button type="button" class="biz-btn" onclick="loadAIChatbot()">Ask KAI →</button></div>
+</div>
+<aside class="hub-launchpad" aria-label="Research quick actions">
+<h2>Quick access</h2>
+<a class="hub-launch-row" href="#dissertation"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#0369a1,#4f46e5)" aria-hidden="true">MS</span><div><strong>Featured Dissertation</strong><small>GraphRAG — A Comparative Study</small></div><span aria-hidden="true">→</span></a>
+<a class="hub-launch-row" href="#studies"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#0284c7,#6366f1)" aria-hidden="true">05</span><div><strong>Studies &amp; Benchmarks</strong><small>RAG, NLP, Vision, Avatar &amp; Spark</small></div><span aria-hidden="true">→</span></a>
+<a class="hub-launch-row" href="#research-process"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#4f46e5,#06b6d4)" aria-hidden="true">04</span><div><strong>Research Workflow</strong><small>Hypothesis to working prototype</small></div><span aria-hidden="true">→</span></a>
+<a class="hub-launch-row" href="#research-faq"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#0f766e,#4f46e5)" aria-hidden="true">?</span><div><strong>Collaboration FAQ</strong><small>Scope, reproducibility &amp; outreach</small></div><span aria-hidden="true">→</span></a>
+<a class="hub-launch-row" href="business.html?service=Research+%26+consulting#enquiry"><span class="hub-launch-icon" style="--hub-ic:linear-gradient(135deg,#be123c,#4f46e5)" aria-hidden="true">↗</span><div><strong>Propose a Study</strong><small>Pre-fills Research &amp; consulting</small></div><span aria-hidden="true">→</span></a>
+</aside>
 </div>
 </section>
 
-<section aria-labelledby="focus-areas-title">
-<div class="biz-head"><span class="biz-kicker" style="--lane:var(--biz-blue)">Research Focus</span><h2 id="focus-areas-title">Active &amp; open areas</h2></div>
-<div class="biz-grid">
-<article class="biz-card" style="--lane:var(--biz-blue)"><span class="biz-symbol" aria-hidden="true">KG</span><h3>GraphRAG &amp; Retrieval</h3><p>Knowledge-graph augmented retrieval, grounded QA, citation accuracy, and structured evaluation experiments.</p><div class="hub-card-foot"><a href="https://github.com/kananpandit02/GRAPHRAG_QA" target="_blank" rel="noopener noreferrer">GraphRAG Repo ↗</a></div></article>
-<article class="biz-card" style="--lane:var(--biz-green)"><span class="biz-symbol" aria-hidden="true">ML</span><h3>Applied ML Benchmarking</h3><p>Reproducible pipelines, baseline comparisons, and experimental analysis across real-world datasets.</p><div class="hub-card-foot"><a href="projects.html">View ML Projects →</a></div></article>
-<article class="biz-card hub-product-card hub-product-slot" style="--lane:var(--biz-ac)"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">LB</span><span class="hub-status soon">Open Slot</span></div><h3>Next Lab Experiment</h3><p>Reserved space for upcoming research notes, benchmarks, and interactive prototype demos.</p></article>
+<section id="dissertation" aria-labelledby="dissertation-title">
+<div class="biz-final">
+<span class="biz-kicker" style="--lane:var(--biz-blue)">M.Sc. Dissertation Spotlight</span>
+<h2 id="dissertation-title">GraphRAG — A Comparative Study</h2>
+<p>Investigating graph-based retrieval-augmented generation for grounded multi-document question answering — combining hybrid BM25, FAISS, and Neo4j retrieval with traceable source citations.</p>
+<div class="hub-tags" style="margin-block:4px"><span>BM25 + FAISS</span><span>Neo4j Knowledge Graphs</span><span>Source Grounding</span><span>Comparative Eval</span></div>
+<div class="biz-actions"><a class="biz-btn primary sm" href="https://github.com/kananpandit02/GRAPHRAG_QA" target="_blank" rel="noopener noreferrer">View GraphRAG Repo ↗</a><a class="biz-btn sm" href="education.html#research-spotlight">Read Research Spotlight →</a></div>
+</div>
+</section>
+
+<section id="studies" aria-labelledby="focus-areas-title">
+<div class="biz-head"><span class="biz-kicker" style="--lane:var(--biz-blue)">Active &amp; Open Research</span><h2 id="focus-areas-title">Studies, evaluations &amp; lab slots</h2><p>Filter completed studies, ongoing explorations, and open space for new collaborative experiments.</p></div>
+<div class="hub-filter-bar" role="group" aria-label="Filter research studies">
+<button type="button" class="active" data-filter="all" aria-pressed="true">All (6)</button>
+<button type="button" data-filter="rag" aria-pressed="false">RAG &amp; NLP</button>
+<button type="button" data-filter="vision" aria-pressed="false">Vision &amp; Avatars</button>
+<button type="button" data-filter="ml" aria-pressed="false">Distributed ML</button>
+</div>
+<div class="biz-grid cols-2">
+<article class="biz-card" data-hub-status="rag" style="--lane:var(--biz-blue)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">KG</span><span class="hub-status open">Open Source</span></div>
+<h3>GraphRAG &amp; Hybrid Retrieval</h3>
+<p>Combining lexical search, dense vectors, and Neo4j knowledge graphs for multi-document QA with verifiable source citations.</p>
+<dl class="hub-spec-list">
+<div><dt>Focus</dt><dd>Multi-hop retrieval &amp; citation grounding vs. standard vector RAG</dd></div>
+<div><dt>Stack</dt><dd>Python, BM25, FAISS, Neo4j, LLM Pipelines</dd></div>
+</dl>
+<div class="hub-card-foot"><a href="https://github.com/kananpandit02/GRAPHRAG_QA" target="_blank" rel="noopener noreferrer">Open Repository ↗</a></div>
+</article>
+
+<article class="biz-card" data-hub-status="rag" style="--lane:var(--biz-pink)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">NLP</span><span class="hub-status live">Study</span></div>
+<h3>Robust Sentiment Analysis</h3>
+<p>Fine-tuned BERT for IMDB sentiment classification, tested adversarial word substitutions, and explored adversarial training strategies.</p>
+<dl class="hub-spec-list">
+<div><dt>Focus</dt><dd>Model robustness under lexical perturbations &amp; adversarial inputs</dd></div>
+<div><dt>Stack</dt><dd>BERT, PyTorch, Transformers, NLP Evaluation</dd></div>
+</dl>
+<div class="hub-card-foot"><a href="projects.html">Explore Projects →</a></div>
+</article>
+
+<article class="biz-card" data-hub-status="vision" style="--lane:var(--biz-green)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">AV</span><span class="hub-status live">Evaluation</span></div>
+<h3>Real-Time Avatar Evaluation</h3>
+<p>Comparative evaluation of open-source talking-head avatar pipelines and practical latency/quality trade-offs on GPU infrastructure.</p>
+<dl class="hub-spec-list">
+<div><dt>Focus</dt><dd>Lip-sync quality, throughput &amp; deployment feasibility</dd></div>
+<div><dt>Stack</dt><dd>MuseTalk, LatentSync, LiveTalking, RunPod</dd></div>
+</dl>
+<div class="hub-card-foot"><a href="case-studies.html">Applied Work →</a></div>
+</article>
+
+<article class="biz-card" data-hub-status="ml" style="--lane:var(--biz-amber)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">DM</span><span class="hub-status open">Open Source</span></div>
+<h3>Distributed ML Benchmarking</h3>
+<p>Multi-node H2O and Apache Spark cluster experiments evaluating parallel data processing and scalable tree-based training.</p>
+<dl class="hub-spec-list">
+<div><dt>Focus</dt><dd>Distributed Random Forest training &amp; cluster execution</dd></div>
+<div><dt>Stack</dt><dd>H2O, Apache Spark, PySpark, Python</dd></div>
+</dl>
+<div class="hub-card-foot"><a href="https://github.com/kananpandit02/wildfire_pred_h2o" target="_blank" rel="noopener noreferrer">Open Wildfire Repo ↗</a></div>
+</article>
+
+<article class="biz-card" data-hub-status="vision" style="--lane:var(--biz-blue)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">CV</span><span class="hub-status live">Study</span></div>
+<h3>Computer Vision Studies</h3>
+<p>Classical and deep vision experiments covering Harris corner detection, stitching, stereo depth, hybrid images, and CycleGAN.</p>
+<dl class="hub-spec-list">
+<div><dt>Focus</dt><dd>Geometric vision fundamentals &amp; unpaired style translation</dd></div>
+<div><dt>Stack</dt><dd>OpenCV, PyTorch, CycleGAN, Streamlit</dd></div>
+</dl>
+<div class="hub-card-foot"><a href="projects.html">View Vision Archive →</a></div>
+</article>
+
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="ml" style="--lane:var(--biz-ac)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">LB</span><span class="hub-status soon">Open Slot</span></div>
+<h3>Next Lab Experiment</h3>
+<p>Reserved space for upcoming research notes, reproducible benchmarks, and collaborative prototype demos.</p>
+<div class="biz-actions"><a class="biz-btn sm" href="business.html?service=Research+%26+consulting#enquiry">Propose an Experiment →</a></div>
+</article>
+</div>
+</section>
+
+<section id="research-process" aria-labelledby="research-process-title">
+<div class="biz-head"><span class="biz-kicker" style="--lane:var(--biz-blue)">How We Collaborate</span><h2 id="research-process-title">From hypothesis to working prototype</h2></div>
+<div class="biz-grid cols-4">
+<article class="biz-card" style="--lane:var(--biz-blue)"><span class="biz-symbol" aria-hidden="true">01</span><h3>Question &amp; Scope</h3><p>Define a clear hypothesis, target dataset, evaluation metric, and realistic baseline before coding.</p></article>
+<article class="biz-card" style="--lane:var(--biz-ac)"><span class="biz-symbol" aria-hidden="true">02</span><h3>Clean Experiment</h3><p>Build modular, reproducible pipelines with documented configs, fixed seeds, and fair splits.</p></article>
+<article class="biz-card" style="--lane:var(--biz-amber)"><span class="biz-symbol" aria-hidden="true">03</span><h3>Honest Evaluation</h3><p>Analyze strengths, failure cases, and latency/quality trade-offs transparently — not cherry-picked scores.</p></article>
+<article class="biz-card" style="--lane:var(--biz-green)"><span class="biz-symbol" aria-hidden="true">04</span><h3>Docs &amp; Prototype</h3><p>Deliver readable reports, reproducible code, or a demo-ready prototype you can build on or present.</p></article>
+</div>
+</section>
+
+<section id="research-faq" aria-labelledby="research-faq-title">
+<div class="biz-head"><span class="biz-kicker" style="--lane:var(--biz-blue)">Questions</span><h2 id="research-faq-title">Research collaboration FAQ</h2></div>
+<div class="biz-faq">
+<details data-faq-cat="research"><summary><span class="biz-faq-meta"><span class="biz-faq-tag">Topics</span>Which research topics are the strongest fit?</span></summary><p>GraphRAG and hybrid retrieval, grounded LLM evaluation, adversarial NLP robustness, applied ML benchmarking, and real-time AI/vision prototypes.</p></details>
+<details data-faq-cat="research"><summary><span class="biz-faq-meta"><span class="biz-faq-tag">Format</span>Can academics, labs, or teams propose a prototype study?</span></summary><p>Yes — reach out with your problem statement, dataset availability, and timeline. Feasibility and collaboration format are reviewed upfront.</p></details>
+<details data-faq-cat="research"><summary><span class="biz-faq-meta"><span class="biz-faq-tag">Open Source</span>Are the experiments and benchmarks reproducible?</span></summary><p>Public repositories include clear README setup and methodology notes. Private or institutional datasets follow separate confidentiality agreements.</p></details>
+<details data-faq-cat="research"><summary><span class="biz-faq-meta"><span class="biz-faq-tag">Contact</span>How do I start a research discussion?</span></summary><p>Use the Research &amp; consulting enquiry link below or email directly with a brief high-level summary — please avoid sending unpublished sensitive data first.</p></details>
+</div>
+</section>
+
+<section id="research-cta" aria-labelledby="research-cta-title">
+<div class="biz-final">
+<h2 id="research-cta-title">Have a research idea or benchmark to explore?</h2>
+<p>Share the question, data constraints, and what kind of study or prototype would be most useful.</p>
+<div class="biz-actions"><a class="biz-btn primary" href="business.html?service=Research+%26+consulting#enquiry">Propose Collaboration →</a><a class="biz-btn" href="mailto:kananpandit02@gmail.com?subject=Research%20Collaboration%20Enquiry">Email Directly</a><a class="biz-btn" href="education.html#research-spotlight">View Dissertation →</a><button type="button" class="biz-btn" onclick="loadAIChatbot()">Ask KAI First →</button></div>
 </div>
 </section>
 </main>

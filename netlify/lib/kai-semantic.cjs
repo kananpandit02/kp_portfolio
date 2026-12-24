@@ -39,6 +39,10 @@ function rank(index,q,page='',limit=5){
  return {...c,matched,sem,score:lexical/Math.sqrt(ts.length)+sem*.8+(matched&&page&&c.url.split('#')[0]===page?.2:0)};});
  // Refuse semantic-only hallucination when none of the query's normalized terms appear anywhere.
  if(!rows.some(r=>r.matched))return [];
- return rows.filter(r=>r.matched||r.sem>.64).sort((a,b)=>b.score-a.score).slice(0,limit);
+ const ranked=rows.filter(r=>r.matched||r.sem>.64).sort((a,b)=>b.score-a.score);
+ // Promote source diversity (1 best chunk per page/URL first, then backfill if needed).
+ const seen=new Map(),picked=[],overflow=[];
+ for(const r of ranked){const key=String(r.url||'').split('#')[0],n=seen.get(key)||0;if(n<1){seen.set(key,n+1);picked.push(r);}else overflow.push(r);}
+ return picked.concat(overflow).slice(0,limit);
 }
 module.exports={tokens,buildSemantic,embed,rank};

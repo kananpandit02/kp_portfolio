@@ -42,20 +42,20 @@
 </nav>
 </div>
 
-<section class="hub-studio-hero" style="--hero-a:#0284c7;--hero-b:#7c3aed" aria-labelledby="products-hero-title">
+<section class="hub-studio-hero" aria-labelledby="products-hero-title">
 <div class="hub-hero-copy">
 <span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>KP Product Studio · Individuals &amp; Users</span>
 <h1 id="products-hero-title">AI products built for <em>everyday use.</em></h1>
-<p>Try live assistants, explore open-source releases, and discover reserved slots for upcoming standalone AI tools that will be added here one by one.</p>
+<p>Try live assistants, explore open-source releases and vision builds, and follow reserved slots for upcoming standalone AI tools.</p>
 <div class="biz-actions"><a class="biz-btn primary" href="#product-grid">Browse Products ↓</a><a class="biz-btn" href="business.html#enquiry">Suggest a Product →</a></div>
 </div>
 </section>
 
 <section id="product-grid" aria-labelledby="product-grid-title">
 <div class="biz-head">
-<span class="biz-kicker" style="--lane:var(--biz-blue)">Live &amp; Open Source</span>
-<h2 id="product-grid-title">Available right now</h2>
-<p>Public tools and repositories you can inspect, run, or try immediately.</p>
+<span class="biz-kicker" style="--lane:var(--biz-blue)">Live, Open Source &amp; Builds</span>
+<h2 id="product-grid-title">Available to explore</h2>
+<p>Filter real published tools, open-source repositories, and upcoming product slots.</p>
 </div>
 <div class="hub-filter-bar" role="group" aria-label="Filter products">
 <button type="button" class="active" data-filter="all" aria-pressed="true">All</button>
@@ -68,61 +68,153 @@
 <div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">KAI</span><span class="hub-status live">Live Now</span></div>
 <h3>KAI Assistant</h3>
 <p>Interactive AI guide that answers questions about Kanan's work, projects, research, and collaboration options right inside KP Verse.</p>
-<div class="hub-tags"><span>Assistant</span><span>RAG</span><span>Voice Input</span></div>
+<div class="hub-tags"><span>Assistant</span><span>RAG</span><span>Voice Input</span><span>KaTeX</span></div>
 <div class="biz-actions"><button type="button" class="biz-btn primary sm" onclick="loadAIChatbot()">Try KAI Now →</button></div>
 </article>
 <article class="biz-card hub-product-card" data-hub-status="open" style="--lane:var(--biz-blue)">
 <div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">GR</span><span class="hub-status open">Open Source</span></div>
-<h3>GraphRAG QA</h3>
-<p>Knowledge-graph and retrieval question-answering system designed for grounded, structured document reasoning.</p>
-<div class="hub-tags"><span>GraphRAG</span><span>Python</span><span>GitHub</span></div>
+<h3>GraphRAG QA System</h3>
+<p>Multi-document question answering combining hybrid BM25, FAISS, and Neo4j retrieval with source-cited LLM responses.</p>
+<div class="hub-tags"><span>Python</span><span>GraphRAG</span><span>Neo4j</span><span>FAISS</span></div>
 <div class="biz-actions"><a class="biz-btn sm" href="https://github.com/kananpandit02/GRAPHRAG_QA" target="_blank" rel="noopener noreferrer">View Repository ↗</a></div>
 </article>
 <article class="biz-card hub-product-card" data-hub-status="open" style="--lane:var(--biz-green)">
 <div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">ML</span><span class="hub-status open">Open Source</span></div>
-<h3>Wildfire Prediction</h3>
-<p>Machine learning workflow built with H2O and Spark for wildfire confidence prediction experiments.</p>
-<div class="hub-tags"><span>H2O</span><span>Spark</span><span>ML</span></div>
+<h3>Wildfire Confidence Prediction</h3>
+<p>Distributed H2O Random Forest classification pipeline running on a two-node cluster for scalable wildfire prediction experiments.</p>
+<div class="hub-tags"><span>H2O</span><span>Random Forest</span><span>Distributed ML</span></div>
 <div class="biz-actions"><a class="biz-btn sm" href="https://github.com/kananpandit02/wildfire_pred_h2o" target="_blank" rel="noopener noreferrer">View Repository ↗</a></div>
 </article>
 <article class="biz-card hub-product-card" data-hub-status="open" style="--lane:var(--biz-pink)">
 <div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">CV</span><span class="hub-status open">Open Source</span></div>
-<h3>EMNIST Classifier</h3>
-<p>Deep learning handwriting classification project exploring character recognition models and evaluation.</p>
-<div class="hub-tags"><span>Deep Learning</span><span>Vision</span><span>Python</span></div>
+<h3>EMNIST Classification Study</h3>
+<p>Side-by-side comparison of Logistic Regression, Softmax, KNN, Decision Tree, Random Forest, and SVM on handwritten characters.</p>
+<div class="hub-tags"><span>Python</span><span>scikit-learn</span><span>Classification</span></div>
 <div class="biz-actions"><a class="biz-btn sm" href="https://github.com/kananpandit02/emnist_classification" target="_blank" rel="noopener noreferrer">View Repository ↗</a></div>
+</article>
+<article class="biz-card hub-product-card" data-hub-status="live" style="--lane:var(--biz-green)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">HG</span><span class="hub-status live">Build</span></div>
+<h3>Smart Control Hub — Gesture Controller</h3>
+<p>Real-time hand tracking for gesture-controlled volume, brightness, virtual mouse, and presentation navigation using MediaPipe and OpenCV.</p>
+<div class="hub-tags"><span>MediaPipe</span><span>OpenCV</span><span>Computer Vision</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="projects.html">View Project Details →</a></div>
+</article>
+<article class="biz-card hub-product-card" data-hub-status="open" style="--lane:var(--biz-amber)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">CG</span><span class="hub-status open">Build</span></div>
+<h3>Photo-to-Ghibli Style Translation</h3>
+<p>CycleGAN built from scratch in PyTorch for unpaired image-to-image style translation with an interactive Streamlit interface.</p>
+<div class="hub-tags"><span>CycleGAN</span><span>PyTorch</span><span>Streamlit</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="projects.html">View Project Details →</a></div>
 </article>
 </div>
 </section>
 
 <section id="upcoming-products" aria-labelledby="upcoming-title">
 <div class="biz-head">
-<span class="biz-kicker" style="--lane:var(--biz-amber)">Product Roadmap Slots</span>
-<h2 id="upcoming-title">Upcoming products</h2>
-<p>Reserved spaces ready to be filled as each new individual-use product is built and launched.</p>
+<span class="biz-kicker" style="--lane:var(--biz-amber)">Building Next · Roadmap</span>
+<h2 id="upcoming-title">Upcoming products in planning</h2>
+<p>Practical standalone tools planned using Kanan's core strengths in RAG, Voice AI, and Mathematics — each clearly marked as coming soon until launch.</p>
 </div>
 <div class="biz-grid">
-<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-amber)">
-<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">01</span><span class="hub-status soon">Coming Soon</span></div>
-<h3>Product Slot 01 — AI Utility</h3>
-<p>Reserved for an upcoming standalone AI productivity app for everyday individual use.</p>
-<div class="hub-tags"><span>In Planning</span><span>Individual Use</span></div>
-<div class="biz-actions"><a class="biz-btn sm" href="business.html#enquiry">Suggest an Idea →</a></div>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-blue)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">DM</span><span class="hub-status soon">Planned</span></div>
+<h3>DocMind — Cited PDF &amp; Notes Assistant</h3>
+<p>Drop in study notes, contracts, or research papers and ask questions with exact page citations — built on hybrid search and RAG for students, researchers, and professionals.</p>
+<div class="hub-tags"><span>PDF Q&amp;A</span><span>RAG</span><span>Citations</span><span>Python</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="business.html#enquiry">Request Early Access →</a></div>
+</article>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-pink)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">VM</span><span class="hub-status soon">Planned</span></div>
+<h3>VoiceMock — AI Interview &amp; Speaking Coach</h3>
+<p>Practice technical interviews, project demos, or English speaking aloud with a real-time voice agent that gives clear, structured feedback on your answers.</p>
+<div class="hub-tags"><span>Voice AI</span><span>STT/TTS</span><span>Career</span><span>Feedback</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="business.html#enquiry">Suggest a Role Track →</a></div>
 </article>
 <article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-green)">
-<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">02</span><span class="hub-status soon">Coming Soon</span></div>
-<h3>Product Slot 02 — Learning Tool</h3>
-<p>Reserved for an upcoming Mathematics, Python, or AI study companion designed for students.</p>
-<div class="hub-tags"><span>In Planning</span><span>Students</span></div>
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">MS</span><span class="hub-status soon">Planned</span></div>
+<h3>MathStep — Interactive Math &amp; ML Tutor</h3>
+<p>Step-by-step explanations and visual intuition for calculus, linear algebra, probability, and core machine learning math — combining B.Ed. clarity with AI.</p>
+<div class="hub-tags"><span>Mathematics</span><span>ML Basics</span><span>Students</span></div>
 <div class="biz-actions"><a class="biz-btn sm" href="hub-students.html">Explore Student Space →</a></div>
 </article>
-<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-blue)">
-<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">03</span><span class="hub-status soon">Coming Soon</span></div>
-<h3>Product Slot 03 — Research Demo</h3>
-<p>Reserved for an upcoming interactive RAG or ML experimentation demo.</p>
-<div class="hub-tags"><span>In Planning</span><span>Research</span></div>
-<div class="biz-actions"><a class="biz-btn sm" href="hub-research.html">Explore Research Space →</a></div>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-ac)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">RL</span><span class="hub-status soon">Planned</span></div>
+<h3>ResumeLens — Job-Fit &amp; ATS Analyzer</h3>
+<p>Compare your resume against any job description to spot skill gaps, keyword coverage, and clearer bullet phrasing before applying.</p>
+<div class="hub-tags"><span>NLP</span><span>Career</span><span>PDF Parser</span><span>Python</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="business.html#enquiry">Suggest a Feature →</a></div>
 </article>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-amber)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">AP</span><span class="hub-status soon">Planned</span></div>
+<h3>APIPulse — AI Endpoint &amp; Regression Tester</h3>
+<p>Run structured batch checks on REST and LLM API endpoints, track pass/fail trends, and export readable QA reports — inspired by real 205-endpoint testing work.</p>
+<div class="hub-tags"><span>API Testing</span><span>FastAPI</span><span>QA Reports</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="hub-clients.html">See Validation Case Study →</a></div>
+</article>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-blue)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">DS</span><span class="hub-status soon">Planned</span></div>
+<h3>DataSpark — Instant CSV Insights Lab</h3>
+<p>Upload any CSV dataset to get instant data quality checks, correlations, outlier flags, and clean visual charts with plain-English takeaways.</p>
+<div class="hub-tags"><span>Data Science</span><span>Python</span><span>Analytics</span><span>Charts</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="business.html#enquiry">Request Early Access →</a></div>
+</article>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-pink)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">VN</span><span class="hub-status soon">Planned</span></div>
+<h3>VoiceNote AI — Speak to Clean Notes</h3>
+<p>Record quick thoughts or meeting voice memos and turn messy speech into structured summaries, bullet points, and ready-to-use action checklists.</p>
+<div class="hub-tags"><span>Voice AI</span><span>STT</span><span>Productivity</span><span>Notes</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="business.html#enquiry">Request Early Access →</a></div>
+</article>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-green)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">SG</span><span class="hub-status soon">Planned</span></div>
+<h3>StudySpark — Notes to Flashcards &amp; Quiz</h3>
+<p>Paste a chapter or upload lecture notes to auto-generate key concept summaries, exam-ready flashcards, and quick self-test MCQ quizzes.</p>
+<div class="hub-tags"><span>EdTech</span><span>RAG</span><span>Students</span><span>Quizzes</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="hub-students.html">Explore Student Space →</a></div>
+</article>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-ac)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">VB</span><span class="hub-status soon">Planned</span></div>
+<h3>VisionLab — Smart Photo &amp; Doc Toolbox</h3>
+<p>Try instant document scanner alignment, artistic style filters, background cleanup, and computer vision comparisons right from one clean web tool.</p>
+<div class="hub-tags"><span>OpenCV</span><span>PyTorch</span><span>Vision</span><span>Web App</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="projects.html">See Vision Projects →</a></div>
+</article>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-blue)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">CE</span><span class="hub-status soon">Planned</span></div>
+<h3>CodeExplain AI — Code &amp; Error Helper</h3>
+<p>Paste Python, SQL, or JavaScript code and error traces to get plain-English explanations, root-cause fixes, and cleaner refactored snippets.</p>
+<div class="hub-tags"><span>Python</span><span>SQL</span><span>Debugging</span><span>Developers</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="business.html#enquiry">Suggest a Language →</a></div>
+</article>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-amber)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">MB</span><span class="hub-status soon">Planned</span></div>
+<h3>MeetingBrief — Transcript to Action MOM</h3>
+<p>Drop in a meeting transcript or raw call notes to instantly extract key decisions, owners, deadlines, and a ready-to-send summary email.</p>
+<div class="hub-tags"><span>LLMs</span><span>Summaries</span><span>Teams</span><span>Productivity</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="business.html#enquiry">Request Early Access →</a></div>
+</article>
+<article class="biz-card hub-product-card hub-product-slot" data-hub-status="soon" style="--lane:var(--biz-pink)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">IV</span><span class="hub-status soon">Planned</span></div>
+<h3>IdeaValidator — Startup &amp; MVP Planner</h3>
+<p>Turn a rough one-line idea into target users, core MVP scope, recommended tech stack, key risks, and a realistic first-version build checklist.</p>
+<div class="hub-tags"><span>Startups</span><span>Strategy</span><span>Agentic AI</span><span>Planning</span></div>
+<div class="biz-actions"><a class="biz-btn sm" href="hub-startups.html">Explore Startup Space →</a></div>
+</article>
+</div>
+</section>
+
+<section aria-labelledby="stack-title">
+<div class="hub-proof-bar">
+<strong id="stack-title">Core tools behind these builds:</strong>
+<div class="hub-tags"><span>Python</span><span>FastAPI</span><span>LangGraph</span><span>PyTorch</span><span>Neo4j</span><span>FAISS</span><span>OpenCV</span><span>MediaPipe</span><span>Streamlit</span><span>Docker</span></div>
+</div>
+</section>
+
+<section aria-labelledby="suggest-title">
+<div class="biz-final">
+<h2 id="suggest-title">Have an idea for a useful AI tool?</h2>
+<p>Share the problem you want solved and who it helps — practical ideas are considered for upcoming Innovation Hub releases.</p>
+<div class="biz-actions"><a class="biz-btn primary" href="business.html#enquiry">Suggest a Product →</a><a class="biz-btn" href="projects.html">Full Project Archive →</a></div>
 </div>
 </section>
 </main>
