@@ -269,4 +269,10 @@ language sql stable set search_path = public as $$
   limit p_limit;
 $$;
 
+create table if not exists public.site_settings (
+  key text primary key,
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
 commit;

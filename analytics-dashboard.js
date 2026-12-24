@@ -31,6 +31,7 @@
     enquiries: 'Enquiries',
     waitlist: 'Product Waitlist',
     kai: 'KAI Health',
+    announcements: 'Announcements',
     rag: 'RAG Knowledge'
   };
   const PAGE_LABELS = { index: 'Home', 'case-studies': 'Applied Work' };
@@ -410,11 +411,12 @@
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-pressed', String(on));
     });
-    ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'rag'].forEach(k => {
+    ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'rag'].forEach(k => {
       const p = $('ka-panel-' + k);
       if (p) p.hidden = k !== name;
     });
-    if (authMode !== 'none' && name !== 'visitors') loadRecords(name);
+    if (authMode !== 'none' && name === 'announcements') loadAnnouncements();
+    else if (authMode !== 'none' && name !== 'visitors') loadRecords(name);
   }
 
   function renderFilterChips(table, statuses) {
@@ -727,7 +729,160 @@
     $('ka-daily-chart').hidden = dailyView !== 'chart';
     $('ka-daily').hidden = dailyView !== 'table';
   }));
-  $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab !== 'visitors') loadRecords(activeTab); });
+  // Announcements Control Panel (live via Neon site_settings)
+  const ANN_CATS = ['Business', 'Innovation', 'Career', 'Research', 'Projects', 'Website update', 'General'];
+  const ANN_PRIOS = ['important', 'warning', 'success', 'info'];
+  const ANN_CHANS = ['ticker', 'banner', 'popup', 'center'];
+  const ANN_LINKS = [
+    'business.html', 'business.html#enquiry', 'projects.html', 'case-studies.html',
+    'experience.html', 'skills.html', 'education.html', 'about.html', 'contact.html', 'index.html'
+  ];
+  let annState = { enabled: true, tickerSpeed: 42, popupDelayMs: 6000, announcements: [] };
+
+  function renderAnnouncementsEditor() {
+    $('ka-ann-enabled').checked = Boolean(annState.enabled);
+    $('ka-ann-speed').value = String(annState.tickerSpeed ?? 42);
+    $('ka-ann-delay').value = String(annState.popupDelayMs ?? 6000);
+    setBadge('ka-badge-announcements', annState.announcements.length);
+    const list = $('ka-ann-list');
+    list.replaceChildren();
+    if (!annState.announcements.length) {
+      list.append(el('p', 'No announcements configured. Click "+ Add announcement" to create one.', 'ka-empty'));
+      return;
+    }
+    annState.announcements.forEach((item, idx) => {
+      const card = el('article', undefined, 'ka-ann-card');
+      const head = el('div', undefined, 'ka-ann-card-head');
+      const left = el('div', undefined, 'ka-record-meta');
+      left.append(el('strong', `#${idx + 1} · ${item.id}`), el('span', `v${item.version || 1}`, 'ka-chip'));
+      const btns = el('div', undefined, 'ka-record-actions');
+      const up = el('button', '↑', 'ka-mini-btn'); up.type = 'button'; up.disabled = idx === 0;
+      up.setAttribute('aria-label', 'Move up');
+      up.addEventListener('click', () => { const t = annState.announcements[idx - 1]; annState.announcements[idx - 1] = item; annState.announcements[idx] = t; renderAnnouncementsEditor(); });
+      const dn = el('button', '↓', 'ka-mini-btn'); dn.type = 'button'; dn.disabled = idx === annState.announcements.length - 1;
+      dn.setAttribute('aria-label', 'Move down');
+      dn.addEventListener('click', () => { const t = annState.announcements[idx + 1]; annState.announcements[idx + 1] = item; annState.announcements[idx] = t; renderAnnouncementsEditor(); });
+      const del = el('button', 'Remove', 'ka-mini-btn del'); del.type = 'button';
+      del.addEventListener('click', () => { annState.announcements.splice(idx, 1); renderAnnouncementsEditor(); });
+      btns.append(up, dn, del);
+      head.append(left, btns);
+
+      const grid = el('div', undefined, 'ka-ann-grid');
+      const field = (label, inputEl, full = false) => {
+        const w = el('label', label, full ? 'ka-lbl full' : 'ka-lbl');
+        w.append(inputEl); return w;
+      };
+      const titleInp = el('input'); titleInp.type = 'text'; titleInp.maxLength = 120; titleInp.value = item.title || '';
+      titleInp.addEventListener('input', () => { item.title = titleInp.value; });
+      const ctaInp = el('input'); ctaInp.type = 'text'; ctaInp.maxLength = 60; ctaInp.value = item.cta || '';
+      ctaInp.addEventListener('input', () => { item.cta = ctaInp.value; });
+      const msgInp = el('textarea'); msgInp.maxLength = 450; msgInp.value = item.message || '';
+      msgInp.addEventListener('input', () => { item.message = msgInp.value; });
+
+      const catSel = el('select');
+      ANN_CATS.forEach(c => { const o = el('option', c); o.value = c; o.selected = c === item.category; catSel.append(o); });
+      catSel.addEventListener('change', () => { item.category = catSel.value; });
+      const prioSel = el('select');
+      ANN_PRIOS.forEach(p => { const o = el('option', p); o.value = p; o.selected = p === item.priority; prioSel.append(o); });
+      prioSel.addEventListener('change', () => { item.priority = prioSel.value; });
+      const hrefSel = el('select');
+      const hrefChoices = ANN_LINKS.includes(item.href) ? ANN_LINKS : [item.href, ...ANN_LINKS];
+      hrefChoices.forEach(h => { const o = el('option', h); o.value = h; o.selected = h === item.href; hrefSel.append(o); });
+      hrefSel.addEventListener('change', () => { item.href = hrefSel.value; });
+
+      const chans = el('div', undefined, 'ka-ann-checks full');
+      chans.append(el('span', 'Show in:', 'ka-metric-label'));
+      ANN_CHANS.forEach(ch => {
+        const lbl = el('label');
+        const cb = el('input'); cb.type = 'checkbox';
+        cb.checked = Array.isArray(item.channels) && item.channels.includes(ch);
+        cb.addEventListener('change', () => {
+          const set = new Set(Array.isArray(item.channels) ? item.channels : []);
+          if (cb.checked) set.add(ch); else set.delete(ch);
+          item.channels = [...set];
+        });
+        lbl.append(cb, document.createTextNode(ch));
+        chans.append(lbl);
+      });
+
+      grid.append(
+        field('Title (max 120)', titleInp, true),
+        field('Message (max 450)', msgInp, true),
+        field('Button label', ctaInp),
+        field('Target link', hrefSel),
+        field('Category', catSel),
+        field('Priority', prioSel),
+        chans
+      );
+      card.append(head, grid);
+      list.append(card);
+    });
+  }
+
+  async function loadAnnouncements() {
+    const list = $('ka-ann-list');
+    if (list) skeletons(list, 2);
+    try {
+      const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'getAnnouncements' }) });
+      if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
+      if (!r.ok) throw Error();
+      const data = await r.json();
+      const cfg = data.config || {};
+      annState = {
+        enabled: Boolean(cfg.enabled),
+        tickerSpeed: Number(cfg.tickerSpeed) || 42,
+        popupDelayMs: Number(cfg.popupDelayMs) || 6000,
+        announcements: Array.isArray(cfg.announcements) ? cfg.announcements.map(a => ({ ...a, channels: [...(a.channels || [])], pages: [...(a.pages || ['*'])], popupPages: [...(a.popupPages || ['index'])] })) : []
+      };
+      if (data.updatedAt) $('ka-ann-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live changes appear across KP Verse within ~30s.`;
+      renderAnnouncementsEditor();
+    } catch {
+      if (list) list.replaceChildren(el('p', 'Could not load announcements right now.', 'ka-empty'));
+    }
+  }
+
+  $('ka-ann-add')?.addEventListener('click', () => {
+    const slug = 'notice-' + Date.now().toString(36).slice(-5);
+    annState.announcements.unshift({
+      id: slug, version: 1, category: 'Website update', priority: 'info',
+      title: 'New update on KP Verse',
+      message: 'Share a short announcement message for visitors.',
+      cta: 'Explore Now', href: 'business.html',
+      start: null, end: null, pages: ['*'], popupPages: ['index'],
+      channels: ['ticker', 'center']
+    });
+    renderAnnouncementsEditor();
+  });
+
+  $('ka-ann-save')?.addEventListener('click', async () => {
+    const btn = $('ka-ann-save');
+    btn.disabled = true;
+    const payload = {
+      enabled: $('ka-ann-enabled').checked,
+      tickerSpeed: Number($('ka-ann-speed').value) || 42,
+      popupDelayMs: Number($('ka-ann-delay').value) || 6000,
+      announcements: annState.announcements.map(a => ({
+        ...a,
+        version: Math.min(9999, (Number(a.version) || 1) + 1)
+      }))
+    };
+    try {
+      const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'saveAnnouncements', config: payload }) });
+      const data = await r.json().catch(() => null);
+      if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
+      if (!r.ok || !data?.ok) { toast(data?.error || 'Could not save announcements', true); return; }
+      annState = data.config;
+      $('ka-ann-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live changes appear across KP Verse within ~30s.`;
+      renderAnnouncementsEditor();
+      toast('Announcements published live!');
+    } catch {
+      toast('Save failed — try again', true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab === 'announcements') loadAnnouncements(); else if (activeTab !== 'visitors') loadRecords(activeTab); });
   $('ka-export').addEventListener('click', exportCsv);
   $('ka-lock').addEventListener('click', () => lock());
 

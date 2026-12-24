@@ -1,6 +1,64 @@
+import defaultAnnouncements from '../../announcements.json' with { type: 'json' };
+import { safeHref } from '../../announcements-core.mjs';
 import { getSql } from '../_lib/db.mjs';
 import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
 import { verifyOwnerAccess } from '../_lib/owner-auth.mjs';
+
+const ANN_CATEGORIES = ['Business', 'Innovation', 'Career', 'Research', 'Projects', 'Website update', 'General'];
+const ANN_PRIORITIES = ['important', 'warning', 'success', 'info'];
+const ANN_CHANNELS = ['ticker', 'banner', 'popup', 'center'];
+const ANN_PAGES = ['index', 'about', 'education', 'skills', 'projects', 'experience', 'case-studies', 'business', 'contact'];
+const ANN_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+function sanitizeAnnouncementsConfig(raw) {
+  if (!raw || typeof raw !== 'object') return { error: 'Invalid configuration.' };
+  const enabled = Boolean(raw.enabled);
+  const tickerSpeed = Number.isFinite(Number(raw.tickerSpeed)) ? Math.min(100, Math.max(24, Math.round(Number(raw.tickerSpeed)))) : 42;
+  const popupDelayMs = Number.isFinite(Number(raw.popupDelayMs)) ? Math.min(30000, Math.max(3500, Math.round(Number(raw.popupDelayMs)))) : 6000;
+  if (!Array.isArray(raw.announcements) || raw.announcements.length > 25) {
+    return { error: 'Provide up to 25 announcements.' };
+  }
+  const seen = new Set();
+  const list = [];
+  for (const x of raw.announcements) {
+    const id = typeof x?.id === 'string' ? x.id.trim().toLowerCase() : '';
+    const version = Number.isInteger(x?.version) && x.version >= 1 && x.version <= 9999 ? x.version : 1;
+    const category = ANN_CATEGORIES.includes(x?.category) ? x.category : 'General';
+    const priority = ANN_PRIORITIES.includes(x?.priority) ? x.priority : 'info';
+    const title = typeof x?.title === 'string' ? x.title.replace(/[\u0000-\u001f\u007f]/g, ' ').trim() : '';
+    const message = typeof x?.message === 'string' ? x.message.replace(/[\u0000-\u001f\u007f]/g, ' ').trim() : '';
+    const cta = typeof x?.cta === 'string' ? x.cta.replace(/[\u0000-\u001f\u007f]/g, ' ').trim() : '';
+    const href = typeof x?.href === 'string' ? x.href.trim() : '';
+    const channels = [...new Set((Array.isArray(x?.channels) ? x.channels : []).filter(c => ANN_CHANNELS.includes(c)))];
+    const pages = [...new Set((Array.isArray(x?.pages) ? x.pages : ['*']).filter(p => p === '*' || ANN_PAGES.includes(p)))];
+    const popupPages = [...new Set((Array.isArray(x?.popupPages) ? x.popupPages : ['index']).filter(p => p === '*' || ANN_PAGES.includes(p)))];
+
+    if (!ANN_ID.test(id) || seen.has(id)) return { error: `Invalid or duplicate ID: "${id || 'empty'}".` };
+    if (!title || title.length > 120) return { error: `Announcement "${id}" needs a title (1–120 chars).` };
+    if (!message || message.length > 450) return { error: `Announcement "${id}" needs a message (1–450 chars).` };
+    if (!cta || cta.length > 60) return { error: `Announcement "${id}" needs a button label (1–60 chars).` };
+    if (!safeHref(href)) return { error: `Announcement "${id}" has an unsafe link "${href}". Use e.g. business.html#enquiry.` };
+    if (!channels.length) return { error: `Announcement "${id}" needs at least one channel.` };
+    if (!pages.length) return { error: `Announcement "${id}" needs at least one page.` };
+    seen.add(id);
+    list.push({
+      id,
+      version,
+      category,
+      priority,
+      title,
+      message,
+      cta,
+      href,
+      start: null,
+      end: null,
+      pages,
+      popupPages: popupPages.length ? popupPages : ['index'],
+      channels
+    });
+  }
+  return { config: { enabled, tickerSpeed, popupDelayMs, announcements: list } };
+}
 
 const MESSAGE_STATUSES = ['new', 'read', 'replied', 'archived'];
 const ENQUIRY_STATUSES = ['new', 'replied', 'won', 'closed'];
@@ -20,7 +78,7 @@ export async function POST(request) {
 
   let body;
   try {
-    body = await readBoundedJson(request, 4096);
+    body = await readBoundedJson(request, 32768);
   } catch {
     return json(400, { error: 'Invalid request.' });
   }
@@ -29,6 +87,25 @@ export async function POST(request) {
   const table = body?.table;
 
   try {
+    if (action === 'getAnnouncements') {
+      const rows = await sql`select value, updated_at from public.site_settings where key = 'announcements' limit 1`;
+      return json(200, {
+        ok: true,
+        config: rows[0]?.value || defaultAnnouncements,
+        updatedAt: rows[0]?.updated_at || null
+      });
+    }
+
+    if (action === 'saveAnnouncements') {
+      const { config, error } = sanitizeAnnouncementsConfig(body?.config);
+      if (error) return json(400, { error });
+      await sql`
+        insert into public.site_settings (key, value, updated_at)
+        values ('announcements', ${JSON.stringify(config)}::jsonb, now())
+        on conflict (key) do update set value = excluded.value, updated_at = now()
+      `;
+      return json(200, { ok: true, config, updatedAt: new Date().toISOString() });
+    }
     if (action === 'list') {
       if (table === 'messages') {
         const rows = await sql`

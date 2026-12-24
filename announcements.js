@@ -20,9 +20,10 @@ async function start(){
  const interact=()=>{interacted=true;};
  ['pointerdown','keydown','touchstart','submit'].forEach(event=>document.addEventListener(event,interact,{capture:true,passive:true,once:true}));
  window.addEventListener('scroll',()=>{if(window.scrollY>40)interacted=true;},{passive:true});
- const response=await fetch(new URL('./announcements.json',import.meta.url),{cache:'no-cache',signal:AbortSignal.timeout(8000)});
- if(!response.ok)return;
- const config=normalizeConfig(await response.json());
+ let rawConfig=null;
+ try{const live=await fetch('/api/announcements',{cache:'no-cache',signal:AbortSignal.timeout(6000)});if(live.ok)rawConfig=await live.json();}catch{}
+ if(!rawConfig){const response=await fetch(new URL('./announcements.json',import.meta.url),{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(!response.ok)return;rawConfig=await response.json();}
+ const config=normalizeConfig(rawConfig);
  if(!config.enabled||!config.items.length)return;
  const storeKey='kp-announcements-v1',sessionKey='kp-announcement-popup-shown-v1';
  let prefs=normalizePrefs(null),sessionAvailable=true,shown=false,items=[],signature=null,opened=null,trigger=null,paused=false;

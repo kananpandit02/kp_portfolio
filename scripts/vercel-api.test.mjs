@@ -18,6 +18,7 @@ import { POST as authLoginPost } from '../api/auth/login.mjs';
 import { GET as authSessionGet } from '../api/auth/session.mjs';
 import { POST as authForgotPost } from '../api/auth/forgot-password.mjs';
 import { POST as authResetPost } from '../api/auth/reset-password.mjs';
+import { GET as announcementsGet } from '../api/announcements.mjs';
 import { buildContactAutoReply, buildClientAutoReply, buildStudentAutoReply, sendVisitorAutoReply } from '../api/_lib/auto-reply.mjs';
 import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
 
@@ -182,7 +183,7 @@ test('analytics.html includes Owner Hub tabs, Neon Auth login, and noindex prote
   const html = await fs.readFile(path.join(root, 'analytics.html'), 'utf8');
   assert.match(html, /noindex,nofollow/);
   assert.ok(html.includes('id="ka-login-password"'));
-  for (const tab of ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'rag']) {
+  for (const tab of ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'rag']) {
     assert.ok(html.includes(`data-ka-tab="${tab}"`), `Missing Owner Hub tab ${tab}`);
   }
 });
@@ -266,6 +267,14 @@ test('POST /api/waitlist validates slug, email, honeypot, and fails closed witho
   assert.equal(spam.status, 400);
   const noDb = await waitlistPost(makeJsonReq('https://kp-verse.vercel.app/api/waitlist', { productSlug: 'mathstep-lab', email: 'user@example.com', note: 'Need calculus help' }));
   assert.equal(noDb.status, 503);
+});
+
+test('GET /api/announcements serves valid fallback config without DB', async () => {
+  const res = await announcementsGet();
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.enabled, true);
+  assert.ok(Array.isArray(data.announcements) && data.announcements.length >= 1);
 });
 
 test('POST /api/chat NDJSON stream never returns an empty answer on gibberish input', async () => {
