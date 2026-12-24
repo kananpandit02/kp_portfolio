@@ -80,7 +80,7 @@
         <button type="button" class="ka-seg" data-auth-mode="token" role="tab" aria-selected="false">Access Token</button>
       </div>
 
-      <form id="ka-login-password" class="ka-auth-form" method="post" action="/api/auth/login">
+      <form id="ka-login-password" class="ka-auth-form" method="post" action="/api/auth?action=login">
         <div class="ka-field">
           <label for="ka-email">Owner email</label>
           <input id="ka-email" type="email" required autocomplete="username" placeholder="you@example.com">
@@ -98,7 +98,7 @@
         <button type="submit" id="ka-signin-btn" class="ka-btn-primary">Sign in securely →</button>
       </form>
 
-      <form id="ka-forgot-form" class="ka-auth-form" method="post" action="/api/auth/forgot-password" hidden>
+      <form id="ka-forgot-form" class="ka-auth-form" method="post" action="/api/auth?action=forgot-password" hidden>
         <div class="ka-field">
           <label for="ka-forgot-email">Owner email for reset link</label>
           <input id="ka-forgot-email" type="email" required autocomplete="email" placeholder="you@example.com">
@@ -107,7 +107,7 @@
         <button type="button" id="ka-back-signin" class="ka-btn-ghost">← Back to sign in</button>
       </form>
 
-      <form id="ka-reset-form" class="ka-auth-form" method="post" action="/api/auth/reset-password" hidden>
+      <form id="ka-reset-form" class="ka-auth-form" method="post" action="/api/auth?action=reset-password" hidden>
         <div class="ka-field">
           <label for="ka-new-password">New password (8+ chars)</label>
           <div class="ka-pw-wrap">
@@ -123,7 +123,7 @@
         <button type="button" id="ka-reset-cancel" class="ka-btn-ghost">← Back to sign in</button>
       </form>
 
-      <form id="ka-login" class="ka-auth-form" method="post" action="/api/analytics/admin" hidden>
+      <form id="ka-login" class="ka-auth-form" method="post" action="/api/analytics?action=admin" hidden>
         <div class="ka-field">
           <label for="ka-token">Owner access token</label>
           <div class="ka-pw-wrap">

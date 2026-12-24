@@ -670,7 +670,7 @@
     $('ka-auth-gate').hidden = false; $('ka-report').hidden = true;
     setStatus(message);
     if (prevMode === 'neon-auth') {
-      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+      try { await fetch('/api/auth?action=logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
     }
   }
 
@@ -681,7 +681,7 @@
     $('ka-refresh').disabled = true; $('ka-export').disabled = true;
     setStatus('Loading Owner Hub…');
     try {
-      const r = await apiFetch('/api/analytics/admin', {
+      const r = await apiFetch('/api/analytics?action=admin', {
         method: 'POST',
         body: JSON.stringify({ days: Number($('ka-range').value) })
       });
@@ -945,7 +945,7 @@
     $('ka-signin-btn').disabled = true;
     setStatus('Signing in securely…');
     try {
-      const r = await fetch('/api/auth/login', {
+      const r = await fetch('/api/auth?action=login', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -953,7 +953,10 @@
       });
       const data = await r.json().catch(() => null);
       if (!r.ok || !data?.ok) {
-        setStatus(data?.error || 'Invalid email or password.', 'error');
+        const fallbackMsg = r.status === 401
+          ? 'Invalid email or password.'
+          : `Sign-in failed (HTTP ${r.status}). Restart vercel dev and retry.`;
+        setStatus(data?.error || fallbackMsg, 'error');
         return;
       }
       authMode = 'neon-auth';
@@ -1006,7 +1009,7 @@
     $('ka-forgot-btn').disabled = true;
     setStatus('Sending reset link…');
     try {
-      const r = await fetch('/api/auth/forgot-password', {
+      const r = await fetch('/api/auth?action=forgot-password', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -1033,7 +1036,7 @@
     $('ka-reset-btn').disabled = true;
     setStatus('Updating password…');
     try {
-      const r = await fetch('/api/auth/reset-password', {
+      const r = await fetch('/api/auth?action=reset-password', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -1069,7 +1072,7 @@
       return;
     }
     try {
-      const r = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
+      const r = await fetch('/api/auth?action=session', { credentials: 'same-origin', cache: 'no-store' });
       const data = await r.json().catch(() => null);
       if (data?.authenticated) {
         authMode = data.method || 'neon-auth';
