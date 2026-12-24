@@ -75,21 +75,22 @@
 }
 
 /* Innovation Hub — Aurora Orbit + Magnetic Pulse (shared across the public nav). */
-.topbar .navlinks a[href="business.html"]{isolation:isolate;overflow:hidden;border:1px solid transparent!important;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--kp-hub-angle,0deg),#9665eb,#478fe2,#b168ce,#9665eb) border-box!important;color:var(--accent)!important;font-weight:750;gap:5px;box-shadow:0 0 10px #9363e63a}
-.topbar .navlinks a[href="business.html"]::before{content:none!important;display:none!important}
-.topbar .navlinks a[href="business.html"]::after{display:none!important}
-.topbar .navlinks a[href="business.html"] .kp-hub-spark{display:inline-grid;place-items:center;color:var(--accent);font-size:24px;line-height:1}
-.topbar .navlinks a[href="business.html"]:is(:hover,:focus-visible){box-shadow:0 0 0 2px #9c76f2,0 0 16px #956cf766}
-.topbar .navlinks a[href="business.html"][aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
+/* The deployed site normalizes links to clean URLs. Keep effects tied to the hub marker. */
+.topbar .navlinks a:is([href="business.html"],[href="/business"],:has(>.kp-hub-spark)){isolation:isolate;overflow:hidden;border:1px solid transparent!important;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--kp-hub-angle,0deg),#9665eb,#478fe2,#b168ce,#9665eb) border-box!important;color:var(--accent)!important;font-weight:750;gap:5px;box-shadow:0 0 10px #9363e63a}
+.topbar .navlinks a:is([href="business.html"],[href="/business"],:has(>.kp-hub-spark))::before{content:none!important;display:none!important}
+.topbar .navlinks a:is([href="business.html"],[href="/business"],:has(>.kp-hub-spark))::after{display:none!important}
+.topbar .navlinks a:is([href="business.html"],[href="/business"],:has(>.kp-hub-spark)) .kp-hub-spark{display:inline-grid;place-items:center;color:var(--accent);font-size:24px;line-height:1}
+.topbar .navlinks a:is([href="business.html"],[href="/business"],:has(>.kp-hub-spark)):is(:hover,:focus-visible){box-shadow:0 0 0 2px #9c76f2,0 0 16px #956cf766}
+.topbar .navlinks a:is([href="business.html"],[href="/business"],:has(>.kp-hub-spark))[aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
 @property --kp-hub-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes kpHubOrbit{to{--kp-hub-angle:360deg}}
 @keyframes kpHubSpark{50%{transform:rotate(18deg) scale(1.1)}}
 @keyframes kpHubPulse{50%{box-shadow:0 0 14px #9760e970}}
 @media(prefers-reduced-motion:no-preference){
- .topbar .navlinks a[href="business.html"]{animation:kpHubPulse 3s ease-in-out infinite,kpHubOrbit 4s linear infinite}
- .topbar .navlinks a[href="business.html"] .kp-hub-spark{animation:kpHubSpark 3s ease-in-out infinite}
+ .topbar .navlinks a:is([href="business.html"],[href="/business"],:has(>.kp-hub-spark)){animation:kpHubPulse 3s ease-in-out infinite,kpHubOrbit 4s linear infinite}
+ .topbar .navlinks a:is([href="business.html"],[href="/business"],:has(>.kp-hub-spark)) .kp-hub-spark{animation:kpHubSpark 3s ease-in-out infinite}
 }
-@media(prefers-reduced-motion:reduce){.topbar .navlinks a[href="business.html"]::after{display:none}}
+@media(prefers-reduced-motion:reduce){.topbar .navlinks a:is([href="business.html"],[href="/business"],:has(>.kp-hub-spark))::after{display:none}}
 @media(max-width:1450px){ /* Reserve space for the longer nav label. */
  .topbar.kp-ann-ready .menu-toggle{display:block;margin-left:auto}
  .topbar.kp-ann-ready .navlinks{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 12px 30px #30205022;align-items:stretch;max-height:min(70vh,calc(100dvh - 105px));overflow:auto;overscroll-behavior:contain}

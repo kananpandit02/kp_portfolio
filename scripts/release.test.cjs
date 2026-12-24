@@ -38,3 +38,14 @@ test('Innovation Hub nav is consistent and existing business URLs remain intact'
  const $=load(fs.readFileSync(path.join(__dirname,'..','business.html'),'utf8'));
  for(const id of ['hub-sections','learning','services','enquiry'])assert.equal($('#'+id).length,1);
 });
+
+test('Innovation Hub motion selector survives production clean URL rewriting',()=>{
+ const $=cheerio.load('<div class="topbar"><div class="navlinks"><a href="/business"><span class="kp-hub-spark">✦</span>Innovation Hub</a><a href="/contact">Contact</a></div></div>');
+ const css=fs.readFileSync(path.join(root,'announcements.css'),'utf8');
+ const selector=css.match(/(\.topbar \.navlinks a[^{}]+)\{animation:kpHubPulse/)[1].trim();
+ assert.equal($(selector).length,1);
+ assert.equal($(selector).attr('href'),'/business');
+ $('.navlinks a').first().attr('href','/innovation');
+ assert.equal($(selector).length,1);
+ assert.equal($(selector).attr('href'),'/innovation');
+});
