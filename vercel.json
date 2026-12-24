@@ -13,6 +13,7 @@
     }
   },
   "rewrites": [
+    { "source": "/.netlify/functions/chat", "destination": "/api/chat" },
     { "source": "/messages.json", "destination": "/404.html" },
     { "source": "/server.js", "destination": "/404.html" },
     { "source": "/contact-security.cjs", "destination": "/404.html" },
