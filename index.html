@@ -340,20 +340,21 @@ background-size:350% 100%,300% 100%;opacity:1;animation:kpDiamondFlow 8s linear 
 </style><style>
 /* HOME.01 — compact desktop hero, preserve mobile and existing artwork. */
 @media(min-width:1000px){
-.hero.kp-universe{padding-block:16px 12px;align-items:start}
+.hero.kp-universe{padding-block:6px 10px;align-items:start}
 .kp-universe .hero-copy{min-width:0}
-.kp-universe .kp-greeting .kp-wave-gif{width:clamp(135px,15vw,165px)}
-.kp-universe .hero-copy h1{margin-bottom:5px}
-.kp-universe .kp-professional-title{margin-block:.08em .2em}
-.kp-universe .kp-academic-degrees{margin-block:7px}
-.kp-universe .kp-academic-flow{margin-block:4px 6px;width:min(100%,315px)}
-.kp-universe .kp-expertise-line{margin-block:4px}
-.kp-universe .kp-liquid-actions{margin-block:7px;gap:8px}
-.kp-universe .kp-liquid-actions .pill{padding-block:9px;min-height:44px}
-.kp-universe .kp-magnetic-socials{margin-top:7px;gap:10px}
-.kp-universe .kp-magnetic-socials a{width:44px;height:44px}
-.kp-universe .kp-hero-visual .hero-art{margin-top:8px}
-.kp-universe .kp-hero-visual .kp-convergence{margin-top:16px}
+.kp-universe .kp-greeting .kp-wave-gif{width:clamp(104px,11vw,124px);margin-block:-26px -20px}
+.kp-universe .hero-copy h1{margin-bottom:3px;line-height:1.02;font-size:clamp(2.55rem,4vw,3.75rem)}
+.kp-universe .kp-professional-title{margin-block:.04em .14em}
+.kp-universe .kp-academic-degrees{margin-block:4px}
+.kp-universe .kp-academic-flow{margin-block:2px 4px;width:min(100%,282px)}
+.kp-universe .kp-expertise-line{margin-block:2px;min-height:1.65em}
+.kp-universe .kp-availability{margin:4px 0;padding:5px 12px}
+.kp-universe .kp-liquid-actions{margin-block:6px;gap:8px}
+.kp-universe .kp-liquid-actions .pill{padding-block:8px;min-height:42px}
+.kp-universe .kp-magnetic-socials{margin-top:6px;gap:10px}
+.kp-universe .kp-magnetic-socials a{width:42px;height:42px}
+.kp-universe .kp-hero-visual .hero-art{margin-top:0}
+.kp-universe .kp-hero-visual .kp-convergence{margin-top:10px}
 }
 </style><link rel="preload" as="image" href="kp-orbit.png" fetchpriority="high">
 <style>
@@ -366,9 +367,13 @@ background-size:350% 100%,300% 100%;opacity:1;animation:kpDiamondFlow 8s linear 
 .kp-universe .kp-convergence blockquote{line-height:1.4}
 .kp-universe .kp-convergence .kp-quote-word{background-image:linear-gradient(90deg,#5830a2,#176b9c,#08776e,#925a19,#a63270,#5830a2)}
 [data-kp-theme="dark"] .kp-universe .kp-convergence .kp-quote-word{background-image:linear-gradient(90deg,#c7a4ff,#83d5ff,#79e3c1,#ffdc85,#ffa6d6,#c7a4ff)}
-.kp-availability{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:650;color:#08735b;margin:5px 0;line-height:1.4}
-[data-kp-theme="dark"] .kp-availability{color:#8aefd0}
-.kp-availability span{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.kp-availability{display:inline-flex;align-items:center;gap:9px;width:fit-content;padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:750;color:#047857;background:rgba(16,185,129,.12);border:1.5px solid rgba(5,150,105,.52);box-shadow:0 0 14px rgba(16,185,129,.22);margin:8px 0;line-height:1.35}
+[data-kp-theme="dark"] .kp-availability{color:#6ee7b7;background:rgba(16,185,129,.16);border-color:rgba(52,211,153,.58);box-shadow:0 0 18px rgba(52,211,153,.28)}
+.kp-availability span{position:relative;width:9px;height:9px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 8px currentColor}
+@keyframes kpAvailBeat{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(16,185,129,.78)}16%{transform:scale(1.38);box-shadow:0 0 0 7px rgba(16,185,129,0)}30%{transform:scale(1);box-shadow:0 0 0 0 rgba(16,185,129,.62)}46%{transform:scale(1.26);box-shadow:0 0 0 9px rgba(16,185,129,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@keyframes kpAvailGlow{0%,100%{box-shadow:0 0 10px rgba(16,185,129,.20)}16%,46%{box-shadow:0 0 22px rgba(16,185,129,.45),0 0 0 1px rgba(16,185,129,.25)}}
+@media(prefers-reduced-motion:no-preference){.kp-availability{animation:kpAvailGlow 1.55s ease-in-out infinite}.kp-availability span{animation:kpAvailBeat 1.55s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){.kp-availability,.kp-availability span{animation:none!important}}
 .kp-scroll-invite{text-align:center;padding-block:12px}
 .kp-scroll-invite a{display:inline-flex;align-items:center;gap:10px;font-size:.85rem;font-weight:650;color:inherit;padding:10px 14px}
 .kp-scroll-invite span{color:#9464db;font-size:1.3rem}

@@ -13,11 +13,18 @@
 }
 .kp-clock{display:inline-flex;align-items:center;gap:9px;min-width:0}
 .kp-live-dot{
-  width:7px;height:7px;border-radius:50%;flex:none;
-  background:#10b981;box-shadow:0 0 8px rgba(16,185,129,.7);
+  width:8px;height:8px;border-radius:50%;flex:none;
+  background:#10b981;box-shadow:0 0 8px rgba(16,185,129,.75);
 }
-@keyframes kpPresencePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.25)}}
-@media(prefers-reduced-motion:no-preference){.kp-live-dot{animation:kpPresencePulse 2.4s ease-in-out infinite}}
+@keyframes kpPresencePulse{
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(16,185,129,.78)}
+  18%{transform:scale(1.32);box-shadow:0 0 0 5px rgba(16,185,129,0)}
+  34%{transform:scale(1);box-shadow:0 0 0 0 rgba(16,185,129,.55)}
+  50%{transform:scale(1.22);box-shadow:0 0 0 7px rgba(16,185,129,0)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(16,185,129,0)}
+}
+@media(prefers-reduced-motion:no-preference){.kp-live-dot{animation:kpPresencePulse 1.85s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){.kp-live-dot{animation:none!important}}
 .kp-clock-meta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .kp-clock-label{
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;

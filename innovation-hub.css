@@ -664,9 +664,7 @@
 :root[data-kp-theme="dark"] #hub-mood-canvas{opacity:.82}
 body#top{isolation:isolate}
 #kp-academic-universe{display:none!important}
-/* Keep navbar color 100% locked & breadcrumb legible over animated Hub backgrounds */
-body#top:has(main[data-hub-mood]) .topbar{background:#f9f8ff!important;backdrop-filter:none}
-:root[data-kp-theme="dark"] body#top:has(main[data-hub-mood]) .topbar{background:#111329!important}
+/* Keep breadcrumb legible over animated Hub backgrounds (topbar styled globally in announcements.css) */
 body#top:has(main[data-hub-mood]) .kp-pro-crumb{
   padding:6px 12px;border-radius:10px;
   background:rgba(255,255,255,.88);border:1px solid rgba(15,23,42,.1);
