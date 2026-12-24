@@ -1,0 +1,92 @@
+import { getSql } from './_lib/db.mjs';
+import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson, sendResendEmail } from './_lib/http.mjs';
+
+const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+
+function cleanString(value, min, max, multiline = false) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (trimmed.length < min || trimmed.length > max) return null;
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(trimmed)) return null;
+  if (!multiline && /[\r\n\t]/.test(trimmed)) return null;
+  return trimmed;
+}
+
+export function validateContactPayload(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  // Honeypot check if provided by a form.
+  if (body.website !== undefined && body.website !== '') return null;
+  const name = cleanString(body.name, 2, 120);
+  const email = cleanString(body.email, 3, 254);
+  const phone = cleanString(body.phone, 7, 35);
+  const message = cleanString(body.message, 2, 5000, true);
+  if (!name || !email || !emailPattern.test(email) || !phone || !message) return null;
+  const digits = phone.replace(/\D/g, '');
+  if (!/^\+?[0-9(). -]+$/.test(phone) || digits.length < 7 || digits.length > 15) return null;
+  return { name, email, phone, message };
+}
+
+export async function POST(request) {
+  if (!isAllowedOrigin(request)) return json(403, { error: 'Submit from the KP Verse website.' });
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
+    return json(415, { error: 'Unsupported request format.' });
+  }
+  if (isRateLimited('contact', clientIp(request), { limit: 6, windowMs: 60000 })) {
+    return json(429, { error: 'Too many requests. Please wait a minute and try again.' });
+  }
+
+  let data;
+  try {
+    data = validateContactPayload(await readBoundedJson(request, 16384));
+  } catch (error) {
+    if (error instanceof RangeError) return json(413, { error: 'Your message is too large.' });
+    return json(400, { error: 'Invalid request.' });
+  }
+  if (!data) return json(400, { error: 'Check your name, email, phone number and message.' });
+
+  const sql = getSql();
+  const to = process.env.BUSINESS_EMAIL_TO;
+  const from = process.env.BUSINESS_EMAIL_FROM;
+
+  let savedId = null;
+  if (sql) {
+    try {
+      const rows = await sql`
+        insert into public.contact_messages (name, email, phone, message)
+        values (${data.name}, ${data.email}, ${data.phone}, ${data.message})
+        returning id
+      `;
+      savedId = rows[0]?.id || null;
+    } catch {
+      return json(503, { error: 'Contact storage is temporarily unavailable. Please email Kanan directly.' });
+    }
+  }
+
+  const emailResult = await sendResendEmail({
+    from,
+    to,
+    replyTo: data.email,
+    subject: 'New KP Verse contact message from ' + data.name,
+    text: [
+      'New KP Verse contact message',
+      savedId ? 'Record ID: ' + savedId : '',
+      '',
+      'Name: ' + data.name,
+      'Email: ' + data.email,
+      'Phone: ' + data.phone,
+      '',
+      'Message:',
+      data.message
+    ].filter(line => line !== '').join('\n')
+  });
+
+  if (sql && savedId && emailResult.sent) {
+    await sql`update public.contact_messages set email_sent = true where id = ${savedId}`.catch(() => {});
+  }
+
+  if (!savedId && !emailResult.sent) {
+    return json(503, { error: 'Contact delivery is unavailable. Please email kananpandit02@gmail.com directly.' });
+  }
+
+  return json(200, { ok: true, id: savedId, emailed: emailResult.sent, message: 'Message received successfully!' });
+}

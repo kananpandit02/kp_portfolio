@@ -1,0 +1,77 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "npm run kai:assets && npm run kai:index",
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/messages.json", "destination": "/404.html" },
+    { "source": "/server.js", "destination": "/404.html" },
+    { "source": "/contact-security.cjs", "destination": "/404.html" },
+    { "source": "/package.json", "destination": "/404.html" },
+    { "source": "/package-lock.json", "destination": "/404.html" },
+    { "source": "/netlify.toml", "destination": "/404.html" },
+    { "source": "/vercel.json", "destination": "/404.html" },
+    { "source": "/scripts/:path*", "destination": "/404.html" },
+    { "source": "/netlify/:path*", "destination": "/404.html" }
+  ],
+  "functions": {
+    "api/chat.mjs": {
+      "maxDuration": 60,
+      "includeFiles": "netlify/functions/kai-knowledge.json"
+    },
+    "api/**/*.mjs": {
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), geolocation=(), payment=(), usb=()" }
+      ]
+    },
+    {
+      "source": "/analytics(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/llms-full.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        { "type": "host", "value": ".*\\.vercel\\.app" }
+      ],
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    }
+  ]
+}

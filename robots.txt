@@ -1,3 +1,49 @@
 User-agent: *
 Allow: /
+Disallow: /analytics.html
+Disallow: /api/
+
+# Explicitly welcome AI search & assistant crawlers
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /analytics.html
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /analytics.html
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /analytics.html
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /analytics.html
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /analytics.html
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /analytics.html
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /analytics.html
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /analytics.html
+Disallow: /api/
+
 Sitemap: https://kananpanditportfolio.netlify.app/sitemap.xml
+# AI-readable profile & index: https://kananpanditportfolio.netlify.app/llms.txt
+# Full AI reference: https://kananpanditportfolio.netlify.app/llms-full.txt

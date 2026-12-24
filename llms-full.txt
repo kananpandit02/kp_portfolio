@@ -1,0 +1,76 @@
+# Kanan Pandit — KP Verse (Full AI Reference)
+
+> Authoritative, verified public summary of Kanan Pandit (KP Verse) for search engines, AI assistants, recruiters, collaborators, and students. Only public professional facts are included.
+
+Canonical URL: https://kananpanditportfolio.netlify.app/
+Brand: KP Verse
+Primary Contact: kananpandit02@gmail.com
+GitHub: https://github.com/kananpandit02
+LinkedIn: https://www.linkedin.com/in/kananpandit02/
+Resume PDF: https://kananpanditportfolio.netlify.app/KananPandit_Resume.pdf
+
+## Professional Summary
+Kanan Pandit is an AI/ML Engineer with a foundation in Mathematics (B.Sc. Honours), Education (B.Ed.), and Big Data Analytics (M.Sc., RKMVERI). He contributes to applied AI products and real-time conversational systems at Rezolve AI, focusing on agentic workflows, Retrieval-Augmented Generation (RAG / GraphRAG), voice AI, and production reliability. Previously, he founded Study for Knowledge Math Guide Centre (2022–2024), teaching Mathematics to Classes IX–XII.
+
+## Professional Experience
+- **AI/ML Engineer — Rezolve AI** (Apr 2026 — Present · Full-time)
+  - Contributes to applied AI products and real-time conversational systems, focusing on agentic workflows, voice experiences, and product reliability.
+- **AI/ML Engineering Intern — Rezolve AI** (Jan 2026 — Apr 2026 · Internship)
+  - Onboarding and research across real-time audio systems, RAG, and conversational AI; contributed to multimodal assistant and applied product work.
+
+## Education & Dissertation
+1. **M.Sc. Big Data Analytics** — Ramakrishna Mission Vivekananda Educational and Research Institute (RKMVERI), 2024–2026
+   - Dissertation: *GraphRAG — A Comparative Study* (exploring graph-based retrieval-augmented generation and intelligent question answering).
+2. **Bachelor of Education (B.Ed.)** — Bengal College of Teacher Education · WBUTTEPA, 2020–2022
+3. **B.Sc. Mathematics (Honours)** — Sukumar Sengupta Mahavidyalaya · Vidyasagar University, 2017–2020
+
+## Verified Certifications
+- **Programming in Python** — NPTEL · IIT Ropar (July–September 2024) · **86%** (Elite + Silver)
+- **Affective Computing** — NPTEL · IIT Delhi (January–April 2026) · **87%** (Elite + Silver)
+
+## Core Technical Skills
+- **Mathematics & Statistics:** Linear Algebra, Probability, Statistics
+- **Data Science & Analytics:** Feature Engineering, Time Series, Survival Analysis, Pandas
+- **Big Data & Distributed Computing:** Apache Spark, PySpark, Hadoop, H2O
+- **Machine Learning:** Random Forest, Classification, Model Evaluation, Scikit-learn
+- **Deep Learning & AI:** Neural Networks, PyTorch, Reinforcement Learning, NLP
+- **Computer Vision:** CycleGAN, OpenCV, Image Translation, Neural Avatars
+- **Generative & Agentic AI:** LLMs, Multi-Agent Systems, LangGraph, MCP
+- **RAG & Graph Intelligence:** GraphRAG, Hybrid Search, Neo4j, FAISS
+- **Real-Time Voice AI:** Pipecat, LiveKit, WebRTC, Streaming STT/TTS
+- **Languages:** Python, SQL, Java, JavaScript, TypeScript, Bash
+- **Engineering Toolkit:** FastAPI, Redis, Docker, Kubernetes, Azure, MLOps, GitHub Actions, Langfuse, pytest
+
+## Applied Work & Case Studies
+- **Hospitality Conversational Concierge:** Specialist agent workflows for room enquiries, F&B, amenities, cab booking, itineraries, travel info, FAQs, and multilingual voice/messaging interactions.
+- **Retail Voice Shopping Assistant:** Agent workflows for product search, cart, checkout, FAQs, vector-search product retrieval (LangGraph, Pipecat, Weaviate, FAISS, Docker).
+- **Unified Conversational Assistant:** Shared multimodal workflow for live voice and streaming text (LangGraph, Pipecat, Daily.co, SSE, FastAPI).
+- **Real-Time Avatar Technology Evaluation:** Benchmarked open-source talking-head avatar models (MuseTalk, LatentSync, LiveTalking) on GPU infrastructure (RunPod).
+- **AI Platform API Validation:** Executed testing across 205 API endpoints (165 passing, 12 issues documented) with Python, Postman, and structured reporting.
+
+## Selected Open-Source & Academic Projects
+- **GraphRAG-Based Multi-Document Question Answering System:** Hybrid BM25, FAISS, and Neo4j retrieval with LLM-generated cited answers (`https://github.com/kananpandit02/GRAPHRAG_QA`).
+- **Wildfire Confidence Prediction:** Distributed H2O Random Forest classification on a two-node cluster; mean per-class error 0.070 (`https://github.com/kananpandit02/wildfire_pred_h2o`).
+- **EMNIST Classification Algorithms Study:** Compared Logistic Regression, Softmax Regression, KNN, Decision Tree, Random Forest, and SVM (`https://github.com/kananpandit02/emnist_classification`).
+- **Photo-to-Ghibli Style Translation:** Unpaired image-to-image CycleGAN built from scratch in PyTorch with Streamlit UI.
+- **Smart Control Hub — Hand Gesture Controller:** Real-time gesture control using MediaPipe and OpenCV.
+- **Robust Sentiment Analysis Against Adversarial Attacks:** Fine-tuned BERT on IMDB with adversarial word substitution evaluation and adversarial training.
+- **Computer Vision Labs:** Harris corner detection, image stitching, alignment, stereo depth estimation, and hybrid image generation.
+- **Distributed ML Clusters:** Multi-node Apache Spark and H2O clusters.
+
+## KP Innovation Hub — Public Collaboration Areas
+1. **Generative AI** — Grounded LLM applications, RAG, GraphRAG, and knowledge assistants.
+2. **Agentic AI** — Tool-using agents, workflow integration, and human-in-the-loop controls.
+3. **Voice AI** — Real-time voice assistants, speech integration, and conversation reliability.
+4. **Data & ML** — Data analysis, predictive modelling, and applied machine learning.
+5. **Web & API development** — Web applications, APIs, prototypes, and system integration.
+6. **Research & consulting** — AI feasibility assessments, architecture choices, and research prototypes.
+
+Dedicated Hub spaces:
+- Products & AI Tools: https://kananpanditportfolio.netlify.app/hub-products.html
+- For Clients & Small Businesses: https://kananpanditportfolio.netlify.app/hub-clients.html
+- For Students & Learners: https://kananpanditportfolio.netlify.app/hub-students.html
+- Research & Experiments: https://kananpanditportfolio.netlify.app/hub-research.html
+- For Startups & Founders: https://kananpanditportfolio.netlify.app/hub-startups.html
+
+*Note: Pricing, delivery timelines, and availability are not published commitments and are confirmed directly via https://kananpanditportfolio.netlify.app/business.html#enquiry or https://kananpanditportfolio.netlify.app/contact.html.*

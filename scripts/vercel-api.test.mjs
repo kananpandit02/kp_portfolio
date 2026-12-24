@@ -1,0 +1,161 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GET as healthGet } from '../api/health.mjs';
+import { POST as contactPost, validateContactPayload } from '../api/contact.mjs';
+import { POST as enquiryPost, validateEnquiry } from '../api/business-enquiry.mjs';
+import { GET as summaryGet } from '../api/analytics/summary.mjs';
+import { POST as eventPost } from '../api/analytics/event.mjs';
+import { POST as adminPost } from '../api/analytics/admin.mjs';
+import { POST as ragSyncPost } from '../api/rag/sync.mjs';
+import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(__dirname, '..');
+
+const makeJsonReq = (url, body, origin = 'https://kp-verse.vercel.app', headers = {}) =>
+  new Request(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin, ...headers },
+    body: JSON.stringify(body)
+  });
+
+test('vercel.json is valid JSON, protects preview URLs, and blocks legacy files', async () => {
+  const cfg = JSON.parse(await fs.readFile(path.join(root, 'vercel.json'), 'utf8'));
+  assert.equal(cfg.cleanUrls, true);
+  assert.ok(cfg.rewrites.some(r => r.source === '/messages.json' && r.destination === '/404.html'));
+  assert.ok(cfg.rewrites.some(r => r.source === '/server.js' && r.destination === '/404.html'));
+  assert.ok(cfg.rewrites.some(r => r.source === '/contact-security.cjs' && r.destination === '/404.html'));
+  assert.ok(cfg.headers.some(h => h.has?.some(c => c.type === 'host' && c.value.includes('vercel')) && h.headers.some(x => x.key === 'X-Robots-Tag' && x.value.includes('noindex'))));
+});
+
+test('Neon SQL schema includes all required tables and analytics RPC functions', async () => {
+  const sql = await fs.readFile(path.join(root, 'scripts/neon-schema.sql'), 'utf8');
+  for (const name of [
+    'kp_analytics_meta',
+    'kp_analytics_visitors',
+    'kp_analytics_events',
+    'kp_analytics_record',
+    'kp_analytics_summary',
+    'kp_analytics_report',
+    'contact_messages',
+    'enquiries',
+    'product_waitlist',
+    'kai_feedback',
+    'rag_sync_state',
+    'kai_documents',
+    'kai_hybrid_search'
+  ]) {
+    assert.ok(sql.includes(name), `Missing ${name} in neon-schema.sql`);
+  }
+});
+
+test('AI SEO files exist and contain verified public identity facts', async () => {
+  const llms = await fs.readFile(path.join(root, 'llms.txt'), 'utf8');
+  const full = await fs.readFile(path.join(root, 'llms-full.txt'), 'utf8');
+  const robots = await fs.readFile(path.join(root, 'robots.txt'), 'utf8');
+  assert.match(llms, /Kanan Pandit/);
+  assert.match(llms, /KP Verse/);
+  assert.match(llms, /M\.Sc\. Big Data Analytics/);
+  assert.match(full, /GraphRAG — A Comparative Study/);
+  assert.match(robots, /OAI-SearchBot/);
+  assert.match(robots, /PerplexityBot/);
+  assert.match(robots, /ClaudeBot/);
+  assert.match(robots, /Disallow: \/analytics\.html/);
+  assert.match(robots, /Disallow: \/api\//);
+});
+
+test('GET /api/health returns clean JSON status when services are unconfigured', async () => {
+  const res = await healthGet();
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.platform, 'vercel');
+  assert.equal(data.ok, true);
+  assert.equal(data.checks.neon.configured, false);
+  assert.equal(data.checks.pgvector.configured, false);
+  assert.equal(data.checks.pgvector.engine, 'neon-pgvector');
+});
+
+test('validateContactPayload enforces fields and honeypot', () => {
+  const valid = validateContactPayload({
+    name: 'Test User',
+    email: 'test@example.com',
+    phone: '+91 9876543210',
+    message: 'Hello Kanan!'
+  });
+  assert.equal(valid.name, 'Test User');
+  assert.equal(validateContactPayload({ name: 'A', email: 'bad', phone: '123', message: 'Hi' }), null);
+  assert.equal(validateContactPayload({ name: 'Bot', email: 'b@x.com', phone: '1234567890', message: 'Spam', website: 'http://spam' }), null);
+});
+
+test('POST /api/contact rejects cross-origin and fails cleanly (503) without DB/email keys', async () => {
+  const badOrigin = await contactPost(makeJsonReq('https://kp-verse.vercel.app/api/contact', {}, 'https://evil.example'));
+  assert.equal(badOrigin.status, 403);
+  const res = await contactPost(makeJsonReq('https://kp-verse.vercel.app/api/contact', {
+    name: 'Test User',
+    email: 'test@example.com',
+    phone: '9876543210',
+    message: 'Checking Vercel API contact validation.'
+  }));
+  assert.equal(res.status, 503);
+});
+
+test('validateEnquiry preserves exact 6 collaboration services from kai-business.mjs', () => {
+  const allowed = kaiServices.map(([name]) => name);
+  const parsed = validateEnquiry({
+    submissionId: '11111111-1111-4111-8111-111111111111',
+    clientType: 'Startup',
+    services: allowed,
+    title: 'AI Knowledge Assistant',
+    requirements: 'We need a grounded RAG knowledge assistant for our internal documentation.',
+    budget: 'To be discussed',
+    timeline: 'Within 1 month',
+    name: 'Founder Name',
+    email: 'founder@example.com',
+    company: 'Example Co',
+    phone: '',
+    consent: true,
+    website: ''
+  });
+  assert.deepEqual(parsed.services, allowed);
+});
+
+test('POST /api/business-enquiry fails closed without env keys', async () => {
+  const res = await enquiryPost(makeJsonReq('https://kp-verse.vercel.app/api/business-enquiry', {
+    submissionId: '22222222-2222-4222-8222-222222222222',
+    clientType: 'Individual',
+    services: ['Generative AI'],
+    title: 'Portfolio RAG Demo',
+    requirements: 'Looking to discuss a grounded RAG assistant prototype and timeline.',
+    budget: 'To be discussed',
+    timeline: 'Flexible',
+    name: 'Visitor',
+    email: 'visitor@example.com',
+    company: '',
+    phone: '',
+    consent: true,
+    website: ''
+  }));
+  assert.equal(res.status, 503);
+});
+
+test('Analytics and RAG sync routes fail closed without secrets', async () => {
+  const summary = await summaryGet(new Request('https://kp-verse.vercel.app/api/analytics/summary'));
+  assert.equal(summary.status, 503);
+  const event = await eventPost(makeJsonReq('https://kp-verse.vercel.app/api/analytics/event', {
+    consent: true,
+    visitor: '11111111-1111-4111-8111-111111111111',
+    id: '22222222-2222-4222-8222-222222222222',
+    kind: 'page_view',
+    page: 'index',
+    device: 'desktop',
+    source: 'direct'
+  }, 'https://kp-verse.vercel.app', { 'User-Agent': 'Mozilla/5.0 TestBrowser' }));
+  assert.equal(event.status, 503);
+  const admin = await adminPost(makeJsonReq('https://kp-verse.vercel.app/api/analytics/admin', { days: 7 }));
+  assert.equal(admin.status, 401);
+  const rag = await ragSyncPost(makeJsonReq('https://kp-verse.vercel.app/api/rag/sync', { sourceId: 'test', content: 'hello' }));
+  assert.equal(rag.status, 401);
+});

@@ -1,0 +1,38 @@
+# KP Verse — Kanan Pandit
+
+> Personal portfolio and Innovation Hub of Kanan Pandit, an AI/ML Engineer building production Generative AI, Agentic AI, RAG / GraphRAG, and real-time Voice AI systems. Grounded in B.Sc. Mathematics (Honours), Bachelor of Education (B.Ed.), and M.Sc. Big Data Analytics (RKMVERI).
+
+Canonical site: https://kananpanditportfolio.netlify.app/
+Full structured AI profile: https://kananpanditportfolio.netlify.app/llms-full.txt
+
+## Core Identity
+- **Name:** Kanan Pandit
+- **Brand:** KP Verse
+- **Role:** AI/ML Engineer at Rezolve AI (Apr 2026 – Present, Full-time; AI/ML Engineering Intern, Jan 2026 – Apr 2026)
+- **Education:**
+  - M.Sc. Big Data Analytics — Ramakrishna Mission Vivekananda Educational and Research Institute (RKMVERI), 2024–2026 (Dissertation: *GraphRAG — A Comparative Study*)
+  - Bachelor of Education (B.Ed.) — Bengal College of Teacher Education · WBUTTEPA, 2020–2022
+  - B.Sc. Mathematics (Honours) — Sukumar Sengupta Mahavidyalaya · Vidyasagar University, 2017–2020
+- **Certifications:** Programming in Python (NPTEL · IIT Ropar, 86%, Elite + Silver), Affective Computing (NPTEL · IIT Delhi, 87%, Elite + Silver)
+
+## Key Pages
+- [Home](https://kananpanditportfolio.netlify.app/): Overview, AI/ML focus areas, and quick links.
+- [About](https://kananpanditportfolio.netlify.app/about.html): Background from mathematics and teaching to production AI engineering.
+- [Experience](https://kananpanditportfolio.netlify.app/experience.html): Full-time AI/ML Engineer and internship roles at Rezolve AI.
+- [Applied Work](https://kananpanditportfolio.netlify.app/case-studies.html): Real-time voice, shopping, hospitality, avatar evaluation, and API validation work.
+- [Projects](https://kananpanditportfolio.netlify.app/projects.html): GraphRAG QA, Wildfire H2O distributed ML, Photo-to-Ghibli CycleGAN, EMNIST, computer vision, and NLP studies.
+- [Skills](https://kananpanditportfolio.netlify.app/skills.html): Mathematics, ML, Deep Learning, Generative & Agentic AI, RAG/Graph Intelligence, Real-Time Voice AI, Cloud & MLOps.
+- [Education](https://kananpanditportfolio.netlify.app/education.html): Degrees, dissertation, and NPTEL certifications.
+- [KP Innovation Hub](https://kananpanditportfolio.netlify.app/business.html): Collaboration gateway for clients, students, research, startups, and products.
+- [For Clients](https://kananpanditportfolio.netlify.app/hub-clients.html): AI/ML & small-business web/automation services.
+- [For Students](https://kananpanditportfolio.netlify.app/hub-students.html): Math, Python & AI mentoring and practice test formats.
+- [Products & AI Tools](https://kananpanditportfolio.netlify.app/hub-products.html): Live assistants, open-source builds, and planned tools.
+- [Research](https://kananpanditportfolio.netlify.app/hub-research.html): GraphRAG comparative study and ML/vision experiments.
+- [Startups](https://kananpanditportfolio.netlify.app/hub-startups.html): MVP sprints and AI prototype blueprints.
+- [Contact](https://kananpanditportfolio.netlify.app/contact.html): Direct enquiry form and public professional links.
+- [Resume (PDF)](https://kananpanditportfolio.netlify.app/KananPandit_Resume.pdf): Full downloadable CV.
+
+## Public Links & Contact
+- Email: kananpandit02@gmail.com
+- GitHub: https://github.com/kananpandit02
+- LinkedIn: https://www.linkedin.com/in/kananpandit02/
