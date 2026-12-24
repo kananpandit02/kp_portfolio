@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Private Analytics | KP Verse</title>
+<title>Owner Hub &amp; Private Analytics | KP Verse</title>
 <link rel="stylesheet" href="kp-verse.css">
 <link rel="stylesheet" href="analytics-dashboard.css">
 <script src="analytics-dashboard.js" defer></script>
@@ -13,11 +13,18 @@
 <body>
 <main class="ka wrap">
 <header class="ka-top"><a href="index.html">KP Verse.</a><button id="ka-theme" type="button">Switch theme</button></header>
-<section class="ka-card"><h1>Website analytics</h1><p>Private, aggregated activity from opted-in visitors.</p>
-<form id="ka-login" method="post" action="/api/analytics/admin"><label for="ka-token">Owner access token</label><div class="ka-controls"><input id="ka-token" type="password" required minlength="32" maxlength="512" autocomplete="off" placeholder="Enter your secure access token"><button type="submit" id="ka-unlock">Unlock analytics</button></div></form>
+<section class="ka-card"><h1>Owner Hub &amp; Analytics</h1><p>Private workspace for website analytics, contact messages, enquiries, and live Neon pgvector RAG status.</p>
+<form id="ka-login" method="post" action="/api/analytics/admin"><label for="ka-token">Owner access token</label><div class="ka-controls"><input id="ka-token" type="password" required minlength="32" maxlength="512" autocomplete="off" placeholder="Enter your ANALYTICS_ADMIN_TOKEN"><button type="submit" id="ka-unlock">Unlock hub</button></div></form>
 <p id="ka-status" role="status" aria-live="polite"></p></section>
 <div id="ka-report" hidden>
-<section class="ka-card ka-toolbar"><div><label for="ka-range">Reporting period</label><select id="ka-range"><option value="1">Today (IST)</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="0">Lifetime</option></select></div><div class="ka-controls"><button id="ka-refresh" type="button">Refresh</button><button id="ka-export" type="button">Export CSV</button><button id="ka-lock" type="button">Lock dashboard</button></div><p id="ka-since"></p></section>
+<nav class="ka-tabs" aria-label="Owner Hub sections">
+<button type="button" class="ka-tab is-active" data-ka-tab="visitors" aria-pressed="true">Visitors</button>
+<button type="button" class="ka-tab" data-ka-tab="messages" aria-pressed="false">Contact Messages <span class="ka-badge" id="ka-badge-messages" hidden></span></button>
+<button type="button" class="ka-tab" data-ka-tab="enquiries" aria-pressed="false">Enquiries <span class="ka-badge" id="ka-badge-enquiries" hidden></span></button>
+<button type="button" class="ka-tab" data-ka-tab="rag" aria-pressed="false">RAG Knowledge <span class="ka-badge" id="ka-badge-rag" hidden></span></button>
+</nav>
+<section id="ka-panel-visitors" class="ka-panel">
+<section class="ka-card ka-toolbar"><div><label for="ka-range">Reporting period</label><select id="ka-range"><option value="1">Today (IST)</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="0">Lifetime</option></select></div><div class="ka-controls"><button id="ka-refresh" type="button">Refresh</button><button id="ka-export" type="button">Export CSV</button><button id="ka-lock" type="button">Lock hub</button></div><p id="ka-since"></p></section>
 <section class="ka-metrics" aria-label="Summary metrics"></section>
 <section class="ka-card"><h2>Daily activity</h2><p>Last 30 days at most · IST calendar days</p><div id="ka-daily"></div></section>
 <div class="ka-columns">
@@ -26,6 +33,16 @@
 <section class="ka-card"><h2>Referral categories</h2><div id="ka-sources"></div></section>
 <section class="ka-card"><h2>Countries</h2><div id="ka-countries"></div></section>
 </div>
+</section>
+<section id="ka-panel-messages" class="ka-panel" hidden>
+<section class="ka-card"><div class="ka-panel-head"><div><h2>Contact messages</h2><p>Saved in Neon PostgreSQL (`contact_messages`) with Resend email status.</p></div><button type="button" data-ka-reload="messages">Refresh</button></div><div id="ka-messages-list" class="ka-records"></div></section>
+</section>
+<section id="ka-panel-enquiries" class="ka-panel" hidden>
+<section class="ka-card"><div class="ka-panel-head"><div><h2>Business &amp; student enquiries</h2><p>Saved in Neon PostgreSQL (`enquiries`) before email dispatch.</p></div><button type="button" data-ka-reload="enquiries">Refresh</button></div><div id="ka-enquiries-list" class="ka-records"></div></section>
+</section>
+<section id="ka-panel-rag" class="ka-panel" hidden>
+<section class="ka-card"><div class="ka-panel-head"><div><h2>Neon pgvector RAG knowledge</h2><p id="ka-rag-summary">Incremental sources synced with Gemini embeddings.</p></div><button type="button" data-ka-reload="rag">Refresh</button></div><div id="ka-rag-list" class="ka-table-wrap"></div></section>
+</section>
 </div>
 </main>
 </body>

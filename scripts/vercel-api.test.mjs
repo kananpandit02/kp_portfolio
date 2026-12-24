@@ -10,6 +10,7 @@ import { GET as summaryGet } from '../api/analytics/summary.mjs';
 import { POST as eventPost } from '../api/analytics/event.mjs';
 import { POST as adminPost } from '../api/analytics/admin.mjs';
 import { POST as ragSyncPost } from '../api/rag/sync.mjs';
+import { POST as adminRecordsPost } from '../api/admin/records.mjs';
 import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -158,4 +159,16 @@ test('Analytics and RAG sync routes fail closed without secrets', async () => {
   assert.equal(admin.status, 401);
   const rag = await ragSyncPost(makeJsonReq('https://kp-verse.vercel.app/api/rag/sync', { sourceId: 'test', content: 'hello' }));
   assert.equal(rag.status, 401);
+  const badAdminOrigin = await adminRecordsPost(makeJsonReq('https://kp-verse.vercel.app/api/admin/records', { action: 'list', table: 'messages' }, 'https://evil.example'));
+  assert.equal(badAdminOrigin.status, 403);
+  const adminRecords = await adminRecordsPost(makeJsonReq('https://kp-verse.vercel.app/api/admin/records', { action: 'list', table: 'messages' }));
+  assert.equal(adminRecords.status, 401);
+});
+
+test('analytics.html includes Owner Hub tabs with noindex protection', async () => {
+  const html = await fs.readFile(path.join(root, 'analytics.html'), 'utf8');
+  assert.match(html, /noindex,nofollow/);
+  for (const tab of ['visitors', 'messages', 'enquiries', 'rag']) {
+    assert.ok(html.includes(`data-ka-tab="${tab}"`), `Missing Owner Hub tab ${tab}`);
+  }
 });

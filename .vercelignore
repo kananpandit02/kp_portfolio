@@ -1,0 +1,16 @@
+# Never upload secrets, legacy server files, or local test artifacts to Vercel static output.
+.env
+.env.*
+.neon
+.netlify
+messages.json
+messages.json.*.tmp
+contact-data/
+server.js
+contact-security.cjs
+playwright-report/
+test-results/
+netlify.toml
+scripts/*.sql
+scripts/*.test.*
+scripts/*.spec.*
