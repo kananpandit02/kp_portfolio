@@ -2,12 +2,12 @@
 
 > Authoritative, verified public summary of Kanan Pandit (KP Verse) for search engines, AI assistants, recruiters, collaborators, and students. Only public professional facts are included.
 
-Canonical URL: https://kananpanditportfolio.netlify.app/
+Canonical URL: https://kananpandit.vercel.app/
 Brand: KP Verse
 Primary Contact: kananpandit02@gmail.com
 GitHub: https://github.com/kananpandit02
 LinkedIn: https://www.linkedin.com/in/kananpandit02/
-Resume PDF: https://kananpanditportfolio.netlify.app/KananPandit_Resume.pdf
+Resume PDF: https://kananpandit.vercel.app/KananPandit_Resume.pdf
 
 ## Professional Summary
 Kanan Pandit is an AI/ML Engineer with a foundation in Mathematics (B.Sc. Honours), Education (B.Ed.), and Big Data Analytics (M.Sc., RKMVERI). He contributes to applied AI products and real-time conversational systems at Rezolve AI, focusing on agentic workflows, Retrieval-Augmented Generation (RAG / GraphRAG), voice AI, and production reliability. Previously, he founded Study for Knowledge Math Guide Centre (2022–2024), teaching Mathematics to Classes IX–XII.
@@ -67,10 +67,10 @@ Kanan Pandit is an AI/ML Engineer with a foundation in Mathematics (B.Sc. Honour
 6. **Research & consulting** — AI feasibility assessments, architecture choices, and research prototypes.
 
 Dedicated Hub spaces:
-- Products & AI Tools: https://kananpanditportfolio.netlify.app/hub-products.html
-- For Clients & Small Businesses: https://kananpanditportfolio.netlify.app/hub-clients.html
-- For Students & Learners: https://kananpanditportfolio.netlify.app/hub-students.html
-- Research & Experiments: https://kananpanditportfolio.netlify.app/hub-research.html
-- For Startups & Founders: https://kananpanditportfolio.netlify.app/hub-startups.html
+- Products & AI Tools: https://kananpandit.vercel.app/hub-products.html
+- For Clients & Small Businesses: https://kananpandit.vercel.app/hub-clients.html
+- For Students & Learners: https://kananpandit.vercel.app/hub-students.html
+- Research & Experiments: https://kananpandit.vercel.app/hub-research.html
+- For Startups & Founders: https://kananpandit.vercel.app/hub-startups.html
 
-*Note: Pricing, delivery timelines, and availability are not published commitments and are confirmed directly via https://kananpanditportfolio.netlify.app/business.html#enquiry or https://kananpanditportfolio.netlify.app/contact.html.*
+*Note: Pricing, delivery timelines, and availability are not published commitments and are confirmed directly via https://kananpandit.vercel.app/business.html#enquiry or https://kananpandit.vercel.app/contact.html.*

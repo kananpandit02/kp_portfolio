@@ -2,7 +2,7 @@
 
 Personal website showcasing AI/ML engineering experience, education, projects and technical skills.
 
-**Live website:** [kananpanditportfolio.netlify.app](https://kananpanditportfolio.netlify.app/)
+**Live website:** [kananpandit.vercel.app](https://kananpandit.vercel.app/)
 
 ## Overview
 
@@ -183,7 +183,7 @@ Run `npm run test:announcements` for config, scheduling, selection, dismissal an
 
 Shared browser-only command palette (Ctrl/Cmd+K), quick actions, breadcrumb, scroll progress, availability and visitor pathways, digital identity card and genuine fixed portfolio QR/vCard are integrated into the public pages. `professional-core.mjs` holds the curated public search entries and configurable availability copy; update them as pages change. The QR encodes the canonical homepage, not a branch preview or third-party tracking URL. Share and print controls use browser APIs with copy fallback. The service worker is network-first for public navigations and returns an offline message when a request fails; it does not cache or proxy APIs, analytics reports, or submitted data. The first visit must be online to install it.
 
-The canonical site is `https://kananpanditportfolio.netlify.app/`. Sitemap includes public pages and Privacy; private analytics and 404 use noindex. Existing user portrait is the social preview asset. Netlify response headers limit framing, MIME sniffing and selected permissions; microphone is intentionally not disabled because KAI uses voice input. Verify header/deployment behavior and KAI/contacts on branch preview.
+The canonical site is `https://kananpandit.vercel.app/`. Sitemap includes public pages and Privacy; private analytics and 404 use noindex. Existing user portrait is the social preview asset. Netlify response headers limit framing, MIME sniffing and selected permissions; microphone is intentionally not disabled because KAI uses voice input. Verify header/deployment behavior and KAI/contacts on branch preview.
 
 Legacy Render contact backend: the old unauthenticated GET /messages route is now guarded by an independent `CONTACT_ADMIN_TOKEN` of at least 32 random characters; without it, the route returns 401. Input validation, size limits, restricted browser origins, non-PII logging and serialized atomic file writes were added. Configure `CONTACT_DATA_FILE` to a private persistent path outside the static publish/repository directory, migrate existing data securely if needed, and set any explicit extra trusted origins via `CONTACT_ALLOWED_ORIGINS` (comma separated). The tracked empty messages.json placeholder was not deleted; never commit real submissions. Netlify is configured to deny the public file and backend source URLs. The backend source is fixed on this branch only; **the independently hosted Render service must be deployed and its access controls verified before claiming the live incident is resolved**. Existing storage may be ephemeral, and the file writer is single-process; a multi-instance backend needs a transactional persistent store. The source does not implement distributed spam protection for the legacy route.
 

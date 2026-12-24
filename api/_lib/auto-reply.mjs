@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 
-const SITE_URL = 'https://kananpanditportfolio.netlify.app/';
+const SITE_URL = 'https://kananpandit.vercel.app/';
 const OWNER_NAME = 'Kanan Pandit';
 const BRAND = 'KP Verse';
 

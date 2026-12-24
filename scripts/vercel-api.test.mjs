@@ -34,7 +34,11 @@ test('vercel.json is valid JSON, protects preview URLs, and blocks legacy files'
   assert.ok(cfg.rewrites.some(r => r.source === '/messages.json' && r.destination === '/404.html'));
   assert.ok(cfg.rewrites.some(r => r.source === '/server.js' && r.destination === '/404.html'));
   assert.ok(cfg.rewrites.some(r => r.source === '/contact-security.cjs' && r.destination === '/404.html'));
-  assert.ok(cfg.headers.some(h => h.has?.some(c => c.type === 'host' && c.value.includes('vercel')) && h.headers.some(x => x.key === 'X-Robots-Tag' && x.value.includes('noindex'))));
+  const previewIdx = cfg.headers.findIndex(h => h.has?.some(c => c.type === 'host' && c.value.includes('vercel')) && h.headers.some(x => x.key === 'X-Robots-Tag' && x.value.includes('noindex')));
+  const prodIdx = cfg.headers.findIndex(h => h.has?.some(c => c.type === 'host' && c.value === 'kananpandit\\.vercel\\.app') && h.headers.some(x => x.key === 'X-Robots-Tag' && x.value === 'index, follow'));
+  const analyticsIdx = cfg.headers.findIndex(h => h.source === '/analytics(.*)' && h.headers.some(x => x.key === 'X-Robots-Tag' && x.value.includes('noindex')));
+  const apiIdx = cfg.headers.findIndex(h => h.source === '/api/(.*)' && h.headers.some(x => x.key === 'X-Robots-Tag' && x.value.includes('noindex')));
+  assert.ok(previewIdx >= 0 && prodIdx > previewIdx && analyticsIdx > prodIdx && apiIdx > prodIdx);
 });
 
 test('Neon SQL schema includes all required tables and analytics RPC functions', async () => {

@@ -44,6 +44,6 @@ Allow: /
 Disallow: /analytics.html
 Disallow: /api/
 
-Sitemap: https://kananpanditportfolio.netlify.app/sitemap.xml
-# AI-readable profile & index: https://kananpanditportfolio.netlify.app/llms.txt
-# Full AI reference: https://kananpanditportfolio.netlify.app/llms-full.txt
+Sitemap: https://kananpandit.vercel.app/sitemap.xml
+# AI-readable profile & index: https://kananpandit.vercel.app/llms.txt
+# Full AI reference: https://kananpandit.vercel.app/llms-full.txt

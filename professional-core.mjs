@@ -1,4 +1,4 @@
-export const HOME='https://kananpanditportfolio.netlify.app/';
+export const HOME='https://kananpandit.vercel.app/';
 export const PAGES=Object.freeze({
  index:'Home',about:'About',education:'Education',skills:'Skills',projects:'Projects',experience:'Experience','case-studies':'Applied Work',business:'Innovation Hub','hub-products':'Hub · Products','hub-clients':'Hub · Clients','hub-students':'Hub · Students','hub-research':'Hub · Research','hub-startups':'Hub · Startups',contact:'Contact',privacy:'Privacy'
 });
