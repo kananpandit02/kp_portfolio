@@ -13,6 +13,7 @@ import { POST as ragSyncPost } from '../api/rag/sync.mjs';
 import { POST as adminRecordsPost } from '../api/admin/records.mjs';
 import { POST as kaiFeedbackPost } from '../api/kai/feedback.mjs';
 import { POST as waitlistPost } from '../api/waitlist.mjs';
+import { POST as chatPost } from '../api/chat.mjs';
 import { buildContactAutoReply, buildClientAutoReply, buildStudentAutoReply, sendVisitorAutoReply } from '../api/_lib/auto-reply.mjs';
 import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
 
@@ -237,4 +238,20 @@ test('POST /api/waitlist validates slug, email, honeypot, and fails closed witho
   assert.equal(spam.status, 400);
   const noDb = await waitlistPost(makeJsonReq('https://kp-verse.vercel.app/api/waitlist', { productSlug: 'mathstep-lab', email: 'user@example.com', note: 'Need calculus help' }));
   assert.equal(noDb.status, 503);
+});
+
+test('POST /api/chat NDJSON stream never returns an empty answer on gibberish input', async () => {
+  const res = await chatPost(makeJsonReq(
+    'https://kp-verse.vercel.app/api/chat',
+    { message: 'hhghj', history: [], page: '/index.html', mode: 'personal' },
+    'https://kp-verse.vercel.app',
+    { Accept: 'application/x-ndjson' }
+  ));
+  assert.equal(res.status, 200);
+  const raw = await res.text();
+  const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+  const reply = events.filter(e => e.type === 'delta').map(e => e.text).join('').trim();
+  const done = events.find(e => e.type === 'done');
+  assert.ok(reply.length > 0, 'Expected non-empty reply delta for gibberish query');
+  assert.equal(done?.complete, true);
 });

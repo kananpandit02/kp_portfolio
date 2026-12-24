@@ -9,7 +9,7 @@ import { embedText, isEmbeddingsConfigured } from './_lib/embeddings.mjs';
 import { clientIp } from './_lib/http.mjs';
 import { hybridSearchDocuments } from './_lib/vector.mjs';
 
-const { validate, restricted, intent, suggestions, queryFor, personalInput, quickAnswer, norm } = core;
+const { validate, restricted, intent, fallback, suggestions, queryFor, personalInput, quickAnswer, profileAnswer, visitorAnswer, norm } = core;
 const { needsConfirmation } = visitor;
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -50,9 +50,9 @@ function deduplicateHits(hits, limit = 5) {
   return out;
 }
 
-async function* streamOpenRouter({ message, history, models, system, extra, signal }) {
+async function* streamOpenRouter({ message, query, hits, history, models, system, extra, signal }) {
   yield { type: 'meta', ...extra };
-  const deadline = Date.now() + 36000;
+  const deadline = Date.now() + 21000;
   for (const model of models) {
     const remaining = deadline - Date.now();
     if (remaining < 500 || signal.aborted) break;
@@ -61,7 +61,7 @@ async function* streamOpenRouter({ message, history, models, system, extra, sign
     const stop = () => controller.abort();
     signal.addEventListener('abort', stop, { once: true });
     if (signal.aborted) stop();
-    const timeout = setTimeout(stop, Math.min(remaining, 18000));
+    const timeout = setTimeout(stop, Math.min(remaining, 11000));
     try {
       const response = await fetch(OPENROUTER_ENDPOINT, {
         method: 'POST',
@@ -103,7 +103,11 @@ async function* streamOpenRouter({ message, history, models, system, extra, sign
       signal.removeEventListener('abort', stop);
     }
   }
-  yield { type: 'done', complete: false, fallbackNeeded: true };
+  if (!signal.aborted) {
+    const local = visitorAnswer(query || message, knowledge.profile) || profileAnswer(norm(query || message), knowledge.profile);
+    yield { type: 'delta', text: local?.reply || fallback(message, hits, knowledge.profile) };
+    yield { type: 'done', complete: true, offline: true, sources: local?.sources || extra.sources.slice(0, 1) };
+  }
 }
 
 // Vercel /api/chat handler:
@@ -170,7 +174,7 @@ export async function POST(request) {
   const query = queryFor(norm(message), safeHistory);
   let hits = [];
   try {
-    const embedding = await embedText(query || message, { taskType: 'RETRIEVAL_QUERY', timeoutMs: 8000 });
+    const embedding = await embedText(query || message, { taskType: 'RETRIEVAL_QUERY', timeoutMs: 6000 });
     const rawHits = await hybridSearchDocuments(query || message, embedding, { limit: 10 });
     hits = deduplicateHits(rawHits, 5);
   } catch {
@@ -217,21 +221,18 @@ export async function POST(request) {
   else request.signal.addEventListener('abort', () => abort.abort(), { once: true });
 
   if (request.headers.get('accept')?.includes('application/x-ndjson')) {
-    return streamNdjson(streamOpenRouter({ message, history: safeHistory, models, system, extra, signal: abort.signal }), abort);
+    return streamNdjson(streamOpenRouter({ message, query, hits, history: safeHistory, models, system, extra, signal: abort.signal }), abort);
   }
 
   let reply = '';
   let complete = false;
-  let fallbackNeeded = false;
-  for await (const event of streamOpenRouter({ message, history: safeHistory, models, system, extra, signal: abort.signal })) {
+  let finalSources = extra.sources;
+  for await (const event of streamOpenRouter({ message, query, hits, history: safeHistory, models, system, extra, signal: abort.signal })) {
     if (event.type === 'delta') reply += event.text;
     if (event.type === 'done') {
       complete = Boolean(event.complete);
-      fallbackNeeded = Boolean(event.fallbackNeeded);
+      if (Array.isArray(event.sources)) finalSources = event.sources;
     }
   }
-  if (!reply.trim() || fallbackNeeded) {
-    return await netlifyChat(replayRequest(), { ip });
-  }
-  return json(200, reply, { ...extra, complete });
+  return json(200, reply || fallback(message, hits, knowledge.profile), { ...extra, sources: finalSources, complete });
 }
