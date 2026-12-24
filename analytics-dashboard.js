@@ -32,6 +32,7 @@
     waitlist: 'Product Waitlist',
     kai: 'KAI Health',
     announcements: 'Announcements',
+    controls: 'Site Controls',
     rag: 'RAG Knowledge'
   };
   const PAGE_LABELS = { index: 'Home', 'case-studies': 'Applied Work' };
@@ -434,11 +435,12 @@
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-pressed', String(on));
     });
-    ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'rag'].forEach(k => {
+    ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'controls', 'rag'].forEach(k => {
       const p = $('ka-panel-' + k);
       if (p) p.hidden = k !== name;
     });
     if (authMode !== 'none' && name === 'announcements') loadAnnouncements();
+    else if (authMode !== 'none' && name === 'controls') loadSiteControls();
     else if (authMode !== 'none' && name !== 'visitors') loadRecords(name);
   }
 
@@ -932,7 +934,120 @@
     toast(liveOn ? 'Live auto-refresh enabled (every 60s)' : 'Live auto-refresh paused');
   });
 
-  $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab === 'announcements') loadAnnouncements(); else if (activeTab !== 'visitors') loadRecords(activeTab); });
+  // Site Controls (live availability, KAI, public links, 12 planned products)
+  const PLANNED_PRODUCTS = [
+    ['docmind-cited-pdf-notes-assistant', 'DocMind — Cited PDF & Notes Assistant'],
+    ['voicemock-ai-interview-speaking-coach', 'VoiceMock — AI Interview & Speaking Coach'],
+    ['mathstep-interactive-math-ml-tutor', 'MathStep — Interactive Math & ML Tutor'],
+    ['resumelens-job-fit-ats-analyzer', 'ResumeLens — Job-Fit & ATS Analyzer'],
+    ['apipulse-ai-endpoint-regression-tester', 'APIPulse — AI Endpoint & Regression Tester'],
+    ['dataspark-instant-csv-insights-lab', 'DataSpark — Instant CSV Insights Lab'],
+    ['voicenote-ai-speak-to-clean-notes', 'VoiceNote AI — Speak to Clean Notes'],
+    ['studyspark-notes-to-flashcards-quiz', 'StudySpark — Notes to Flashcards & Quiz'],
+    ['visionlab-smart-photo-doc-toolbox', 'VisionLab — Smart Photo & Doc Toolbox'],
+    ['codeexplain-ai-code-error-helper', 'CodeExplain AI — Code & Error Helper'],
+    ['meetingbrief-transcript-to-action-mom', 'MeetingBrief — Transcript to Action MOM'],
+    ['ideavalidator-startup-mvp-planner', 'IdeaValidator — Startup & MVP Planner']
+  ];
+  let ctrlState = {
+    availability: { visible: true, text: 'Open to AI/ML & Generative AI opportunities', tone: 'emerald' },
+    kai: { enabled: true, model: 'openrouter/free' },
+    links: { resume: '', github: '', linkedin: '' },
+    products: {}
+  };
+
+  function renderSiteControls() {
+    $('ka-ctrl-avail-visible').checked = ctrlState.availability?.visible !== false;
+    $('ka-ctrl-avail-text').value = ctrlState.availability?.text || '';
+    $('ka-ctrl-avail-tone').value = ctrlState.availability?.tone || 'emerald';
+    $('ka-ctrl-kai-enabled').checked = ctrlState.kai?.enabled !== false;
+    $('ka-ctrl-kai-model').value = ctrlState.kai?.model || 'openrouter/free';
+    $('ka-ctrl-resume').value = ctrlState.links?.resume || '';
+    $('ka-ctrl-github').value = ctrlState.links?.github || '';
+    $('ka-ctrl-linkedin').value = ctrlState.links?.linkedin || '';
+
+    const list = $('ka-ctrl-products');
+    list.replaceChildren();
+    PLANNED_PRODUCTS.forEach(([slug, title]) => {
+      const ov = ctrlState.products?.[slug] || { status: 'soon', url: '' };
+      const row = el('div', undefined, 'ka-ann-grid');
+      row.style.cssText = 'padding:10px;border-radius:10px;background:var(--ka-surface);border:1px solid var(--ka-border)';
+      const stLbl = el('label', title, 'ka-lbl');
+      const sel = el('select');
+      [['soon', 'Planned'], ['beta', 'Beta'], ['live', 'Live Now']].forEach(([v, label]) => {
+        const o = el('option', label); o.value = v; o.selected = v === (ov.status || 'soon'); sel.append(o);
+      });
+      sel.addEventListener('change', () => {
+        ctrlState.products[slug] = { status: sel.value, url: urlInp.value.trim() };
+      });
+      stLbl.append(sel);
+      const uLbl = el('label', 'Live URL (optional https://)', 'ka-lbl');
+      const urlInp = el('input'); urlInp.type = 'text'; urlInp.placeholder = 'https://...'; urlInp.value = ov.url || '';
+      urlInp.addEventListener('input', () => {
+        ctrlState.products[slug] = { status: sel.value, url: urlInp.value.trim() };
+      });
+      uLbl.append(urlInp);
+      row.append(stLbl, uLbl);
+      list.append(row);
+    });
+  }
+
+  async function loadSiteControls() {
+    try {
+      const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'getSiteControls' }) });
+      if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
+      if (!r.ok) throw Error();
+      const data = await r.json();
+      ctrlState = {
+        availability: { visible: true, text: 'Open to AI/ML & Generative AI opportunities', tone: 'emerald', ...(data.config?.availability || {}) },
+        kai: { enabled: true, model: 'openrouter/free', ...(data.config?.kai || {}) },
+        links: { resume: '', github: '', linkedin: '', ...(data.config?.links || {}) },
+        products: { ...(data.config?.products || {}) }
+      };
+      if (data.updatedAt) $('ka-ctrl-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live across KP Verse within ~30–60s.`;
+      renderSiteControls();
+    } catch {
+      toast('Could not load Site Controls', true);
+    }
+  }
+
+  $('ka-ctrl-save')?.addEventListener('click', async () => {
+    const btn = $('ka-ctrl-save');
+    btn.disabled = true;
+    const payload = {
+      availability: {
+        visible: $('ka-ctrl-avail-visible').checked,
+        text: $('ka-ctrl-avail-text').value.trim(),
+        tone: $('ka-ctrl-avail-tone').value
+      },
+      kai: {
+        enabled: $('ka-ctrl-kai-enabled').checked,
+        model: $('ka-ctrl-kai-model').value
+      },
+      links: {
+        resume: $('ka-ctrl-resume').value.trim(),
+        github: $('ka-ctrl-github').value.trim(),
+        linkedin: $('ka-ctrl-linkedin').value.trim()
+      },
+      products: ctrlState.products
+    };
+    try {
+      const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'saveSiteControls', config: payload }) });
+      const data = await r.json().catch(() => null);
+      if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
+      if (!r.ok || !data?.ok) { toast(data?.error || 'Could not save controls', true); return; }
+      ctrlState = data.config;
+      $('ka-ctrl-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live across KP Verse within ~30–60s.`;
+      renderSiteControls();
+      toast('Site controls published live!');
+    } catch {
+      toast('Save failed — try again', true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab === 'announcements') loadAnnouncements(); else if (activeTab === 'controls') loadSiteControls(); else if (activeTab !== 'visitors') loadRecords(activeTab); });
   $('ka-export').addEventListener('click', exportCsv);
   $('ka-lock').addEventListener('click', () => lock());
 

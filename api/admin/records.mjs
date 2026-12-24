@@ -10,6 +10,56 @@ const ANN_CHANNELS = ['ticker', 'banner', 'popup', 'center'];
 const ANN_PAGES = ['index', 'about', 'education', 'skills', 'projects', 'experience', 'case-studies', 'business', 'contact'];
 const ANN_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
+const CONTROL_TONES = ['emerald', 'amber', 'violet'];
+const CONTROL_MODELS = ['openrouter/free', 'nvidia/nemotron-3.5-lightning:free', 'google/gemma-4-26b-a4b-it:free', 'google/gemma-4-31b-it:free'];
+const PRODUCT_STATUSES = ['soon', 'beta', 'live'];
+const DEFAULT_SITE_CONTROLS = {
+  availability: { visible: true, text: 'Open to AI/ML & Generative AI opportunities', tone: 'emerald' },
+  kai: { enabled: true, model: 'openrouter/free' },
+  links: { resume: '', github: '', linkedin: '' },
+  products: {}
+};
+const safeOptUrl = v => {
+  const s = typeof v === 'string' ? v.trim() : '';
+  if (!s) return '';
+  if (s.length > 300) return null;
+  if (/^https:\/\/[^\s<>]+$/i.test(s)) return s;
+  if (/^[a-z0-9._/-]+\.pdf$/i.test(s)) return s;
+  return null;
+};
+
+function sanitizeSiteControls(raw) {
+  if (!raw || typeof raw !== 'object') return { error: 'Invalid controls.' };
+  const avail = raw.availability || {};
+  const text = typeof avail.text === 'string' ? avail.text.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120) : DEFAULT_SITE_CONTROLS.availability.text;
+  const tone = CONTROL_TONES.includes(avail.tone) ? avail.tone : 'emerald';
+  const kai = raw.kai || {};
+  const model = CONTROL_MODELS.includes(kai.model) ? kai.model : 'openrouter/free';
+  const linksIn = raw.links || {};
+  const resume = safeOptUrl(linksIn.resume);
+  const github = safeOptUrl(linksIn.github);
+  const linkedin = safeOptUrl(linksIn.linkedin);
+  if (resume === null || github === null || linkedin === null) return { error: 'Links must start with https:// (or be a .pdf path).' };
+  const products = {};
+  if (raw.products && typeof raw.products === 'object') {
+    for (const [slug, item] of Object.entries(raw.products).slice(0, 30)) {
+      if (!/^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/.test(slug)) continue;
+      const status = PRODUCT_STATUSES.includes(item?.status) ? item.status : 'soon';
+      const url = safeOptUrl(item?.url);
+      if (url === null) return { error: `Invalid URL for product "${slug}". Must start with https://.` };
+      if (status !== 'soon' || url) products[slug] = { status, url };
+    }
+  }
+  return {
+    config: {
+      availability: { visible: avail.visible !== false, text: text || DEFAULT_SITE_CONTROLS.availability.text, tone },
+      kai: { enabled: kai.enabled !== false, model },
+      links: { resume, github, linkedin },
+      products
+    }
+  };
+}
+
 function sanitizeAnnouncementsConfig(raw) {
   if (!raw || typeof raw !== 'object') return { error: 'Invalid configuration.' };
   const enabled = Boolean(raw.enabled);
@@ -87,6 +137,26 @@ export async function POST(request) {
   const table = body?.table;
 
   try {
+    if (action === 'getSiteControls') {
+      const rows = await sql`select value, updated_at from public.site_settings where key = 'site_controls' limit 1`;
+      return json(200, {
+        ok: true,
+        config: { ...DEFAULT_SITE_CONTROLS, ...(rows[0]?.value || {}) },
+        updatedAt: rows[0]?.updated_at || null
+      });
+    }
+
+    if (action === 'saveSiteControls') {
+      const { config, error } = sanitizeSiteControls(body?.config);
+      if (error) return json(400, { error });
+      await sql`
+        insert into public.site_settings (key, value, updated_at)
+        values ('site_controls', ${JSON.stringify(config)}::jsonb, now())
+        on conflict (key) do update set value = excluded.value, updated_at = now()
+      `;
+      return json(200, { ok: true, config, updatedAt: new Date().toISOString() });
+    }
+
     if (action === 'getAnnouncements') {
       const rows = await sql`select value, updated_at from public.site_settings where key = 'announcements' limit 1`;
       return json(200, {

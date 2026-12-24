@@ -4,7 +4,7 @@ import core from '../netlify/lib/kai-core.cjs';
 import knowledge from '../netlify/functions/kai-knowledge.json' with { type: 'json' };
 import { providerDeltas } from '../netlify/lib/kai-stream.mjs';
 import visitor from '../netlify/lib/kai-visitor-answer.cjs';
-import { isDbConfigured } from './_lib/db.mjs';
+import { getSql, isDbConfigured } from './_lib/db.mjs';
 import { embedText, isEmbeddingsConfigured } from './_lib/embeddings.mjs';
 import { clientIp } from './_lib/http.mjs';
 import { hybridSearchDocuments } from './_lib/vector.mjs';
@@ -12,6 +12,24 @@ import { hybridSearchDocuments } from './_lib/vector.mjs';
 const { validate, restricted, intent, fallback, suggestions, queryFor, personalInput, quickAnswer, profileAnswer, visitorAnswer, norm } = core;
 const { needsConfirmation } = visitor;
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+let kaiControlCache = { at: 0, enabled: true, model: '' };
+async function getKaiControls() {
+  if (Date.now() - kaiControlCache.at < 60000) return kaiControlCache;
+  const sql = getSql();
+  if (!sql) return kaiControlCache;
+  try {
+    const rows = await sql`select value from public.site_settings where key = 'site_controls' limit 1`;
+    const kai = rows[0]?.value?.kai;
+    kaiControlCache = {
+      at: Date.now(),
+      enabled: kai?.enabled !== false,
+      model: typeof kai?.model === 'string' ? kai.model.trim() : ''
+    };
+  } catch {
+    kaiControlCache = { ...kaiControlCache, at: Date.now() };
+  }
+  return kaiControlCache;
+}
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const json = (status, reply, extra = {}) => Response.json({ reply, ...extra }, { status, headers });
 
@@ -210,8 +228,12 @@ export async function POST(request) {
     suggestions: suggestions(query, safeHistory)
   };
   const kind = mode === 'personal' ? intent(message) : mode;
+  const kaiCtrl = await getKaiControls();
+  if (!kaiCtrl.enabled) {
+    return json(200, 'KAI is temporarily paused by Kanan. Please [contact Kanan directly](/contact.html).', { complete: true });
+  }
   const rawModels = [
-    process.env.OPENROUTER_MODEL || 'openrouter/free',
+    kaiCtrl.model || process.env.OPENROUTER_MODEL || 'openrouter/free',
     ...(process.env.OPENROUTER_FALLBACK_MODELS || 'nvidia/nemotron-3.5-lightning:free,openrouter/free').split(',')
   ].map(x => x.trim()).filter(x => x && x !== 'arcee-ai/trinity-large-preview:free');
   const models = [...new Set(rawModels.length ? rawModels : ['openrouter/free', 'nvidia/nemotron-3.5-lightning:free'])].slice(0, 3);

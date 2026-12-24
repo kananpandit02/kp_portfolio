@@ -183,7 +183,7 @@ test('analytics.html includes Owner Hub tabs, Neon Auth login, and noindex prote
   const html = await fs.readFile(path.join(root, 'analytics.html'), 'utf8');
   assert.match(html, /noindex,nofollow/);
   assert.ok(html.includes('id="ka-login-password"'));
-  for (const tab of ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'rag']) {
+  for (const tab of ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'controls', 'rag']) {
     assert.ok(html.includes(`data-ka-tab="${tab}"`), `Missing Owner Hub tab ${tab}`);
   }
 });
@@ -269,12 +269,17 @@ test('POST /api/waitlist validates slug, email, honeypot, and fails closed witho
   assert.equal(noDb.status, 503);
 });
 
-test('GET /api/announcements serves valid fallback config without DB', async () => {
-  const res = await announcementsGet();
+test('GET /api/announcements serves valid fallback config and controls without DB', async () => {
+  const res = await announcementsGet(new Request('https://kp-verse.vercel.app/api/announcements'));
   assert.equal(res.status, 200);
   const data = await res.json();
   assert.equal(data.enabled, true);
   assert.ok(Array.isArray(data.announcements) && data.announcements.length >= 1);
+  const ctrlRes = await announcementsGet(new Request('https://kp-verse.vercel.app/api/announcements?type=controls'));
+  assert.equal(ctrlRes.status, 200);
+  const ctrl = await ctrlRes.json();
+  assert.equal(ctrl.availability?.visible, true);
+  assert.equal(ctrl.kai?.enabled, true);
 });
 
 test('POST /api/chat NDJSON stream never returns an empty answer on gibberish input', async () => {

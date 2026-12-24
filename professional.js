@@ -3,6 +3,7 @@ const page=(location.pathname.split('/').filter(Boolean).pop()||'index').replace
 const main=document.querySelector('main');
 if(main&&Object.hasOwn(PAGES,page))init();
 function init(){
+ applySiteControls();
  const e=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
  const button=(label,cls='kp-pro-button')=>{const b=e('button',label,cls);b.type='button';return b;};
  const link=(label,href,cls='kp-pro-button')=>{const a=e('a',label,cls);a.href=href;return a;};
@@ -76,4 +77,58 @@ function init(){
  if(!document.querySelector('.back-to-top')&&footer){const a=link('Back to top ↑','#top','kp-pro-button');footer.append(a);}
  // Only navigation requests are handled by the worker, and no application data is cached.
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/portfolio-offline.js').catch(()=>{});
+}
+async function applySiteControls(){
+ try{
+  const res=await fetch('/api/announcements?type=controls',{cache:'no-cache',signal:AbortSignal.timeout(5000)});
+  if(!res.ok)return;
+  const c=await res.json();
+  if(!c||typeof c!=='object')return;
+  // 1. Homepage Availability pill
+  const avail=c.availability;
+  if(avail&&typeof avail==='object'){
+   const pill=document.querySelector('.kp-availability');
+   if(pill){
+    pill.hidden=avail.visible===false;
+    if(avail.text){const dot=pill.querySelector('span');pill.textContent='';if(dot)pill.append(dot);pill.append(document.createTextNode(avail.text));}
+    const dot=pill.querySelector('span');
+    if(dot&&avail.tone){const col={emerald:'#10b981',amber:'#f59e0b',violet:'#8b5cf6'}[avail.tone];if(col){dot.style.background=col;dot.style.boxShadow='0 0 0 4px '+col+'33';}}
+   }
+  }
+  // 2. Global KAI floating button toggle
+  if(c.kai&&c.kai.enabled===false){
+   const btn=document.querySelector('.ai-chatbot-btn');
+   if(btn)btn.hidden=true;
+  }
+  // 3. Public Resume / GitHub / LinkedIn link overrides
+  const links=c.links;
+  if(links&&typeof links==='object'){
+   if(links.resume&&(/^(?:https:\/\/|[a-z0-9._/-]+\.pdf$)/i.test(links.resume))){
+    document.querySelectorAll('a[href*="KananPandit_Resume.pdf"]').forEach(a=>{a.href=links.resume;});
+   }
+   if(links.github&&/^https:\/\//i.test(links.github)){
+    document.querySelectorAll('a[href="https://github.com/kananpandit02"]').forEach(a=>{a.href=links.github;});
+   }
+   if(links.linkedin&&/^https:\/\//i.test(links.linkedin)){
+    document.querySelectorAll('a[href^="https://www.linkedin.com/in/kananpandit02"]').forEach(a=>{a.href=links.linkedin;});
+   }
+  }
+  // 4. Planned Product status & live URL overrides on hub-products.html
+  if(c.products&&typeof c.products==='object'&&page==='hub-products'){
+   const slugify=t=>String(t||'').toLowerCase().replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,78).replace(/-+$/,'');
+   document.querySelectorAll('.hub-product-card[data-hub-status="soon"]').forEach(card=>{
+    const h3=card.querySelector('h3');if(!h3)return;
+    const ov=c.products[slugify(h3.textContent)];if(!ov)return;
+    const badge=card.querySelector('.hub-status');
+    if(ov.status==='live'){card.dataset.hubStatus='live';if(badge){badge.className='hub-status live';badge.textContent='Live Now';}}
+    else if(ov.status==='beta'){card.dataset.hubStatus='live';if(badge){badge.className='hub-status open';badge.textContent='Beta';}}
+    if(ov.url&&/^https:\/\//i.test(ov.url)){
+     const actions=card.querySelector('.biz-actions');
+     if(actions&&!actions.querySelector('[data-kp-live-link]')){
+      const a=document.createElement('a');a.className='biz-btn primary sm';a.href=ov.url;a.target='_blank';a.rel='noopener noreferrer';a.dataset.kpLiveLink='1';a.textContent='Open Live App ↗';actions.prepend(a);
+     }
+    }
+   });
+  }
+ }catch{}
 }

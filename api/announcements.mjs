@@ -8,8 +8,29 @@ const HEADERS = {
   'X-Content-Type-Options': 'nosniff'
 };
 
-export async function GET() {
+const DEFAULT_CONTROLS = {
+  availability: { visible: true, text: 'Open to AI/ML & Generative AI opportunities', tone: 'emerald' },
+  kai: { enabled: true, model: 'openrouter/free' },
+  links: { resume: '', github: '', linkedin: '' },
+  products: {}
+};
+
+export async function GET(request) {
+  const url = request?.url ? new URL(request.url) : null;
+  const isControls = url?.searchParams.get('type') === 'controls';
   const sql = getSql();
+
+  if (isControls) {
+    if (!sql) return Response.json(DEFAULT_CONTROLS, { headers: HEADERS });
+    try {
+      const rows = await sql`select value from public.site_settings where key = 'site_controls' limit 1`;
+      const val = rows[0]?.value;
+      return Response.json(val && typeof val === 'object' ? { ...DEFAULT_CONTROLS, ...val } : DEFAULT_CONTROLS, { headers: HEADERS });
+    } catch {
+      return Response.json(DEFAULT_CONTROLS, { headers: HEADERS });
+    }
+  }
+
   if (!sql) {
     return Response.json(defaultConfig, { headers: HEADERS });
   }
