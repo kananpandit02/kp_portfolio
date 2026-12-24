@@ -120,11 +120,24 @@ export async function POST(request) {
     return await netlifyChat(request, { ip });
   }
 
+  let rawText = '';
+  try {
+    rawText = await request.text();
+  } catch {
+    return json(400, 'Please provide a valid question of up to 2,000 characters.');
+  }
+  const replayRequest = () => new Request(request.url, {
+    method: request.method,
+    headers: request.headers,
+    body: rawText,
+    signal: request.signal
+  });
+
   let body;
   try {
-    body = await request.clone().json();
+    body = JSON.parse(rawText || '{}');
   } catch {
-    return await netlifyChat(request, { ip });
+    return await netlifyChat(replayRequest(), { ip });
   }
 
   let input;
@@ -132,7 +145,7 @@ export async function POST(request) {
     input = validate(body || {});
     input.mode = normalizeMode(body?.mode);
   } catch {
-    return await netlifyChat(request, { ip });
+    return await netlifyChat(replayRequest(), { ip });
   }
 
   const { message } = input;
@@ -150,7 +163,7 @@ export async function POST(request) {
     quickAnswer(message, knowledge.profile) ||
     needsConfirmation(message)
   ) {
-    return await netlifyChat(request, { ip });
+    return await netlifyChat(replayRequest(), { ip });
   }
 
   // Retrieve live Hybrid RAG chunks from Neon pgvector (dense cosine + sparse tsvector RRF).
@@ -161,11 +174,11 @@ export async function POST(request) {
     const rawHits = await hybridSearchDocuments(query || message, embedding, { limit: 10 });
     hits = deduplicateHits(rawHits, 5);
   } catch {
-    return await netlifyChat(request, { ip });
+    return await netlifyChat(replayRequest(), { ip });
   }
 
   if (!hits.length) {
-    return await netlifyChat(request, { ip });
+    return await netlifyChat(replayRequest(), { ip });
   }
 
   const sources = hits.map((h, i) => ({ number: i + 1, title: h.heading || 'KP Verse', url: h.url }));
@@ -218,7 +231,7 @@ export async function POST(request) {
     }
   }
   if (!reply.trim() || fallbackNeeded) {
-    return await netlifyChat(request, { ip });
+    return await netlifyChat(replayRequest(), { ip });
   }
   return json(200, reply, { ...extra, complete });
 }
