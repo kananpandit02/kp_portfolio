@@ -12,6 +12,7 @@ import { POST as adminPost } from '../api/analytics/admin.mjs';
 import { POST as ragSyncPost } from '../api/rag/sync.mjs';
 import { POST as adminRecordsPost } from '../api/admin/records.mjs';
 import { POST as kaiFeedbackPost } from '../api/kai/feedback.mjs';
+import { POST as waitlistPost } from '../api/waitlist.mjs';
 import { buildContactAutoReply, buildClientAutoReply, buildStudentAutoReply, sendVisitorAutoReply } from '../api/_lib/auto-reply.mjs';
 import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
 
@@ -222,5 +223,18 @@ test('POST /api/kai/feedback validates origin, rating, and fails closed without 
   const badRating = await kaiFeedbackPost(makeJsonReq('https://kp-verse.vercel.app/api/kai/feedback', { rating: 'maybe', mode: 'auto', page: '/index.html' }));
   assert.equal(badRating.status, 400);
   const noDb = await kaiFeedbackPost(makeJsonReq('https://kp-verse.vercel.app/api/kai/feedback', { rating: 'up', mode: 'research', page: '/projects.html' }));
+  assert.equal(noDb.status, 503);
+});
+
+test('POST /api/waitlist validates slug, email, honeypot, and fails closed without DB', async () => {
+  const badOrigin = await waitlistPost(makeJsonReq('https://kp-verse.vercel.app/api/waitlist', { productSlug: 'mathstep', email: 'a@b.com' }, 'https://evil.example'));
+  assert.equal(badOrigin.status, 403);
+  const badSlug = await waitlistPost(makeJsonReq('https://kp-verse.vercel.app/api/waitlist', { productSlug: 'Bad Slug!', email: 'a@b.com' }));
+  assert.equal(badSlug.status, 400);
+  const badEmail = await waitlistPost(makeJsonReq('https://kp-verse.vercel.app/api/waitlist', { productSlug: 'mathstep', email: 'not-email' }));
+  assert.equal(badEmail.status, 400);
+  const spam = await waitlistPost(makeJsonReq('https://kp-verse.vercel.app/api/waitlist', { productSlug: 'mathstep', email: 'a@b.com', website: 'http://spam' }));
+  assert.equal(spam.status, 400);
+  const noDb = await waitlistPost(makeJsonReq('https://kp-verse.vercel.app/api/waitlist', { productSlug: 'mathstep-lab', email: 'user@example.com', note: 'Need calculus help' }));
   assert.equal(noDb.status, 503);
 });

@@ -21,6 +21,7 @@
 <button type="button" class="ka-tab is-active" data-ka-tab="visitors" aria-pressed="true">Visitors</button>
 <button type="button" class="ka-tab" data-ka-tab="messages" aria-pressed="false">Contact Messages <span class="ka-badge" id="ka-badge-messages" hidden></span></button>
 <button type="button" class="ka-tab" data-ka-tab="enquiries" aria-pressed="false">Enquiries <span class="ka-badge" id="ka-badge-enquiries" hidden></span></button>
+<button type="button" class="ka-tab" data-ka-tab="waitlist" aria-pressed="false">Waitlist <span class="ka-badge" id="ka-badge-waitlist" hidden></span></button>
 <button type="button" class="ka-tab" data-ka-tab="rag" aria-pressed="false">RAG Knowledge <span class="ka-badge" id="ka-badge-rag" hidden></span></button>
 </nav>
 <section id="ka-panel-visitors" class="ka-panel">
@@ -39,6 +40,9 @@
 </section>
 <section id="ka-panel-enquiries" class="ka-panel" hidden>
 <section class="ka-card"><div class="ka-panel-head"><div><h2>Business &amp; student enquiries</h2><p>Saved in Neon PostgreSQL (<code>enquiries</code>) before email dispatch.</p></div><button type="button" data-ka-reload="enquiries">Refresh</button></div><div id="ka-enquiries-list" class="ka-records"></div></section>
+</section>
+<section id="ka-panel-waitlist" class="ka-panel" hidden>
+<section class="ka-card"><div class="ka-panel-head"><div><h2>Planned product waitlist</h2><p>Early interest saved in Neon PostgreSQL (<code>product_waitlist</code>).</p></div><button type="button" data-ka-reload="waitlist">Refresh</button></div><div id="ka-waitlist-list" class="ka-table-wrap"></div></section>
 </section>
 <section id="ka-panel-rag" class="ka-panel" hidden>
 <section class="ka-card"><div class="ka-panel-head"><div><h2>Neon pgvector RAG knowledge</h2><p id="ka-rag-summary">Incremental sources synced with Gemini embeddings.</p></div><button type="button" data-ka-reload="rag">Refresh</button></div><div id="ka-rag-list" class="ka-table-wrap"></div></section>

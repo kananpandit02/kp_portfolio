@@ -778,4 +778,190 @@
       stuForm.querySelector('input[name="studentLevel"]')?.focus({ preventScroll: true });
     });
   }
+
+  // 6. Product waitlist ("Notify me when live") on planned hub-products.html cards
+  const plannedCards = [...document.querySelectorAll('.hub-product-card[data-hub-status="soon"]')];
+  if (plannedCards.length) {
+    const slugify = text => String(text || '')
+      .toLowerCase()
+      .replace(/&/g, ' ')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 78)
+      .replace(/-+$/, '');
+
+    const injectWaitlistStyles = () => {
+      if (document.getElementById('kp-waitlist-style')) return;
+      const st = document.createElement('style');
+      st.id = 'kp-waitlist-style';
+      st.textContent = `
+dialog.kp-wl{width:min(92vw,460px);padding:0;border:0;border-radius:22px;overflow:hidden;background:#fff;color:#18162a;box-shadow:0 28px 72px rgba(24,22,42,.3),0 0 0 1px rgba(117,66,206,.2);font-family:inherit;max-height:92vh}
+[data-kp-theme="dark"] dialog.kp-wl{background:#151833;color:#edf3ff;box-shadow:0 30px 90px rgba(0,0,0,.62),0 0 0 1px rgba(196,181,253,.28)}
+dialog.kp-wl::backdrop{background:rgba(15,12,34,.56);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.kp-wl-head{position:relative;padding:22px 24px 18px;background:linear-gradient(125deg,#5b21b6,#0891b2);color:#fff}
+.kp-wl-head h2{margin:6px 34px 4px 0;font-size:1.25rem;line-height:1.25;color:#fff}
+.kp-wl-head p{margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.9)}
+.kp-wl-badge{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.2);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.kp-wl-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:rgba(0,0,0,.18);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.kp-wl-close:hover{background:rgba(0,0,0,.32)}
+.kp-wl-form{padding:20px 24px 24px;display:grid;gap:14px}
+.kp-wl-field{display:grid;gap:6px}
+.kp-wl-field label{font-size:13px;font-weight:650;color:#272440}
+[data-kp-theme="dark"] .kp-wl-field label{color:#e2e8ff}
+.kp-wl-field input,.kp-wl-field textarea{width:100%;box-sizing:border-box;min-height:44px;padding:10px 13px;border-radius:12px;border:1px solid rgba(117,66,206,.32);background:#f9f7ff;color:#18162a;font:inherit;font-size:14px}
+[data-kp-theme="dark"] .kp-wl-field input,[data-kp-theme="dark"] .kp-wl-field textarea{background:rgba(255,255,255,.06);border-color:rgba(196,181,253,.32);color:#edf3ff}
+.kp-wl-field textarea{min-height:76px;resize:vertical}
+.kp-wl-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.kp-wl-status{margin:0;min-height:18px;font-size:13px;font-weight:600;color:#3d3955}
+[data-kp-theme="dark"] .kp-wl-status{color:#d3dbf5}
+.kp-wl-status[data-tone="error"]{color:#b91c1c}
+[data-kp-theme="dark"] .kp-wl-status[data-tone="error"]{color:#fda4af}
+.kp-wl-status[data-tone="success"]{color:#047857}
+[data-kp-theme="dark"] .kp-wl-status[data-tone="success"]{color:#6ee7b7}
+.kp-wl-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:2px}
+.kp-wl-btn{min-height:42px;padding:9px 18px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid rgba(117,66,206,.3);background:transparent;color:inherit}
+.kp-wl-btn.primary{border:0;background:linear-gradient(110deg,#6d28d9,#0891b2);color:#fff}
+.kp-wl-btn[disabled]{opacity:.65;cursor:wait}
+dialog.kp-wl :focus-visible{outline:3px solid #0891b2;outline-offset:2px}
+.kp-wl-trigger{cursor:pointer}
+`;
+      document.head.append(st);
+    };
+
+    let dialog = null;
+    let activeProduct = { slug: '', title: '' };
+
+    const openWaitlist = (title, slug) => {
+      injectWaitlistStyles();
+      if (dialog) {
+        try { dialog.close(); } catch {}
+        dialog.remove();
+      }
+      activeProduct = { title, slug };
+
+      dialog = document.createElement('dialog');
+      dialog.className = 'kp-wl';
+      dialog.setAttribute('aria-labelledby', 'kp-wl-title');
+      dialog.innerHTML = `
+        <div class="kp-wl-head">
+          <button type="button" class="kp-wl-close" aria-label="Close waitlist dialog">×</button>
+          <span class="kp-wl-badge">Planned Product · Early Access</span>
+          <h2 id="kp-wl-title">Notify me when live</h2>
+          <p class="kp-wl-prod"></p>
+        </div>
+        <form class="kp-wl-form" novalidate>
+          <div class="kp-wl-field">
+            <label for="kp-wl-email">Your email address</label>
+            <input id="kp-wl-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="kp-wl-field">
+            <label for="kp-wl-note">What would make this useful? <span style="font-weight:400;opacity:.75">(optional)</span></label>
+            <textarea id="kp-wl-note" name="note" maxlength="500" placeholder="Feature idea or use case..."></textarea>
+          </div>
+          <div class="kp-wl-hp" aria-hidden="true">
+            <label for="kp-wl-website">Website</label>
+            <input id="kp-wl-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <p class="kp-wl-status" role="status" aria-live="polite"></p>
+          <div class="kp-wl-actions">
+            <button type="button" class="kp-wl-btn kp-wl-cancel">Cancel</button>
+            <button type="submit" class="kp-wl-btn primary kp-wl-submit">Join Waitlist</button>
+          </div>
+        </form>
+      `;
+
+      dialog.querySelector('.kp-wl-prod').textContent = title;
+      const closeBtn = dialog.querySelector('.kp-wl-close');
+      const cancelBtn = dialog.querySelector('.kp-wl-cancel');
+      const formEl = dialog.querySelector('form');
+      const emailEl = dialog.querySelector('#kp-wl-email');
+      const noteEl = dialog.querySelector('#kp-wl-note');
+      const hpEl = dialog.querySelector('#kp-wl-website');
+      const statusEl = dialog.querySelector('.kp-wl-status');
+      const submitBtn = dialog.querySelector('.kp-wl-submit');
+
+      const setMsg = (msg, tone) => {
+        statusEl.textContent = msg;
+        if (tone) statusEl.dataset.tone = tone;
+        else delete statusEl.dataset.tone;
+      };
+      const close = () => { try { dialog?.close(); } catch {} };
+
+      closeBtn.addEventListener('click', close);
+      cancelBtn.addEventListener('click', close);
+      dialog.addEventListener('click', e => {
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+      });
+      dialog.addEventListener('close', () => { dialog?.remove(); dialog = null; });
+
+      formEl.addEventListener('submit', async e => {
+        e.preventDefault();
+        const email = emailEl.value.trim();
+        if (!email || !emailEl.checkValidity()) {
+          setMsg('Enter a valid email address.', 'error');
+          emailEl.focus();
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving…';
+        setMsg('Adding you to the waitlist…');
+        try {
+          const res = await fetch('/api/waitlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+              productSlug: activeProduct.slug,
+              email,
+              note: noteEl.value.trim(),
+              website: hpEl.value
+            })
+          });
+          const data = await res.json().catch(() => null);
+          if (res.ok && data?.ok === true) {
+            const savedTitle = activeProduct.title;
+            close();
+            if (typeof window.kpShowConfirmPopup === 'function') {
+              window.kpShowConfirmPopup({
+                type: 'contact',
+                reference: data.productSlug || activeProduct.slug,
+                chips: ['Product Waitlist', savedTitle]
+              });
+            }
+            return;
+          }
+          if (res.status === 429) setMsg('Too many requests. Please wait a minute and try again.', 'error');
+          else if (res.status === 400 || res.status === 415) setMsg(data?.error || 'Please check your email and try again.', 'error');
+          else setMsg('Waitlist is unavailable right now. Please try again later.', 'error');
+        } catch {
+          setMsg('Could not reach the waitlist right now. Please try again later.', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Join Waitlist';
+        }
+      });
+
+      document.body.append(dialog);
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+      emailEl.focus({ preventScroll: true });
+    };
+
+    plannedCards.forEach(card => {
+      const heading = card.querySelector('h3');
+      const actions = card.querySelector('.biz-actions');
+      if (!heading || !actions || actions.querySelector('.kp-wl-trigger')) return;
+      const title = heading.textContent.trim();
+      const slug = slugify(title);
+      if (slug.length < 3) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'biz-btn primary sm kp-wl-trigger';
+      btn.textContent = 'Notify me when live';
+      btn.setAttribute('aria-label', `Notify me when ${title} is live`);
+      btn.addEventListener('click', () => openWaitlist(title, slug));
+      actions.prepend(btn);
+    });
+  }
 })();

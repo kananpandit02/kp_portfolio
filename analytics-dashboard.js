@@ -31,6 +31,7 @@
   if(data.ownerSummary){
    setBadge('ka-badge-messages',data.ownerSummary.new_messages);
    setBadge('ka-badge-enquiries',data.ownerSummary.new_enquiries);
+   setBadge('ka-badge-waitlist',data.ownerSummary.waitlist_count);
    setBadge('ka-badge-rag',data.ownerSummary.rag_sources);
    const up=data.ownerSummary.kai_up,down=data.ownerSummary.kai_down;
    if(Number.isSafeInteger(up)&&Number.isSafeInteger(down)){
@@ -44,7 +45,7 @@
    const active=btn.dataset.kaTab===name;
    btn.classList.toggle('is-active',active);btn.setAttribute('aria-pressed',String(active));
   });
-  ['visitors','messages','enquiries','rag'].forEach(k=>{const p=$('ka-panel-'+k);if(p)p.hidden=k!==name;});
+  ['visitors','messages','enquiries','waitlist','rag'].forEach(k=>{const p=$('ka-panel-'+k);if(p)p.hidden=k!==name;});
   if(token&&name!=='visitors')loadRecords(name);
  }
  async function updateStatus(table,id,status,select){
@@ -65,7 +66,7 @@
  }
  async function loadRecords(table){
   if(!token)return;
-  const target=table==='messages'?$('ka-messages-list'):table==='enquiries'?$('ka-enquiries-list'):$('ka-rag-list');
+  const target=table==='messages'?$('ka-messages-list'):table==='enquiries'?$('ka-enquiries-list'):table==='waitlist'?$('ka-waitlist-list'):$('ka-rag-list');
   if(!target)return;
   target.replaceChildren(el('p','Loading…'));
   try{
@@ -74,6 +75,14 @@
    if(!r.ok)throw Error();
    const data=await r.json();
    const rows=Array.isArray(data.rows)?data.rows:[];
+   if(table==='waitlist'){
+    setBadge('ka-badge-waitlist',rows.length);
+    if(!rows.length){target.replaceChildren(el('p','No waitlist signups yet.'));return;}
+    const tbl=el('table'),thead=el('thead'),hr=el('tr');
+    ['Product','Email','Note','Joined'].forEach(t=>hr.append(el('th',t)));thead.append(hr);tbl.append(thead);
+    const tb=el('tbody');rows.forEach(item=>{const tr=el('tr');tr.append(el('td',item.product_slug),el('td',item.email),el('td',item.note||'—'),el('td',fmtDate(item.created_at)));tb.append(tr);});tbl.append(tb);target.replaceChildren(tbl);
+    return;
+   }
    if(table==='rag'){
     $('ka-rag-summary').textContent='Total live chunks in Neon pgvector: '+count(data.totalChunks)+' across '+count(rows.length)+' sources.';
     setBadge('ka-badge-rag',rows.length);
@@ -111,8 +120,8 @@
   requestVersion++;token='';report=null;pending=false;
   $('ka-token').value='';$('ka-login').hidden=false;$('ka-report').hidden=true;$('ka-unlock').disabled=false;$('ka-refresh').disabled=false;$('ka-range').disabled=false;$('ka-export').disabled=false;
   document.querySelector('.ka-metrics').replaceChildren();['daily','pages','devices','sources','countries'].forEach(k=>$('ka-'+k).replaceChildren());
-  ['ka-messages-list','ka-enquiries-list','ka-rag-list'].forEach(id=>{const n=$(id);if(n)n.replaceChildren();});
-  ['ka-badge-messages','ka-badge-enquiries','ka-badge-rag'].forEach(id=>setBadge(id,0));
+  ['ka-messages-list','ka-enquiries-list','ka-waitlist-list','ka-rag-list'].forEach(id=>{const n=$(id);if(n)n.replaceChildren();});
+  ['ka-badge-messages','ka-badge-enquiries','ka-badge-waitlist','ka-badge-rag'].forEach(id=>setBadge(id,0));
   $('ka-since').textContent='';$('ka-status').textContent=message;showTab('visitors');
  }
  async function load(){

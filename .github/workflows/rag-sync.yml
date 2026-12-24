@@ -1,0 +1,41 @@
+name: Sync Neon pgvector RAG
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '*.html'
+      - 'KananPandit_Resume.pdf'
+      - 'llms.txt'
+      - 'llms-full.txt'
+      - 'scripts/kai-*.cjs'
+      - 'scripts/kai-sources.json'
+      - 'scripts/rag-sync.mjs'
+  workflow_dispatch:
+
+jobs:
+  rag-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Rebuild KAI knowledge index
+        run: npm run kai:index
+
+      - name: Sync changed chunks into Neon pgvector
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_EMBEDDING_MODEL: gemini-embedding-001
+        run: node scripts/rag-sync.mjs

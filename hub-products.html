@@ -225,6 +225,7 @@
 <script>function loadAIChatbot(){if(window.__aiChatbotLoaded)return;window.__aiChatbotLoaded=true;const s=document.createElement("script");s.src="/chatbot/chatbot.js?v=release-7";s.async=true;const b=document.querySelector(".ai-chatbot-btn");if(b){b.classList.add("opened");b.setAttribute("aria-busy","true");}s.onload=()=>b?.removeAttribute("aria-busy");s.onerror=()=>{window.__aiChatbotLoaded=false;b?.classList.remove("opened");b?.removeAttribute("aria-busy");s.remove();};document.body.appendChild(s);}</script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".menu-toggle"),m=document.getElementById("primary-navigation");if(!t||!m)return;t.addEventListener("click",()=>{const o=t.getAttribute("aria-expanded")==="true";t.setAttribute("aria-expanded",String(!o));m.classList.toggle("open",!o);t.textContent=o?"☰":"✕";});});</script>
 <script>(()=>{const r=document.documentElement,b=document.querySelector('.kp-theme');if(!b)return;let m='light';try{m=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch{}function a(){r.dataset.kpTheme=m;b.textContent=m==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',String(m==='dark'));}a();b.addEventListener('click',()=>{m=m==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',m)}catch{}a()})})();</script>
+<script src="kp-confirm-popup.js" defer></script>
 <script src="innovation-hub.js" defer></script>
 <script src="presence.js" defer></script>
 <script type="module" src="announcements.js"></script>

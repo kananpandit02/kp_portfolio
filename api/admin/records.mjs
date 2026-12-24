@@ -47,6 +47,15 @@ export async function POST(request) {
         `;
         return json(200, { ok: true, table, rows });
       }
+      if (table === 'waitlist') {
+        const rows = await sql`
+          select id, product_slug, email, note, created_at
+          from public.product_waitlist
+          order by created_at desc
+          limit 200
+        `;
+        return json(200, { ok: true, table, rows });
+      }
       if (table === 'rag') {
         const [rows, totals] = await Promise.all([
           sql`
