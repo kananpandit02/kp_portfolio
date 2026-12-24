@@ -29,8 +29,10 @@ export async function POST(request) {
       sql`select
         (select count(*)::int from public.contact_messages where status = 'new') as new_messages,
         (select count(*)::int from public.enquiries where status = 'new') as new_enquiries,
-        (select count(*)::int from public.rag_sync_state) as rag_sources
-      `.catch(() => [{ new_messages: 0, new_enquiries: 0, rag_sources: 0 }])
+        (select count(*)::int from public.rag_sync_state) as rag_sources,
+        (select count(*)::int from public.kai_feedback where rating = 'up') as kai_up,
+        (select count(*)::int from public.kai_feedback where rating = 'down') as kai_down
+      `.catch(() => [{ new_messages: 0, new_enquiries: 0, rag_sources: 0, kai_up: 0, kai_down: 0 }])
     ]);
     const report = reportRows[0]?.report;
     if (!report || typeof report !== 'object' || !Array.isArray(report.daily) || !report.totals) {

@@ -32,6 +32,10 @@
    setBadge('ka-badge-messages',data.ownerSummary.new_messages);
    setBadge('ka-badge-enquiries',data.ownerSummary.new_enquiries);
    setBadge('ka-badge-rag',data.ownerSummary.rag_sources);
+   const up=data.ownerSummary.kai_up,down=data.ownerSummary.kai_down;
+   if(Number.isSafeInteger(up)&&Number.isSafeInteger(down)){
+    $('ka-since').textContent+=' · KAI Feedback: 👍 '+count(up)+' · 👎 '+count(down);
+   }
   }
   $('ka-report').hidden=false;$('ka-login').hidden=true;
  }

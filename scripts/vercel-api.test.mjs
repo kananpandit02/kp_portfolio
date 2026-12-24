@@ -11,6 +11,7 @@ import { POST as eventPost } from '../api/analytics/event.mjs';
 import { POST as adminPost } from '../api/analytics/admin.mjs';
 import { POST as ragSyncPost } from '../api/rag/sync.mjs';
 import { POST as adminRecordsPost } from '../api/admin/records.mjs';
+import { POST as kaiFeedbackPost } from '../api/kai/feedback.mjs';
 import { buildContactAutoReply, buildClientAutoReply, buildStudentAutoReply, sendVisitorAutoReply } from '../api/_lib/auto-reply.mjs';
 import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
 
@@ -213,4 +214,13 @@ test('Auto-reply templates are tailored for Contact, Client, and Student and esc
   });
   assert.equal(skipped.configured, false);
   assert.equal(skipped.sent, false);
+});
+
+test('POST /api/kai/feedback validates origin, rating, and fails closed without DB', async () => {
+  const badOrigin = await kaiFeedbackPost(makeJsonReq('https://kp-verse.vercel.app/api/kai/feedback', { rating: 'up' }, 'https://evil.example'));
+  assert.equal(badOrigin.status, 403);
+  const badRating = await kaiFeedbackPost(makeJsonReq('https://kp-verse.vercel.app/api/kai/feedback', { rating: 'maybe', mode: 'auto', page: '/index.html' }));
+  assert.equal(badRating.status, 400);
+  const noDb = await kaiFeedbackPost(makeJsonReq('https://kp-verse.vercel.app/api/kai/feedback', { rating: 'up', mode: 'research', page: '/projects.html' }));
+  assert.equal(noDb.status, 503);
 });
