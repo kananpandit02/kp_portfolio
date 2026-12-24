@@ -6,6 +6,12 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": {
+      "*": false,
+      "main": true
+    }
+  },
   "rewrites": [
     { "source": "/messages.json", "destination": "/404.html" },
     { "source": "/server.js", "destination": "/404.html" },

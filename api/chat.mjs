@@ -52,7 +52,7 @@ function deduplicateHits(hits, limit = 5) {
 
 async function* streamOpenRouter({ message, history, models, system, extra, signal }) {
   yield { type: 'meta', ...extra };
-  const deadline = Date.now() + 24000;
+  const deadline = Date.now() + 36000;
   for (const model of models) {
     const remaining = deadline - Date.now();
     if (remaining < 500 || signal.aborted) break;
@@ -61,7 +61,7 @@ async function* streamOpenRouter({ message, history, models, system, extra, sign
     const stop = () => controller.abort();
     signal.addEventListener('abort', stop, { once: true });
     if (signal.aborted) stop();
-    const timeout = setTimeout(stop, Math.min(remaining, 14000));
+    const timeout = setTimeout(stop, Math.min(remaining, 18000));
     try {
       const response = await fetch(OPENROUTER_ENDPOINT, {
         method: 'POST',
@@ -157,7 +157,7 @@ export async function POST(request) {
   const query = queryFor(norm(message), safeHistory);
   let hits = [];
   try {
-    const embedding = await embedText(query || message, { taskType: 'RETRIEVAL_QUERY', timeoutMs: 6500 });
+    const embedding = await embedText(query || message, { taskType: 'RETRIEVAL_QUERY', timeoutMs: 8000 });
     const rawHits = await hybridSearchDocuments(query || message, embedding, { limit: 10 });
     hits = deduplicateHits(rawHits, 5);
   } catch {
