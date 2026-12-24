@@ -157,6 +157,8 @@
       });
       $('ka-login-password').hidden = mode !== 'password';
       $('ka-login').hidden = mode !== 'token';
+      if ($('ka-forgot-form')) $('ka-forgot-form').hidden = true;
+      if ($('ka-reset-form')) $('ka-reset-form').hidden = true;
       setStatus('');
     });
   });
@@ -770,8 +772,97 @@
     loadDashboard();
   });
 
-  // Auto-restore Neon Auth session on page load
+  // Forgot password & Reset password (Neon Auth)
+  let resetToken = '';
+  const showAuthForm = id => {
+    ['ka-login-password', 'ka-login', 'ka-forgot-form', 'ka-reset-form'].forEach(fid => {
+      const f = $(fid);
+      if (f) f.hidden = fid !== id;
+    });
+  };
+  $('ka-forgot-link')?.addEventListener('click', () => {
+    showAuthForm('ka-forgot-form');
+    setStatus('');
+    $('ka-forgot-email')?.focus();
+  });
+  $('ka-back-signin')?.addEventListener('click', () => {
+    showAuthForm('ka-login-password');
+    setStatus('');
+  });
+  $('ka-reset-cancel')?.addEventListener('click', () => {
+    resetToken = '';
+    showAuthForm('ka-login-password');
+    setStatus('');
+  });
+  $('ka-forgot-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('ka-forgot-email').value.trim();
+    if (!email) return;
+    $('ka-forgot-btn').disabled = true;
+    setStatus('Sending reset link…');
+    try {
+      const r = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await r.json().catch(() => null);
+      if (!r.ok) {
+        setStatus(data?.error || 'Could not send reset link.', 'error');
+        return;
+      }
+      setStatus(data?.message || 'Check your email for the reset link.', 'ok');
+    } catch {
+      setStatus('Reset service unavailable right now.', 'error');
+    } finally {
+      $('ka-forgot-btn').disabled = false;
+    }
+  });
+  $('ka-reset-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const newPassword = $('ka-new-password').value;
+    const confirmPassword = $('ka-confirm-password').value;
+    if (newPassword.length < 8) { setStatus('Password must be at least 8 characters.', 'error'); return; }
+    if (newPassword !== confirmPassword) { setStatus('Passwords do not match.', 'error'); return; }
+    $('ka-reset-btn').disabled = true;
+    setStatus('Updating password…');
+    try {
+      const r = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: resetToken, newPassword })
+      });
+      const data = await r.json().catch(() => null);
+      if (!r.ok || !data?.ok) {
+        setStatus(data?.error || 'Invalid or expired reset link.', 'error');
+        return;
+      }
+      resetToken = '';
+      $('ka-new-password').value = '';
+      $('ka-confirm-password').value = '';
+      showAuthForm('ka-login-password');
+      setStatus(data.message || 'Password updated! Sign in now.', 'ok');
+    } catch {
+      setStatus('Reset service unavailable right now.', 'error');
+    } finally {
+      $('ka-reset-btn').disabled = false;
+    }
+  });
+
+  // Detect reset token in URL (?token=...) or auto-restore Neon Auth session
   (async () => {
+    const params = new URLSearchParams(location.search);
+    const urlToken = params.get('token');
+    if (urlToken) {
+      resetToken = urlToken;
+      try { history.replaceState({}, '', location.pathname); } catch {}
+      showAuthForm('ka-reset-form');
+      setStatus('Enter your new password below.');
+      $('ka-new-password')?.focus();
+      return;
+    }
     try {
       const r = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
       const data = await r.json().catch(() => null);

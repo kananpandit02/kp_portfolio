@@ -42,13 +42,41 @@
         <input id="ka-email" type="email" required autocomplete="username" value="kananpandit02@gmail.com" placeholder="you@example.com">
       </div>
       <div class="ka-field">
-        <label for="ka-password">Password</label>
+        <div class="ka-label-row">
+          <label for="ka-password">Password</label>
+          <button type="button" id="ka-forgot-link" class="ka-link-btn">Forgot password?</button>
+        </div>
         <div class="ka-pw-wrap">
           <input id="ka-password" type="password" required autocomplete="current-password" placeholder="Enter your Neon Auth password">
           <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-password" aria-label="Show password">Show</button>
         </div>
       </div>
       <button type="submit" id="ka-signin-btn" class="ka-btn-primary">Sign in securely →</button>
+    </form>
+
+    <form id="ka-forgot-form" class="ka-auth-form" method="post" action="/api/auth/forgot-password" hidden>
+      <div class="ka-field">
+        <label for="ka-forgot-email">Owner email for reset link</label>
+        <input id="ka-forgot-email" type="email" required autocomplete="email" value="kananpandit02@gmail.com" placeholder="you@example.com">
+      </div>
+      <button type="submit" id="ka-forgot-btn" class="ka-btn-primary">Send reset link →</button>
+      <button type="button" id="ka-back-signin" class="ka-btn-ghost">← Back to sign in</button>
+    </form>
+
+    <form id="ka-reset-form" class="ka-auth-form" method="post" action="/api/auth/reset-password" hidden>
+      <div class="ka-field">
+        <label for="ka-new-password">New password (8+ chars)</label>
+        <div class="ka-pw-wrap">
+          <input id="ka-new-password" type="password" required minlength="8" maxlength="256" autocomplete="new-password" placeholder="Enter new strong password">
+          <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-new-password" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <div class="ka-field">
+        <label for="ka-confirm-password">Confirm new password</label>
+        <input id="ka-confirm-password" type="password" required minlength="8" maxlength="256" autocomplete="new-password" placeholder="Repeat new password">
+      </div>
+      <button type="submit" id="ka-reset-btn" class="ka-btn-primary">Save new password →</button>
+      <button type="button" id="ka-reset-cancel" class="ka-btn-ghost">← Back to sign in</button>
     </form>
 
     <form id="ka-login" class="ka-auth-form" method="post" action="/api/analytics/admin" hidden>

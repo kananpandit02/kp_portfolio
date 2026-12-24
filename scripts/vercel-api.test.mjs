@@ -16,6 +16,8 @@ import { POST as waitlistPost } from '../api/waitlist.mjs';
 import { POST as chatPost } from '../api/chat.mjs';
 import { POST as authLoginPost } from '../api/auth/login.mjs';
 import { GET as authSessionGet } from '../api/auth/session.mjs';
+import { POST as authForgotPost } from '../api/auth/forgot-password.mjs';
+import { POST as authResetPost } from '../api/auth/reset-password.mjs';
 import { buildContactAutoReply, buildClientAutoReply, buildStudentAutoReply, sendVisitorAutoReply } from '../api/_lib/auto-reply.mjs';
 import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
 
@@ -196,6 +198,12 @@ test('Owner Neon Auth endpoints enforce origin and owner-only allowlist', async 
   assert.equal(session.status, 200);
   const body = await session.json();
   assert.equal(body.authenticated, false);
+  const forgotOther = await authForgotPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/forgot-password', { email: 'stranger@example.com' }));
+  assert.equal(forgotOther.status, 200);
+  const resetBad = await authResetPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/reset-password', { token: 'short', newPassword: 'newpassword123' }));
+  assert.equal(resetBad.status, 400);
+  const resetShortPw = await authResetPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/reset-password', { token: 'valid-length-token', newPassword: '123' }));
+  assert.equal(resetShortPw.status, 400);
 });
 
 test('Auto-reply templates are tailored for Contact, Client, and Student and escape HTML safely', async () => {
