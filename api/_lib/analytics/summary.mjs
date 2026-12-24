@@ -1,5 +1,5 @@
-import { getSql } from '../_lib/db.mjs';
-import { clientIp, isRateLimited, json } from '../_lib/http.mjs';
+import { getSql } from '../db.mjs';
+import { clientIp, isRateLimited, json } from '../http.mjs';
 
 export async function GET(request) {
   if (isRateLimited('analytics-summary', clientIp(request), { limit: 40, windowMs: 60000 })) {

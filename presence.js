@@ -29,7 +29,7 @@
   fetching=true;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
   try{
-   const r=await fetch('/api/analytics/summary',{cache:'no-store',signal:controller.signal});
+   const r=await fetch('/api/analytics?action=summary',{cache:'no-store',signal:controller.signal});
    if(!r.ok)throw Error();
    const data=await r.json();
    if(!Number.isSafeInteger(data.visitors)||data.visitors<0)throw Error();

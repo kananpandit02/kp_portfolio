@@ -6,14 +6,19 @@ import { fileURLToPath } from 'node:url';
 import { GET as healthGet } from '../api/health.mjs';
 import { POST as contactPost, validateContactPayload } from '../api/contact.mjs';
 import { POST as enquiryPost, validateEnquiry } from '../api/business-enquiry.mjs';
-import { GET as summaryGet } from '../api/analytics/summary.mjs';
-import { POST as eventPost } from '../api/analytics/event.mjs';
-import { POST as adminPost } from '../api/analytics/admin.mjs';
+import { GET as summaryGet } from '../api/_lib/analytics/summary.mjs';
+import { POST as eventPost } from '../api/_lib/analytics/event.mjs';
+import { POST as adminPost } from '../api/_lib/analytics/admin.mjs';
 import { POST as ragSyncPost } from '../api/rag/sync.mjs';
 import { POST as adminRecordsPost } from '../api/admin/records.mjs';
 import { POST as kaiFeedbackPost } from '../api/kai/feedback.mjs';
 import { POST as waitlistPost } from '../api/waitlist.mjs';
 import { POST as chatPost } from '../api/chat.mjs';
+import { POST as authLoginPost } from '../api/_lib/auth/login.mjs';
+import { GET as authSessionGet } from '../api/_lib/auth/session.mjs';
+import { POST as authForgotPost } from '../api/_lib/auth/forgot-password.mjs';
+import { POST as authResetPost } from '../api/_lib/auth/reset-password.mjs';
+import { GET as announcementsGet } from '../api/announcements.mjs';
 import { buildContactAutoReply, buildClientAutoReply, buildStudentAutoReply, sendVisitorAutoReply } from '../api/_lib/auto-reply.mjs';
 import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
 
@@ -174,12 +179,32 @@ test('Analytics and RAG sync routes fail closed without secrets', async () => {
   assert.equal(adminRecords.status, 401);
 });
 
-test('analytics.html includes Owner Hub tabs with noindex protection', async () => {
+test('analytics.html includes Owner Hub tabs, Neon Auth login, and noindex protection', async () => {
   const html = await fs.readFile(path.join(root, 'analytics.html'), 'utf8');
   assert.match(html, /noindex,nofollow/);
-  for (const tab of ['visitors', 'messages', 'enquiries', 'rag']) {
+  assert.ok(html.includes('id="ka-login-password"'));
+  for (const tab of ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'controls', 'rag']) {
     assert.ok(html.includes(`data-ka-tab="${tab}"`), `Missing Owner Hub tab ${tab}`);
   }
+});
+
+test('Owner Neon Auth endpoints enforce origin and owner-only allowlist', async () => {
+  const badOrigin = await authLoginPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/login', { email: 'kananpandit02@gmail.com', password: 'test' }, 'https://evil.example'));
+  assert.equal(badOrigin.status, 403);
+  const empty = await authLoginPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/login', { email: '', password: '' }));
+  assert.equal(empty.status, 400);
+  const wrongEmail = await authLoginPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/login', { email: 'stranger@example.com', password: 'secretpassword' }));
+  assert.equal(wrongEmail.status, 401);
+  const session = await authSessionGet(new Request('https://kp-verse.vercel.app/api/auth/session'));
+  assert.equal(session.status, 200);
+  const body = await session.json();
+  assert.equal(body.authenticated, false);
+  const forgotOther = await authForgotPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/forgot-password', { email: 'stranger@example.com' }));
+  assert.equal(forgotOther.status, 200);
+  const resetBad = await authResetPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/reset-password', { token: 'short', newPassword: 'newpassword123' }));
+  assert.equal(resetBad.status, 400);
+  const resetShortPw = await authResetPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/reset-password', { token: 'valid-length-token', newPassword: '123' }));
+  assert.equal(resetShortPw.status, 400);
 });
 
 test('Auto-reply templates are tailored for Contact, Client, and Student and escape HTML safely', async () => {
@@ -242,6 +267,19 @@ test('POST /api/waitlist validates slug, email, honeypot, and fails closed witho
   assert.equal(spam.status, 400);
   const noDb = await waitlistPost(makeJsonReq('https://kp-verse.vercel.app/api/waitlist', { productSlug: 'mathstep-lab', email: 'user@example.com', note: 'Need calculus help' }));
   assert.equal(noDb.status, 503);
+});
+
+test('GET /api/announcements serves valid fallback config and controls without DB', async () => {
+  const res = await announcementsGet(new Request('https://kp-verse.vercel.app/api/announcements'));
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.enabled, true);
+  assert.ok(Array.isArray(data.announcements) && data.announcements.length >= 1);
+  const ctrlRes = await announcementsGet(new Request('https://kp-verse.vercel.app/api/announcements?type=controls'));
+  assert.equal(ctrlRes.status, 200);
+  const ctrl = await ctrlRes.json();
+  assert.equal(ctrl.availability?.visible, true);
+  assert.equal(ctrl.kai?.enabled, true);
 });
 
 test('POST /api/chat NDJSON stream never returns an empty answer on gibberish input', async () => {
