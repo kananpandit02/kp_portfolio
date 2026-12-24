@@ -1,9 +1,14 @@
 import { neon } from '@neondatabase/serverless';
 
+function normalizeDbUrl(raw) {
+  return String(raw || '').trim().replace(/^['"]|['"]$/g, '');
+}
+
 export function isDbConfigured(env = process.env) {
   try {
-    if (!env.DATABASE_URL) return false;
-    const u = new URL(env.DATABASE_URL);
+    const clean = normalizeDbUrl(env.DATABASE_URL);
+    if (!clean) return false;
+    const u = new URL(clean);
     return u.protocol === 'postgres:' || u.protocol === 'postgresql:';
   } catch {
     return false;
@@ -11,8 +16,9 @@ export function isDbConfigured(env = process.env) {
 }
 
 export function getSql(env = process.env) {
-  if (!isDbConfigured(env)) return null;
-  return neon(env.DATABASE_URL);
+  const clean = normalizeDbUrl(env.DATABASE_URL);
+  if (!isDbConfigured({ DATABASE_URL: clean })) return null;
+  return neon(clean);
 }
 
 export async function checkDbHealth(env = process.env) {
