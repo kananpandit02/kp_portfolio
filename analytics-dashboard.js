@@ -220,11 +220,13 @@
 
     const mkPath = key => daily.map((d, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)} ${yAt(d[key] || 0).toFixed(1)}`).join(' ');
     const mkArea = key => `${mkPath(key)} L${xAt(daily.length - 1).toFixed(1)} ${PT + ch} L${xAt(0).toFixed(1)} ${PT + ch} Z`;
+    const lastIdx = daily.length - 1;
     svg.append(
-      svgEl('path', { d: mkArea('views'), fill: 'url(#kaGradV)' }),
-      svgEl('path', { d: mkArea('visitors'), fill: 'url(#kaGradU)' }),
-      svgEl('path', { d: mkPath('views'), fill: 'none', stroke: '#7c3aed', 'stroke-width': '2.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
-      svgEl('path', { d: mkPath('visitors'), fill: 'none', stroke: '#06b6d4', 'stroke-width': '2.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+      svgEl('path', { d: mkArea('views'), fill: 'url(#kaGradV)', class: 'ka-chart-area' }),
+      svgEl('path', { d: mkArea('visitors'), fill: 'url(#kaGradU)', class: 'ka-chart-area' }),
+      svgEl('path', { d: mkPath('views'), fill: 'none', stroke: '#7c3aed', 'stroke-width': '2.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '100', class: 'ka-chart-line' }),
+      svgEl('path', { d: mkPath('visitors'), fill: 'none', stroke: '#06b6d4', 'stroke-width': '2.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '100', class: 'ka-chart-line' }),
+      svgEl('circle', { cx: xAt(lastIdx).toFixed(1), cy: yAt(daily[lastIdx].views || 0).toFixed(1), r: '5', class: 'ka-chart-live-dot' })
     );
 
     const step = Math.max(1, Math.ceil(daily.length / 6));
@@ -280,6 +282,7 @@
       const len = (r.count / total) * C;
       const seg = svgEl('circle', {
         cx: 75, cy: 75, r: R, fill: 'none',
+        class: 'ka-donut-seg',
         stroke: colors[idx % colors.length], 'stroke-width': 18,
         'stroke-dasharray': `${len.toFixed(2)} ${C.toFixed(2)}`,
         'stroke-dashoffset': (-offset).toFixed(2),
@@ -355,6 +358,24 @@
       { label: 'Waitlist signups', value: fmt(os.waitlist_count || 0), icon: '★', color: '#d97706', sub: `${fmt(os.new_messages || 0)} unread messages` }
     ];
 
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const animateNum = (node, rawValue) => {
+      const m = String(rawValue || '').match(/^([0-9,]+)(%)?$/);
+      if (!m || reducedMotion) { node.textContent = rawValue; return; }
+      const target = Number(m[1].replaceAll(',', ''));
+      const suffix = m[2] || '';
+      if (!Number.isFinite(target) || target === 0) { node.textContent = rawValue; return; }
+      const start = performance.now();
+      const dur = 620;
+      const tick = now => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        node.textContent = Math.round(target * eased).toLocaleString('en-IN') + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
     const grid = document.querySelector('.ka-metrics');
     grid.replaceChildren();
     kpis.forEach(k => {
@@ -362,7 +383,9 @@
       c.style.setProperty('--m-c', k.color);
       const top = el('div', undefined, 'ka-metric-top');
       top.append(el('span', k.label, 'ka-metric-label'), el('span', k.icon, 'ka-metric-icon'));
-      c.append(top, el('strong', k.value, 'ka-metric-val'));
+      const valEl = el('strong', k.value, 'ka-metric-val');
+      c.append(top, valEl);
+      animateNum(valEl, k.value);
       if (k.spark) c.append(sparkline(k.spark, k.color));
       else if (k.sub) c.append(el('span', k.sub, 'ka-metric-sub'));
       grid.append(c);
@@ -638,6 +661,10 @@
 
   async function lock(message = 'Signed out.') {
     const prevMode = authMode;
+    if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    if (typeof liveOn !== 'undefined') liveOn = false;
+    $('ka-auto-live')?.setAttribute('aria-pressed', 'false');
+    if ($('ka-auto-text')) $('ka-auto-text').textContent = 'Live: Off';
     requestVersion++; authMode = 'none'; token = ''; report = null; pending = false;
     $('ka-token').value = ''; $('ka-password').value = '';
     $('ka-auth-gate').hidden = false; $('ka-report').hidden = true;
@@ -880,6 +907,29 @@
     } finally {
       btn.disabled = false;
     }
+  });
+
+  let liveTimer = null;
+  let liveOn = false;
+  const liveBtn = $('ka-auto-live');
+  const liveText = $('ka-auto-text');
+  const setLive = on => {
+    liveOn = Boolean(on);
+    if (liveBtn) liveBtn.setAttribute('aria-pressed', String(liveOn));
+    if (liveText) liveText.textContent = liveOn ? 'Live: 60s' : 'Live: Off';
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    if (liveOn && authMode !== 'none') {
+      liveTimer = setInterval(() => {
+        if (document.hidden || authMode === 'none') return;
+        loadDashboard();
+        if (activeTab === 'announcements') loadAnnouncements();
+        else if (activeTab !== 'visitors') loadRecords(activeTab);
+      }, 60000);
+    }
+  };
+  liveBtn?.addEventListener('click', () => {
+    setLive(!liveOn);
+    toast(liveOn ? 'Live auto-refresh enabled (every 60s)' : 'Live auto-refresh paused');
   });
 
   $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab === 'announcements') loadAnnouncements(); else if (activeTab !== 'visitors') loadRecords(activeTab); });

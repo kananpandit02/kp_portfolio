@@ -204,6 +204,64 @@ button:disabled{opacity:.6;cursor:wait}
 .ka-ann-checks input{width:16px;height:16px;accent-color:var(--ka-accent)}
 @media(max-width:640px){.ka-ann-grid{grid-template-columns:minmax(0,1fr)}}
 
+/* Live Telemetry Beep, Heartbeat Pulses & Modern Motion (reduced-motion safe) */
+.ka-live-toggle{font:inherit;font-size:.78rem;font-weight:700;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--ka-border);background:var(--ka-surface);color:var(--ka-muted);display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.ka-live-toggle[aria-pressed="true"]{color:var(--ka-emerald);border-color:color-mix(in srgb,var(--ka-emerald) 45%,transparent);background:color-mix(in srgb,var(--ka-emerald) 10%,var(--ka-surface))}
+.ka-beep{position:relative;width:8px;height:8px;border-radius:999px;background:var(--ka-muted);flex:0 0 8px}
+.ka-live-toggle[aria-pressed="true"] .ka-beep{background:var(--ka-emerald)}
+.ka-health-pill.is-ok .ka-pulse{position:relative}
+.ka-env-pill{display:inline-flex;align-items:center;gap:5px}
+.ka-env-pill::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--ka-emerald)}
+
+.ka-metric,.ka-record,.ka-ann-card,.ka-card{transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s ease,box-shadow .22s ease}
+.ka-metric::before{content:"";position:absolute;inset:0 0 auto 0;height:2.5px;background:linear-gradient(90deg,var(--m-c,var(--ka-accent)),var(--ka-accent-2));opacity:.75;transform-origin:left}
+.ka-metric:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--m-c,var(--ka-accent)) 45%,var(--ka-border));box-shadow:0 14px 32px rgba(24,18,58,.12)}
+[data-kp-theme="dark"] .ka-metric:hover{box-shadow:0 16px 36px rgba(0,0,0,.45)}
+.ka-record:hover,.ka-ann-card:hover{border-color:color-mix(in srgb,var(--ka-accent) 32%,var(--ka-border))}
+.ka-tab svg{transition:transform .2s ease}
+.ka-tab:hover svg{transform:scale(1.1)}
+.ka-auth-card{position:relative;overflow:hidden}
+.ka-auth-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#6d28d9,#06b6d4,#10b981,#6d28d9);background-size:200% 100%}
+.ka-track span,.ka-split-a,.ka-split-b,.ka-split-ok,.ka-split-bad{transition:width .75s cubic-bezier(.22,1,.36,1)}
+.ka-chart-live-dot{fill:#7c3aed;stroke:#fff;stroke-width:2}
+
+@keyframes kaRadar{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ka-emerald) 65%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes kaBadgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes kaAuroraDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(1.5%,1.2%,0) scale(1.04)}}
+@keyframes kaPanelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes kaCardPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes kaDrawLine{to{stroke-dashoffset:0}}
+@keyframes kaFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes kaToastIn{from{opacity:0;transform:translateX(20px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes kaGradientFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes kaLiveDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.55);opacity:.65}}
+@keyframes kaSweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+@media(prefers-reduced-motion:no-preference){
+  .ka-aurora{animation:kaAuroraDrift 16s ease-in-out infinite}
+  .ka-auth-card::before{animation:kaGradientFlow 7s linear infinite}
+  .ka-health-pill.is-ok .ka-pulse,
+  .ka-live-toggle[aria-pressed="true"] .ka-beep,
+  .ka-env-pill::before{animation:kaRadar 1.9s ease-out infinite}
+  .ka-live-toggle[aria-pressed="true"] .ka-beep{animation-delay:.35s}
+  .ka-badge:not(.ka-badge-soft){animation:kaBadgePulse 2.4s ease-in-out infinite}
+  .ka-panel:not([hidden]){animation:kaPanelIn .32s cubic-bezier(.22,1,.36,1)}
+  .ka-metric{animation:kaCardPop .38s cubic-bezier(.22,1,.36,1) both}
+  .ka-metric:nth-child(2){animation-delay:40ms}
+  .ka-metric:nth-child(3){animation-delay:80ms}
+  .ka-metric:nth-child(4){animation-delay:120ms}
+  .ka-metric:nth-child(5){animation-delay:160ms}
+  .ka-metric:nth-child(6){animation-delay:200ms}
+  .ka-metric:nth-child(7){animation-delay:240ms}
+  .ka-metric:nth-child(8){animation-delay:280ms}
+  .ka-chart-line{stroke-dasharray:100;stroke-dashoffset:100;animation:kaDrawLine 1s cubic-bezier(.22,1,.36,1) forwards}
+  .ka-chart-area{animation:kaFadeIn .9s ease both .15s}
+  .ka-chart-live-dot{transform-box:fill-box;transform-origin:center;animation:kaLiveDot 1.8s ease-in-out infinite}
+  .ka-donut-seg{stroke-dasharray:inherit;animation:kaFadeIn .7s ease both}
+  .ka-track span{transform-origin:left;animation:kaSweep .75s cubic-bezier(.22,1,.36,1) both}
+  .ka-toast{animation:kaToastIn .26s cubic-bezier(.22,1,.36,1)}
+}
+
 /* Responsive */
 @media(max-width:1024px){
   .ka-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
