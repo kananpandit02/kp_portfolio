@@ -139,16 +139,13 @@ export async function POST(request) {
   const safeHistory = input.history.filter(h => !restricted(h.content) && !personalInput(h.content));
   const mode = resolveMode(message, input.mode, input.page, safeHistory);
 
-  // Delegate safety, restricted, personal-input, deterministic business, quick, and multi-part queries
+  // Delegate safety, restricted, personal-input, deterministic business, quick, and multi-question inputs
   // directly to the battle-tested handler so zero existing contracts can drift.
-  const clauses = message
-    .split(/(?<=\?)\s+|\s+and\s+(?=(?:what|how|can|does|is|will|when|where|could)\b)/i)
-    .map(x => x.trim())
-    .filter(Boolean);
+  const multiQuestion = message.split(/(?<=\?)\s+/).map(x => x.trim()).filter(Boolean).length > 1;
   if (
     personalInput(message) ||
     restricted(message) ||
-    clauses.length > 1 ||
+    multiQuestion ||
     businessAnswer(message, input.mode, input.page, safeHistory) ||
     quickAnswer(message, knowledge.profile) ||
     needsConfirmation(message)
@@ -160,7 +157,7 @@ export async function POST(request) {
   const query = queryFor(norm(message), safeHistory);
   let hits = [];
   try {
-    const embedding = await embedText(query || message, { taskType: 'RETRIEVAL_QUERY', timeoutMs: 4000 });
+    const embedding = await embedText(query || message, { taskType: 'RETRIEVAL_QUERY', timeoutMs: 6500 });
     const rawHits = await hybridSearchDocuments(query || message, embedding, { limit: 10 });
     hits = deduplicateHits(rawHits, 5);
   } catch {
