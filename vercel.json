@@ -4,7 +4,7 @@
   "installCommand": "npm install",
   "buildCommand": "npm run kai:assets && npm run kai:index",
   "outputDirectory": ".",
-  "cleanUrls": true,
+  "cleanUrls": false,
   "trailingSlash": false,
   "git": {
     "deploymentEnabled": {
@@ -14,6 +14,7 @@
   },
   "rewrites": [
     { "source": "/.netlify/functions/chat", "destination": "/api/chat" },
+    { "source": "/analytics", "destination": "/analytics.html" },
     { "source": "/messages.json", "destination": "/404.html" },
     { "source": "/server.js", "destination": "/404.html" },
     { "source": "/contact-security.cjs", "destination": "/404.html" },

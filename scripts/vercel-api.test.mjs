@@ -29,7 +29,7 @@ const makeJsonReq = (url, body, origin = 'https://kp-verse.vercel.app', headers 
 
 test('vercel.json is valid JSON, protects preview URLs, and blocks legacy files', async () => {
   const cfg = JSON.parse(await fs.readFile(path.join(root, 'vercel.json'), 'utf8'));
-  assert.equal(cfg.cleanUrls, true);
+  assert.equal(cfg.cleanUrls, false);
   assert.ok(cfg.rewrites.some(r => r.source === '/.netlify/functions/chat' && r.destination === '/api/chat'));
   assert.ok(cfg.rewrites.some(r => r.source === '/messages.json' && r.destination === '/404.html'));
   assert.ok(cfg.rewrites.some(r => r.source === '/server.js' && r.destination === '/404.html'));
