@@ -1,4 +1,4 @@
-import {normalizeConfig,normalizePrefs,updatePrefs,activeItems,channelItems,selectPopup,selectBanner,unreadCount,canAutoOpen} from './announcements-core.mjs';
+import {normalizeConfig,normalizePrefs,updatePrefs,activeItems,channelItems,selectPopup,selectBanner,unreadCount,canAutoOpen,tickerLayout} from './announcements-core.mjs';
 
 const nav=document.querySelector('.topbar .nav'),topbar=document.querySelector('.topbar');
 const page=(location.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/i,'');
@@ -43,22 +43,36 @@ async function start(){
   a.addEventListener('click',()=>{mark(item);if(dialog.open)dialog.close();});
   return a;
  }
+ // Repeat the measured original group enough to cover any viewport, including wide desktops.
+ function sizeTicker(){
+  const group=track.firstElementChild;if(!group)return;
+  const width=group.getBoundingClientRect().width;
+  const layout=tickerLayout(width,viewport.clientWidth,config.tickerSpeed);if(!layout)return;
+  const {copies,distance,duration}=layout;
+  track.style.setProperty('--kp-ticker-distance',distance+'px');
+  track.style.setProperty('--kp-ticker-duration',duration+'s');
+  if(track.children.length===copies+1)return;
+  track.querySelectorAll('.kp-ann-copy').forEach(el=>el.remove());
+  for(let i=0;i<copies;i++){
+   const clone=group.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.classList.add('kp-ann-copy');
+   clone.querySelectorAll('a').forEach((a,j)=>{a.tabIndex=-1;a.addEventListener('click',()=>mark(channelItems(items,'ticker')[j]));});
+   track.append(clone);
+  }
+ }
  function renderTicker(){
   track.replaceChildren();const list=channelItems(items,'ticker');ticker.hidden=!list.length;if(!list.length)return;
   const group=element('div',undefined,'kp-ann-group');
   list.forEach(x=>{const a=link(x,x.title,'kp-ann-ticker-link');group.append(a);});
-  const clone=group.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.classList.add('kp-ann-copy');
-  clone.querySelectorAll('a').forEach((a,i)=>{a.tabIndex=-1;a.addEventListener('click',()=>mark(list[i]));});
-  track.append(group,clone);
-  const size=()=>{const width=group.getBoundingClientRect().width;track.style.setProperty('--kp-ticker-duration',Math.max(10,width/config.tickerSpeed)+'s');ticker.classList.toggle('kp-ann-static',width<=viewport.clientWidth);};
-  requestAnimationFrame(size);
+  track.append(group);requestAnimationFrame(sizeTicker);
  }
  function setPause(value){paused=value;ticker.classList.toggle('kp-ann-paused',paused);pause.textContent=paused?'Resume':'Pause';pause.setAttribute('aria-pressed',String(paused));pause.setAttribute('aria-label',(paused?'Resume':'Pause')+' announcement ticker');}
  pause.addEventListener('click',()=>setPause(!paused));
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const onMotion=()=>{pause.hidden=motion.matches;};
  onMotion();motion.addEventListener?.('change',onMotion);
- window.addEventListener('resize',()=>{const group=track.firstElementChild;if(group){const width=group.getBoundingClientRect().width;track.style.setProperty('--kp-ticker-duration',Math.max(10,width/config.tickerSpeed)+'s');ticker.classList.toggle('kp-ann-static',width<=viewport.clientWidth);}});
+ window.addEventListener('resize',sizeTicker);
+ if(globalThis.ResizeObserver)new ResizeObserver(sizeTicker).observe(viewport);
+ document.fonts?.ready.then(sizeTicker);
  function renderBanner(){banner.replaceChildren();const item=selectBanner(items,prefs);banner.hidden=!item;region.hidden=ticker.hidden&&banner.hidden;if(!item)return;
   banner.dataset.priority=item.priority;
   const copy=element('div',undefined,'kp-ann-banner-copy');copy.append(element('strong',item.title),element('p',item.message));

@@ -58,7 +58,7 @@ export function makeSummary({env=process.env,fetchImpl=fetch}={}) {
   if(req.method!=='GET')return json(405,{error:'Use GET.'},{Allow:'GET'});
   if(!configured(env))return unavailable();
   try{const d=await rpc(env,fetchImpl,'kp_analytics_summary',{});if(!validPublic(d))return unavailable();
-   const {visitors,views,today,active,countries,since}=d;return json(200,{visitors,views,today,active,countries,since});
+   return json(200,{visitors:d.visitors});
   }catch{return unavailable();}
  };
 }

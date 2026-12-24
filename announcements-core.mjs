@@ -2,7 +2,7 @@
 export const PAGES=['index','about','education','skills','projects','experience','case-studies','business','contact'];
 const CHANNELS=['ticker','banner','popup','center'];
 const PRIORITIES={important:4,warning:3,success:2,info:1};
-const CATEGORIES=['Business','Career','Research','Projects','Website update','General'];
+const CATEGORIES=['Business','Innovation','Career','Research','Projects','Website update','General'];
 const ID=/^[a-z0-9][a-z0-9-]{0,63}$/;
 const text=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&!/[\u0000-\u001f\u007f]/.test(value);
 function date(value){
@@ -51,4 +51,10 @@ export function updatePrefs(prefs,key,action){
 }
 export function canAutoOpen({hidden=false,interacted=false,scrollY=0,blocked=false,sessionAvailable=true}={}){
  return sessionAvailable&&!hidden&&!interacted&&scrollY<=40&&!blocked;
+}
+
+// One original group plus enough copies to cover a full viewport after one scroll cycle.
+export function tickerLayout(groupWidth,viewportWidth,speed){
+ if(!Number.isFinite(groupWidth)||groupWidth<=0||!Number.isFinite(viewportWidth)||viewportWidth<=0||!Number.isFinite(speed)||speed<=0)return null;
+ return {copies:Math.max(1,Math.ceil(viewportWidth/groupWidth)),distance:groupWidth,duration:Math.max(10,groupWidth/speed)};
 }

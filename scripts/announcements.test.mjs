@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {normalizeConfig,activeItems,channelItems,selectPopup,selectBanner,unreadCount,normalizePrefs,updatePrefs,canAutoOpen,safeHref,PAGES} from '../announcements-core.mjs';
+import {normalizeConfig,activeItems,channelItems,selectPopup,selectBanner,unreadCount,normalizePrefs,updatePrefs,canAutoOpen,safeHref,PAGES,tickerLayout} from '../announcements-core.mjs';
 const raw=JSON.parse(fs.readFileSync(new URL('../announcements.json',import.meta.url),'utf8'));
 const config=normalizeConfig(raw);
 const empty=normalizePrefs(null);
@@ -32,10 +32,21 @@ test('unread decreases when read, dismiss is permanent for version and stays in 
  const items=activeItems(config,'index',now),item=items[0];assert.equal(unreadCount(items,empty),3);
  const read=updatePrefs(empty,item.key,'read');assert.equal(unreadCount(items,read),2);assert.ok(selectPopup(items,'index',read,false));
  const dismissed=updatePrefs(read,item.key,'dismiss');assert.equal(selectPopup(items,'index',dismissed,false),null);assert.equal(channelItems(items,'center').length,3);
- const v2=activeItems(single({version:2}),'index',now);assert.ok(selectPopup(v2,'index',dismissed,false));
+ const v2=activeItems(single({version:base.version+1}),'index',now);assert.ok(selectPopup(v2,'index',dismissed,false));
 });
 test('banner dismissal hides banner, not center',()=>{const items=activeItems(config,'index',now),b=selectBanner(items,empty);assert.equal(b.id,'project-enquiries');assert.equal(selectBanner(items,updatePrefs(empty,b.key,'dismiss')),null);assert.equal(channelItems(items,'center').length,3);});
 test('corrupt preferences are sanitized',()=>{const p=normalizePrefs({read:['bad','x@1','x@1',null],dismissed:'oops'});assert.deepEqual(p,{read:['x@1'],dismissed:[]});});
 for(const [name,patch] of [['hidden',{hidden:true}],['interaction',{interacted:true}],['scroll',{scrollY:41}],['busy',{blocked:true}],['storage unavailable',{sessionAvailable:false}]])test('automatic popup suppressed on '+name,()=>assert.equal(canAutoOpen(patch),false));
 test('eligible idle visit opens',()=>assert.equal(canAutoOpen({scrollY:0}),true));
 test('all public pages include one shared module and stylesheet; analytics excluded',()=>{for(const page of PAGES){const s=fs.readFileSync(new URL('../'+page+'.html',import.meta.url),'utf8');assert.equal((s.match(/src="announcements\.js"/g)||[]).length,1);assert.equal((s.match(/href="announcements\.css"/g)||[]).length,1);}assert.ok(!fs.readFileSync(new URL('../analytics.html',import.meta.url),'utf8').includes('announcements.js'));});
+
+test('ticker loops across mobile, desktop and ultrawide without gaps',()=>{
+ for(const width of [280,720,1440,3840]){
+  const layout=tickerLayout(600,width,42);
+  assert.equal(layout.distance,600);
+  assert.ok(layout.copies>=1);
+  assert.ok(layout.copies*layout.distance>=width);
+  assert.ok(layout.duration>=10);
+ }
+ assert.equal(tickerLayout(0,800,42),null);
+});

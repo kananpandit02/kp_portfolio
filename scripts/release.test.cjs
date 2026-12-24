@@ -28,3 +28,13 @@ test('generated public knowledge snapshot has profile, approved sources and sema
 test('chat is rendered under body, not inside site layout; focus avoids page jumps',()=>{
  const s=fs.readFileSync(path.join(root,'chatbot/chatbot.js'),'utf8');assert.match(s,/document\.body\.append\(box\)/);assert.match(s,/focus\(\{preventScroll:true\}\)/);assert.match(s,/kp-dismiss-popup/);
 });
+
+test('Innovation Hub nav is consistent and existing business URLs remain intact',()=>{
+ const {load}=require('cheerio');
+ for(const name of ['index','about','education','skills','projects','experience','case-studies','business','contact']){
+  const $=load(fs.readFileSync(path.join(__dirname,'..',name+'.html'),'utf8'));
+  const a=$('.navlinks a[href="business.html"]');assert.equal(a.length,1);assert.match(a.text(),/Innovation Hub/);assert.equal(a.find('.kp-hub-spark').length,1);
+ }
+ const $=load(fs.readFileSync(path.join(__dirname,'..','business.html'),'utf8'));
+ for(const id of ['hub-sections','learning','services','enquiry'])assert.equal($('#'+id).length,1);
+});

@@ -1,16 +1,16 @@
 {
   "enabled": true,
-  "tickerSpeed": 52,
+  "tickerSpeed": 42,
   "popupDelayMs": 6000,
   "announcements": [
     {
       "id": "business-collaboration",
-      "version": 1,
-      "category": "Business",
+      "version": 2,
+      "category": "Innovation",
       "priority": "important",
-      "title": "Introducing Business & Collaboration",
-      "message": "Explore AI engineering, research and practical automation solutions. Let's discuss your next project.",
-      "cta": "Explore Business",
+      "title": "Discover the KP Innovation Hub",
+      "message": "Explore AI solutions, projects, learning and research. Find your next opportunity to collaborate.",
+      "cta": "Explore Innovation Hub",
       "href": "business.html",
       "start": null,
       "end": null,

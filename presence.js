@@ -5,11 +5,11 @@
  const page=(location.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/i,'');
  const allowed=['index','about','education','skills','projects','experience','case-studies','business','contact'];
  if(!allowed.includes(page))return;
- const box=document.createElement('section');box.className='kp-presence';box.setAttribute('aria-labelledby','kp-presence-heading');
- box.innerHTML='<h2 id="kp-presence-heading">Live website activity</h2><div class="kp-clock"><div class="kp-clock-label" id="kp-clock-zone">India Standard Time (IST)</div><time id="kp-clock-time"></time><div id="kp-clock-date"></div><div class="kp-presence-controls"><button type="button" id="kp-clock-switch">Show my local time</button></div></div><div class="kp-presence-grid">'+
- [['visitors','Unique browsers'],['views','Page views'],['today','Visitors today (IST)'],['active','Recently active (5 min)'],['countries','Countries reached']].map(([key,label])=>'<div class="kp-presence-stat"><strong data-stat="'+key+'">—</strong><span>'+label+'</span></div>').join('')+
- '</div><small id="kp-presence-status" role="status">Loading verified statistics…</small><p id="kp-presence-description">Counts are estimates from opted-in browsers, not individual people. With permission, a random browser ID, page, event, device category, referral category and approximate country are recorded. No names, emails, full URLs or chatbot messages are collected.</p><div class="kp-presence-controls"><button type="button" id="kp-analytics-allow">Allow analytics</button><button type="button" id="kp-analytics-decline">Decline analytics</button></div><small id="kp-consent-status" role="status"></small>';
+ const box=document.createElement('section');box.className='kp-presence';box.setAttribute('aria-label','Website information');
+ box.innerHTML='<div class="kp-presence-row"><div class="kp-clock"><span class="kp-presence-icon" aria-hidden="true">◷</span><div><div class="kp-clock-label" id="kp-clock-zone">India Standard Time (IST)</div><time id="kp-clock-time"></time><div id="kp-clock-date"></div></div><button type="button" id="kp-clock-switch" class="kp-presence-link">Local time</button></div><div class="kp-presence-stat" id="kp-public-visitors" hidden><span class="kp-presence-icon" aria-hidden="true">◎</span><div><strong data-stat="visitors"></strong><span>Visitors <small>(opt-in browsers)</small></span></div></div><details class="kp-presence-settings"><summary>Privacy settings</summary><p>Optional analytics records anonymous browser activity. The visitor count estimates opted-in browsers, not individual people. <a href="privacy.html">Privacy policy</a></p><div class="kp-presence-controls"><button type="button" id="kp-analytics-allow">Allow analytics</button><button type="button" id="kp-analytics-decline">Decline analytics</button></div><small id="kp-consent-status" role="status"></small></details></div>';
  footer.prepend(box);
+ if(location.hash==='#analytics-controls')box.querySelector('details').open=true;
+ window.addEventListener('hashchange',()=>{if(location.hash==='#analytics-controls')box.querySelector('details').open=true;});
  const get=id=>document.getElementById(id);
  let local=false;
  function clock(){
@@ -19,7 +19,7 @@
   get('kp-clock-date').textContent=now.toLocaleDateString('en-IN',{...zone,weekday:'long',day:'numeric',month:'long',year:'numeric'});
   document.querySelectorAll('[data-kp-year]').forEach(el=>{el.textContent=now.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',year:'numeric'});});
  }
- get('kp-clock-switch').addEventListener('click',()=>{local=!local;get('kp-clock-zone').textContent=local?'Your local time':'India Standard Time (IST)';get('kp-clock-switch').textContent=local?'Show India time':'Show my local time';clock();});
+ get('kp-clock-switch').addEventListener('click',()=>{local=!local;get('kp-clock-zone').textContent=local?'Your local time':'India Standard Time (IST)';get('kp-clock-switch').textContent=local?'India time':'Local time';clock();});
  clock();setInterval(clock,1000);
  let fetching=false;
  async function summary(){
@@ -28,11 +28,10 @@
   try {
    const r=await fetch('/api/analytics/summary',{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error();
    const data=await r.json();
-   const fields=[...box.querySelectorAll('[data-stat]')];
-   if(!fields.every(el=>Number.isSafeInteger(data[el.dataset.stat])&&data[el.dataset.stat]>=0)||!Number.isFinite(Date.parse(data.since)))throw Error();
-   fields.forEach(el=>{el.textContent=data[el.dataset.stat].toLocaleString('en-IN');});
-   get('kp-presence-status').textContent='Tracking since '+new Date(data.since).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})+' · Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-  }catch{box.querySelectorAll('[data-stat]').forEach(el=>el.textContent='Unavailable');get('kp-presence-status').textContent='Visitor statistics are temporarily unavailable.';}
+   if(!Number.isSafeInteger(data.visitors)||data.visitors<0)throw Error();
+   box.querySelector('[data-stat="visitors"]').textContent=data.visitors.toLocaleString('en-IN');
+   get('kp-public-visitors').hidden=false;
+  }catch{get('kp-public-visitors').hidden=true;}
   finally{clearTimeout(timer);fetching=false;}
  }
  summary();setInterval(summary,60000);
