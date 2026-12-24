@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { getSql } from './_lib/db.mjs';
+import { buildClientAutoReply, buildStudentAutoReply, sendVisitorAutoReply } from './_lib/auto-reply.mjs';
 import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson, sendResendEmail } from './_lib/http.mjs';
 
 // Must remain aligned with business.html and netlify/lib/kai-business.mjs.
@@ -144,5 +145,15 @@ export async function POST(request) {
     return json(503, { error: 'Enquiry delivery is unavailable. Please email Kanan directly.' });
   }
 
-  return json(200, { ok: true, reference, saved, emailed: emailResult.sent });
+  // Send tailored Student OR Client confirmation email with KP-... reference number.
+  const template = source === 'student'
+    ? buildStudentAutoReply({ name: data.name, reference, title: data.title, services: data.services, company: data.company })
+    : buildClientAutoReply({ name: data.name, reference, clientType: data.clientType, services: data.services, title: data.title, budget: data.budget, timeline: data.timeline });
+
+  const autoReply = await sendVisitorAutoReply({
+    to: data.email,
+    ...template
+  });
+
+  return json(200, { ok: true, reference, source, saved, emailed: emailResult.sent, autoReplied: autoReply.sent });
 }

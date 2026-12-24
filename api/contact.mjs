@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import { getSql } from './_lib/db.mjs';
+import { buildContactAutoReply, sendVisitorAutoReply } from './_lib/auto-reply.mjs';
 import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson, sendResendEmail } from './_lib/http.mjs';
 
 const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
@@ -62,13 +64,17 @@ export async function POST(request) {
     }
   }
 
+  const refSeed = savedId || createHash('sha256').update(`${data.email}|${data.message}|${Date.now()}`).digest('hex');
+  const reference = 'KC-' + refSeed.replace(/-/g, '').slice(0, 12).toUpperCase();
+
   const emailResult = await sendResendEmail({
     from,
     to,
     replyTo: data.email,
-    subject: 'New KP Verse contact message from ' + data.name,
+    subject: `New KP Verse contact message (${reference}) from ${data.name}`,
     text: [
       'New KP Verse contact message',
+      'Reference: ' + reference,
       savedId ? 'Record ID: ' + savedId : '',
       '',
       'Name: ' + data.name,
@@ -88,5 +94,18 @@ export async function POST(request) {
     return json(503, { error: 'Contact delivery is unavailable. Please email kananpandit02@gmail.com directly.' });
   }
 
-  return json(200, { ok: true, id: savedId, emailed: emailResult.sent, message: 'Message received successfully!' });
+  // Send tailored Contact confirmation email to visitor (never fails the submission if SMTP is unset or slow).
+  const autoReply = await sendVisitorAutoReply({
+    to: data.email,
+    ...buildContactAutoReply({ name: data.name, reference })
+  });
+
+  return json(200, {
+    ok: true,
+    id: savedId,
+    reference,
+    emailed: emailResult.sent,
+    autoReplied: autoReply.sent,
+    message: 'Message received successfully!'
+  });
 }

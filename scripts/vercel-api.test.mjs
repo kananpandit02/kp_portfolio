@@ -11,6 +11,7 @@ import { POST as eventPost } from '../api/analytics/event.mjs';
 import { POST as adminPost } from '../api/analytics/admin.mjs';
 import { POST as ragSyncPost } from '../api/rag/sync.mjs';
 import { POST as adminRecordsPost } from '../api/admin/records.mjs';
+import { buildContactAutoReply, buildClientAutoReply, buildStudentAutoReply, sendVisitorAutoReply } from '../api/_lib/auto-reply.mjs';
 import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -172,4 +173,44 @@ test('analytics.html includes Owner Hub tabs with noindex protection', async () 
   for (const tab of ['visitors', 'messages', 'enquiries', 'rag']) {
     assert.ok(html.includes(`data-ka-tab="${tab}"`), `Missing Owner Hub tab ${tab}`);
   }
+});
+
+test('Auto-reply templates are tailored for Contact, Client, and Student and escape HTML safely', async () => {
+  const contact = buildContactAutoReply({ name: '<script>x</script>', reference: 'KC-1234567890AB' });
+  assert.match(contact.subject, /KC-1234567890AB/);
+  assert.doesNotMatch(contact.html, /<script>/i);
+  assert.match(contact.html, /&lt;script&gt;/);
+
+  const client = buildClientAutoReply({
+    name: 'Founder',
+    reference: 'KP-CLIENTREF01',
+    clientType: 'Startup',
+    services: ['Generative AI', 'Voice AI'],
+    title: 'AI Concierge <b>MVP</b>',
+    budget: 'To be discussed',
+    timeline: '1–3 months'
+  });
+  assert.match(client.subject, /KP-CLIENTREF01/);
+  assert.match(client.html, /Project enquiry/i);
+  assert.match(client.html, /Generative AI, Voice AI/);
+  assert.doesNotMatch(client.html, /<b>MVP<\/b>/i);
+
+  const student = buildStudentAutoReply({
+    name: 'Aarav',
+    reference: 'KP-STUDENTREF1',
+    title: 'Linear Algebra & Python',
+    services: ['Data & ML'],
+    company: 'Class XII'
+  });
+  assert.match(student.subject, /KP-STUDENTREF1/);
+  assert.match(student.html, /Academic integrity/i);
+  assert.match(student.html, /Class XII/);
+
+  const skipped = await sendVisitorAutoReply({
+    to: 'visitor@example.com',
+    ...contact,
+    env: {}
+  });
+  assert.equal(skipped.configured, false);
+  assert.equal(skipped.sent, false);
 });

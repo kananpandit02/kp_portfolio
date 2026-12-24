@@ -142,10 +142,11 @@ document.addEventListener("DOMContentLoaded", () => {
     try{
       const response=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
       if(!response.ok)throw new Error("Contact service returned "+response.status);
+      const result=await response.json().catch(()=>({}));
       const isDark=document.documentElement.dataset.kpTheme==="dark";
       status.style.fontWeight="650";
       status.style.color=isDark?"#6ee7b7":"#047857";
-      status.textContent="Message sent successfully. Thank you — I’ll get back to you!";
+      status.textContent="Message sent successfully" + (result.reference ? " (Ref: " + result.reference + ")" : "") + ". Thank you — I’ll get back to you!";
       form.reset();
     }catch(error){
       const isDark=document.documentElement.dataset.kpTheme==="dark";
