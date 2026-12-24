@@ -1,5 +1,5 @@
-import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
-import { getAuthBaseUrl, getOwnerEmail } from '../_lib/owner-auth.mjs';
+import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../http.mjs';
+import { getAuthBaseUrl, getOwnerEmail } from '../owner-auth.mjs';
 
 const GENERIC_OK = { ok: true, message: 'If that matches the owner account, a reset link has been sent to your email.' };
 

@@ -1,5 +1,5 @@
-import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
-import { getAuthBaseUrl } from '../_lib/owner-auth.mjs';
+import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../http.mjs';
+import { getAuthBaseUrl } from '../owner-auth.mjs';
 
 export async function POST(request) {
   if (!isAllowedOrigin(request)) return json(403, { error: 'Use the KP Verse website.' });

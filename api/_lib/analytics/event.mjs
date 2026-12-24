@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
-import { getSql } from '../_lib/db.mjs';
-import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
+import { getSql } from '../db.mjs';
+import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../http.mjs';
 
 const pages = [
   'index', 'about', 'education', 'skills', 'projects', 'experience', 'case-studies',

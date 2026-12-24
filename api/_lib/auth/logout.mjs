@@ -1,5 +1,5 @@
-import { isAllowedOrigin, json } from '../_lib/http.mjs';
-import { clearOwnerCookie, getAuthBaseUrl, readUpstreamCookie } from '../_lib/owner-auth.mjs';
+import { isAllowedOrigin, json } from '../http.mjs';
+import { clearOwnerCookie, getAuthBaseUrl, readUpstreamCookie } from '../owner-auth.mjs';
 
 export async function POST(request) {
   if (!isAllowedOrigin(request)) return json(403, { error: 'Use the website.' });

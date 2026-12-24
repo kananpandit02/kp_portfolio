@@ -1,5 +1,5 @@
-import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
-import { buildOwnerSetCookie, extractCookiePairs, getAuthBaseUrl, getOwnerEmail } from '../_lib/owner-auth.mjs';
+import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../http.mjs';
+import { buildOwnerSetCookie, extractCookiePairs, getAuthBaseUrl, getOwnerEmail } from '../owner-auth.mjs';
 
 export async function POST(request) {
   if (!isAllowedOrigin(request)) return json(403, { error: 'Sign in from the KP Verse website.' });

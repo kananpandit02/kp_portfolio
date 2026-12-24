@@ -1,5 +1,5 @@
-import { json } from '../_lib/http.mjs';
-import { isNeonAuthConfigured, verifyOwnerAccess } from '../_lib/owner-auth.mjs';
+import { json } from '../http.mjs';
+import { isNeonAuthConfigured, verifyOwnerAccess } from '../owner-auth.mjs';
 
 export async function GET(request) {
   const auth = await verifyOwnerAccess(request);

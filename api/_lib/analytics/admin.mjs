@@ -1,6 +1,6 @@
-import { getSql } from '../_lib/db.mjs';
-import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
-import { verifyOwnerAccess } from '../_lib/owner-auth.mjs';
+import { getSql } from '../db.mjs';
+import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../http.mjs';
+import { verifyOwnerAccess } from '../owner-auth.mjs';
 
 export async function POST(request) {
   if (!isAllowedOrigin(request)) return json(403, { error: 'Use the website.' });

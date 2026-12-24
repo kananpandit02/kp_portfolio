@@ -6,6 +6,7 @@
   "outputDirectory": ".",
   "cleanUrls": false,
   "trailingSlash": false,
+  "ignoreCommand": "if [ \"$VERCEL_GIT_COMMIT_REF\" = \"main\" ]; then exit 1; else exit 0; fi",
   "git": {
     "deploymentEnabled": {
       "*": false,
@@ -14,6 +15,8 @@
   },
   "rewrites": [
     { "source": "/.netlify/functions/chat", "destination": "/api/chat" },
+    { "source": "/api/auth/:action", "destination": "/api/auth?action=:action" },
+    { "source": "/api/analytics/:action", "destination": "/api/analytics?action=:action" },
     { "source": "/analytics", "destination": "/analytics.html" },
     { "source": "/messages.json", "destination": "/404.html" },
     { "source": "/server.js", "destination": "/404.html" },
