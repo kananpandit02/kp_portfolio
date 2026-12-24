@@ -68,11 +68,11 @@ function init(){
  }
  if(page==='privacy'){
   const status=document.getElementById('kp-privacy-status'),off=document.getElementById('kp-privacy-off');
-  const show=()=>{try{status.textContent=localStorage.getItem('kp-analytics-consent-v1')==='yes'?'Analytics is enabled for this browser.':'Analytics is not enabled for this browser.';}catch{status.textContent='Browser preferences are unavailable.';}};
+  const show=()=>{try{status.textContent=localStorage.getItem('kp-analytics-consent-v1')==='yes'?'A previous analytics opt-in preference is saved in this browser, though public tracking is currently disabled.':'Analytics is disabled for this browser.';}catch{status.textContent='Browser preferences are unavailable.';}};
   off?.addEventListener('click',()=>{try{localStorage.setItem('kp-analytics-consent-v1','no');localStorage.removeItem('kp-analytics-browser-v1');show();}catch{status.textContent='Browser preferences could not be changed.';}});if(status)show();
  }
  const footer=document.querySelector('footer.kp-gw-footer')||document.querySelector('footer.kp-pro-footer');
- if(footer&&!footer.querySelector('a[href="/privacy.html"]')){const a=link('Privacy & analytics preferences','/privacy.html','kp-pro-privacy-link');footer.append(a);}
+ if(footer&&page!=='privacy'&&!footer.querySelector('a[href="/privacy.html"]')){const a=link('Privacy','/privacy.html','kp-pro-privacy-link');const bottom=footer.querySelector('.footer-bottom');if(bottom){const topBtn=bottom.querySelector('.back-to-top');bottom.insertBefore(a,topBtn||null);}else footer.append(a);}
  if(!document.querySelector('.back-to-top')&&footer){const a=link('Back to top ↑','#top','kp-pro-button');footer.append(a);}
  // Only navigation requests are handled by the worker, and no application data is cached.
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/portfolio-offline.js').catch(()=>{});
