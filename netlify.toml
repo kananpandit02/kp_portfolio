@@ -8,11 +8,6 @@
 [functions]
   node_bundler = "esbuild"
 
-[[redirects]]
-  from = "/api/chat"
-  to = "/.netlify/functions/chat"
-  status = 200
-
 # Prevent the legacy contact file/backend source from being served by the static site.
 [[redirects]]
   from = "/messages.json"
@@ -31,3 +26,22 @@
   to = "/404.html"
   status = 404
   force = true
+
+# Keep Google Search Console HTML verification active on the legacy Netlify property.
+[[redirects]]
+  from = "/google09b5f6b998648c7b.html"
+  to = "/google09b5f6b998648c7b.html"
+  status = 200
+  force = true
+
+# Permanently redirect all legacy Netlify pages to canonical Vercel production (preserves SEO).
+[[redirects]]
+  from = "/*"
+  to = "https://kananpandit.vercel.app/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/api/chat"
+  to = "/.netlify/functions/chat"
+  status = 200
