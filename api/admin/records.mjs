@@ -1,5 +1,6 @@
 import { getSql } from '../_lib/db.mjs';
-import { clientIp, isAllowedOrigin, isAuthorizedBearer, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
+import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
+import { verifyOwnerAccess } from '../_lib/owner-auth.mjs';
 
 const MESSAGE_STATUSES = ['new', 'read', 'replied', 'archived'];
 const ENQUIRY_STATUSES = ['new', 'replied', 'won', 'closed'];
@@ -7,10 +8,11 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 export async function POST(request) {
   if (!isAllowedOrigin(request)) return json(403, { error: 'Use the website.' });
-  if (isRateLimited('admin-records', clientIp(request), { limit: 30, windowMs: 60000 })) {
+  if (isRateLimited('admin-records', clientIp(request), { limit: 40, windowMs: 60000 })) {
     return json(429, { error: 'Too many requests.' });
   }
-  if (!isAuthorizedBearer(request, process.env.ANALYTICS_ADMIN_TOKEN)) {
+  const auth = await verifyOwnerAccess(request);
+  if (!auth.ok) {
     return json(401, { error: 'Access denied.' });
   }
   const sql = getSql();
@@ -56,6 +58,25 @@ export async function POST(request) {
         `;
         return json(200, { ok: true, table, rows });
       }
+      if (table === 'kai') {
+        const [modes, recent] = await Promise.all([
+          sql`
+            select mode,
+              count(*) filter (where rating = 'up')::int as up,
+              count(*) filter (where rating = 'down')::int as down
+            from public.kai_feedback
+            group by mode
+            order by count(*) desc
+          `.catch(() => []),
+          sql`
+            select id, rating, mode, page, created_at
+            from public.kai_feedback
+            order by created_at desc
+            limit 80
+          `.catch(() => [])
+        ]);
+        return json(200, { ok: true, table, modes, rows: recent });
+      }
       if (table === 'rag') {
         const [rows, totals] = await Promise.all([
           sql`
@@ -100,6 +121,24 @@ export async function POST(request) {
         return json(200, { ok: true, record: rows[0] });
       }
 
+      return json(400, { error: 'Invalid table.' });
+    }
+
+    if (action === 'delete') {
+      const id = typeof body?.id === 'string' ? body.id.trim() : '';
+      if (!UUID_PATTERN.test(id)) return json(400, { error: 'Invalid record id.' });
+      if (table === 'messages') {
+        const rows = await sql`delete from public.contact_messages where id = ${id}::uuid returning id`;
+        return rows.length ? json(200, { ok: true, id }) : json(404, { error: 'Record not found.' });
+      }
+      if (table === 'enquiries') {
+        const rows = await sql`delete from public.enquiries where id = ${id}::uuid returning id`;
+        return rows.length ? json(200, { ok: true, id }) : json(404, { error: 'Record not found.' });
+      }
+      if (table === 'waitlist') {
+        const rows = await sql`delete from public.product_waitlist where id = ${id}::uuid returning id`;
+        return rows.length ? json(200, { ok: true, id }) : json(404, { error: 'Record not found.' });
+      }
       return json(400, { error: 'Invalid table.' });
     }
 

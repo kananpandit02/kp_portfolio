@@ -1,154 +1,784 @@
 (() => {
- 'use strict';
- const $=id=>document.getElementById(id);
- const root=document.documentElement;
- try{root.dataset.kpTheme=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light';}catch{}
- $('ka-theme').addEventListener('click',()=>{root.dataset.kpTheme=root.dataset.kpTheme==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',root.dataset.kpTheme);}catch{}});
- let token='',report=null,pending=false,requestVersion=0;
- const metrics={visitors:'Unique browsers',views:'Page views',business:'Business page views',resume:'Resume link clicks',kai:'KAI opens',enquiries:'Confirmed enquiry submissions',new:'New browsers',returning:'Returning browsers'};
- const labels={index:'Home','case-studies':'Applied Work'};
- const MESSAGE_STATUSES=['new','read','replied','archived'];
- const ENQUIRY_STATUSES=['new','replied','won','closed'];
- function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
- function count(n){return Number.isSafeInteger(n)&&n>=0?n.toLocaleString('en-IN'):'Unavailable';}
- function fmtDate(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'';}
- function setBadge(id,value){const b=$(id);if(!b)return;if(Number.isSafeInteger(value)&&value>0){b.textContent=String(value);b.hidden=false;}else{b.hidden=true;}}
- function bars(id,rows){
-  const target=$(id);target.replaceChildren();const valid=rows.filter(r=>typeof r.label==='string'&&Number.isSafeInteger(r.count)&&r.count>=0);
-  if(!valid.length){target.append(el('p','No tracked activity in this period.'));return;}
-  const max=Math.max(1,...valid.map(r=>r.count));
-  valid.forEach(r=>{const bar=el('div',undefined,'ka-bar'),line=el('div'),track=el('div',undefined,'ka-track'),fill=el('span');
-   line.append(el('span',labels[r.label]||r.label),el('strong',count(r.count)));fill.style.width=(r.count/max*100)+'%';track.append(fill);bar.append(line,track);target.append(bar);});
- }
- function render(data){
-  const cards=document.querySelector('.ka-metrics');cards.replaceChildren();
-  Object.entries(metrics).forEach(([key,label])=>{const c=el('article',undefined,'ka-card ka-metric');c.append(el('span',label),el('strong',count(data.totals[key])));cards.append(c);});
-  $('ka-since').textContent='Tracking started: '+new Date(data.since).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'});
-  const table=el('table'),header=el('thead'),tr=el('tr');
-  ['Date','Unique browsers','Page views'].forEach(t=>tr.append(el('th',t)));header.append(tr);table.append(header);
-  const body=el('tbody');data.daily.forEach(r=>{const row=el('tr');row.append(el('td',r.day),el('td',count(r.visitors)),el('td',count(r.views)));body.append(row);});table.append(body);$('ka-daily').replaceChildren(table);
-  ['pages','devices','sources','countries'].forEach(k=>bars('ka-'+k,data[k]));
-  if(data.ownerSummary){
-   setBadge('ka-badge-messages',data.ownerSummary.new_messages);
-   setBadge('ka-badge-enquiries',data.ownerSummary.new_enquiries);
-   setBadge('ka-badge-waitlist',data.ownerSummary.waitlist_count);
-   setBadge('ka-badge-rag',data.ownerSummary.rag_sources);
-   const up=data.ownerSummary.kai_up,down=data.ownerSummary.kai_down;
-   if(Number.isSafeInteger(up)&&Number.isSafeInteger(down)){
-    $('ka-since').textContent+=' · KAI Feedback: 👍 '+count(up)+' · 👎 '+count(down);
-   }
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  const savedTheme = (() => { try { return localStorage.getItem('kp-verse-theme'); } catch { return ''; } })();
+  root.dataset.kpTheme = savedTheme === 'dark' ? 'dark' : 'light';
+  const toggleTheme = () => {
+    root.dataset.kpTheme = root.dataset.kpTheme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('kp-verse-theme', root.dataset.kpTheme); } catch {}
+    if (report) renderDailyChart(report.daily || []);
+  };
+  $('ka-theme')?.addEventListener('click', toggleTheme);
+  $('ka-auth-theme')?.addEventListener('click', toggleTheme);
+
+  let authMode = 'none'; // 'none' | 'neon-auth' | 'token'
+  let token = '';
+  let report = null;
+  let activeTab = 'visitors';
+  let pending = false;
+  let requestVersion = 0;
+  let dailyView = 'chart';
+  const cache = { messages: [], enquiries: [], waitlist: [], rag: [], kai: [], kaiModes: [] };
+  const filters = { messages: 'all', enquiries: 'all' };
+  const searches = { messages: '', enquiries: '', waitlist: '', rag: '' };
+
+  const VIEW_TITLES = {
+    visitors: 'Overview',
+    messages: 'Contact Messages',
+    enquiries: 'Enquiries',
+    waitlist: 'Product Waitlist',
+    kai: 'KAI Health',
+    rag: 'RAG Knowledge'
+  };
+  const PAGE_LABELS = { index: 'Home', 'case-studies': 'Applied Work' };
+  const MESSAGE_STATUSES = ['new', 'read', 'replied', 'archived'];
+  const ENQUIRY_STATUSES = ['new', 'replied', 'won', 'closed'];
+  const MODE_LABELS = { personal: 'ASK KAI', recruitment: 'Recruitment', business: 'Business', research: 'Research', auto: 'Auto' };
+
+  const el = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    if (cls) node.className = cls;
+    return node;
+  };
+  const svgEl = (tag, attrs = {}) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  };
+  const fmt = n => (Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString('en-IN') : '—');
+  const pct = (part, total) => (total > 0 ? Math.round((part / total) * 100) : 0);
+  const fmtDate = v => {
+    const d = new Date(v);
+    return Number.isFinite(d.getTime())
+      ? d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })
+      : '';
+  };
+
+  function toast(msg, isError = false) {
+    const wrap = $('ka-toasts');
+    if (!wrap) return;
+    const item = el('div', msg, isError ? 'ka-toast is-err' : 'ka-toast');
+    wrap.append(item);
+    setTimeout(() => item.remove(), 3000);
   }
-  $('ka-report').hidden=false;$('ka-login').hidden=true;
- }
- function showTab(name){
-  document.querySelectorAll('[data-ka-tab]').forEach(btn=>{
-   const active=btn.dataset.kaTab===name;
-   btn.classList.toggle('is-active',active);btn.setAttribute('aria-pressed',String(active));
-  });
-  ['visitors','messages','enquiries','waitlist','rag'].forEach(k=>{const p=$('ka-panel-'+k);if(p)p.hidden=k!==name;});
-  if(token&&name!=='visitors')loadRecords(name);
- }
- async function updateStatus(table,id,status,select){
-  if(!token)return;select.disabled=true;
-  try{
-   const r=await fetch('/api/admin/records',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action:'updateStatus',table,id,status})});
-   if(r.status===401){lock('Access denied. Check your token.');return;}
-   if(!r.ok)throw Error();
-   $('ka-status').textContent='Status updated to "'+status+'".';
-  }catch{$('ka-status').textContent='Could not update status.';}
-  finally{select.disabled=false;}
- }
- function statusSelect(table,id,current,options){
-  const sel=el('select');options.forEach(v=>{const o=el('option',v);o.value=v;if(v===current)o.selected=true;sel.append(o);});
-  sel.setAttribute('aria-label','Status');
-  sel.addEventListener('change',()=>updateStatus(table,id,sel.value,sel));
-  return sel;
- }
- async function loadRecords(table){
-  if(!token)return;
-  const target=table==='messages'?$('ka-messages-list'):table==='enquiries'?$('ka-enquiries-list'):table==='waitlist'?$('ka-waitlist-list'):$('ka-rag-list');
-  if(!target)return;
-  target.replaceChildren(el('p','Loading…'));
-  try{
-   const r=await fetch('/api/admin/records',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action:'list',table})});
-   if(r.status===401){lock('Access denied. Check your token.');return;}
-   if(!r.ok)throw Error();
-   const data=await r.json();
-   const rows=Array.isArray(data.rows)?data.rows:[];
-   if(table==='waitlist'){
-    setBadge('ka-badge-waitlist',rows.length);
-    if(!rows.length){target.replaceChildren(el('p','No waitlist signups yet.'));return;}
-    const tbl=el('table'),thead=el('thead'),hr=el('tr');
-    ['Product','Email','Note','Joined'].forEach(t=>hr.append(el('th',t)));thead.append(hr);tbl.append(thead);
-    const tb=el('tbody');rows.forEach(item=>{const tr=el('tr');tr.append(el('td',item.product_slug),el('td',item.email),el('td',item.note||'—'),el('td',fmtDate(item.created_at)));tb.append(tr);});tbl.append(tb);target.replaceChildren(tbl);
-    return;
-   }
-   if(table==='rag'){
-    $('ka-rag-summary').textContent='Total live chunks in Neon pgvector: '+count(data.totalChunks)+' across '+count(rows.length)+' sources.';
-    setBadge('ka-badge-rag',rows.length);
-    if(!rows.length){target.replaceChildren(el('p','No synced RAG sources yet.'));return;}
-    const tbl=el('table'),thead=el('thead'),hr=el('tr');
-    ['Source','Type','Chunks','Updated'].forEach(t=>hr.append(el('th',t)));thead.append(hr);tbl.append(thead);
-    const tb=el('tbody');rows.forEach(item=>{const tr=el('tr');tr.append(el('td',item.url||item.source_id),el('td',item.source_type),el('td',count(item.chunk_count)),el('td',fmtDate(item.updated_at)));tb.append(tr);});tbl.append(tb);target.replaceChildren(tbl);
-    return;
-   }
-   if(!rows.length){target.replaceChildren(el('p','No records yet.'));return;}
-   const wrap=el('div',undefined,'ka-records');
-   rows.forEach(item=>{
-    const card=el('article',undefined,'ka-record'),head=el('div',undefined,'ka-record-head'),titleWrap=el('div');
-    if(table==='messages'){
-     titleWrap.append(el('strong',item.name));
-     const meta=el('div',undefined,'ka-record-meta');
-     meta.append(el('span',item.email),el('span',item.phone),el('span',fmtDate(item.created_at)),el('span',item.email_sent?'Email sent':'Email pending',item.email_sent?'ka-chip ok':'ka-chip'));
-     titleWrap.append(meta);head.append(titleWrap,statusSelect('messages',item.id,item.status,MESSAGE_STATUSES));
-     card.append(head,el('p',item.message,'ka-record-body'));
-    }else{
-     titleWrap.append(el('strong',item.title+' · '+item.reference));
-     const meta=el('div',undefined,'ka-record-meta');
-     meta.append(el('span',item.name),el('span',item.email),item.phone?el('span',item.phone):el('span',''),el('span',item.source+' · '+item.client_type),el('span',item.budget+' · '+item.timeline),el('span',fmtDate(item.created_at)),el('span',item.email_sent?'Email sent':'Email pending',item.email_sent?'ka-chip ok':'ka-chip'));
-     titleWrap.append(meta);head.append(titleWrap,statusSelect('enquiries',item.id,item.status,ENQUIRY_STATUSES));
-     const svc=el('div',undefined,'ka-record-meta');
-     (Array.isArray(item.services)?item.services:[]).forEach(s=>svc.append(el('span',s,'ka-chip')));
-     card.append(head,svc,el('p',item.requirements,'ka-record-body'));
+
+  function setStatus(msg, tone) {
+    const n = $('ka-status');
+    if (!n) return;
+    n.textContent = msg;
+    if (tone) n.dataset.tone = tone;
+    else delete n.dataset.tone;
+  }
+
+  function setBadge(id, value) {
+    const b = $(id);
+    if (!b) return;
+    if (Number.isSafeInteger(value) && value > 0) {
+      b.textContent = String(value);
+      b.hidden = false;
+    } else b.hidden = true;
+  }
+
+  function authHeaders() {
+    const h = { 'Content-Type': 'application/json' };
+    if (authMode === 'token' && token) h.Authorization = 'Bearer ' + token;
+    return h;
+  }
+
+  async function apiFetch(url, options = {}) {
+    return fetch(url, {
+      credentials: 'same-origin',
+      ...options,
+      headers: { ...authHeaders(), ...(options.headers || {}) }
+    });
+  }
+
+  // Confirm delete dialog
+  let confirmResolver = null;
+  const confirmDialog = $('ka-confirm-dialog');
+  $('ka-confirm-cancel')?.addEventListener('click', () => { confirmDialog?.close(); confirmResolver?.(false); });
+  $('ka-confirm-ok')?.addEventListener('click', () => { confirmDialog?.close(); confirmResolver?.(true); });
+  function confirmDelete(label) {
+    if (!confirmDialog || typeof confirmDialog.showModal !== 'function') {
+      return Promise.resolve(window.confirm(`Delete ${label}?`));
     }
-    wrap.append(card);
-   });
-   target.replaceChildren(wrap);
-  }catch{target.replaceChildren(el('p','Could not load records right now.'));}
- }
- function lock(message='Hub locked.'){
-  requestVersion++;token='';report=null;pending=false;
-  $('ka-token').value='';$('ka-login').hidden=false;$('ka-report').hidden=true;$('ka-unlock').disabled=false;$('ka-refresh').disabled=false;$('ka-range').disabled=false;$('ka-export').disabled=false;
-  document.querySelector('.ka-metrics').replaceChildren();['daily','pages','devices','sources','countries'].forEach(k=>$('ka-'+k).replaceChildren());
-  ['ka-messages-list','ka-enquiries-list','ka-waitlist-list','ka-rag-list'].forEach(id=>{const n=$(id);if(n)n.replaceChildren();});
-  ['ka-badge-messages','ka-badge-enquiries','ka-badge-waitlist','ka-badge-rag'].forEach(id=>setBadge(id,0));
-  $('ka-since').textContent='';$('ka-status').textContent=message;showTab('visitors');
- }
- async function load(){
-  if(pending||!token)return;pending=true;const version=++requestVersion;
-  $('ka-unlock').disabled=true;$('ka-refresh').disabled=true;$('ka-range').disabled=true;$('ka-export').disabled=true;$('ka-status').textContent='Loading Owner Hub…';
-  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);
-  try{
-   const r=await fetch('/api/analytics/admin',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({days:Number($('ka-range').value)}),signal:controller.signal});
-   if(version!==requestVersion)return;
-   if(r.status===401){lock('Access denied. Check your token.');return;}
-   if(!r.ok)throw Error();
-   const data=await r.json();if(version!==requestVersion)return;
-   if(!data.totals||!Number.isFinite(Date.parse(data.since))||!['daily','pages','devices','sources','countries'].every(k=>Array.isArray(data[k])))throw Error();
-   report=data;render(data);$('ka-token').value='';$('ka-status').textContent='Owner Hub synced with Neon.';
-  }catch{if(version===requestVersion){lock('Owner Hub unavailable. Check configuration or try again later.');}}
-  finally{clearTimeout(timer);if(version===requestVersion){pending=false;$('ka-unlock').disabled=false;$('ka-refresh').disabled=false;$('ka-range').disabled=false;$('ka-export').disabled=false;}}
- }
- document.querySelectorAll('[data-ka-tab]').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.kaTab)));
- document.querySelectorAll('[data-ka-reload]').forEach(btn=>btn.addEventListener('click',()=>loadRecords(btn.dataset.kaReload)));
- $('ka-login').addEventListener('submit',e=>{e.preventDefault();token=$('ka-token').value.trim();if(token.length>=32)load();});
- $('ka-refresh').addEventListener('click',load);$('ka-range').addEventListener('change',load);$('ka-lock').addEventListener('click',()=>lock());
- $('ka-export').addEventListener('click',()=>{
-  if(!report)return;const rows=[['Category','Label','Value'],...Object.entries(metrics).map(([key,label])=>['Summary',label,report.totals[key]])];
-  report.daily.forEach(d=>{rows.push(['Daily visitors',d.day,d.visitors],['Daily page views',d.day,d.views]);});
-  ['pages','devices','sources','countries'].forEach(k=>report[k].forEach(r=>rows.push([k,r.label,r.count])));
-  const cell=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
-  const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='kp-verse-analytics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
- });
- window.addEventListener('pagehide',()=>lock());
+    $('ka-confirm-title').textContent = `Delete ${label}?`;
+    return new Promise(resolve => {
+      confirmResolver = resolve;
+      confirmDialog.showModal();
+    });
+  }
+
+  // Health Pill
+  async function loadHealth() {
+    const pill = $('ka-health-pill'), text = $('ka-health-text');
+    if (!pill || !text) return;
+    try {
+      const r = await fetch('/api/health', { cache: 'no-store' });
+      const d = await r.json().catch(() => null);
+      if (d?.ok) {
+        const docs = d.checks?.pgvector?.documents ?? 0;
+        const ms = d.checks?.neon?.latencyMs;
+        text.textContent = `Neon ok · ${docs} chunks${Number.isFinite(ms) ? ` · ${ms}ms` : ''}`;
+        pill.classList.add('is-ok');
+      } else {
+        text.textContent = 'Backend degraded';
+        pill.classList.remove('is-ok');
+      }
+    } catch {
+      text.textContent = 'Health unavailable';
+      pill.classList.remove('is-ok');
+    }
+  }
+
+  // Password visibility toggle
+  document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = $(btn.dataset.togglePw);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    });
+  });
+
+  // Auth mode tabs
+  document.querySelectorAll('[data-auth-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.authMode;
+      document.querySelectorAll('[data-auth-mode]').forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      $('ka-login-password').hidden = mode !== 'password';
+      $('ka-login').hidden = mode !== 'token';
+      setStatus('');
+    });
+  });
+
+  // Sparkline SVG
+  function sparkline(values, color) {
+    const svg = svgEl('svg', { viewBox: '0 0 120 28', class: 'ka-spark', 'aria-hidden': 'true' });
+    const pts = values.slice(-14);
+    if (pts.length < 2) return svg;
+    const max = Math.max(1, ...pts);
+    const coords = pts.map((v, i) => [
+      (i / (pts.length - 1)) * 118 + 1,
+      25 - (v / max) * 21
+    ]);
+    const lineD = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    const areaD = `${lineD} L119 27 L1 27 Z`;
+    svg.append(
+      svgEl('path', { d: areaD, fill: color, opacity: '0.16' }),
+      svgEl('path', { d: lineD, fill: 'none', stroke: color, 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+    );
+    return svg;
+  }
+
+  // Dual-series Area + Line Chart
+  function renderDailyChart(daily) {
+    const box = $('ka-daily-chart');
+    if (!box) return;
+    box.replaceChildren();
+    if (!daily.length) {
+      box.append(el('p', 'No tracked activity in this period yet.', 'ka-empty'));
+      return;
+    }
+    const W = 680, H = 225, PL = 36, PR = 14, PT = 16, PB = 30;
+    const cw = W - PL - PR, ch = H - PT - PB;
+    const max = Math.max(4, ...daily.map(d => Math.max(d.views || 0, d.visitors || 0)));
+    const xAt = i => PL + (daily.length === 1 ? cw / 2 : (i / (daily.length - 1)) * cw);
+    const yAt = v => PT + ch - (v / max) * ch;
+
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ka-chart-svg', role: 'img', 'aria-label': 'Daily visitors and page views chart' });
+    const defs = svgEl('defs');
+    const gViews = svgEl('linearGradient', { id: 'kaGradV', x1: '0', y1: '0', x2: '0', y2: '1' });
+    gViews.append(svgEl('stop', { offset: '0%', 'stop-color': '#7c3aed', 'stop-opacity': '0.32' }), svgEl('stop', { offset: '100%', 'stop-color': '#7c3aed', 'stop-opacity': '0.02' }));
+    const gVis = svgEl('linearGradient', { id: 'kaGradU', x1: '0', y1: '0', x2: '0', y2: '1' });
+    gVis.append(svgEl('stop', { offset: '0%', 'stop-color': '#06b6d4', 'stop-opacity': '0.26' }), svgEl('stop', { offset: '100%', 'stop-color': '#06b6d4', 'stop-opacity': '0.02' }));
+    defs.append(gViews, gVis);
+    svg.append(defs);
+
+    const gridColor = root.dataset.kpTheme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(24,22,42,0.08)';
+    const labelColor = root.dataset.kpTheme === 'dark' ? '#9ca7c7' : '#64607c';
+    for (let s = 0; s <= 4; s++) {
+      const val = Math.round((max / 4) * s);
+      const y = yAt(val);
+      svg.append(svgEl('line', { x1: PL, y1: y, x2: W - PR, y2: y, stroke: gridColor, 'stroke-dasharray': s === 0 ? '' : '3 4' }));
+      const t = svgEl('text', { x: PL - 6, y: y + 4, 'text-anchor': 'end', fill: labelColor, 'font-size': '10' });
+      t.textContent = String(val);
+      svg.append(t);
+    }
+
+    const mkPath = key => daily.map((d, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)} ${yAt(d[key] || 0).toFixed(1)}`).join(' ');
+    const mkArea = key => `${mkPath(key)} L${xAt(daily.length - 1).toFixed(1)} ${PT + ch} L${xAt(0).toFixed(1)} ${PT + ch} Z`;
+    svg.append(
+      svgEl('path', { d: mkArea('views'), fill: 'url(#kaGradV)' }),
+      svgEl('path', { d: mkArea('visitors'), fill: 'url(#kaGradU)' }),
+      svgEl('path', { d: mkPath('views'), fill: 'none', stroke: '#7c3aed', 'stroke-width': '2.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+      svgEl('path', { d: mkPath('visitors'), fill: 'none', stroke: '#06b6d4', 'stroke-width': '2.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+    );
+
+    const step = Math.max(1, Math.ceil(daily.length / 6));
+    daily.forEach((d, i) => {
+      if (i % step === 0 || i === daily.length - 1) {
+        const lbl = svgEl('text', { x: xAt(i), y: H - 8, 'text-anchor': 'middle', fill: labelColor, 'font-size': '10' });
+        lbl.textContent = String(d.day || '').slice(5);
+        svg.append(lbl);
+      }
+    });
+
+    const tip = el('div', '', 'ka-chart-tooltip');
+    tip.hidden = true;
+    const marker = svgEl('line', { x1: 0, y1: PT, x2: 0, y2: PT + ch, stroke: '#7c3aed', 'stroke-dasharray': '3 3', opacity: '0' });
+    svg.append(marker);
+
+    daily.forEach((d, i) => {
+      const hit = svgEl('rect', { x: xAt(i) - (cw / Math.max(1, daily.length)) / 2, y: PT, width: Math.max(10, cw / Math.max(1, daily.length)), height: ch, fill: 'transparent' });
+      hit.addEventListener('pointerenter', () => {
+        marker.setAttribute('x1', xAt(i));
+        marker.setAttribute('x2', xAt(i));
+        marker.setAttribute('opacity', '0.7');
+        tip.textContent = `${d.day} · ${fmt(d.views)} views · ${fmt(d.visitors)} browsers`;
+        tip.style.left = `${(xAt(i) / W) * 100}%`;
+        tip.style.top = `${(Math.min(yAt(d.views || 0), yAt(d.visitors || 0)) / H) * 100}%`;
+        tip.hidden = false;
+      });
+      svg.append(hit);
+    });
+    svg.addEventListener('pointerleave', () => { marker.setAttribute('opacity', '0'); tip.hidden = true; });
+
+    const legend = el('div', undefined, 'ka-chart-legend');
+    const l1 = el('span'); l1.innerHTML = '<i class="ka-legend-dot" style="background:#7c3aed"></i>Page views';
+    const l2 = el('span'); l2.innerHTML = '<i class="ka-legend-dot" style="background:#06b6d4"></i>Unique browsers';
+    legend.append(l1, l2);
+
+    box.append(svg, tip, legend);
+  }
+
+  // Device Donut SVG
+  function renderDonut(rows) {
+    const box = $('ka-devices-donut');
+    if (!box) return;
+    box.replaceChildren();
+    const valid = (rows || []).filter(r => Number.isSafeInteger(r.count) && r.count > 0);
+    const total = valid.reduce((a, b) => a + b.count, 0);
+    if (!total) return;
+    const colors = ['#7c3aed', '#06b6d4', '#10b981', '#f59e0b', '#ec4899'];
+    const R = 58, C = 2 * Math.PI * R;
+    const svg = svgEl('svg', { viewBox: '0 0 150 150', class: 'ka-donut-svg', role: 'img', 'aria-label': 'Device breakdown donut chart' });
+    let offset = 0;
+    valid.forEach((r, idx) => {
+      const len = (r.count / total) * C;
+      const seg = svgEl('circle', {
+        cx: 75, cy: 75, r: R, fill: 'none',
+        stroke: colors[idx % colors.length], 'stroke-width': 18,
+        'stroke-dasharray': `${len.toFixed(2)} ${C.toFixed(2)}`,
+        'stroke-dashoffset': (-offset).toFixed(2),
+        transform: 'rotate(-90 75 75)'
+      });
+      svg.append(seg);
+      offset += len;
+    });
+    const num = svgEl('text', { x: 75, y: 74, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': '22', 'font-weight': '700' });
+    num.textContent = fmt(total);
+    const cap = svgEl('text', { x: 75, y: 92, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': '10', opacity: '0.65' });
+    cap.textContent = 'visits';
+    svg.append(num, cap);
+    box.append(svg);
+  }
+
+  function renderBars(id, rows) {
+    const target = $(id);
+    if (!target) return;
+    target.replaceChildren();
+    const valid = (rows || []).filter(r => typeof r.label === 'string' && Number.isSafeInteger(r.count) && r.count >= 0);
+    if (!valid.length) { target.append(el('p', 'No tracked activity in this period.', 'ka-empty')); return; }
+    const total = valid.reduce((a, b) => a + b.count, 0);
+    const max = Math.max(1, ...valid.map(r => r.count));
+    valid.forEach(r => {
+      const bar = el('div', undefined, 'ka-bar');
+      const row = el('div', undefined, 'ka-bar-row');
+      const num = el('span', undefined, 'ka-bar-num');
+      num.append(el('strong', fmt(r.count)), el('small', `${pct(r.count, total)}%`));
+      row.append(el('span', PAGE_LABELS[r.label] || r.label, 'ka-bar-label'), num);
+      const track = el('div', undefined, 'ka-track');
+      const fill = el('span');
+      fill.style.width = (r.count / max) * 100 + '%';
+      track.append(fill);
+      bar.append(row, track);
+      target.append(bar);
+    });
+  }
+
+  function renderSplitMeter(id, aLabel, aVal, bLabel, bVal, aCls, bCls) {
+    const box = $(id);
+    if (!box) return;
+    box.replaceChildren();
+    const total = aVal + bVal;
+    const wrap = el('div', undefined, 'ka-split');
+    const track = el('div', undefined, 'ka-split-track');
+    const fa = el('div', undefined, aCls); fa.style.width = total ? `${pct(aVal, total)}%` : '0%';
+    const fb = el('div', undefined, bCls); fb.style.width = total ? `${100 - pct(aVal, total)}%` : '0%';
+    track.append(fa, fb);
+    const stats = el('div', undefined, 'ka-split-stats');
+    const s1 = el('span'); s1.append(el('strong', `${fmt(aVal)} (${pct(aVal, total)}%)`), document.createTextNode(` ${aLabel}`));
+    const s2 = el('span'); s2.append(el('strong', `${fmt(bVal)} (${total ? 100 - pct(aVal, total) : 0}%)`), document.createTextNode(` ${bLabel}`));
+    stats.append(s1, s2);
+    wrap.append(track, stats);
+    box.append(wrap);
+  }
+
+  function render(data) {
+    const daily = Array.isArray(data.daily) ? data.daily : [];
+    const os = data.ownerSummary || {};
+    const up = os.kai_up || 0, down = os.kai_down || 0;
+    const kaiTotal = up + down;
+    const kaiSat = kaiTotal ? `${pct(up, kaiTotal)}%` : '—';
+
+    const kpis = [
+      { label: 'Unique browsers', value: fmt(data.totals.visitors), icon: '◎', color: '#06b6d4', spark: daily.map(d => d.visitors || 0) },
+      { label: 'Page views', value: fmt(data.totals.views), icon: '◈', color: '#7c3aed', spark: daily.map(d => d.views || 0) },
+      { label: 'Business views', value: fmt(data.totals.business), icon: '✦', color: '#2563eb', sub: 'Innovation Hub intent' },
+      { label: 'Resume clicks', value: fmt(data.totals.resume), icon: '↓', color: '#059669', sub: 'CV downloads' },
+      { label: 'KAI opens', value: fmt(data.totals.kai), icon: '∑', color: '#9333ea', sub: 'Assistant sessions' },
+      { label: 'Confirmed enquiries', value: fmt(data.totals.enquiries), icon: '✓', color: '#0891b2', sub: `${fmt(os.new_enquiries || 0)} unread` },
+      { label: 'KAI satisfaction', value: kaiSat, icon: '👍', color: '#10b981', sub: `${fmt(up)} up · ${fmt(down)} down` },
+      { label: 'Waitlist signups', value: fmt(os.waitlist_count || 0), icon: '★', color: '#d97706', sub: `${fmt(os.new_messages || 0)} unread messages` }
+    ];
+
+    const grid = document.querySelector('.ka-metrics');
+    grid.replaceChildren();
+    kpis.forEach(k => {
+      const c = el('article', undefined, 'ka-card ka-metric');
+      c.style.setProperty('--m-c', k.color);
+      const top = el('div', undefined, 'ka-metric-top');
+      top.append(el('span', k.label, 'ka-metric-label'), el('span', k.icon, 'ka-metric-icon'));
+      c.append(top, el('strong', k.value, 'ka-metric-val'));
+      if (k.spark) c.append(sparkline(k.spark, k.color));
+      else if (k.sub) c.append(el('span', k.sub, 'ka-metric-sub'));
+      grid.append(c);
+    });
+
+    $('ka-since').textContent = `Tracking since ${new Date(data.since).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })} · All times IST`;
+    $('ka-auth-method').textContent = data.authMethod === 'neon-auth' ? 'Neon Auth session' : 'Access token';
+
+    renderDailyChart(daily);
+    const tbl = el('table'), thead = el('thead'), hr = el('tr');
+    ['Date', 'Unique browsers', 'Page views'].forEach(t => hr.append(el('th', t)));
+    thead.append(hr); tbl.append(thead);
+    const tb = el('tbody');
+    [...daily].reverse().forEach(r => {
+      const tr = el('tr');
+      tr.append(el('td', r.day), el('td', fmt(r.visitors)), el('td', fmt(r.views)));
+      tb.append(tr);
+    });
+    tbl.append(tb);
+    $('ka-daily').replaceChildren(tbl);
+
+    renderDonut(data.devices);
+    renderBars('ka-devices', data.devices);
+    renderBars('ka-pages', data.pages);
+    renderBars('ka-sources', data.sources);
+    renderBars('ka-countries', data.countries);
+    renderSplitMeter('ka-retention', 'new', data.totals.new || 0, 'returning', data.totals.returning || 0, 'ka-split-a', 'ka-split-b');
+    renderSplitMeter('ka-kai-meter', 'helpful', up, 'not helpful', down, 'ka-split-ok', 'ka-split-bad');
+
+    setBadge('ka-badge-messages', os.new_messages);
+    setBadge('ka-badge-enquiries', os.new_enquiries);
+    setBadge('ka-badge-waitlist', os.waitlist_count);
+    setBadge('ka-badge-kai', kaiTotal);
+    setBadge('ka-badge-rag', os.rag_sources);
+
+    $('ka-report').hidden = false;
+    $('ka-auth-gate').hidden = true;
+    loadHealth();
+  }
+
+  function showTab(name) {
+    activeTab = name;
+    if ($('ka-view-title')) $('ka-view-title').textContent = VIEW_TITLES[name] || 'Overview';
+    document.querySelectorAll('[data-ka-tab]').forEach(btn => {
+      const on = btn.dataset.kaTab === name;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'rag'].forEach(k => {
+      const p = $('ka-panel-' + k);
+      if (p) p.hidden = k !== name;
+    });
+    if (authMode !== 'none' && name !== 'visitors') loadRecords(name);
+  }
+
+  function renderFilterChips(table, statuses) {
+    const wrap = document.querySelector(`[data-ka-filter="${table}"]`);
+    if (!wrap) return;
+    wrap.replaceChildren();
+    ['all', ...statuses].forEach(st => {
+      const b = el('button', st, filters[table] === st ? 'ka-filter-chip is-active' : 'ka-filter-chip');
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        filters[table] = st;
+        renderFilterChips(table, statuses);
+        paintRecords(table);
+      });
+      wrap.append(b);
+    });
+  }
+
+  function skeletons(target, n = 3) {
+    target.replaceChildren(...Array.from({ length: n }, () => el('div', '', 'ka-skel')));
+  }
+
+  async function updateStatus(table, id, status, select) {
+    select.disabled = true;
+    try {
+      const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'updateStatus', table, id, status }) });
+      if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
+      if (!r.ok) throw Error();
+      const row = cache[table].find(x => x.id === id);
+      if (row) row.status = status;
+      toast(`Status updated to "${status}"`);
+      if (table === 'messages') setBadge('ka-badge-messages', cache.messages.filter(x => x.status === 'new').length);
+      if (table === 'enquiries') setBadge('ka-badge-enquiries', cache.enquiries.filter(x => x.status === 'new').length);
+    } catch { toast('Could not update status', true); }
+    finally { select.disabled = false; }
+  }
+
+  async function deleteRecord(table, id, label) {
+    if (!(await confirmDelete(label))) return;
+    try {
+      const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'delete', table, id }) });
+      if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
+      if (!r.ok) throw Error();
+      cache[table] = cache[table].filter(x => x.id !== id);
+      paintRecords(table);
+      toast('Record deleted');
+    } catch { toast('Could not delete record', true); }
+  }
+
+  function statusSelect(table, id, current, options) {
+    const sel = el('select');
+    options.forEach(v => { const o = el('option', v); o.value = v; if (v === current) o.selected = true; sel.append(o); });
+    sel.setAttribute('aria-label', 'Status');
+    sel.addEventListener('change', () => updateStatus(table, id, sel.value, sel));
+    return sel;
+  }
+
+  function copyBtn(text, label = 'Copy email') {
+    const b = el('button', label, 'ka-mini-btn');
+    b.type = 'button';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(text); toast(`Copied ${text}`); }
+      catch { toast('Copy unavailable', true); }
+    });
+    return b;
+  }
+
+  function paintRecords(table) {
+    const q = (searches[table] || '').trim().toLowerCase();
+    if (table === 'waitlist') {
+      const target = $('ka-waitlist-list');
+      const rows = cache.waitlist.filter(r => !q || `${r.product_slug} ${r.email} ${r.note || ''}`.toLowerCase().includes(q));
+      setBadge('ka-badge-waitlist', cache.waitlist.length);
+      if (!rows.length) { target.replaceChildren(el('p', q ? 'No matching signups.' : 'No waitlist signups yet.', 'ka-empty')); return; }
+      const tbl = el('table'), thead = el('thead'), hr = el('tr');
+      ['Product', 'Email', 'Note', 'Joined', 'Actions'].forEach(t => hr.append(el('th', t)));
+      thead.append(hr); tbl.append(thead);
+      const tb = el('tbody');
+      rows.forEach(item => {
+        const tr = el('tr');
+        const act = el('td');
+        const wrap = el('div', undefined, 'ka-record-actions');
+        wrap.append(copyBtn(item.email, 'Copy'));
+        const del = el('button', 'Delete', 'ka-mini-btn del');
+        del.type = 'button';
+        del.addEventListener('click', () => deleteRecord('waitlist', item.id, item.email));
+        wrap.append(del); act.append(wrap);
+        tr.append(el('td', item.product_slug), el('td', item.email), el('td', item.note || '—'), el('td', fmtDate(item.created_at)), act);
+        tb.append(tr);
+      });
+      tbl.append(tb); target.replaceChildren(tbl);
+      return;
+    }
+
+    if (table === 'rag') {
+      const target = $('ka-rag-list');
+      const rows = cache.rag.filter(r => !q || `${r.url} ${r.source_id} ${r.source_type}`.toLowerCase().includes(q));
+      if (!rows.length) { target.replaceChildren(el('p', 'No matching RAG sources.', 'ka-empty')); return; }
+      const tbl = el('table'), thead = el('thead'), hr = el('tr');
+      ['Source', 'Type', 'Chunks', 'Updated'].forEach(t => hr.append(el('th', t)));
+      thead.append(hr); tbl.append(thead);
+      const tb = el('tbody');
+      rows.forEach(item => {
+        const tr = el('tr');
+        tr.append(el('td', item.url || item.source_id), el('td', item.source_type), el('td', fmt(item.chunk_count)), el('td', fmtDate(item.updated_at)));
+        tb.append(tr);
+      });
+      tbl.append(tb); target.replaceChildren(tbl);
+      return;
+    }
+
+    if (table === 'kai') {
+      const mBox = $('ka-kai-modes'), lBox = $('ka-kai-list');
+      mBox.replaceChildren();
+      if (!cache.kaiModes.length) mBox.append(el('p', 'No KAI ratings recorded yet.', 'ka-empty'));
+      else {
+        cache.kaiModes.forEach(m => {
+          const total = (m.up || 0) + (m.down || 0);
+          const bar = el('div', undefined, 'ka-bar');
+          const row = el('div', undefined, 'ka-bar-row');
+          row.append(el('span', MODE_LABELS[m.mode] || m.mode), el('strong', `${pct(m.up || 0, total)}% helpful (${m.up || 0}👍 / ${m.down || 0}👎)`));
+          const track = el('div', undefined, 'ka-split-track');
+          const fa = el('div', undefined, 'ka-split-ok'); fa.style.width = `${pct(m.up || 0, total)}%`;
+          const fb = el('div', undefined, 'ka-split-bad'); fb.style.width = `${total ? 100 - pct(m.up || 0, total) : 0}%`;
+          track.append(fa, fb); bar.append(row, track); mBox.append(bar);
+        });
+      }
+      if (!cache.kai.length) { lBox.replaceChildren(el('p', 'No ratings yet.', 'ka-empty')); return; }
+      const tbl = el('table'), thead = el('thead'), hr = el('tr');
+      ['Rating', 'Mode', 'Page', 'Time'].forEach(t => hr.append(el('th', t)));
+      thead.append(hr); tbl.append(thead);
+      const tb = el('tbody');
+      cache.kai.forEach(item => {
+        const tr = el('tr');
+        const badge = el('span', item.rating === 'up' ? '👍 Helpful' : '👎 Not helpful', item.rating === 'up' ? 'ka-chip ok' : 'ka-chip bad');
+        const td = el('td'); td.append(badge);
+        tr.append(td, el('td', MODE_LABELS[item.mode] || item.mode), el('td', item.page || '/'), el('td', fmtDate(item.created_at)));
+        tb.append(tr);
+      });
+      tbl.append(tb); lBox.replaceChildren(tbl);
+      return;
+    }
+
+    // messages or enquiries
+    const target = table === 'messages' ? $('ka-messages-list') : $('ka-enquiries-list');
+    const stFilter = filters[table] || 'all';
+    const rows = cache[table].filter(item => {
+      if (stFilter !== 'all' && item.status !== stFilter) return false;
+      if (!q) return true;
+      return JSON.stringify(item).toLowerCase().includes(q);
+    });
+    if (!rows.length) { target.replaceChildren(el('p', q || stFilter !== 'all' ? 'No matching records.' : 'No records yet.', 'ka-empty')); return; }
+    const wrap = el('div', undefined, 'ka-records');
+    rows.forEach(item => {
+      const card = el('article', undefined, 'ka-record');
+      const head = el('div', undefined, 'ka-record-head');
+      const titleWrap = el('div');
+      const meta = el('div', undefined, 'ka-record-meta');
+      if (table === 'messages') {
+        titleWrap.append(el('strong', item.name));
+        meta.append(el('span', item.email), item.phone ? el('span', item.phone) : el('span', ''), el('span', fmtDate(item.created_at)), el('span', item.email_sent ? 'Email sent' : 'Email pending', item.email_sent ? 'ka-chip ok' : 'ka-chip'));
+        titleWrap.append(meta);
+        head.append(titleWrap, statusSelect('messages', item.id, item.status, MESSAGE_STATUSES));
+        card.append(head, el('p', item.message, 'ka-record-body'));
+        const actions = el('div', undefined, 'ka-record-actions');
+        const reply = el('a', 'Reply', 'ka-mini-btn');
+        reply.href = `mailto:${encodeURIComponent(item.email)}?subject=${encodeURIComponent('Re: Your message on KP Verse')}`;
+        const del = el('button', 'Delete', 'ka-mini-btn del');
+        del.type = 'button';
+        del.addEventListener('click', () => deleteRecord('messages', item.id, `message from ${item.name}`));
+        actions.append(reply, copyBtn(item.email), del);
+        card.append(actions);
+      } else {
+        titleWrap.append(el('strong', `${item.title} · ${item.reference}`));
+        meta.append(el('span', item.name), el('span', item.email), el('span', `${item.source} · ${item.client_type}`), el('span', `${item.budget} · ${item.timeline}`), el('span', fmtDate(item.created_at)), el('span', item.email_sent ? 'Email sent' : 'Email pending', item.email_sent ? 'ka-chip ok' : 'ka-chip'));
+        titleWrap.append(meta);
+        head.append(titleWrap, statusSelect('enquiries', item.id, item.status, ENQUIRY_STATUSES));
+        const svcs = el('div', undefined, 'ka-record-meta');
+        (Array.isArray(item.services) ? item.services : []).forEach(s => svcs.append(el('span', s, 'ka-chip')));
+        card.append(head, svcs, el('p', item.requirements, 'ka-record-body'));
+        const actions = el('div', undefined, 'ka-record-actions');
+        const reply = el('a', 'Reply', 'ka-mini-btn');
+        reply.href = `mailto:${encodeURIComponent(item.email)}?subject=${encodeURIComponent(`Re: ${item.title} (${item.reference})`)}`;
+        const del = el('button', 'Delete', 'ka-mini-btn del');
+        del.type = 'button';
+        del.addEventListener('click', () => deleteRecord('enquiries', item.id, item.reference));
+        actions.append(reply, copyBtn(item.email), copyBtn(item.reference, 'Copy ID'), del);
+        card.append(actions);
+      }
+      wrap.append(card);
+    });
+    target.replaceChildren(wrap);
+  }
+
+  async function loadRecords(table) {
+    if (authMode === 'none') return;
+    const target = table === 'messages' ? $('ka-messages-list')
+      : table === 'enquiries' ? $('ka-enquiries-list')
+        : table === 'waitlist' ? $('ka-waitlist-list')
+          : table === 'kai' ? $('ka-kai-list')
+            : $('ka-rag-list');
+    if (target) skeletons(target, table === 'messages' || table === 'enquiries' ? 3 : 2);
+    try {
+      const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'list', table }) });
+      if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
+      if (!r.ok) throw Error();
+      const data = await r.json();
+      cache[table] = Array.isArray(data.rows) ? data.rows : [];
+      if (table === 'kai') cache.kaiModes = Array.isArray(data.modes) ? data.modes : [];
+      if (table === 'rag') {
+        $('ka-rag-summary').textContent = `Total live chunks in Neon pgvector: ${fmt(data.totalChunks)} across ${fmt(cache.rag.length)} sources.`;
+        setBadge('ka-badge-rag', cache.rag.length);
+      }
+      paintRecords(table);
+    } catch {
+      if (target) target.replaceChildren(el('p', 'Could not load records right now.', 'ka-empty'));
+    }
+  }
+
+  async function lock(message = 'Signed out.') {
+    const prevMode = authMode;
+    requestVersion++; authMode = 'none'; token = ''; report = null; pending = false;
+    $('ka-token').value = ''; $('ka-password').value = '';
+    $('ka-auth-gate').hidden = false; $('ka-report').hidden = true;
+    setStatus(message);
+    if (prevMode === 'neon-auth') {
+      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+    }
+  }
+
+  async function loadDashboard() {
+    if (pending || authMode === 'none') return;
+    pending = true;
+    const version = ++requestVersion;
+    $('ka-refresh').disabled = true; $('ka-export').disabled = true;
+    setStatus('Loading Owner Hub…');
+    try {
+      const r = await apiFetch('/api/analytics/admin', {
+        method: 'POST',
+        body: JSON.stringify({ days: Number($('ka-range').value) })
+      });
+      if (version !== requestVersion) return;
+      if (r.status === 401) { lock('Access denied. Check your credentials.', 'error'); return; }
+      if (!r.ok) throw Error();
+      const data = await r.json();
+      if (version !== requestVersion) return;
+      if (!data.totals || !Number.isFinite(Date.parse(data.since))) throw Error();
+      report = data;
+      render(data);
+      $('ka-token').value = ''; $('ka-password').value = '';
+      setStatus('');
+    } catch {
+      if (version === requestVersion) {
+        if ($('ka-report').hidden) setStatus('Owner Hub unavailable right now.', 'error');
+        else toast('Refresh failed', true);
+      }
+    } finally {
+      if (version === requestVersion) {
+        pending = false;
+        $('ka-refresh').disabled = false; $('ka-export').disabled = false;
+      }
+    }
+  }
+
+  // Export CSV (current tab!)
+  function exportCsv() {
+    const cell = v => { let s = String(v ?? ''); if (/^[=+@\-\t\r]/.test(s)) s = "'" + s; return '"' + s.replaceAll('"', '""') + '"'; };
+    let rows = [], name = 'kp-verse-analytics.csv';
+    if (activeTab === 'visitors' && report) {
+      rows = [['Category', 'Label', 'Value'], ...Object.entries(report.totals).map(([k, v]) => ['Summary', k, v])];
+      (report.daily || []).forEach(d => { rows.push(['Daily visitors', d.day, d.visitors], ['Daily views', d.day, d.views]); });
+      ['pages', 'devices', 'sources', 'countries'].forEach(k => (report[k] || []).forEach(r => rows.push([k, r.label, r.count])));
+    } else if (activeTab === 'waitlist') {
+      name = 'kp-verse-waitlist.csv';
+      rows = [['Product', 'Email', 'Note', 'Joined'], ...cache.waitlist.map(r => [r.product_slug, r.email, r.note, r.created_at])];
+    } else if (activeTab === 'messages') {
+      name = 'kp-verse-messages.csv';
+      rows = [['Name', 'Email', 'Phone', 'Status', 'Message', 'Created'], ...cache.messages.map(r => [r.name, r.email, r.phone, r.status, r.message, r.created_at])];
+    } else if (activeTab === 'enquiries') {
+      name = 'kp-verse-enquiries.csv';
+      rows = [['Reference', 'Title', 'Name', 'Email', 'Client Type', 'Status', 'Created'], ...cache.enquiries.map(r => [r.reference, r.title, r.name, r.email, r.client_type, r.status, r.created_at])];
+    } else if (activeTab === 'rag') {
+      name = 'kp-verse-rag-sources.csv';
+      rows = [['URL', 'Type', 'Chunks', 'Updated'], ...cache.rag.map(r => [r.url || r.source_id, r.source_type, r.chunk_count, r.updated_at])];
+    }
+    if (!rows.length) { toast('Nothing to export yet', true); return; }
+    const url = URL.createObjectURL(new Blob([rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' }));
+    const a = el('a'); a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`Exported ${name}`);
+  }
+
+  // Event bindings
+  renderFilterChips('messages', MESSAGE_STATUSES);
+  renderFilterChips('enquiries', ENQUIRY_STATUSES);
+  document.querySelectorAll('[data-ka-tab]').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.kaTab)));
+  document.querySelectorAll('[data-ka-reload]').forEach(btn => btn.addEventListener('click', () => loadRecords(btn.dataset.kaReload)));
+  document.querySelectorAll('[data-ka-search]').forEach(inp => inp.addEventListener('input', () => {
+    searches[inp.dataset.kaSearch] = inp.value;
+    paintRecords(inp.dataset.kaSearch);
+  }));
+  document.querySelectorAll('[data-range]').forEach(btn => btn.addEventListener('click', () => {
+    $('ka-range').value = btn.dataset.range;
+    document.querySelectorAll('[data-range]').forEach(b => b.classList.toggle('is-active', b === btn));
+    loadDashboard();
+  }));
+  document.querySelectorAll('[data-daily-view]').forEach(btn => btn.addEventListener('click', () => {
+    dailyView = btn.dataset.dailyView;
+    document.querySelectorAll('[data-daily-view]').forEach(b => b.classList.toggle('is-active', b === btn));
+    $('ka-daily-chart').hidden = dailyView !== 'chart';
+    $('ka-daily').hidden = dailyView !== 'table';
+  }));
+  $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab !== 'visitors') loadRecords(activeTab); });
+  $('ka-export').addEventListener('click', exportCsv);
+  $('ka-lock').addEventListener('click', () => lock());
+
+  // Password login (Neon Auth)
+  $('ka-login-password').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('ka-email').value.trim();
+    const password = $('ka-password').value;
+    if (!email || !password) return;
+    $('ka-signin-btn').disabled = true;
+    setStatus('Signing in securely…');
+    try {
+      const r = await fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await r.json().catch(() => null);
+      if (!r.ok || !data?.ok) {
+        setStatus(data?.error || 'Invalid email or password.', 'error');
+        return;
+      }
+      authMode = 'neon-auth';
+      token = '';
+      if (data.name) $('ka-owner-name').textContent = data.name;
+      loadDashboard();
+    } catch {
+      setStatus('Sign-in service unavailable right now.', 'error');
+    } finally {
+      $('ka-signin-btn').disabled = false;
+    }
+  });
+
+  // Token login (fallback)
+  $('ka-login').addEventListener('submit', e => {
+    e.preventDefault();
+    const val = $('ka-token').value.trim();
+    if (val.length < 32) { setStatus('Token must be at least 32 characters.', 'error'); return; }
+    authMode = 'token';
+    token = val;
+    loadDashboard();
+  });
+
+  // Auto-restore Neon Auth session on page load
+  (async () => {
+    try {
+      const r = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
+      const data = await r.json().catch(() => null);
+      if (data?.authenticated) {
+        authMode = data.method || 'neon-auth';
+        loadDashboard();
+      }
+    } catch {}
+  })();
 })();

@@ -5,49 +5,288 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Owner Hub &amp; Private Analytics | KP Verse</title>
+<title>Owner Hub &amp; Analytics | KP Verse</title>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kp-verse.css">
 <link rel="stylesheet" href="analytics-dashboard.css">
 <script src="analytics-dashboard.js" defer></script>
 </head>
-<body>
-<main class="ka wrap">
-<header class="ka-top"><a href="index.html">KP Verse.</a><button id="ka-theme" type="button">Switch theme</button></header>
-<section class="ka-card"><h1>Owner Hub &amp; Analytics</h1><p>Private workspace for website analytics, contact messages, enquiries, and live Neon pgvector RAG status.</p>
-<form id="ka-login" method="post" action="/api/analytics/admin"><label for="ka-token">Owner access token</label><div class="ka-controls"><input id="ka-token" type="password" required minlength="32" maxlength="512" autocomplete="off" placeholder="Enter your ANALYTICS_ADMIN_TOKEN"><button type="submit" id="ka-unlock">Unlock hub</button></div></form>
-<p id="ka-status" role="status" aria-live="polite"></p></section>
-<div id="ka-report" hidden>
-<nav class="ka-tabs" aria-label="Owner Hub sections">
-<button type="button" class="ka-tab is-active" data-ka-tab="visitors" aria-pressed="true">Visitors</button>
-<button type="button" class="ka-tab" data-ka-tab="messages" aria-pressed="false">Contact Messages <span class="ka-badge" id="ka-badge-messages" hidden></span></button>
-<button type="button" class="ka-tab" data-ka-tab="enquiries" aria-pressed="false">Enquiries <span class="ka-badge" id="ka-badge-enquiries" hidden></span></button>
-<button type="button" class="ka-tab" data-ka-tab="waitlist" aria-pressed="false">Waitlist <span class="ka-badge" id="ka-badge-waitlist" hidden></span></button>
-<button type="button" class="ka-tab" data-ka-tab="rag" aria-pressed="false">RAG Knowledge <span class="ka-badge" id="ka-badge-rag" hidden></span></button>
-</nav>
-<section id="ka-panel-visitors" class="ka-panel">
-<section class="ka-card ka-toolbar"><div><label for="ka-range">Reporting period</label><select id="ka-range"><option value="1">Today (IST)</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="0">Lifetime</option></select></div><div class="ka-controls"><button id="ka-refresh" type="button">Refresh</button><button id="ka-export" type="button">Export CSV</button><button id="ka-lock" type="button">Lock hub</button></div><p id="ka-since"></p></section>
-<section class="ka-metrics" aria-label="Summary metrics"></section>
-<section class="ka-card"><h2>Daily activity</h2><p>Last 30 days at most · IST calendar days</p><div id="ka-daily"></div></section>
-<div class="ka-columns">
-<section class="ka-card"><h2>Most visited pages</h2><div id="ka-pages"></div></section>
-<section class="ka-card"><h2>Devices</h2><div id="ka-devices"></div></section>
-<section class="ka-card"><h2>Referral categories</h2><div id="ka-sources"></div></section>
-<section class="ka-card"><h2>Countries</h2><div id="ka-countries"></div></section>
+<body class="ka-body">
+<div class="ka-aurora" aria-hidden="true"></div>
+
+<!-- Auth Gate -->
+<section id="ka-auth-gate" class="ka-auth-shell" aria-labelledby="ka-auth-title">
+  <div class="ka-auth-card">
+    <div class="ka-auth-top">
+      <a href="index.html" class="ka-brand"><span class="ka-brand-dot" aria-hidden="true"></span>KP <span>Verse.</span></a>
+      <button id="ka-auth-theme" class="ka-icon-btn" type="button" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+    </div>
+    <span class="ka-kicker">Private Command Center</span>
+    <h1 id="ka-auth-title">Owner Hub &amp; Analytics</h1>
+    <p class="ka-auth-sub">Monitor live traffic, leads, waitlist demand, KAI quality, and Neon pgvector RAG in one place.</p>
+
+    <div class="ka-auth-tabs" role="tablist" aria-label="Sign-in method">
+      <button type="button" class="ka-seg is-active" data-auth-mode="password" role="tab" aria-selected="true">Neon Auth Login</button>
+      <button type="button" class="ka-seg" data-auth-mode="token" role="tab" aria-selected="false">Access Token</button>
+    </div>
+
+    <form id="ka-login-password" class="ka-auth-form" method="post" action="/api/auth/login">
+      <div class="ka-field">
+        <label for="ka-email">Owner email</label>
+        <input id="ka-email" type="email" required autocomplete="username" value="kananpandit02@gmail.com" placeholder="you@example.com">
+      </div>
+      <div class="ka-field">
+        <label for="ka-password">Password</label>
+        <div class="ka-pw-wrap">
+          <input id="ka-password" type="password" required autocomplete="current-password" placeholder="Enter your Neon Auth password">
+          <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-password" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <button type="submit" id="ka-signin-btn" class="ka-btn-primary">Sign in securely →</button>
+    </form>
+
+    <form id="ka-login" class="ka-auth-form" method="post" action="/api/analytics/admin" hidden>
+      <div class="ka-field">
+        <label for="ka-token">Owner access token</label>
+        <div class="ka-pw-wrap">
+          <input id="ka-token" type="password" required minlength="32" maxlength="512" autocomplete="off" placeholder="Enter your ANALYTICS_ADMIN_TOKEN">
+          <button type="button" class="ka-pw-toggle" data-toggle-pw="ka-token" aria-label="Show token">Show</button>
+        </div>
+      </div>
+      <button type="submit" id="ka-unlock" class="ka-btn-primary">Unlock with token →</button>
+    </form>
+
+    <p id="ka-status" class="ka-auth-status" role="status" aria-live="polite"></p>
+    <p class="ka-auth-foot">Public sign-ups are disabled · Protected by Neon Auth (Better Auth) &amp; owner allowlist.</p>
+  </div>
+</section>
+
+<!-- App Shell -->
+<div id="ka-report" class="ka-shell" hidden>
+  <aside class="ka-sidebar" aria-label="Owner Hub navigation">
+    <div class="ka-sidebar-head">
+      <a href="index.html" class="ka-brand"><span class="ka-brand-dot" aria-hidden="true"></span>KP <span>Verse.</span></a>
+      <span class="ka-env-pill">Owner</span>
+    </div>
+
+    <nav class="ka-nav" aria-label="Owner Hub sections">
+      <button type="button" class="ka-tab is-active" data-ka-tab="visitors" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="ka-tab" data-ka-tab="messages" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <span>Messages</span>
+        <span class="ka-badge" id="ka-badge-messages" hidden></span>
+      </button>
+      <button type="button" class="ka-tab" data-ka-tab="enquiries" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Enquiries</span>
+        <span class="ka-badge" id="ka-badge-enquiries" hidden></span>
+      </button>
+      <button type="button" class="ka-tab" data-ka-tab="waitlist" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 9 9l-7 3 7 3 3 7 3-7 7-3-7-3Z"/></svg>
+        <span>Waitlist</span>
+        <span class="ka-badge ka-badge-soft" id="ka-badge-waitlist" hidden></span>
+      </button>
+      <button type="button" class="ka-tab" data-ka-tab="kai" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a7 7 0 0 0-4 12.7V19l3-1.5h1a7 7 0 1 0 0-14Z"/></svg>
+        <span>KAI Health</span>
+        <span class="ka-badge ka-badge-ok" id="ka-badge-kai" hidden></span>
+      </button>
+      <button type="button" class="ka-tab" data-ka-tab="rag" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+        <span>RAG Knowledge</span>
+        <span class="ka-badge ka-badge-soft" id="ka-badge-rag" hidden></span>
+      </button>
+    </nav>
+
+    <div class="ka-sidebar-foot">
+      <div class="ka-owner-chip">
+        <span class="ka-avatar" aria-hidden="true">KP</span>
+        <div class="ka-owner-meta">
+          <strong id="ka-owner-name">Kanan Pandit</strong>
+          <small id="ka-auth-method">Session active</small>
+        </div>
+      </div>
+      <div class="ka-foot-actions">
+        <button id="ka-theme" class="ka-btn-ghost" type="button">Theme</button>
+        <button id="ka-lock" class="ka-btn-ghost ka-btn-danger-soft" type="button">Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="ka-main">
+    <header class="ka-topbar">
+      <div class="ka-topbar-left">
+        <h2 id="ka-view-title" class="ka-page-title">Overview</h2>
+        <span id="ka-health-pill" class="ka-health-pill" title="Live backend status">
+          <span class="ka-pulse" aria-hidden="true"></span>
+          <span id="ka-health-text">Checking Neon…</span>
+        </span>
+      </div>
+      <div class="ka-topbar-right">
+        <div class="ka-range-group" role="group" aria-label="Reporting period" id="ka-range-pills">
+          <button type="button" class="ka-seg" data-range="1">Today</button>
+          <button type="button" class="ka-seg" data-range="7">7D</button>
+          <button type="button" class="ka-seg is-active" data-range="30">30D</button>
+          <button type="button" class="ka-seg" data-range="0">All</button>
+        </div>
+        <select id="ka-range" class="ka-sr-only" aria-label="Reporting period">
+          <option value="1">Today (IST)</option>
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="0">Lifetime</option>
+        </select>
+        <button id="ka-refresh" class="ka-btn-subtle" type="button" title="Refresh data">Refresh</button>
+        <button id="ka-export" class="ka-btn-subtle" type="button" title="Export current view as CSV">Export CSV</button>
+      </div>
+    </header>
+
+    <p id="ka-since" class="ka-meta-line"></p>
+
+    <!-- OVERVIEW -->
+    <section id="ka-panel-visitors" class="ka-panel">
+      <div class="ka-metrics" aria-label="Summary metrics"></div>
+
+      <div class="ka-grid-main">
+        <section class="ka-card ka-card-wide">
+          <div class="ka-card-head">
+            <div>
+              <h2>Traffic trend</h2>
+              <p>Unique browsers &amp; page views · IST calendar days</p>
+            </div>
+            <div class="ka-mini-toggle" role="group" aria-label="Chart view">
+              <button type="button" class="ka-seg is-active" data-daily-view="chart">Chart</button>
+              <button type="button" class="ka-seg" data-daily-view="table">Table</button>
+            </div>
+          </div>
+          <div id="ka-daily-chart" class="ka-chart-box" aria-live="polite"></div>
+          <div id="ka-daily" class="ka-table-wrap" hidden></div>
+        </section>
+
+        <section class="ka-card">
+          <div class="ka-card-head">
+            <div>
+              <h2>Devices</h2>
+              <p>Browser category share</p>
+            </div>
+          </div>
+          <div id="ka-devices-donut" class="ka-donut-box"></div>
+          <div id="ka-devices"></div>
+        </section>
+      </div>
+
+      <div class="ka-grid-two">
+        <section class="ka-card">
+          <div class="ka-card-head"><div><h2>Visitor retention</h2><p>New vs returning browsers</p></div></div>
+          <div id="ka-retention"></div>
+        </section>
+        <section class="ka-card">
+          <div class="ka-card-head"><div><h2>KAI satisfaction</h2><p>Anonymous visitor thumbs-up/down</p></div></div>
+          <div id="ka-kai-meter"></div>
+        </section>
+      </div>
+
+      <div class="ka-grid-three">
+        <section class="ka-card"><h2>Top pages</h2><div id="ka-pages"></div></section>
+        <section class="ka-card"><h2>Referral sources</h2><div id="ka-sources"></div></section>
+        <section class="ka-card"><h2>Countries</h2><div id="ka-countries"></div></section>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section id="ka-panel-messages" class="ka-panel" hidden>
+      <section class="ka-card">
+        <div class="ka-card-head">
+          <div><h2>Contact messages</h2><p>Saved in Neon PostgreSQL (<code>contact_messages</code>) with Resend email status.</p></div>
+          <button type="button" class="ka-btn-subtle" data-ka-reload="messages">Refresh</button>
+        </div>
+        <div class="ka-filter-row">
+          <input type="search" class="ka-search" data-ka-search="messages" placeholder="Search name, email, or message…">
+          <div class="ka-chip-filters" data-ka-filter="messages"></div>
+        </div>
+        <div id="ka-messages-list" class="ka-records"></div>
+      </section>
+    </section>
+
+    <!-- ENQUIRIES -->
+    <section id="ka-panel-enquiries" class="ka-panel" hidden>
+      <section class="ka-card">
+        <div class="ka-card-head">
+          <div><h2>Business &amp; student enquiries</h2><p>Saved in Neon PostgreSQL (<code>enquiries</code>) with unique reference IDs.</p></div>
+          <button type="button" class="ka-btn-subtle" data-ka-reload="enquiries">Refresh</button>
+        </div>
+        <div class="ka-filter-row">
+          <input type="search" class="ka-search" data-ka-search="enquiries" placeholder="Search title, reference, email, or service…">
+          <div class="ka-chip-filters" data-ka-filter="enquiries"></div>
+        </div>
+        <div id="ka-enquiries-list" class="ka-records"></div>
+      </section>
+    </section>
+
+    <!-- WAITLIST -->
+    <section id="ka-panel-waitlist" class="ka-panel" hidden>
+      <section class="ka-card">
+        <div class="ka-card-head">
+          <div><h2>Planned product waitlist</h2><p>Early interest saved in Neon PostgreSQL (<code>product_waitlist</code>).</p></div>
+          <button type="button" class="ka-btn-subtle" data-ka-reload="waitlist">Refresh</button>
+        </div>
+        <div class="ka-filter-row">
+          <input type="search" class="ka-search" data-ka-search="waitlist" placeholder="Search product, email, or note…">
+        </div>
+        <div id="ka-waitlist-list" class="ka-table-wrap"></div>
+      </section>
+    </section>
+
+    <!-- KAI HEALTH -->
+    <section id="ka-panel-kai" class="ka-panel" hidden>
+      <div class="ka-grid-two">
+        <section class="ka-card">
+          <div class="ka-card-head"><div><h2>Feedback summary</h2><p>Ratings by KAI mode</p></div><button type="button" class="ka-btn-subtle" data-ka-reload="kai">Refresh</button></div>
+          <div id="ka-kai-modes"></div>
+        </section>
+        <section class="ka-card">
+          <h2>Recent ratings</h2>
+          <p>Latest anonymous visitor feedback stored in <code>kai_feedback</code>.</p>
+          <div id="ka-kai-list" class="ka-table-wrap"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- RAG -->
+    <section id="ka-panel-rag" class="ka-panel" hidden>
+      <section class="ka-card">
+        <div class="ka-card-head">
+          <div><h2>Neon pgvector RAG knowledge</h2><p id="ka-rag-summary">Incremental sources synced with Gemini embeddings.</p></div>
+          <button type="button" class="ka-btn-subtle" data-ka-reload="rag">Refresh</button>
+        </div>
+        <div class="ka-filter-row">
+          <input type="search" class="ka-search" data-ka-search="rag" placeholder="Search source URL or type…">
+        </div>
+        <div id="ka-rag-list" class="ka-table-wrap"></div>
+      </section>
+    </section>
+  </main>
 </div>
-</section>
-<section id="ka-panel-messages" class="ka-panel" hidden>
-<section class="ka-card"><div class="ka-panel-head"><div><h2>Contact messages</h2><p>Saved in Neon PostgreSQL (<code>contact_messages</code>) with Resend email status.</p></div><button type="button" data-ka-reload="messages">Refresh</button></div><div id="ka-messages-list" class="ka-records"></div></section>
-</section>
-<section id="ka-panel-enquiries" class="ka-panel" hidden>
-<section class="ka-card"><div class="ka-panel-head"><div><h2>Business &amp; student enquiries</h2><p>Saved in Neon PostgreSQL (<code>enquiries</code>) before email dispatch.</p></div><button type="button" data-ka-reload="enquiries">Refresh</button></div><div id="ka-enquiries-list" class="ka-records"></div></section>
-</section>
-<section id="ka-panel-waitlist" class="ka-panel" hidden>
-<section class="ka-card"><div class="ka-panel-head"><div><h2>Planned product waitlist</h2><p>Early interest saved in Neon PostgreSQL (<code>product_waitlist</code>).</p></div><button type="button" data-ka-reload="waitlist">Refresh</button></div><div id="ka-waitlist-list" class="ka-table-wrap"></div></section>
-</section>
-<section id="ka-panel-rag" class="ka-panel" hidden>
-<section class="ka-card"><div class="ka-panel-head"><div><h2>Neon pgvector RAG knowledge</h2><p id="ka-rag-summary">Incremental sources synced with Gemini embeddings.</p></div><button type="button" data-ka-reload="rag">Refresh</button></div><div id="ka-rag-list" class="ka-table-wrap"></div></section>
-</section>
-</div>
-</main>
+
+<!-- Confirm Delete Dialog -->
+<dialog id="ka-confirm-dialog" class="ka-dialog" aria-labelledby="ka-confirm-title">
+  <h2 id="ka-confirm-title">Delete this record?</h2>
+  <p id="ka-confirm-desc">This permanently removes the record from Neon PostgreSQL and cannot be undone.</p>
+  <div class="ka-dialog-actions">
+    <button type="button" id="ka-confirm-cancel" class="ka-btn-subtle">Cancel</button>
+    <button type="button" id="ka-confirm-ok" class="ka-btn-danger">Delete</button>
+  </div>
+</dialog>
+
+<!-- Toast Stack -->
+<div id="ka-toasts" class="ka-toasts" aria-live="polite" aria-atomic="false"></div>
 </body>
 </html>

@@ -14,6 +14,8 @@ import { POST as adminRecordsPost } from '../api/admin/records.mjs';
 import { POST as kaiFeedbackPost } from '../api/kai/feedback.mjs';
 import { POST as waitlistPost } from '../api/waitlist.mjs';
 import { POST as chatPost } from '../api/chat.mjs';
+import { POST as authLoginPost } from '../api/auth/login.mjs';
+import { GET as authSessionGet } from '../api/auth/session.mjs';
 import { buildContactAutoReply, buildClientAutoReply, buildStudentAutoReply, sendVisitorAutoReply } from '../api/_lib/auto-reply.mjs';
 import { services as kaiServices } from '../netlify/lib/kai-business.mjs';
 
@@ -174,12 +176,26 @@ test('Analytics and RAG sync routes fail closed without secrets', async () => {
   assert.equal(adminRecords.status, 401);
 });
 
-test('analytics.html includes Owner Hub tabs with noindex protection', async () => {
+test('analytics.html includes Owner Hub tabs, Neon Auth login, and noindex protection', async () => {
   const html = await fs.readFile(path.join(root, 'analytics.html'), 'utf8');
   assert.match(html, /noindex,nofollow/);
-  for (const tab of ['visitors', 'messages', 'enquiries', 'rag']) {
+  assert.ok(html.includes('id="ka-login-password"'));
+  for (const tab of ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'rag']) {
     assert.ok(html.includes(`data-ka-tab="${tab}"`), `Missing Owner Hub tab ${tab}`);
   }
+});
+
+test('Owner Neon Auth endpoints enforce origin and owner-only allowlist', async () => {
+  const badOrigin = await authLoginPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/login', { email: 'kananpandit02@gmail.com', password: 'test' }, 'https://evil.example'));
+  assert.equal(badOrigin.status, 403);
+  const empty = await authLoginPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/login', { email: '', password: '' }));
+  assert.equal(empty.status, 400);
+  const wrongEmail = await authLoginPost(makeJsonReq('https://kp-verse.vercel.app/api/auth/login', { email: 'stranger@example.com', password: 'secretpassword' }));
+  assert.equal(wrongEmail.status, 401);
+  const session = await authSessionGet(new Request('https://kp-verse.vercel.app/api/auth/session'));
+  assert.equal(session.status, 200);
+  const body = await session.json();
+  assert.equal(body.authenticated, false);
 });
 
 test('Auto-reply templates are tailored for Contact, Client, and Student and escape HTML safely', async () => {
