@@ -7,3 +7,6 @@ messages.json.*.tmp
 contact-data/
 .env
 .env.*
+
+# Local Netlify folder
+.netlify

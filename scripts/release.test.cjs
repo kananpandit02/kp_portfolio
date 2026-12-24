@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),cheerio=require('cheerio');
 const root=path.resolve(__dirname,'..');
-const pages=['index','about','education','experience','skills','projects','case-studies','business','contact','privacy','analytics','404'];
+const pages=['index','about','education','experience','skills','projects','case-studies','business','hub-products','hub-clients','hub-students','hub-research','hub-startups','contact','privacy','analytics','404'];
 const documents=new Map(pages.map(name=>[name+'.html',cheerio.load(fs.readFileSync(path.join(root,name+'.html'),'utf8'))]));
 for(const name of pages)test('release page audit: '+name,()=>{
  const $=documents.get(name+'.html');

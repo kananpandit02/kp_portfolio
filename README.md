@@ -24,16 +24,121 @@ Personal website showcasing AI/ML engineering experience, education, projects an
 
 ## Local development and tests
 
-Open the static site using a local HTTP server, for example `python -m http.server 8000`. Some assistant and contact features may require additional backend configuration.
+### Prerequisites
 
-For the Node-based assistant tooling:
+- **Node.js 22** (matches `netlify.toml`)
+- **npm** (bundled with Node.js)
+- **Python 3** (optional, for static-only preview)
 
-```sh
-npm install
-npm run test:kai
+```powershell
+cd "C:\01-JOB-PREPARATION-KANAN-2026-OCT\MY-OWN-WORK-PLAN-VERSE\my-portfolio\kp_portfolio"
+node --version
+npm --version
 ```
 
-Browser test command: `npm run test:kai:browser`. See package.json and the existing project configuration for prerequisites. These commands are documented, not independently executed in this documentation update.
+### Option 1 — Quick local site + KAI chat server (recommended)
+
+Runs all static pages and mounts the real `/.netlify/functions/chat` handler using the generated `netlify/functions/kai-knowledge.json` index. No `npm install` or API key required (KAI falls back to deterministic/offline answers).
+
+```powershell
+node scripts/kai-static-test-server.cjs
+```
+
+Open **`http://127.0.0.1:4173`** (`Ctrl + C` to stop). This mode does **not** mount `/api/business-enquiry` or `/api/analytics/*`.
+
+### Option 2 — Full Netlify Dev server (closest to production)
+
+Runs the static site **plus** all Netlify Functions (`chat`, `business-enquiry`, `analytics-event`, `analytics-summary`, `analytics-admin`), `netlify.toml` redirects, and `_headers`.
+
+```powershell
+npm install
+npm run kai:assets
+npx netlify-cli dev
+```
+
+Open the URL printed by Netlify CLI (usually **`http://localhost:8888`**).
+
+To test live external integrations locally, create a `.env` file in `kp_portfolio/` (already gitignored — **never commit secrets**):
+
+```env
+# KAI / OpenRouter (optional)
+OPENROUTER_API_KEY=
+OPENROUTER_MODEL=arcee-ai/trinity-large-preview:free
+OPENROUTER_FALLBACK_MODELS=openrouter/free
+
+# Business Enquiry / Resend (optional)
+BUSINESS_RESEND_API_KEY=
+BUSINESS_EMAIL_FROM=
+BUSINESS_EMAIL_TO=kananpandit02@gmail.com
+
+# Private Analytics / Supabase (optional — use a separate test project)
+ANALYTICS_SUPABASE_URL=
+ANALYTICS_SUPABASE_KEY=
+ANALYTICS_HASH_SECRET=replace-with-32-plus-random-chars
+ANALYTICS_ADMIN_TOKEN=replace-with-32-plus-random-chars
+```
+
+### Option 3 — Legacy Express contact backend (`server.js`)
+
+```powershell
+npm install
+$env:CONTACT_ADMIN_TOKEN = "replace-with-at-least-32-random-characters"
+npm start
+```
+
+Runs on `http://localhost:5000` (override with `$env:PORT`). `GET /messages` returns `401` unless `Authorization: Bearer <CONTACT_ADMIN_TOKEN>` matches.
+
+### Option 4 — Static-only server (Python)
+
+```powershell
+python -m http.server 8000
+```
+
+Open **`http://localhost:8000`** (no backend endpoints).
+
+### Manual testing checklist
+
+1. **Homepage (`/`):** hero portrait (`kp-orbit.png`), greeting GIF (`kp-wave.gif`), orbital badges, announcements ticker & notification bell, footer IST clock, visitor pathways, light/dark theme toggle.
+2. **Core pages:** `about.html`, `education.html`, `skills.html`, `projects.html`, `experience.html`, `case-studies.html`, `contact.html`, `privacy.html`.
+3. **Innovation Hub (`business.html`):** service cards, FAQ accordions, enquiry form validation (live email delivery requires Option 2 + Resend env vars).
+4. **KAI assistant:** test modes (`Auto`, `Recruitment`, `Business`, `Research`), ask `"What are Kanan's technical skills?"`, check follow-ups and source links.
+5. **Utilities & layout:** `Ctrl + K` search palette, `Quick actions` dialog, mobile width (~375px) overflow, and reduced motion.
+6. **Private analytics (`analytics.html`, Option 2 + Supabase only):** verify locked state and token auth.
+
+### Automated tests (run before pushing)
+
+```powershell
+npm install
+npm run kai:assets; if ($?) { npm run kai:index }; if ($?) { npm run test:kai }; if ($?) { npm run test:business }; if ($?) { npm run test:analytics }; if ($?) { npm run test:announcements }; if ($?) { npm run test:professional }; if ($?) { npm run test:release }
+```
+
+Browser regression tests (Playwright):
+
+```powershell
+npx playwright install chromium
+npm run test:kai:browser
+```
+
+### Troubleshooting
+
+- **Port `4173` already in use (`EADDRINUSE`):** stop the other process running on `4173`:
+  ```powershell
+  Get-NetTCPConnection -LocalPort 4173 | Select-Object OwningProcess
+  Stop-Process -Id <PID> -Force
+  ```
+- **Missing `chatbot/vendor/katex`:** run `npm run kai:assets` after `npm install`.
+- **Stale KAI answers:** run `npm run kai:index` after editing HTML pages or CV content.
+
+### Before pushing to GitHub
+
+1. Check `git status` and make sure `.env`, `node_modules/`, and personal/test data files are **not** staged.
+2. Run the automated test sequence above and confirm it passes.
+3. Commit and push:
+   ```powershell
+   git add <files>
+   git commit -m "Describe your change"
+   git push
+   ```
 
 ## Business enquiry setup (Phase 2)
 
