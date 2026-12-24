@@ -748,6 +748,14 @@
         const result = await res.json().catch(() => null);
         if (res.ok && result?.ok === true && /^KP-[A-F0-9]{24}$/.test(result.reference)) {
           refEl.textContent = result.reference;
+          if (typeof window.kpShowConfirmPopup === 'function') {
+            window.kpShowConfirmPopup({
+              type: 'student',
+              name: payload.name,
+              reference: result.reference,
+              chips: [payload.company || '', payload.title || '', ...(Array.isArray(payload.services) ? payload.services.slice(0, 2) : [])]
+            });
+          }
           stuForm.reset(); previous = ''; submissionId = '';
           stuForm.hidden = true; success.hidden = false;
           success.focus({ preventScroll: true });

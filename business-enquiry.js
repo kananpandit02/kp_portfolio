@@ -69,6 +69,14 @@
       if (response.ok && result?.ok === true && /^KP-[A-F0-9]{24}$/.test(result.reference)) {
         reference.textContent = result.reference;
         document.dispatchEvent(new Event("kp:enquiry-success"));
+        if (typeof window.kpShowConfirmPopup === 'function') {
+          window.kpShowConfirmPopup({
+            type: 'client',
+            name: data.name,
+            reference: result.reference,
+            chips: [data.clientType, ...(Array.isArray(data.services) ? data.services.slice(0, 3) : []), data.budget, data.timeline]
+          });
+        }
         form.reset(); previous = ''; submissionId = '';
         form.hidden = true; success.hidden = false;
         success.focus({preventScroll:true});
