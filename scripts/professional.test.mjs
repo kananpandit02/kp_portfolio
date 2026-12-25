@@ -34,7 +34,9 @@ test('canonical URLs, social image and shared utility scripts',async()=>{
  }
 });
 test('sitemap exactly covers public pages and excludes analytics and 404',async()=>{
- const sitemap=await read('sitemap.xml'),urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]);assert.deepEqual(urls.sort(),Object.keys(PAGES).map(n=>HOME+(n==='index'?'':n+'.html')).sort());
+ const toolPaths=['daily-tools.html','tools/image-resizer.html','tools/pdf-merge.html','tools/qr-generator.html','tools/age-calculator.html','tools/word-counter.html','tools/percentage-emi.html','tools/passport-sheet.html','tools/signature-cleaner.html','tools/privacy-blur.html','tools/whatsapp-direct.html'];
+ const expected=[...Object.keys(PAGES).map(n=>HOME+(n==='index'?'':n+'.html')),...toolPaths.map(p=>HOME+p)].sort();
+ const sitemap=await read('sitemap.xml'),urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]);assert.deepEqual(urls.sort(),expected);
  assert.match(await read('robots.txt'),/Sitemap: https:\/\/kananpandit\.vercel\.app\/sitemap\.xml/);
  assert.match(await read('analytics.html'),/noindex,nofollow/);assert.match(await read('404.html'),/noindex,nofollow/);
 });

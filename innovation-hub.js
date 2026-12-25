@@ -161,7 +161,7 @@
   }
 
   // 1. Cursor spotlight + subtle 3D tilt on desktop pointers
-  const interactive = document.querySelectorAll('.hub-studio-hero, .hub-space-card, .biz-card, .hub-launch-row, .biz-process li');
+  const interactive = document.querySelectorAll('.hub-studio-hero:not([data-no-tilt]), .hub-space-card:not([data-no-tilt]), .biz-card:not([data-no-tilt]):not(.ir-wrap), .hub-launch-row:not([data-no-tilt]), .biz-process li:not([data-no-tilt])');
   if (fine.matches && !reduced.matches) {
     interactive.forEach(el => {
       el.addEventListener('pointermove', e => {

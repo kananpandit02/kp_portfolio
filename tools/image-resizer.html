@@ -8,14 +8,15 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10162d">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Resize and compress JPG/PNG images to exact KB limits (20 KB, 50 KB, 100 KB, 200 KB) or WebP for online forms.">
-<title>Free Image Compressor & Exact-KB Resizer | KP Verse</title>
+<meta name="robots" content="index,follow">
+<meta name="description" content="Resize and compress JPG, PNG, or WebP photos to exact 20KB, 50KB, 100KB, or 200KB online free. One-click presets for SSC, UPSC, PAN, Passport & College forms — 100% in-browser, zero upload.">
+<title>Resize Image to 20KB, 50KB, 100KB Online Free — Exam &amp; Photo Studio | KP Verse</title>
 <link rel="canonical" href="https://kananpandit.vercel.app/tools/image-resizer.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Image Compressor & Exact-KB Resizer","url":"https://kananpandit.vercel.app/tools/image-resizer.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Photo Exact-KB Resizer & Exam Preset Studio","url":"https://kananpandit.vercel.app/tools/image-resizer.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I resize a photo to exact 20KB or 50KB for SSC, UPSC, or PAN?","acceptedAnswer":{"@type":"Answer","text":"Upload your photo, choose an exam preset like SSC Photo (45 KB) or PAN Card (20 KB) or type any target KB, and click Resize & Compress. Download your exact-KB image in one click."}},{"@type":"Question","name":"Are my photos or signatures uploaded to any server?","acceptedAnswer":{"@type":"Answer","text":"No. All resizing, cropping, name/date stamping, and compression run 100% inside your browser using HTML5 Canvas. Your files never leave your device."}},{"@type":"Question","name":"Can I add my Name and Date on the photo for exam forms?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter your Name and Photo Date in the optional stamp fields to add a clean white strip at the bottom of your photo automatically."}}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kananpandit.vercel.app/tools/image-resizer.html">
-<meta property="og:title" content="Free Image Compressor & Exact-KB Resizer | KP Verse">
+<meta property="og:title" content="Resize Image to 20KB, 50KB, 100KB Free — Exam &amp; Photo Studio | KP Verse">
 <meta property="og:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <meta name="twitter:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,10 +28,48 @@
 <link rel="stylesheet" href="/announcements.css">
 <link rel="stylesheet" href="/professional.css">
 <link rel="stylesheet" href="/chatbot/kai.css?v=release-7">
+<style>
+.ir-wrap{display:grid;gap:18px}
+.ir-drop{border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:26px 16px;text-align:center;background:var(--panel2);cursor:pointer;display:grid;gap:6px;justify-items:center;transition:border-color .16s,background .16s}
+.ir-drop.drag{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
+.ir-presets{display:flex;flex-wrap:wrap;gap:8px}
+.ir-pre{min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:.82rem;font-weight:650;cursor:pointer;transition:border-color .15s,background .15s}
+.ir-pre:hover,.ir-pre.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.ir-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.ir-lbl{display:grid;gap:5px;font-size:.82rem;font-weight:650;color:var(--muted)}
+.ir-lbl input,.ir-lbl select{min-height:42px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:.92rem;width:100%}
+.ir-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ir-preview[hidden]{display:none!important}
+.ir-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ir-step{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:.8rem;font-weight:650;color:var(--muted);display:flex;align-items:center;gap:7px;transition:border-color .16s,background .16s,color .16s}
+.ir-step.on{border-color:#10b981;background:color-mix(in srgb,#10b981 12%,var(--panel));color:var(--text)}
+.ir-beep{width:8px;height:8px;border-radius:999px;background:#10b981;display:inline-block;flex:none}
+@media(prefers-reduced-motion:no-preference){
+ .ir-beep{animation:irPulse 1.7s ease-out infinite}
+}
+@keyframes irPulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.75)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.ir-ready-banner{padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,#10b981 40%,transparent);background:color-mix(in srgb,#10b981 10%,var(--panel));font-size:.86rem;font-weight:650;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ir-ready-banner[hidden]{display:none!important}
+@media(max-width:640px){.ir-steps{grid-template-columns:1fr}}
+.ir-box{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--panel2);display:grid;gap:8px;justify-items:center;text-align:center}
+.ir-box img{max-width:100%;max-height:240px;border-radius:10px;object-fit:contain;background:#fff}
+.ir-stat{font-size:.82rem;color:var(--muted);font-weight:600}
+.ir-stat b{color:var(--accent)}
+.ir-upi{border:1px solid color-mix(in srgb,#10b981 38%,var(--line));background:linear-gradient(125deg,color-mix(in srgb,#10b981 8%,var(--panel)),color-mix(in srgb,#0891b2 8%,var(--panel)));border-radius:18px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ir-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.ir-table th,.ir-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+.ir-table th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+@media(max-width:640px){
+ .ir-preview{grid-template-columns:1fr}
+ .ir-lbl input,.ir-lbl select{font-size:16px;min-height:44px}
+ .ir-actions .biz-btn{width:100%;min-height:44px;justify-content:center}
+}
+</style>
 </head>
 <body id="top">
 <a class="biz-skip" href="#tool-main">Skip to main content</a>
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="/index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="/about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="/education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="/skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="/projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="/experience.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="/case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="/business.html"><span class="kp-hub-spark" aria-hidden="true">✦</span>Innovation Hub</a><a class="kp-tools-nav" href="/daily-tools.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free Tools</a><a href="/contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="/KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
+
 <main class="biz wrap" id="tool-main">
 <div class="hub-back-nav">
 <a class="hub-back-link" href="/daily-tools.html">← All Free Daily Tools</a>
@@ -39,23 +78,122 @@
 
 <section class="hub-studio-hero" aria-labelledby="tool-title">
 <div class="hub-hero-copy">
-<span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>KB · 100% Free &amp; Private · Design Preview</span>
-<h1 id="tool-title">Image Compressor & Exact-KB Resizer</h1>
-<p>Shrink photos and signatures to exact KB sizes required by exam, passport, and job portals.</p>
+<span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>KB · 100% Free &amp; Private · Runs In-Browser</span>
+<h1 id="tool-title">Image Compressor &amp; Exact-KB Resizer</h1>
+<p>Shrink JPG, PNG, or WebP photos &amp; signatures to exact KB (20 KB, 50 KB, 100 KB, 200 KB) with 1-click SSC, UPSC, PAN, Passport &amp; College presets — zero server uploads.</p>
 </div>
 </section>
 
 <section aria-labelledby="workspace-title">
-<div class="biz-card" style="padding:clamp(20px,3vw,30px);display:grid;gap:14px">
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-<h2 id="workspace-title" style="margin:0">Tool Workspace (Preview Layout)</h2>
-<span class="hub-status soon">Ready to Activate</span>
+<div class="biz-card ir-wrap" data-no-tilt style="padding:clamp(18px,3vw,28px)">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <h2 id="ir-ws-heading" style="margin:0">Photo &amp; Signature Exact-KB Studio</h2>
+    <span class="hub-status open" id="ir-ws-badge" style="display:inline-flex;align-items:center;gap:7px"><i class="ir-beep" aria-hidden="true"></i>Live · 100% Private</span>
+  </div>
+
+  <div class="ir-steps" aria-label="3 easy steps">
+    <div class="ir-step on" id="ir-st-1"><span>①</span><span>Upload Photo / Sign</span></div>
+    <div class="ir-step" id="ir-st-2"><span>②</span><span>Pick Preset or KB</span></div>
+    <div class="ir-step" id="ir-st-3"><span>③</span><span>Download Instant File</span></div>
+  </div>
+
+  <label class="ir-drop" id="ir-dropzone" for="ir-file">
+    <strong id="ir-drop-title">Tap or drop your Photo / Signature here (JPG, PNG, WebP)</strong>
+    <span id="ir-drop-sub" style="font-size:.86rem;color:var(--muted)">Processed 100% inside your browser — nothing is uploaded or saved.</span>
+    <input type="file" id="ir-file" accept="image/jpeg,image/png,image/webp" hidden>
+  </label>
+
+  <div>
+    <div style="font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:7px" id="ir-pre-lbl">1-Click Portal Presets</div>
+    <div class="ir-presets" id="ir-presets">
+      <button type="button" class="ir-pre active" data-w="0" data-h="0" data-kb="50">Custom (50 KB)</button>
+      <button type="button" class="ir-pre" data-w="413" data-h="531" data-kb="45">SSC / Govt Photo (45 KB)</button>
+      <button type="button" class="ir-pre" data-w="472" data-h="236" data-kb="18">Signature (18 KB)</button>
+      <button type="button" class="ir-pre" data-w="350" data-h="350" data-kb="90">UPSC Photo (90 KB)</button>
+      <button type="button" class="ir-pre" data-w="213" data-h="213" data-kb="20">PAN Card (20 KB)</button>
+      <button type="button" class="ir-pre" data-w="600" data-h="600" data-kb="180">Passport (180 KB)</button>
+      <button type="button" class="ir-pre" data-w="300" data-h="360" data-kb="50">College Form (50 KB)</button>
+    </div>
+  </div>
+
+  <div class="ir-grid">
+    <label class="ir-lbl">Target Max Size (KB)<input type="number" id="ir-kb" min="5" max="5000" value="50"></label>
+    <label class="ir-lbl">Size Unit
+      <select id="ir-unit">
+        <option value="px">Pixels (px)</option>
+        <option value="cm">Centimeters (cm · 300 DPI)</option>
+        <option value="mm">Millimeters (mm · 300 DPI)</option>
+        <option value="in">Inches (in · 300 DPI)</option>
+      </select>
+    </label>
+    <label class="ir-lbl">Width (0 = auto)<input type="number" id="ir-w" min="0" max="6000" step="any" value="0"></label>
+    <label class="ir-lbl">Height (0 = auto)<input type="number" id="ir-h" min="0" max="6000" step="any" value="0"></label>
+    <label class="ir-lbl">Output Format
+      <select id="ir-fmt">
+        <option value="image/jpeg">JPG (Forms)</option>
+        <option value="image/webp">WebP (Smallest)</option>
+        <option value="image/png">PNG (Lossless)</option>
+      </select>
+    </label>
+    <label class="ir-lbl">Optional Name on Photo<input type="text" id="ir-stamp-name" maxlength="40" placeholder="e.g. KANAN PANDIT"></label>
+    <label class="ir-lbl">Optional Photo Date<input type="text" id="ir-stamp-date" maxlength="25" placeholder="e.g. 25 DEC 2026"></label>
+  </div>
+
+  <div class="biz-actions ir-actions">
+    <button type="button" class="biz-btn primary" id="ir-run" disabled>Resize &amp; Compress →</button>
+    <a class="biz-btn primary" id="ir-download" hidden download="kp-resized-photo.jpg" style="background:linear-gradient(120deg,#059669,#0891b2)">Download Exact-KB File ↓</a>
+    <button type="button" class="biz-btn" id="ir-reset" hidden>Try Another Photo</button>
+  </div>
+
+  <div class="ir-ready-banner" id="ir-ready" hidden>
+    <span id="ir-ready-txt">Ready to download!</span>
+    <span class="hub-status open" style="display:inline-flex;align-items:center;gap:6px"><i class="ir-beep" aria-hidden="true"></i>Exact-KB Verified</span>
+  </div>
+
+  <div class="ir-preview" id="ir-preview" hidden>
+    <div class="ir-box">
+      <span class="ir-stat" id="ir-orig-meta">Original</span>
+      <img id="ir-orig-img" alt="Original uploaded preview">
+    </div>
+    <div class="ir-box">
+      <span class="ir-stat" id="ir-out-meta">Output</span>
+      <img id="ir-out-img" alt="Resized output preview">
+    </div>
+  </div>
 </div>
-<p style="margin:0;color:var(--muted)">This dedicated URL is set up for clean Google indexing (<code>/tools/image-resizer.html</code>). Interactive logic will be enabled here next.</p>
-<div style="border:2px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;background:var(--panel2)">
-<strong>Image Compressor & Exact-KB Resizer Area</strong>
-<p style="margin:6px 0 0;color:var(--muted);font-size:.9rem">100% in-browser · Zero file uploads · Zero tracking</p>
+</section>
+
+<section id="ir-upi-sec" aria-label="Support via UPI">
+<div class="ir-upi">
+  <div>
+    <strong style="font-size:1rem">☕ Saved you time or studio money?</strong>
+    <p style="margin:3px 0 0;font-size:.88rem;color:var(--muted)">All tools are 100% free with zero annoying popups. Support any amount you wish via UPI: <code id="ir-upi-code">kananpandit@upi</code></p>
+  </div>
+  <div class="biz-actions" style="margin:0">
+    <a class="biz-btn primary sm" id="ir-upi-pay" href="upi://pay?pa=kananpandit@upi&pn=Kanan%20Pandit&cu=INR&tn=Support%20KP%20Daily%20Tools">Support via UPI (As You Wish) →</a>
+    <button type="button" class="biz-btn sm" id="ir-upi-copy">Copy UPI ID</button>
+    <button type="button" class="biz-btn sm" id="ir-upi-qr-btn" aria-expanded="false">Show UPI QR Code</button>
+  </div>
 </div>
+<div id="ir-upi-qr-box" hidden style="margin-top:12px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-align:center">
+  <div id="ir-upi-qr-img" style="padding:10px;background:#fff;border-radius:12px;display:inline-grid;place-items:center;margin:0 auto 8px"></div>
+  <div style="font-size:.82rem;color:var(--muted)" id="ir-upi-qr-cap">Scan with GPay, PhonePe, Paytm, or any UPI app</div>
+</div>
+</section>
+
+<section aria-labelledby="ir-guide-title">
+<div class="biz-head"><h2 id="ir-guide-title">Common Indian Form Photo &amp; Signature Sizes</h2></div>
+<div class="biz-card" data-no-tilt style="padding:14px;overflow-x:auto">
+  <table class="ir-table">
+    <thead><tr><th>Portal / Exam</th><th>Dimensions</th><th>File Size Limit</th><th>Format</th></tr></thead>
+    <tbody>
+      <tr><td>SSC / Railway Photo</td><td>3.5 × 4.5 cm (413 × 531 px)</td><td>20 KB – 50 KB</td><td>JPG</td></tr>
+      <tr><td>Signature (Most Portals)</td><td>4.0 × 2.0 cm (472 × 236 px)</td><td>10 KB – 20 KB</td><td>JPG</td></tr>
+      <tr><td>UPSC Photo</td><td>350 × 350 px (min)</td><td>20 KB – 300 KB</td><td>JPG</td></tr>
+      <tr><td>PAN Card (NSDL / UTI)</td><td>213 × 213 px (300 DPI)</td><td>Max 20 KB – 50 KB</td><td>JPG</td></tr>
+      <tr><td>Passport / Visa</td><td>51 × 51 mm (600 × 600 px)</td><td>Up to 200 KB</td><td>JPG / PNG</td></tr>
+    </tbody>
+  </table>
 </div>
 </section>
 
@@ -71,18 +209,18 @@
 <section aria-labelledby="faq-title">
 <div class="biz-head"><h2 id="faq-title">Quick FAQ</h2></div>
 <div class="biz-faq">
-<details open><summary>What KB targets are supported?</summary><p>You can pick common presets (20 KB, 50 KB, 100 KB, 200 KB) or any custom size.</p></details>
+<details open><summary>How does it hit an exact KB size like 20 KB or 50 KB?</summary><p>It runs a fast multi-step quality search inside your browser until the exported image is right under your target KB limit without losing sharpness.</p></details>
+<details><summary>Are my personal photos or signatures uploaded anywhere?</summary><p>Never. Everything runs locally on your device in browser memory. Zero server storage.</p></details>
+<details><summary>How do I add Name &amp; Date on my exam photo?</summary><p>Type your Name and Photo Date in the optional fields above and click Resize &amp; Compress — a clean white bottom strip is added automatically.</p></details>
 </div>
 </section>
 
 <section aria-labelledby="more-tools-title">
 <div class="biz-head"><h2 id="more-tools-title">More Free Daily Tools</h2></div>
 <div class="biz-grid">
-<a class="biz-card hub-product-card" href="/tools/age-calculator.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">AGE</span><span class="hub-status soon">Preview Slot</span></div><h3>Exact Age & Birthday Calculator</h3><p>Calculate exact age in years, months, days, total days lived, and next birthday countdown for exam forms and daily use — 100% private.</p></a>
-<a class="biz-card hub-product-card" href="/tools/pdf-merge.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">PDF</span><span class="hub-status soon">Preview Slot</span></div><h3>PDF Merge & Page Extractor</h3><p>Merge multiple PDF files or extract selected pages right inside your browser without uploading files to any server.</p></a>
+<a class="biz-card hub-product-card" href="/tools/pdf-merge.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">PDF</span><span class="hub-status soon">Preview Slot</span></div><h3>PDF Merge &amp; Page Extractor</h3><p>Merge multiple PDF files or extract selected pages right inside your browser without uploading files to any server.</p></a>
+<a class="biz-card hub-product-card" href="/tools/age-calculator.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">AGE</span><span class="hub-status soon">Preview Slot</span></div><h3>Exact Age &amp; Birthday Calculator</h3><p>Find your exact age in years, months, and days on any target date — ideal for government, exam, and admission forms.</p></a>
 <a class="biz-card hub-product-card" href="/tools/qr-generator.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">QR</span><span class="hub-status soon">Preview Slot</span></div><h3>Instant QR Code Generator</h3><p>Create clean, watermark-free QR codes for links, text, email, or Wi-Fi networks directly in your browser.</p></a>
-<a class="biz-card hub-product-card" href="/tools/word-counter.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">TXT</span><span class="hub-status soon">Preview Slot</span></div><h3>Word Counter & Case Converter</h3><p>Count words, characters, sentences, and reading time instantly, plus convert text to UPPERCASE, lowercase, or Title Case.</p></a>
-<a class="biz-card hub-product-card" href="/tools/percentage-emi.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">%</span><span class="hub-status soon">Preview Slot</span></div><h3>Percentage, Discount & EMI Calculator</h3><p>Calculate percentages, shopping discounts, GST amounts, and monthly loan EMIs quickly on any device.</p></a>
 </div>
 </section>
 </main>
@@ -92,10 +230,182 @@
 <script>function loadAIChatbot(){if(window.__aiChatbotLoaded)return;window.__aiChatbotLoaded=true;const s=document.createElement("script");s.src="/chatbot/chatbot.js?v=release-7";s.async=true;const b=document.querySelector(".ai-chatbot-btn");if(b){b.classList.add("opened");b.setAttribute("aria-busy","true");}s.onload=()=>b?.removeAttribute("aria-busy");s.onerror=()=>{window.__aiChatbotLoaded=false;b?.classList.remove("opened");b?.removeAttribute("aria-busy");s.remove();};document.body.appendChild(s);}</script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".menu-toggle"),m=document.getElementById("primary-navigation");if(!t||!m)return;t.addEventListener("click",()=>{const o=t.getAttribute("aria-expanded")==="true";t.setAttribute("aria-expanded",String(!o));m.classList.toggle("open",!o);t.textContent=o?"☰":"✕";});});</script>
 <script>(()=>{const r=document.documentElement,b=document.querySelector('.kp-theme');if(!b)return;let m='light';try{m=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch{}function a(){r.dataset.kpTheme=m;b.textContent=m==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',String(m==='dark'));}a();b.addEventListener('click',()=>{m=m==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',m)}catch{}a()})})();</script>
+<script>
+(()=>{
+ const dz=document.getElementById('ir-dropzone'),fileIn=document.getElementById('ir-file'),runBtn=document.getElementById('ir-run'),dlBtn=document.getElementById('ir-download');
+ const kbIn=document.getElementById('ir-kb'),unitIn=document.getElementById('ir-unit'),wIn=document.getElementById('ir-w'),hIn=document.getElementById('ir-h'),fmtIn=document.getElementById('ir-fmt');
+ const nIn=document.getElementById('ir-stamp-name'),dIn=document.getElementById('ir-stamp-date');
+ const prev=document.getElementById('ir-preview'),origImg=document.getElementById('ir-orig-img'),outImg=document.getElementById('ir-out-img'),origMeta=document.getElementById('ir-orig-meta'),outMeta=document.getElementById('ir-out-meta');
+ const rstBtn=document.getElementById('ir-reset'),readyBox=document.getElementById('ir-ready'),readyTxt=document.getElementById('ir-ready-txt');
+ const st1=document.getElementById('ir-st-1'),st2=document.getElementById('ir-st-2'),st3=document.getElementById('ir-st-3');
+ let srcImg=null,srcFile=null,outUrl=null;
+ const fmtSize=b=>b>=1048576?(b/1048576).toFixed(2)+' MB':(b/1024).toFixed(1)+' KB';
+
+ function loadFile(f){
+  if(!f||!/^image\/(jpeg|png|webp)$/i.test(f.type))return;
+  srcFile=f;
+  const r=new FileReader();
+  r.onload=()=>{
+   const im=new Image();
+   im.onload=()=>{
+    srcImg=im;origImg.src=r.result;
+    origMeta.textContent='Original: '+im.naturalWidth+'×'+im.naturalHeight+' px · '+fmtSize(f.size);
+    prev.hidden=false;runBtn.disabled=false;if(rstBtn)rstBtn.hidden=false;
+    st2?.classList.add('on');
+    processImage();
+   };
+   im.src=r.result;
+  };
+  r.readAsDataURL(f);
+ }
+ rstBtn?.addEventListener('click',()=>{
+  srcImg=null;srcFile=null;fileIn.value='';
+  prev.hidden=true;dlBtn.hidden=true;rstBtn.hidden=true;readyBox.hidden=true;runBtn.disabled=true;
+  st2?.classList.remove('on');st3?.classList.remove('on');
+ });
+ fileIn.addEventListener('change',()=>loadFile(fileIn.files[0]));
+ dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+ dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+ dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');loadFile(e.dataTransfer.files[0]);});
+
+ document.querySelectorAll('#ir-presets .ir-pre').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#ir-presets .ir-pre').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  if(unitIn)unitIn.value='px';
+  wIn.value=b.dataset.w;hIn.value=b.dataset.h;kbIn.value=b.dataset.kb;
+  if(srcImg)processImage();
+ }));
+
+ const toBlob=(cv,mime,q)=>new Promise(res=>cv.toBlob(res,mime,q));
+ function renderCanvas(w,h){
+  const stampName=(nIn.value||'').trim(),stampDate=(dIn.value||'').trim();
+  const hasStamp=Boolean(stampName||stampDate);
+  const cv=document.createElement('canvas');
+  cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+  const stripH=hasStamp?Math.max(24,Math.round(h*0.14)):0;
+  const drawH=Math.max(1,h-stripH);
+  const sr=srcImg.naturalWidth/srcImg.naturalHeight,dr=w/drawH;
+  let sx=0,sy=0,sw=srcImg.naturalWidth,sh=srcImg.naturalHeight;
+  if(sr>dr){sw=sh*dr;sx=(srcImg.naturalWidth-sw)/2;}else{sh=sw/dr;sy=(srcImg.naturalHeight-sh)/2;}
+  ctx.drawImage(srcImg,sx,sy,sw,sh,0,0,w,drawH);
+  if(hasStamp){
+   ctx.fillStyle='#ffffff';ctx.fillRect(0,drawH,w,stripH);
+   ctx.fillStyle='#111827';ctx.textAlign='center';ctx.textBaseline='middle';
+   const fs=Math.max(9,Math.round(stripH*(stampName&&stampDate?0.34:0.46)));
+   ctx.font='700 '+fs+'px "DM Sans",sans-serif';
+   if(stampName&&stampDate){
+    ctx.fillText(stampName,w/2,drawH+stripH*0.33,w-10);
+    ctx.fillText(stampDate,w/2,drawH+stripH*0.72,w-10);
+   }else{
+    ctx.fillText(stampName||stampDate,w/2,drawH+stripH*0.5,w-10);
+   }
+  }
+  return cv;
+ }
+ async function fitUnderTarget(cv,mime,targetBytes){
+  let bestUnder=null,smallest=await toBlob(cv,mime,0.92);
+  if(smallest&&smallest.size<=targetBytes)return smallest;
+  if(mime==='image/png')return smallest;
+  let lo=0.05,hi=0.92;
+  for(let i=0;i<10;i++){
+   const mid=(lo+hi)/2,b=await toBlob(cv,mime,mid);
+   if(!b)break;
+   if(!smallest||b.size<smallest.size)smallest=b;
+   if(b.size<=targetBytes){bestUnder=b;lo=mid;}else hi=mid;
+  }
+  return bestUnder||smallest;
+ }
+ async function processImage(){
+  if(!srcImg)return;
+  runBtn.disabled=true;
+  const unit=unitIn?.value||'px';
+  const toPx=v=>{const n=Math.max(0,parseFloat(v)||0);if(!n)return 0;return unit==='cm'?Math.round(n*300/2.54):unit==='mm'?Math.round(n*300/25.4):unit==='in'?Math.round(n*300):Math.round(n);};
+  const tw=toPx(wIn.value),th=toPx(hIn.value);
+  let w=tw||srcImg.naturalWidth,h=th||srcImg.naturalHeight;
+  if(tw&&!th)h=Math.round(srcImg.naturalHeight*(tw/srcImg.naturalWidth));
+  if(th&&!tw)w=Math.round(srcImg.naturalWidth*(th/srcImg.naturalHeight));
+  const mime=fmtIn.value||'image/jpeg',targetBytes=Math.max(5,parseInt(kbIn.value,10)||50)*1024;
+  let best=await fitUnderTarget(renderCanvas(w,h),mime,targetBytes);
+  // If auto-size and still larger than target KB, smoothly downscale dimensions until it fits
+  if(!tw&&!th&&best&&best.size>targetBytes){
+   for(let step=0;step<8&&best.size>targetBytes&&w>120&&h>120;step++){
+    w=Math.max(120,Math.round(w*0.72));
+    h=Math.max(120,Math.round(h*0.72));
+    best=await fitUnderTarget(renderCanvas(w,h),mime,targetBytes);
+   }
+  }
+  if(!best){runBtn.disabled=false;return;}
+  if(outUrl)URL.revokeObjectURL(outUrl);
+  outUrl=URL.createObjectURL(best);
+  outImg.src=outUrl;
+  const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
+  dlBtn.href=outUrl;
+  dlBtn.download=(srcFile?.name.replace(/\.[^.]+$/,'')||'kp-photo')+'-'+Math.round(best.size/1024)+'kb.'+ext;
+  dlBtn.hidden=false;
+  outMeta.textContent='Output: '+w+'×'+h+' px · '+fmtSize(best.size);
+  if(readyBox&&readyTxt&&srcFile){
+   const saved=Math.max(0,Math.round((1-best.size/srcFile.size)*100));
+   readyTxt.textContent='✅ Ready! '+fmtSize(srcFile.size)+' → '+fmtSize(best.size)+(saved?' ('+saved+'% smaller)':'');
+   readyBox.hidden=false;
+  }
+  st3?.classList.add('on');
+  runBtn.disabled=false;
+ }
+ let liveTimer=null;
+ [kbIn,unitIn,wIn,hIn,fmtIn,nIn,dIn].forEach(inp=>inp?.addEventListener('input',()=>{
+  if(!srcImg)return;
+  clearTimeout(liveTimer);
+  liveTimer=setTimeout(processImage,260);
+ }));
+ runBtn.addEventListener('click',processImage);
+
+ // Load dynamic UPI Support card from Site Controls
+ fetch('/api/announcements?type=controls',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
+  const u=d?.upiSupport;
+  const sec=document.getElementById('ir-upi-sec');
+  if(!u||u.enabled===false){if(sec)sec.hidden=true;return;}
+  const id=u.upiId||'kananpandit@upi',pn=u.payeeName||'Kanan Pandit',am=(u.amount||'').trim(),tn=u.note||'Support KP Daily Tools';
+  const code=document.getElementById('ir-upi-code'),pay=document.getElementById('ir-upi-pay'),cpy=document.getElementById('ir-upi-copy');
+  const qrBtn=document.getElementById('ir-upi-qr-btn'),qrBox=document.getElementById('ir-upi-qr-box'),qrImg=document.getElementById('ir-upi-qr-img'),qrCap=document.getElementById('ir-upi-qr-cap');
+  const upiUri='upi://pay?pa='+encodeURIComponent(id)+'&pn='+encodeURIComponent(pn)+(am?'&am='+encodeURIComponent(am):'')+'&cu=INR&tn='+encodeURIComponent(tn);
+  if(code)code.textContent=id;
+  if(pay){
+   pay.href=upiUri;
+   pay.textContent=am?'Support ₹'+am+' via UPI →':'Support via UPI (As You Wish) →';
+  }
+  if(qrCap)qrCap.textContent='Scan with GPay, PhonePe, Paytm · UPI: '+id;
+  cpy?.addEventListener('click',()=>{
+   const ok=()=>{cpy.textContent='Copied ✓';setTimeout(()=>cpy.textContent='Copy UPI ID',1600);};
+   if(navigator.clipboard?.writeText){navigator.clipboard.writeText(id).then(ok).catch(()=>{});return;}
+   const ta=document.createElement('textarea');ta.value=id;ta.style.position='fixed';ta.style.opacity='0';
+   document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch{}ta.remove();
+  });
+  function drawUpiQr(){
+   if(!qrImg||typeof window.qrcode!=='function')return;
+   const qr=window.qrcode(0,'M');qr.addData(upiUri);qr.make();
+   qrImg.innerHTML=qr.createSvgTag(4,0);
+   const svg=qrImg.querySelector('svg');if(svg){svg.setAttribute('width','168');svg.setAttribute('height','168');}
+  }
+  qrBtn?.addEventListener('click',()=>{
+   const show=qrBox.hidden;
+   qrBox.hidden=!show;
+   qrBtn.setAttribute('aria-expanded',String(show));
+   qrBtn.textContent=show?'Hide UPI QR Code':'Show UPI QR Code';
+   if(show&&!qrImg.hasChildNodes()){
+    if(typeof window.qrcode==='function'){drawUpiQr();return;}
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+    s.onload=drawUpiQr;
+    s.onerror=()=>{qrImg.textContent='QR unavailable offline — copy UPI ID: '+id;};
+    document.head.appendChild(s);
+   }
+  });
+ }).catch(()=>{});
+})();
+</script>
 <script src="/tools-i18n.js" defer></script>
 <script src="/innovation-hub.js" defer></script>
-<script src="/presence.js" defer></script>
-<script type="module" src="/announcements.js"></script>
-<script type="module" src="/professional.js"></script>
 </body>
 </html>

@@ -955,6 +955,7 @@
     availability: { visible: true, text: 'Open to AI/ML & Generative AI opportunities', tone: 'emerald' },
     kai: { enabled: true, model: 'openrouter/free' },
     links: { resume: '', github: '', linkedin: '' },
+    upiSupport: { enabled: true, upiId: 'kananpandit@upi', payeeName: 'Kanan Pandit', amount: '', note: 'Support KP Daily Tools' },
     products: {}
   };
 
@@ -967,6 +968,13 @@
     $('ka-ctrl-resume').value = ctrlState.links?.resume || '';
     $('ka-ctrl-github').value = ctrlState.links?.github || '';
     $('ka-ctrl-linkedin').value = ctrlState.links?.linkedin || '';
+    if ($('ka-ctrl-upi-enabled')) {
+      $('ka-ctrl-upi-enabled').checked = ctrlState.upiSupport?.enabled !== false;
+      $('ka-ctrl-upi-id').value = ctrlState.upiSupport?.upiId || 'kananpandit@upi';
+      $('ka-ctrl-upi-name').value = ctrlState.upiSupport?.payeeName || 'Kanan Pandit';
+      $('ka-ctrl-upi-amount').value = ctrlState.upiSupport?.amount || '';
+      $('ka-ctrl-upi-note').value = ctrlState.upiSupport?.note || 'Support KP Daily Tools';
+    }
 
     const list = $('ka-ctrl-products');
     list.replaceChildren();
@@ -1004,6 +1012,7 @@
         availability: { visible: true, text: 'Open to AI/ML & Generative AI opportunities', tone: 'emerald', ...(data.config?.availability || {}) },
         kai: { enabled: true, model: 'openrouter/free', ...(data.config?.kai || {}) },
         links: { resume: '', github: '', linkedin: '', ...(data.config?.links || {}) },
+        upiSupport: { enabled: true, upiId: 'kananpandit@upi', payeeName: 'Kanan Pandit', amount: '', note: 'Support KP Daily Tools', ...(data.config?.upiSupport || {}) },
         products: { ...(data.config?.products || {}) }
       };
       if (data.updatedAt) $('ka-ctrl-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live across KP Verse within ~30–60s.`;
@@ -1030,6 +1039,13 @@
         resume: $('ka-ctrl-resume').value.trim(),
         github: $('ka-ctrl-github').value.trim(),
         linkedin: $('ka-ctrl-linkedin').value.trim()
+      },
+      upiSupport: {
+        enabled: $('ka-ctrl-upi-enabled')?.checked !== false,
+        upiId: $('ka-ctrl-upi-id')?.value.trim() || 'kananpandit@upi',
+        payeeName: $('ka-ctrl-upi-name')?.value.trim() || 'Kanan Pandit',
+        amount: $('ka-ctrl-upi-amount')?.value.trim() || '',
+        note: $('ka-ctrl-upi-note')?.value.trim() || 'Support KP Daily Tools'
       },
       products: ctrlState.products
     };

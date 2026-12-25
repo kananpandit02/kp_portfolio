@@ -12,6 +12,7 @@ const DEFAULT_CONTROLS = {
   availability: { visible: true, text: 'Open to AI/ML & Generative AI opportunities', tone: 'emerald' },
   kai: { enabled: true, model: 'openrouter/free' },
   links: { resume: '', github: '', linkedin: '' },
+  upiSupport: { enabled: true, upiId: 'kananpandit@upi', payeeName: 'Kanan Pandit', amount: '', note: 'Support KP Daily Tools' },
   products: {}
 };
 

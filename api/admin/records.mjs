@@ -17,6 +17,7 @@ const DEFAULT_SITE_CONTROLS = {
   availability: { visible: true, text: 'Open to AI/ML & Generative AI opportunities', tone: 'emerald' },
   kai: { enabled: true, model: 'openrouter/free' },
   links: { resume: '', github: '', linkedin: '' },
+  upiSupport: { enabled: true, upiId: 'kananpandit@upi', payeeName: 'Kanan Pandit', amount: '', note: 'Support KP Daily Tools' },
   products: {}
 };
 const safeOptUrl = v => {
@@ -117,11 +118,18 @@ function sanitizeSiteControls(raw) {
       if (status !== 'soon' || url) products[slug] = { status, url };
     }
   }
+  const upiIn = raw.upiSupport || {};
+  const cleanStr = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '');
+  const upiId = cleanStr(upiIn.upiId, 80) || DEFAULT_SITE_CONTROLS.upiSupport.upiId;
+  const payeeName = cleanStr(upiIn.payeeName, 60) || DEFAULT_SITE_CONTROLS.upiSupport.payeeName;
+  const upiAmt = cleanStr(upiIn.amount, 10).replace(/[^0-9.]/g, '');
+  const upiNote = cleanStr(upiIn.note, 80) || DEFAULT_SITE_CONTROLS.upiSupport.note;
   return {
     config: {
       availability: { visible: avail.visible !== false, text: text || DEFAULT_SITE_CONTROLS.availability.text, tone },
       kai: { enabled: kai.enabled !== false, model },
       links: { resume, github, linkedin },
+      upiSupport: { enabled: upiIn.enabled !== false, upiId, payeeName, amount: upiAmt, note: upiNote },
       products
     }
   };

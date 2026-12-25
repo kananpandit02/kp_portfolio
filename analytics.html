@@ -469,6 +469,28 @@
         </article>
 
         <article class="ka-ann-card">
+          <h3>Daily Tools · Support via UPI <small style="font-weight:500;color:var(--ka-muted)">(shown cleanly on Free Tools)</small></h3>
+          <label class="ka-switch">
+            <input type="checkbox" id="ka-ctrl-upi-enabled" checked>
+            <span>Show Support via UPI card on Daily Tools pages</span>
+          </label>
+          <div class="ka-ann-grid">
+            <label class="ka-lbl">UPI ID
+              <input type="text" id="ka-ctrl-upi-id" maxlength="80" placeholder="kananpandit@upi">
+            </label>
+            <label class="ka-lbl">Payee Name
+              <input type="text" id="ka-ctrl-upi-name" maxlength="60" placeholder="Kanan Pandit">
+            </label>
+            <label class="ka-lbl">Suggested Amount (₹ · blank = any amount)
+              <input type="text" id="ka-ctrl-upi-amount" maxlength="10" placeholder="Leave blank for Any Amount">
+            </label>
+            <label class="ka-lbl">Short Note
+              <input type="text" id="ka-ctrl-upi-note" maxlength="80" placeholder="Support KP Daily Tools">
+            </label>
+          </div>
+        </article>
+
+        <article class="ka-ann-card">
           <h3>Planned Products Status (<code>hub-products.html</code>)</h3>
           <p class="ka-metric-sub">Flip any planned tool to <strong>Beta</strong> or <strong>Live Now</strong> and add its live URL.</p>
           <div id="ka-ctrl-products" class="ka-records"></div>

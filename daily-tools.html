@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10162d">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="index,follow">
 <meta name="description" content="KP Daily Tools Studio — clean, 100% private in-browser utilities for everyday use including Age Calculator, PDF Merge, Image Exact-KB, QR Code, Word Counter, and Quick Math.">
 <title>Free Daily Tools Studio | KP Verse</title>
 <link rel="canonical" href="https://kananpandit.vercel.app/daily-tools.html">
@@ -37,6 +37,8 @@
 .dt-dropzone{border:2px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;display:grid;gap:6px;justify-items:center;background:var(--panel2)}
 .dt-dropzone strong{font-size:1rem}
 .dt-dropzone span{font-size:.88rem;color:var(--muted)}
+.dt-use-btn{font-weight:800!important;letter-spacing:.01em;background:linear-gradient(120deg,#059669,#0891b2,#6d28d9)!important;background-size:180% 100%!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(8,145,178,.28);transition:transform .16s ease,box-shadow .16s ease,background-position .25s ease}
+.dt-use-btn:hover,.dt-use-btn:focus-visible{transform:translateY(-2px);background-position:100% 50%!important;box-shadow:0 12px 26px rgba(8,145,178,.38)}
 .dt-board{border:1px solid var(--line);background:var(--panel);border-radius:24px;overflow:hidden;box-shadow:0 18px 46px rgba(24,18,58,.08);margin-bottom:26px;font-family:'DM Sans','Noto Sans Bengali',system-ui,sans-serif}
 .dt-marquee-bar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:linear-gradient(95deg,#5b21b6,#0891b2,#059669);color:#fff;font-size:.87rem;font-weight:650}
 .dt-marquee-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.2);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
@@ -86,7 +88,25 @@
 [data-kp-theme="dark"] .dt-st.active{color:#6ee7b7}
 [data-kp-theme="dark"] .dt-st.upcoming{color:#93c5fd}
 [data-kp-theme="dark"] .dt-st.closing{color:#fcd34d}
-@media(max-width:760px){.dt-board-stats{grid-template-columns:1fr}.dt-notice-row{grid-template-columns:minmax(0,1fr);gap:12px}.dt-date-box{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:760px){
+ .dt-board-stats{grid-template-columns:1fr}
+ .dt-notice-row{grid-template-columns:minmax(0,1fr);gap:12px;padding:15px 16px}
+ .dt-date-box{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .dt-board-head,.dt-board-controls,.dt-group-label{padding-inline:16px}
+}
+@media(max-width:640px){
+ .hub-studio-hero{padding-block:22px!important}
+ .dt-board-search,.dt-cat-select{font-size:16px;min-height:44px}
+ .dt-stat-pill,.hub-filter-bar button{min-height:42px}
+}
+@media(max-width:540px){
+ .dt-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+ .dt-tab{flex:none;white-space:nowrap;font-size:.84rem;min-height:44px;padding:8px 12px}
+ .dt-board-search,.dt-cat-select{min-width:0;width:100%;max-width:none}
+ .dt-notice-row .biz-btn{width:100%;min-height:44px;justify-content:center}
+ .dt-marquee-bar{padding:8px 12px;gap:8px;font-size:.8rem}
+ .dt-dropzone{padding:20px 14px}
+}
 </style>
 </head>
 <body id="top">
@@ -104,6 +124,10 @@
 <a href="/tools/qr-generator.html">QR</a>
 <a href="/tools/word-counter.html">Words</a>
 <a href="/tools/percentage-emi.html">% &amp; EMI</a>
+<a href="/tools/passport-sheet.html">4×6 Sheet</a>
+<a href="/tools/signature-cleaner.html">Signature</a>
+<a href="/tools/privacy-blur.html">Privacy Blur</a>
+<a href="/tools/whatsapp-direct.html">WhatsApp</a>
 </nav>
 </div>
 
@@ -113,10 +137,21 @@
 <h1 id="dt-hero-title">Everyday tools built for <em>instant use.</em></h1>
 <p>Fast, clean, ad-free utilities for normal daily tasks — Age Calculator, PDF Merge, Image Exact-KB Resizer, QR Code, Word Counter, and Quick Math. Everything runs inside your browser; your files never leave your device.</p>
 <div class="biz-actions">
-<a class="biz-btn primary" href="#tools-catalog">Browse 6 Tool Slots ↓</a>
+<a class="biz-btn primary" href="#tools-catalog">Browse 10 Live Tools ↓</a>
 <a class="biz-btn" href="business.html#enquiry">Suggest a Daily Tool →</a>
 </div>
 </div>
+<script>
+(()=>{
+ const bar=document.getElementById('dt-tool-filter'),grid=document.getElementById('dt-tools-grid');
+ if(!bar||!grid)return;
+ bar.querySelectorAll('button[data-tfilter]').forEach(b=>b.addEventListener('click',()=>{
+  const cat=b.dataset.tfilter;
+  bar.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});
+  grid.querySelectorAll('article[data-tcat]').forEach(c=>{c.hidden=cat!=='all'&&c.dataset.tcat!==cat;});
+ }));
+})();
+</script>
 </section>
 
 <section aria-labelledby="workspace-preview-title">
@@ -135,12 +170,27 @@
 <a class="dt-tab" href="/tools/qr-generator.html">📱 QR Generator</a>
 <a class="dt-tab" href="/tools/word-counter.html">📝 Word &amp; Case</a>
 <a class="dt-tab" href="/tools/percentage-emi.html">🧮 % &amp; EMI</a>
+<a class="dt-tab" href="/tools/passport-sheet.html">🪪 4×6 Passport Sheet</a>
+<a class="dt-tab" href="/tools/signature-cleaner.html">✍️ Signature PNG</a>
+<a class="dt-tab" href="/tools/privacy-blur.html">🫧 Privacy Blur</a>
+<a class="dt-tab" href="/tools/whatsapp-direct.html">💬 WhatsApp Direct</a>
 </nav>
 <div class="dt-dropzone">
 <strong>Choose a tool above or below to open its dedicated page</strong>
 <span>Each tool has its own clean URL (e.g. <code>/tools/pdf-merge.html</code>) for fast access and Google search indexing.</span>
 </div>
 </div>
+<script>
+(()=>{
+ const bar=document.getElementById('dt-tool-filter'),grid=document.getElementById('dt-tools-grid');
+ if(!bar||!grid)return;
+ bar.querySelectorAll('button[data-tfilter]').forEach(b=>b.addEventListener('click',()=>{
+  const cat=b.dataset.tfilter;
+  bar.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});
+  grid.querySelectorAll('article[data-tcat]').forEach(c=>{c.hidden=cat!=='all'&&c.dataset.tcat!==cat;});
+ }));
+})();
+</script>
 </section>
 
 <section id="daily-notices" aria-labelledby="form-assist-title">
@@ -218,6 +268,17 @@
     </article>
   </div>
 </div>
+<script>
+(()=>{
+ const bar=document.getElementById('dt-tool-filter'),grid=document.getElementById('dt-tools-grid');
+ if(!bar||!grid)return;
+ bar.querySelectorAll('button[data-tfilter]').forEach(b=>b.addEventListener('click',()=>{
+  const cat=b.dataset.tfilter;
+  bar.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});
+  grid.querySelectorAll('article[data-tcat]').forEach(c=>{c.hidden=cat!=='all'&&c.dataset.tcat!==cat;});
+ }));
+})();
+</script>
 </section>
 <script src="/tools-i18n.js" defer></script>
 <script>
@@ -343,55 +404,115 @@
 <h2 id="dt-catalog-title">Planned everyday tools</h2>
 <p>Clean, zero-login utilities designed for students, job applicants, office workers, and everyday users — each on its own URL.</p>
 </div>
-<div class="biz-grid">
-<article id="age" class="biz-card hub-product-card" style="--lane:var(--biz-ac)">
-<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">AGE</span><span class="hub-status soon">Preview Slot</span></div>
+<div class="hub-filter-bar" id="dt-tool-filter" role="group" aria-label="Filter tools by category" style="margin-bottom:16px">
+  <button type="button" class="active" data-tfilter="all" aria-pressed="true">All (10)</button>
+  <button type="button" data-tfilter="photo" aria-pressed="false">Photo &amp; ID</button>
+  <button type="button" data-tfilter="pdf" aria-pressed="false">PDF</button>
+  <button type="button" data-tfilter="qr" aria-pressed="false">QR &amp; Chat</button>
+  <button type="button" data-tfilter="calc" aria-pressed="false">Calculators &amp; Text</button>
+</div>
+<div class="biz-grid" id="dt-tools-grid">
+<article id="age" data-tcat="calc" class="biz-card hub-product-card" style="--lane:var(--biz-ac)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">AGE</span><span class="hub-status open">Live Now</span></div>
 <h3>Exact Age &amp; Birthday Calculator</h3>
 <p>Calculate exact years, months, days, total weeks, total days lived, and next birthday countdown — leap-year accurate.</p>
+<div class="dt-mini-viz"><span>15 May 2003</span><span>→</span><b>23y · 7m · 10d ✓</b></div>
 <div class="hub-tags"><span>Dates</span><span>Forms</span><span>Instant</span></div>
-<div class="biz-actions"><a class="biz-btn sm" href="/tools/age-calculator.html">Open Tool Page →</a></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/age-calculator.html">Use Tool Free →</a></div>
 </article>
 
-<article id="pdf-merge" class="biz-card hub-product-card" style="--lane:var(--biz-blue)">
-<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">PDF</span><span class="hub-status soon">Preview Slot</span></div>
+<article id="pdf-merge" data-tcat="pdf" class="biz-card hub-product-card" style="--lane:var(--biz-blue)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">PDF</span><span class="hub-status open">Live Now</span></div>
 <h3>PDF Merge &amp; Page Extractor</h3>
 <p>Combine multiple PDF files, reorder ↑ / ↓, or extract specific pages (e.g. 1-3, 5) directly inside your browser without uploading.</p>
+<div class="dt-mini-viz"><span>PDF + JPGs</span><span>→</span><b>1 Clean PDF ↓</b></div>
 <div class="hub-tags"><span>PDF</span><span>Merge</span><span>Private</span></div>
-<div class="biz-actions"><a class="biz-btn sm" href="/tools/pdf-merge.html">Open Tool Page →</a></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/pdf-merge.html">Use Tool Free →</a></div>
 </article>
 
-<article id="image-kb" class="biz-card hub-product-card" style="--lane:var(--biz-green)">
-<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">KB</span><span class="hub-status soon">Preview Slot</span></div>
+<article id="image-kb" data-tcat="photo" class="biz-card hub-product-card" style="--lane:var(--biz-green)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">KB</span><span class="hub-status open">Live Now</span></div>
 <h3>Image Compressor &amp; Exact-KB Resizer</h3>
 <p>Shrink PNG/JPG to an exact KB target (20 KB, 50 KB, 100 KB, 200 KB) or WebP for exam, passport, and job portals.</p>
+<div class="dt-mini-viz"><span>2.4 MB Photo</span><span>→</span><b>45 KB · cm/px ↓</b></div>
 <div class="hub-tags"><span>Images</span><span>Exact KB</span><span>WebP</span></div>
-<div class="biz-actions"><a class="biz-btn sm" href="/tools/image-resizer.html">Open Tool Page →</a></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/image-resizer.html">Use Tool Free →</a></div>
 </article>
 
-<article id="qr" class="biz-card hub-product-card" style="--lane:var(--biz-pink)">
-<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">QR</span><span class="hub-status soon">Preview Slot</span></div>
+<article id="qr" data-tcat="qr" class="biz-card hub-product-card" style="--lane:var(--biz-pink)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">QR</span><span class="hub-status open">Live Now</span></div>
 <h3>Instant QR Code Generator</h3>
 <p>Turn any website URL, plain text, email, or Wi-Fi network into a crisp downloadable PNG QR code with zero watermarks.</p>
+<div class="dt-mini-viz"><span>UPI ID / Link</span><span>→</span><b>Scan &amp; Pay PNG ↓</b></div>
 <div class="hub-tags"><span>QR Code</span><span>PNG</span><span>Share</span></div>
-<div class="biz-actions"><a class="biz-btn sm" href="/tools/qr-generator.html">Open Tool Page →</a></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/qr-generator.html">Use Tool Free →</a></div>
 </article>
 
-<article id="words" class="biz-card hub-product-card" style="--lane:var(--biz-amber)">
-<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">TXT</span><span class="hub-status soon">Preview Slot</span></div>
+<article id="words" data-tcat="calc" class="biz-card hub-product-card" style="--lane:var(--biz-amber)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">TXT</span><span class="hub-status open">Live Now</span></div>
 <h3>Word Counter &amp; Case Converter</h3>
 <p>Live word, character, sentence, and reading-time count plus 1-click UPPERCASE, lowercase, Title Case, and space cleanup.</p>
+<div class="dt-mini-viz"><span>Raw Text</span><span>→</span><b>120 Words · Title Case</b></div>
 <div class="hub-tags"><span>Writing</span><span>Editing</span><span>Cleanup</span></div>
-<div class="biz-actions"><a class="biz-btn sm" href="/tools/word-counter.html">Open Tool Page →</a></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/word-counter.html">Use Tool Free →</a></div>
 </article>
 
-<article id="calc" class="biz-card hub-product-card" style="--lane:var(--biz-blue)">
-<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">%</span><span class="hub-status soon">Preview Slot</span></div>
+<article id="calc" data-tcat="calc" class="biz-card hub-product-card" style="--lane:var(--biz-blue)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">%</span><span class="hub-status open">Live Now</span></div>
 <h3>Percentage, Discount &amp; EMI Calculator</h3>
 <p>Quick everyday numbers: X% of Y, sale discount savings, GST split, and monthly loan EMI breakdown.</p>
+<div class="dt-mini-viz"><span>₹1,200 · 18%</span><span>→</span><b>EMI &amp; GST Ready</b></div>
 <div class="hub-tags"><span>Finance</span><span>Math</span><span>Daily</span></div>
-<div class="biz-actions"><a class="biz-btn sm" href="/tools/percentage-emi.html">Open Tool Page →</a></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/percentage-emi.html">Use Tool Free →</a></div>
+</article>
+
+<article id="passport-sheet" data-tcat="photo" class="biz-card hub-product-card" style="--lane:var(--biz-ac)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">4×6</span><span class="hub-status open">Live Now</span></div>
+<h3>Passport Photo 4×6 Printable Sheet</h3>
+<p>Upload 1 photo → create a 6, 8, or 24-photo 4×6 / A4 sheet with cut lines ready to print anywhere.</p>
+<div class="dt-mini-viz"><span>1 Selfie</span><span>→</span><b>8× 4×6 Print Sheet ↓</b></div>
+<div class="hub-tags"><span>4×6</span><span>300 DPI</span><span>Print</span></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/passport-sheet.html">Use Tool Free →</a></div>
+</article>
+
+<article id="signature-cleaner" data-tcat="photo" class="biz-card hub-product-card" style="--lane:var(--biz-green)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">SIGN</span><span class="hub-status open">Live Now</span></div>
+<h3>Signature Background Remover</h3>
+<p>Snap a phone photo of your paper signature → strip white paper background → download transparent PNG or white-bg JPG.</p>
+<div class="dt-mini-viz"><span>Paper Photo</span><span>→</span><b>Transparent PNG ↓</b></div>
+<div class="hub-tags"><span>Transparent</span><span>PNG</span><span>Forms</span></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/signature-cleaner.html">Use Tool Free →</a></div>
+</article>
+
+<article id="privacy-blur" data-tcat="photo" class="biz-card hub-product-card" style="--lane:var(--biz-pink)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">BLUR</span><span class="hub-status open">Live Now</span></div>
+<h3>Aadhaar &amp; Screenshot Privacy Blur</h3>
+<p>Drag blur or blackout boxes over sensitive ID numbers, phones, or faces before sharing safely on WhatsApp.</p>
+<div class="dt-mini-viz"><span>ID / Screen</span><span>→</span><b>Blurred Safe PNG ↓</b></div>
+<div class="hub-tags"><span>Privacy</span><span>Redact</span><span>Safe</span></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/privacy-blur.html">Use Tool Free →</a></div>
+</article>
+
+<article id="whatsapp-direct" data-tcat="qr" class="biz-card hub-product-card" style="--lane:var(--biz-blue)">
+<div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">WA</span><span class="hub-status open">Live Now</span></div>
+<h3>WhatsApp Direct Chat (No Save)</h3>
+<p>Message any mobile number on WhatsApp immediately without saving temporary contacts, plus copyable wa.me link.</p>
+<div class="dt-mini-viz"><span>+91 98765…</span><span>→</span><b>Direct Chat →</b></div>
+<div class="hub-tags"><span>WhatsApp</span><span>Fast</span><span>Free</span></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/whatsapp-direct.html">Use Tool Free →</a></div>
 </article>
 </div>
+<script>
+(()=>{
+ const bar=document.getElementById('dt-tool-filter'),grid=document.getElementById('dt-tools-grid');
+ if(!bar||!grid)return;
+ bar.querySelectorAll('button[data-tfilter]').forEach(b=>b.addEventListener('click',()=>{
+  const cat=b.dataset.tfilter;
+  bar.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});
+  grid.querySelectorAll('article[data-tcat]').forEach(c=>{c.hidden=cat!=='all'&&c.dataset.tcat!==cat;});
+ }));
+})();
+</script>
 </section>
 
 <section aria-labelledby="dt-suggest-title">
@@ -400,6 +521,17 @@
 <p>Tell me what everyday utility would save you time — simple, fast, and 100% free.</p>
 <div class="biz-actions"><a class="biz-btn primary" href="contact.html#contact">Request a Daily Tool →</a><a class="biz-btn" href="index.html">← Back to Home</a></div>
 </div>
+<script>
+(()=>{
+ const bar=document.getElementById('dt-tool-filter'),grid=document.getElementById('dt-tools-grid');
+ if(!bar||!grid)return;
+ bar.querySelectorAll('button[data-tfilter]').forEach(b=>b.addEventListener('click',()=>{
+  const cat=b.dataset.tfilter;
+  bar.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});
+  grid.querySelectorAll('article[data-tcat]').forEach(c=>{c.hidden=cat!=='all'&&c.dataset.tcat!==cat;});
+ }));
+})();
+</script>
 </section>
 </main>
 

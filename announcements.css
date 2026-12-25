@@ -176,3 +176,33 @@
  .topbar .navlinks a.kp-tools-nav{animation:kpHubOrbit 3.2s linear infinite,kpHubBgFlow 5.4s ease infinite}
  .topbar .navlinks a.kp-tools-nav::after{animation:kpHubShimmer 3.2s ease-in-out infinite}
 }
+@media(max-width:1450px){
+ .topbar .navlinks a.kp-tools-nav{flex-direction:row!important;justify-content:flex-start!important;min-height:44px;padding:10px 14px!important;gap:10px}
+}
+@media(max-width:640px){
+ footer.footer{padding-bottom:84px}
+}
+@media(max-width:520px){
+ .topbar .nav{gap:6px!important;padding-inline:10px!important}
+ .topbar .pill{padding:7px 10px!important;font-size:.75rem!important;white-space:nowrap}
+ .topbar .kp-theme{padding:7px 9px!important;font-size:.75rem!important}
+ .kp-ann-bar{padding:6px 10px!important;gap:8px!important}
+ .kp-ann-tag,.kp-ann-pause{font-size:.7rem!important;padding:3px 8px!important}
+}
+@media(max-width:390px){
+ .topbar .pill{padding:6px 8px!important;font-size:.7rem!important}
+}
+/* Subtle micro-animations for regular navbar links (keeps Innovation Hub & Free Tools unique) */
+.topbar .navlinks a:not([href="business.html"]):not([href="/business"]):not(:has(>.kp-hub-spark)):not(.kp-tools-nav){position:relative;border-radius:12px;transition:transform .2s cubic-bezier(.2,.9,.3,1.2),background .2s ease,color .2s ease}
+.topbar .navlinks a:not([href="business.html"]):not([href="/business"]):not(:has(>.kp-hub-spark)):not(.kp-tools-nav)>svg{transition:transform .22s cubic-bezier(.2,.9,.3,1.3),filter .2s ease}
+.topbar .navlinks a:not([href="business.html"]):not([href="/business"]):not(:has(>.kp-hub-spark)):not(.kp-tools-nav)::after{content:"";position:absolute;left:18%;right:18%;bottom:3px;height:2px;border-radius:999px;background:linear-gradient(90deg,#7542ce,#0891b2);transform:scaleX(0);transform-origin:center;transition:transform .22s ease;pointer-events:none}
+.topbar .navlinks a:not([href="business.html"]):not([href="/business"]):not(:has(>.kp-hub-spark)):not(.kp-tools-nav):is(:hover,:focus-visible){background:rgba(117,66,206,.08);transform:translateY(-2px)}
+[data-kp-theme="dark"] .topbar .navlinks a:not([href="business.html"]):not([href="/business"]):not(:has(>.kp-hub-spark)):not(.kp-tools-nav):is(:hover,:focus-visible){background:rgba(139,92,246,.16)}
+.topbar .navlinks a:not([href="business.html"]):not([href="/business"]):not(:has(>.kp-hub-spark)):not(.kp-tools-nav):is(:hover,:focus-visible)>svg{transform:scale(1.16) translateY(-1px);filter:drop-shadow(0 3px 6px rgba(117,66,206,.25))}
+.topbar .navlinks a:not([href="business.html"]):not([href="/business"]):not(:has(>.kp-hub-spark)):not(.kp-tools-nav):is(:hover,:focus-visible,[aria-current="page"])::after{transform:scaleX(1)}
+@media(max-width:1450px){
+ .topbar .navlinks a:not([href="business.html"]):not([href="/business"]):not(:has(>.kp-hub-spark)):not(.kp-tools-nav)::after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .topbar .navlinks a,.topbar .navlinks a>svg,.topbar .navlinks a::after{transition:none!important;transform:none!important}
+}

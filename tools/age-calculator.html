@@ -8,14 +8,15 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10162d">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Calculate exact age in years, months, days, total days lived, and next birthday countdown for exam forms and daily use — 100% private.">
-<title>Free Exact Age Calculator Online | KP Verse</title>
+<meta name="robots" content="index,follow">
+<meta name="description" content="Calculate exact age in years, months, and days on any exam cutoff date (SSC, UPSC, College) plus CGPA to Percentage converter — 100% free and private.">
+<title>Exact Age Calculator on Cutoff Date &amp; CGPA to % Free | KP Verse</title>
 <link rel="canonical" href="https://kananpandit.vercel.app/tools/age-calculator.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Exact Age & Birthday Calculator","url":"https://kananpandit.vercel.app/tools/age-calculator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Exact Age & CGPA Calculator","url":"https://kananpandit.vercel.app/tools/age-calculator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I check my exact age for SSC, UPSC, or college form cutoffs?","acceptedAnswer":{"@type":"Answer","text":"Enter your Date of Birth and select or type the official cutoff date (for example 01 Jan 2027) to see exact years, months, and days."}}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kananpandit.vercel.app/tools/age-calculator.html">
-<meta property="og:title" content="Free Exact Age Calculator Online | KP Verse">
+<meta property="og:title" content="Exact Age Calculator on Cutoff Date &amp; CGPA to % Free | KP Verse">
 <meta property="og:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <meta name="twitter:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,10 +28,35 @@
 <link rel="stylesheet" href="/announcements.css">
 <link rel="stylesheet" href="/professional.css">
 <link rel="stylesheet" href="/chatbot/kai.css?v=release-7">
+<style>
+.ag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ag-lbl{display:grid;gap:5px;font-size:.82rem;font-weight:650;color:var(--muted)}
+.ag-lbl input{min-height:42px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:.92rem;width:100%}
+.ag-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ag-stat{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);display:grid;gap:4px}
+.ag-stat span{font-size:.78rem;color:var(--muted);font-weight:650}
+.ag-stat strong{font-size:1.35rem;color:var(--accent);font-family:'Space Grotesk',sans-serif}
+.ag-pre{display:flex;flex-wrap:wrap;gap:8px}
+.ag-pre button{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:.8rem;font-weight:650;cursor:pointer}
+.ag-pre button:hover,.ag-pre button.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.ag-hero-res{padding:18px 20px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:linear-gradient(125deg,color-mix(in srgb,#6d28d9 9%,var(--panel)),color-mix(in srgb,#0891b2 9%,var(--panel)));display:grid;gap:10px}
+.ag-hero-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.ag-big{font-size:clamp(1.45rem,3vw,2rem);font-weight:800;font-family:'Space Grotesk',sans-serif;color:var(--text);margin:0}
+.ag-elig{display:flex;flex-wrap:wrap;gap:8px}
+.ag-chip{padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;border:1px solid var(--line);background:var(--panel)}
+.ag-chip.ok{border-color:color-mix(in srgb,#10b981 45%,transparent);color:#047857;background:color-mix(in srgb,#10b981 12%,var(--panel))}
+[data-kp-theme="dark"] .ag-chip.ok{color:#6ee7b7}
+.ag-prog-wrap{display:grid;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2)}
+.ag-prog-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.ag-prog-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#0891b2,#6d28d9);transition:width .3s ease}
+.ir-upi{border:1px solid color-mix(in srgb,#10b981 38%,var(--line));background:linear-gradient(125deg,color-mix(in srgb,#10b981 8%,var(--panel)),color-mix(in srgb,#0891b2 8%,var(--panel)));border-radius:18px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:640px){.ag-lbl input{font-size:16px;min-height:44px}}
+</style>
 </head>
 <body id="top">
 <a class="biz-skip" href="#tool-main">Skip to main content</a>
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="/index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="/about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="/education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="/skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="/projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="/experience.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="/case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="/business.html"><span class="kp-hub-spark" aria-hidden="true">✦</span>Innovation Hub</a><a class="kp-tools-nav" href="/daily-tools.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free Tools</a><a href="/contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="/KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
+
 <main class="biz wrap" id="tool-main">
 <div class="hub-back-nav">
 <a class="hub-back-link" href="/daily-tools.html">← All Free Daily Tools</a>
@@ -39,23 +65,78 @@
 
 <section class="hub-studio-hero" aria-labelledby="tool-title">
 <div class="hub-hero-copy">
-<span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>AGE · 100% Free &amp; Private · Design Preview</span>
-<h1 id="tool-title">Exact Age & Birthday Calculator</h1>
-<p>Find your exact age in years, months, and days on any target date — ideal for government, exam, and admission forms.</p>
+<span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>AGE · 100% Free &amp; Private · Runs In-Browser</span>
+<h1 id="tool-title">Exact Age &amp; Birthday Calculator</h1>
+<p>Find your exact age in years, months, and days on any exam or admission cutoff date — plus instant CGPA to Percentage conversion.</p>
 </div>
 </section>
 
-<section aria-labelledby="workspace-title">
-<div class="biz-card" style="padding:clamp(20px,3vw,30px);display:grid;gap:14px">
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-<h2 id="workspace-title" style="margin:0">Tool Workspace (Preview Layout)</h2>
-<span class="hub-status soon">Ready to Activate</span>
+<section aria-labelledby="ag-ws-title">
+<div class="biz-card" data-no-tilt style="padding:clamp(18px,3vw,28px);display:grid;gap:16px">
+  <h2 id="ag-ws-title" style="margin:0">Exam Cutoff Age &amp; CGPA Calculator</h2>
+  <div class="ag-grid">
+    <label class="ag-lbl">Date of Birth<input type="date" id="ag-dob" value="2003-05-15"></label>
+    <label class="ag-lbl">Age as on (Cutoff Date)<input type="date" id="ag-asof"></label>
+  </div>
+  <div class="ag-pre">
+    <button type="button" class="active" data-cutoff="today">Today</button>
+    <button type="button" data-cutoff="2027-01-01">01 Jan 2027</button>
+    <button type="button" data-cutoff="2027-08-01">01 Aug 2027</button>
+    <button type="button" data-cutoff="2026-08-01">01 Aug 2026</button>
+  </div>
+  <div class="ag-hero-res">
+    <div class="ag-hero-top">
+      <div>
+        <span style="font-size:.76rem;font-weight:750;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)">Exact Age on Cutoff Date</span>
+        <p class="ag-big" id="ag-exact">—</p>
+      </div>
+      <button type="button" class="biz-btn sm" id="ag-copy">Copy Result</button>
+    </div>
+    <div class="ag-elig" id="ag-elig"></div>
+  </div>
+  <div class="ag-cards">
+    <div class="ag-stat"><span>Born On</span><strong id="ag-born">—</strong></div>
+    <div class="ag-stat"><span>Total Days Lived</span><strong id="ag-days">—</strong></div>
+    <div class="ag-stat"><span>Total Weeks</span><strong id="ag-weeks">—</strong></div>
+    <div class="ag-stat"><span>Next Birthday</span><strong id="ag-bday">—</strong></div>
+  </div>
+  <div class="ag-prog-wrap">
+    <div style="display:flex;justify-content:space-between;font-size:.8rem;font-weight:650;color:var(--muted)">
+      <span id="ag-prog-lbl">Year Progress to Next Birthday</span>
+      <span id="ag-prog-pct">0%</span>
+    </div>
+    <div class="ag-prog-bar"><div class="ag-prog-fill" id="ag-prog-fill" style="width:0%"></div></div>
+  </div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
+  <h3 style="margin:0;font-size:1rem">Quick CGPA &amp; Marks Percentage Calculator</h3>
+  <div class="ag-grid">
+    <label class="ag-lbl">Enter CGPA (0 – 10)<input type="number" id="ag-cgpa" min="0" max="10" step="0.01" value="8.5"></label>
+    <div class="ag-stat"><span>CBSE (× 9.5)</span><strong id="ag-p95">80.75%</strong></div>
+    <div class="ag-stat"><span>Standard (× 10)</span><strong id="ag-p10">85.00%</strong></div>
+  </div>
+  <div class="ag-grid">
+    <label class="ag-lbl">Marks Obtained<input type="number" id="ag-mobt" min="0" step="any" value="425"></label>
+    <label class="ag-lbl">Total Marks<input type="number" id="ag-mtot" min="1" step="any" value="500"></label>
+    <div class="ag-stat"><span>Marks Percentage</span><strong id="ag-mpct">85.00% (Distinction)</strong></div>
+  </div>
 </div>
-<p style="margin:0;color:var(--muted)">This dedicated URL is set up for clean Google indexing (<code>/tools/age-calculator.html</code>). Interactive logic will be enabled here next.</p>
-<div style="border:2px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;background:var(--panel2)">
-<strong>Exact Age & Birthday Calculator Area</strong>
-<p style="margin:6px 0 0;color:var(--muted);font-size:.9rem">100% in-browser · Zero file uploads · Zero tracking</p>
+</section>
+
+<section id="ir-upi-sec" aria-label="Support via UPI">
+<div class="ir-upi">
+  <div>
+    <strong style="font-size:1rem">☕ Saved you time?</strong>
+    <p style="margin:3px 0 0;font-size:.88rem;color:var(--muted)">All tools are 100% free with zero annoying popups. Support any amount you wish via UPI: <code id="ir-upi-code">kananpandit@upi</code></p>
+  </div>
+  <div class="biz-actions" style="margin:0">
+    <a class="biz-btn primary sm" id="ir-upi-pay" href="upi://pay?pa=kananpandit@upi&pn=Kanan%20Pandit&cu=INR&tn=Support%20KP%20Daily%20Tools">Support via UPI (As You Wish) →</a>
+    <button type="button" class="biz-btn sm" id="ir-upi-copy">Copy UPI ID</button>
+    <button type="button" class="biz-btn sm" id="ir-upi-qr-btn" aria-expanded="false">Show UPI QR Code</button>
+  </div>
 </div>
+<div id="ir-upi-qr-box" hidden style="margin-top:12px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-align:center">
+  <div id="ir-upi-qr-img" style="padding:10px;background:#fff;border-radius:12px;display:inline-grid;place-items:center;margin:0 auto 8px"></div>
+  <div style="font-size:.82rem;color:var(--muted)" id="ir-upi-qr-cap">Scan with GPay, PhonePe, Paytm, or any UPI app</div>
 </div>
 </section>
 
@@ -70,19 +151,15 @@
 
 <section aria-labelledby="faq-title">
 <div class="biz-head"><h2 id="faq-title">Quick FAQ</h2></div>
-<div class="biz-faq">
-<details open><summary>Is my date of birth saved anywhere?</summary><p>No. Everything runs locally inside your browser with zero server storage or tracking.</p></details>
-</div>
+<div class="biz-faq"><details open><summary>Is my date of birth saved anywhere?</summary><p>No. Everything runs locally inside your browser with zero server storage or tracking.</p></details></div>
 </section>
 
 <section aria-labelledby="more-tools-title">
 <div class="biz-head"><h2 id="more-tools-title">More Free Daily Tools</h2></div>
 <div class="biz-grid">
-<a class="biz-card hub-product-card" href="/tools/pdf-merge.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">PDF</span><span class="hub-status soon">Preview Slot</span></div><h3>PDF Merge & Page Extractor</h3><p>Merge multiple PDF files or extract selected pages right inside your browser without uploading files to any server.</p></a>
-<a class="biz-card hub-product-card" href="/tools/image-resizer.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">KB</span><span class="hub-status soon">Preview Slot</span></div><h3>Image Compressor & Exact-KB Resizer</h3><p>Resize and compress JPG/PNG images to exact KB limits (20 KB, 50 KB, 100 KB, 200 KB) or WebP for online forms.</p></a>
-<a class="biz-card hub-product-card" href="/tools/qr-generator.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">QR</span><span class="hub-status soon">Preview Slot</span></div><h3>Instant QR Code Generator</h3><p>Create clean, watermark-free QR codes for links, text, email, or Wi-Fi networks directly in your browser.</p></a>
-<a class="biz-card hub-product-card" href="/tools/word-counter.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">TXT</span><span class="hub-status soon">Preview Slot</span></div><h3>Word Counter & Case Converter</h3><p>Count words, characters, sentences, and reading time instantly, plus convert text to UPPERCASE, lowercase, or Title Case.</p></a>
-<a class="biz-card hub-product-card" href="/tools/percentage-emi.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">%</span><span class="hub-status soon">Preview Slot</span></div><h3>Percentage, Discount & EMI Calculator</h3><p>Calculate percentages, shopping discounts, GST amounts, and monthly loan EMIs quickly on any device.</p></a>
+<a class="biz-card hub-product-card" href="/tools/image-resizer.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">KB</span><span class="hub-status open">Live Now</span></div><h3>Image Compressor &amp; Exact-KB Resizer</h3><p>Resize JPG/PNG to exact KB or cm/mm/px with SSC, UPSC, PAN &amp; Passport presets.</p></a>
+<a class="biz-card hub-product-card" href="/tools/pdf-merge.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">PDF</span><span class="hub-status open">Live Now</span></div><h3>PDF Merge &amp; JPG-to-PDF</h3><p>Merge multiple PDFs, extract pages, or convert photos into a single PDF in-browser.</p></a>
+<a class="biz-card hub-product-card" href="/tools/qr-generator.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">QR</span><span class="hub-status open">Live Now</span></div><h3>UPI &amp; Link QR Generator</h3><p>Create scannable UPI Scan &amp; Pay posters or URL/Wi-Fi QR codes.</p></a>
 </div>
 </section>
 </main>
@@ -92,10 +169,74 @@
 <script>function loadAIChatbot(){if(window.__aiChatbotLoaded)return;window.__aiChatbotLoaded=true;const s=document.createElement("script");s.src="/chatbot/chatbot.js?v=release-7";s.async=true;const b=document.querySelector(".ai-chatbot-btn");if(b){b.classList.add("opened");b.setAttribute("aria-busy","true");}s.onload=()=>b?.removeAttribute("aria-busy");s.onerror=()=>{window.__aiChatbotLoaded=false;b?.classList.remove("opened");b?.removeAttribute("aria-busy");s.remove();};document.body.appendChild(s);}</script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".menu-toggle"),m=document.getElementById("primary-navigation");if(!t||!m)return;t.addEventListener("click",()=>{const o=t.getAttribute("aria-expanded")==="true";t.setAttribute("aria-expanded",String(!o));m.classList.toggle("open",!o);t.textContent=o?"☰":"✕";});});</script>
 <script>(()=>{const r=document.documentElement,b=document.querySelector('.kp-theme');if(!b)return;let m='light';try{m=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch{}function a(){r.dataset.kpTheme=m;b.textContent=m==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',String(m==='dark'));}a();b.addEventListener('click',()=>{m=m==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',m)}catch{}a()})})();</script>
+<script>
+(()=>{
+ const dobIn=document.getElementById('ag-dob'),asIn=document.getElementById('ag-asof');
+ const ex=document.getElementById('ag-exact'),dy=document.getElementById('ag-days'),wk=document.getElementById('ag-weeks'),bd=document.getElementById('ag-bday'),bornEl=document.getElementById('ag-born'),eligEl=document.getElementById('ag-elig');
+ const progLbl=document.getElementById('ag-prog-lbl'),progPct=document.getElementById('ag-prog-pct'),progFill=document.getElementById('ag-prog-fill'),copyBtn=document.getElementById('ag-copy');
+ const cg=document.getElementById('ag-cgpa'),p95=document.getElementById('ag-p95'),p10=document.getElementById('ag-p10');
+ const mObt=document.getElementById('ag-mobt'),mTot=document.getElementById('ag-mtot'),mPct=document.getElementById('ag-mpct');
+ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const fmtFull=dt=>DAYS[dt.getDay()]+', '+String(dt.getDate()).padStart(2,'0')+' '+MONS[dt.getMonth()]+' '+dt.getFullYear();
+ const localIso=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+ const todayBtn=document.querySelector('[data-cutoff="today"]');
+ const todayIso=localIso(new Date());
+ asIn.value=todayIso;
+ if(todayBtn)todayBtn.textContent='Today ('+String(new Date().getDate()).padStart(2,'0')+' '+MONS[new Date().getMonth()]+')';
+ function calcAge(){
+  const d1=new Date(dobIn.value+'T00:00:00'),d2=new Date(asIn.value+'T00:00:00');
+  if(isNaN(d1)||isNaN(d2)||d2<d1){ex.textContent='Invalid range';dy.textContent='—';wk.textContent='—';bd.textContent='—';bornEl.textContent='—';eligEl.replaceChildren();return;}
+  let y=d2.getFullYear()-d1.getFullYear(),m=d2.getMonth()-d1.getMonth(),d=d2.getDate()-d1.getDate();
+  if(d<0){m--;d+=new Date(d2.getFullYear(),d2.getMonth(),0).getDate();}
+  if(m<0){y--;m+=12;}
+  ex.textContent=y+' Years · '+m+' Months · '+d+' Days';
+  bornEl.textContent=fmtFull(d1);
+  const totalDays=Math.floor((d2-d1)/86400000);
+  dy.textContent=totalDays.toLocaleString();
+  wk.textContent=Math.floor(totalDays/7).toLocaleString();
+  let nxt=new Date(d2.getFullYear(),d1.getMonth(),d1.getDate());
+  if(nxt<d2)nxt.setFullYear(d2.getFullYear()+1);
+  const left=Math.round((nxt-d2)/86400000);
+  bd.textContent=left===0?'Today 🎉':left+' days ('+DAYS[nxt.getDay()].slice(0,3)+', '+String(nxt.getDate()).padStart(2,'0')+' '+MONS[nxt.getMonth()]+')';
+  const pct=Math.max(0,Math.min(100,Math.round(((365-left)/365)*100)));
+  if(progLbl)progLbl.textContent=left===0?'Happy Birthday! 🎂':left+' days until '+(y+1)+'th Birthday';
+  if(progPct)progPct.textContent=pct+'%';
+  if(progFill)progFill.style.width=pct+'%';
+  if(eligEl){
+   eligEl.replaceChildren();
+   [[y>=18,'18+ Eligible'],[y>=21,'21+ Graduate Exams'],[y<27,'Under 27 (SSC/Gen)'],[y<30,'Under 30 (Banking/State)']].forEach(([ok,lbl])=>{
+    const s=document.createElement('span');s.className='ag-chip'+(ok?' ok':'');s.textContent=(ok?'✓ ':'• ')+lbl;eligEl.append(s);
+   });
+  }
+ }
+ copyBtn?.addEventListener('click',()=>{
+  const txt=ex.textContent+' (as on '+asIn.value+')';
+  navigator.clipboard?.writeText(txt).then(()=>{copyBtn.textContent='Copied ✓';setTimeout(()=>copyBtn.textContent='Copy Result',1500);}).catch(()=>{});
+ });
+ document.querySelectorAll('[data-cutoff]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-cutoff]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  asIn.value=b.dataset.cutoff==='today'?localIso(new Date()):b.dataset.cutoff;
+  calcAge();
+ }));
+ dobIn.addEventListener('input',calcAge);asIn.addEventListener('input',calcAge);
+ cg.addEventListener('input',()=>{
+  const v=Math.max(0,Math.min(10,parseFloat(cg.value)||0));
+  p95.textContent=(v*9.5).toFixed(2)+'%';
+  p10.textContent=(v*10).toFixed(2)+'%';
+ });
+ function calcMarks(){
+  const o=Math.max(0,parseFloat(mObt.value)||0),t=Math.max(1,parseFloat(mTot.value)||1),p=(o/t)*100;
+  const g=p>=75?'Distinction':p>=60?'1st Div':p>=45?'2nd Div':p>=33?'Pass':'—';
+  mPct.textContent=p.toFixed(2)+'% ('+g+')';
+ }
+ mObt.addEventListener('input',calcMarks);mTot.addEventListener('input',calcMarks);
+ calcAge();calcMarks();
+})();
+</script>
+<script src="/tools-upi.js" defer></script>
 <script src="/tools-i18n.js" defer></script>
 <script src="/innovation-hub.js" defer></script>
-<script src="/presence.js" defer></script>
-<script type="module" src="/announcements.js"></script>
-<script type="module" src="/professional.js"></script>
 </body>
 </html>

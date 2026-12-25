@@ -8,14 +8,14 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10162d">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Calculate percentages, shopping discounts, GST amounts, and monthly loan EMIs quickly on any device.">
-<title>Free Percentage, Discount & EMI Calculator | KP Verse</title>
+<meta name="robots" content="index,follow">
+<meta name="description" content="Calculate percentages, marks %, shopping discounts, GST inclusive/exclusive amounts, and monthly loan EMI online free — instant and 100% private.">
+<title>Percentage, Discount, GST &amp; Loan EMI Calculator Free | KP Verse</title>
 <link rel="canonical" href="https://kananpandit.vercel.app/tools/percentage-emi.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Percentage, Discount & EMI Calculator","url":"https://kananpandit.vercel.app/tools/percentage-emi.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Percentage, Discount, GST & EMI Calculator","url":"https://kananpandit.vercel.app/tools/percentage-emi.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"}}</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kananpandit.vercel.app/tools/percentage-emi.html">
-<meta property="og:title" content="Free Percentage, Discount & EMI Calculator | KP Verse">
+<meta property="og:title" content="Percentage, Discount, GST &amp; Loan EMI Calculator Free | KP Verse">
 <meta property="og:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <meta name="twitter:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,10 +27,21 @@
 <link rel="stylesheet" href="/announcements.css">
 <link rel="stylesheet" href="/professional.css">
 <link rel="stylesheet" href="/chatbot/kai.css?v=release-7">
+<style>
+.pe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.pe-lbl{display:grid;gap:5px;font-size:.82rem;font-weight:650;color:var(--muted)}
+.pe-lbl input,.pe-lbl select{min-height:42px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:.92rem;width:100%}
+.pe-stat{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);display:grid;gap:3px}
+.pe-stat span{font-size:.78rem;color:var(--muted);font-weight:650}
+.pe-stat strong{font-size:1.3rem;color:var(--accent);font-family:'Space Grotesk',sans-serif}
+.ir-upi{border:1px solid color-mix(in srgb,#10b981 38%,var(--line));background:linear-gradient(125deg,color-mix(in srgb,#10b981 8%,var(--panel)),color-mix(in srgb,#0891b2 8%,var(--panel)));border-radius:18px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:640px){.pe-lbl input,.pe-lbl select{font-size:16px;min-height:44px}}
+</style>
 </head>
 <body id="top">
 <a class="biz-skip" href="#tool-main">Skip to main content</a>
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="/index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="/about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="/education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="/skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="/projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="/experience.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="/case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="/business.html"><span class="kp-hub-spark" aria-hidden="true">✦</span>Innovation Hub</a><a class="kp-tools-nav" href="/daily-tools.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free Tools</a><a href="/contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="/KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
+
 <main class="biz wrap" id="tool-main">
 <div class="hub-back-nav">
 <a class="hub-back-link" href="/daily-tools.html">← All Free Daily Tools</a>
@@ -39,23 +50,52 @@
 
 <section class="hub-studio-hero" aria-labelledby="tool-title">
 <div class="hub-hero-copy">
-<span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>% · 100% Free &amp; Private · Design Preview</span>
-<h1 id="tool-title">Percentage, Discount & EMI Calculator</h1>
-<p>Fast everyday calculations for exam scores, sale discounts, GST splits, and monthly loan EMIs.</p>
+<span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>% &amp; EMI · 100% Free &amp; Private · Runs In-Browser</span>
+<h1 id="tool-title">Percentage, Discount, GST &amp; EMI Calculator</h1>
+<p>Quick everyday numbers: X% of Y, sale discount savings, GST breakdown, and monthly loan EMI.</p>
 </div>
 </section>
 
-<section aria-labelledby="workspace-title">
-<div class="biz-card" style="padding:clamp(20px,3vw,30px);display:grid;gap:14px">
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-<h2 id="workspace-title" style="margin:0">Tool Workspace (Preview Layout)</h2>
-<span class="hub-status soon">Ready to Activate</span>
+<section aria-labelledby="pe-ws-title">
+<div class="biz-card" data-no-tilt style="padding:clamp(18px,3vw,28px);display:grid;gap:18px">
+  <h2 id="pe-ws-title" style="margin:0">1. Percentage &amp; Discount</h2>
+  <div class="pe-grid">
+    <label class="pe-lbl">Price / Total Value (₹)<input type="number" id="pe-val" value="1200" step="any"></label>
+    <label class="pe-lbl">Percentage / Discount (%)<input type="number" id="pe-pct" value="18" step="any"></label>
+    <div class="pe-stat"><span>% Amount</span><strong id="pe-amt">₹216.00</strong></div>
+    <div class="pe-stat"><span>After Discount / +GST</span><strong id="pe-net">₹984.00 / ₹1,416.00</strong></div>
+  </div>
+
+  <hr style="border:0;border-top:1px solid var(--line);margin:2px 0">
+  <h2 style="margin:0;font-size:1.15rem">2. Monthly Loan EMI Calculator</h2>
+  <div class="pe-grid">
+    <label class="pe-lbl">Loan Amount (₹)<input type="number" id="em-p" value="100000" min="0" step="1000"></label>
+    <label class="pe-lbl">Interest Rate (% / year)<input type="number" id="em-r" value="10.5" min="0" step="0.1"></label>
+    <label class="pe-lbl">Tenure (Months)<input type="number" id="em-n" value="12" min="1" step="1"></label>
+  </div>
+  <div class="pe-grid">
+    <div class="pe-stat"><span>Monthly EMI</span><strong id="em-emi">₹8,815</strong></div>
+    <div class="pe-stat"><span>Total Interest</span><strong id="em-int">₹5,778</strong></div>
+    <div class="pe-stat"><span>Total Payable</span><strong id="em-tot">₹1,05,778</strong></div>
+  </div>
 </div>
-<p style="margin:0;color:var(--muted)">This dedicated URL is set up for clean Google indexing (<code>/tools/percentage-emi.html</code>). Interactive logic will be enabled here next.</p>
-<div style="border:2px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;background:var(--panel2)">
-<strong>Percentage, Discount & EMI Calculator Area</strong>
-<p style="margin:6px 0 0;color:var(--muted);font-size:.9rem">100% in-browser · Zero file uploads · Zero tracking</p>
+</section>
+
+<section id="ir-upi-sec" aria-label="Support via UPI">
+<div class="ir-upi">
+  <div>
+    <strong style="font-size:1rem">☕ Saved you time?</strong>
+    <p style="margin:3px 0 0;font-size:.88rem;color:var(--muted)">All tools are 100% free with zero annoying popups. Support any amount you wish via UPI: <code id="ir-upi-code">kananpandit@upi</code></p>
+  </div>
+  <div class="biz-actions" style="margin:0">
+    <a class="biz-btn primary sm" id="ir-upi-pay" href="upi://pay?pa=kananpandit@upi&pn=Kanan%20Pandit&cu=INR&tn=Support%20KP%20Daily%20Tools">Support via UPI (As You Wish) →</a>
+    <button type="button" class="biz-btn sm" id="ir-upi-copy">Copy UPI ID</button>
+    <button type="button" class="biz-btn sm" id="ir-upi-qr-btn" aria-expanded="false">Show UPI QR Code</button>
+  </div>
 </div>
+<div id="ir-upi-qr-box" hidden style="margin-top:12px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-align:center">
+  <div id="ir-upi-qr-img" style="padding:10px;background:#fff;border-radius:12px;display:inline-grid;place-items:center;margin:0 auto 8px"></div>
+  <div style="font-size:.82rem;color:var(--muted)" id="ir-upi-qr-cap">Scan with GPay, PhonePe, Paytm, or any UPI app</div>
 </div>
 </section>
 
@@ -70,19 +110,15 @@
 
 <section aria-labelledby="faq-title">
 <div class="biz-head"><h2 id="faq-title">Quick FAQ</h2></div>
-<div class="biz-faq">
-<details open><summary>Can I calculate both simple discounts and loan EMIs?</summary><p>Yes — both quick percentage/discount checks and monthly EMI breakdowns are included on this page.</p></details>
-</div>
+<div class="biz-faq"><details open><summary>Are any financial numbers stored?</summary><p>No. All calculations happen locally in your browser.</p></details></div>
 </section>
 
 <section aria-labelledby="more-tools-title">
 <div class="biz-head"><h2 id="more-tools-title">More Free Daily Tools</h2></div>
 <div class="biz-grid">
-<a class="biz-card hub-product-card" href="/tools/age-calculator.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">AGE</span><span class="hub-status soon">Preview Slot</span></div><h3>Exact Age & Birthday Calculator</h3><p>Calculate exact age in years, months, days, total days lived, and next birthday countdown for exam forms and daily use — 100% private.</p></a>
-<a class="biz-card hub-product-card" href="/tools/pdf-merge.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">PDF</span><span class="hub-status soon">Preview Slot</span></div><h3>PDF Merge & Page Extractor</h3><p>Merge multiple PDF files or extract selected pages right inside your browser without uploading files to any server.</p></a>
-<a class="biz-card hub-product-card" href="/tools/image-resizer.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">KB</span><span class="hub-status soon">Preview Slot</span></div><h3>Image Compressor & Exact-KB Resizer</h3><p>Resize and compress JPG/PNG images to exact KB limits (20 KB, 50 KB, 100 KB, 200 KB) or WebP for online forms.</p></a>
-<a class="biz-card hub-product-card" href="/tools/qr-generator.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">QR</span><span class="hub-status soon">Preview Slot</span></div><h3>Instant QR Code Generator</h3><p>Create clean, watermark-free QR codes for links, text, email, or Wi-Fi networks directly in your browser.</p></a>
-<a class="biz-card hub-product-card" href="/tools/word-counter.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">TXT</span><span class="hub-status soon">Preview Slot</span></div><h3>Word Counter & Case Converter</h3><p>Count words, characters, sentences, and reading time instantly, plus convert text to UPPERCASE, lowercase, or Title Case.</p></a>
+<a class="biz-card hub-product-card" href="/tools/image-resizer.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">KB</span><span class="hub-status open">Live Now</span></div><h3>Image Compressor &amp; Exact-KB Resizer</h3><p>Resize JPG/PNG to exact KB or cm/mm/px with SSC, UPSC, PAN &amp; Passport presets.</p></a>
+<a class="biz-card hub-product-card" href="/tools/pdf-merge.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">PDF</span><span class="hub-status open">Live Now</span></div><h3>PDF Merge &amp; JPG-to-PDF</h3><p>Merge multiple PDFs, extract pages, or convert photos into a single PDF.</p></a>
+<a class="biz-card hub-product-card" href="/tools/qr-generator.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">QR</span><span class="hub-status open">Live Now</span></div><h3>UPI &amp; Link QR Generator</h3><p>Create scannable UPI Scan &amp; Pay posters or URL/Wi-Fi QR codes.</p></a>
 </div>
 </section>
 </main>
@@ -92,10 +128,29 @@
 <script>function loadAIChatbot(){if(window.__aiChatbotLoaded)return;window.__aiChatbotLoaded=true;const s=document.createElement("script");s.src="/chatbot/chatbot.js?v=release-7";s.async=true;const b=document.querySelector(".ai-chatbot-btn");if(b){b.classList.add("opened");b.setAttribute("aria-busy","true");}s.onload=()=>b?.removeAttribute("aria-busy");s.onerror=()=>{window.__aiChatbotLoaded=false;b?.classList.remove("opened");b?.removeAttribute("aria-busy");s.remove();};document.body.appendChild(s);}</script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".menu-toggle"),m=document.getElementById("primary-navigation");if(!t||!m)return;t.addEventListener("click",()=>{const o=t.getAttribute("aria-expanded")==="true";t.setAttribute("aria-expanded",String(!o));m.classList.toggle("open",!o);t.textContent=o?"☰":"✕";});});</script>
 <script>(()=>{const r=document.documentElement,b=document.querySelector('.kp-theme');if(!b)return;let m='light';try{m=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch{}function a(){r.dataset.kpTheme=m;b.textContent=m==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',String(m==='dark'));}a();b.addEventListener('click',()=>{m=m==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',m)}catch{}a()})})();</script>
+<script>
+(()=>{
+ const valIn=document.getElementById('pe-val'),pctIn=document.getElementById('pe-pct'),amtEl=document.getElementById('pe-amt'),netEl=document.getElementById('pe-net');
+ const pIn=document.getElementById('em-p'),rIn=document.getElementById('em-r'),nIn=document.getElementById('em-n'),emiEl=document.getElementById('em-emi'),intEl=document.getElementById('em-int'),totEl=document.getElementById('em-tot');
+ const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+ function calcPct(){
+  const v=parseFloat(valIn.value)||0,p=parseFloat(pctIn.value)||0,a=v*(p/100);
+  amtEl.textContent='₹'+a.toFixed(2);
+  netEl.textContent='₹'+(v-a).toFixed(2)+' / ₹'+(v+a).toFixed(2);
+ }
+ function calcEmi(){
+  const P=Math.max(0,parseFloat(pIn.value)||0),rate=Math.max(0,parseFloat(rIn.value)||0)/1200,N=Math.max(1,parseInt(nIn.value,10)||1);
+  const emi=rate===0?P/N:(P*rate*Math.pow(1+rate,N))/(Math.pow(1+rate,N)-1);
+  const tot=emi*N,intr=tot-P;
+  emiEl.textContent=fmt(emi);intEl.textContent=fmt(intr);totEl.textContent=fmt(tot);
+ }
+ valIn.addEventListener('input',calcPct);pctIn.addEventListener('input',calcPct);
+ [pIn,rIn,nIn].forEach(i=>i.addEventListener('input',calcEmi));
+ calcPct();calcEmi();
+})();
+</script>
+<script src="/tools-upi.js" defer></script>
 <script src="/tools-i18n.js" defer></script>
 <script src="/innovation-hub.js" defer></script>
-<script src="/presence.js" defer></script>
-<script type="module" src="/announcements.js"></script>
-<script type="module" src="/professional.js"></script>
 </body>
 </html>

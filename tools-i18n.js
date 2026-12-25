@@ -13,7 +13,14 @@
     try { localStorage.setItem(KEY, lang); } catch {}
   }
 
-  // Load Bengali + Devanagari fonts once for crisp rendering
+  // Load shared pro UI polish & Bengali + Devanagari fonts once
+  if (!document.querySelector('link[data-kp-tools-ui]')) {
+    const ui = document.createElement('link');
+    ui.rel = 'stylesheet';
+    ui.dataset.kpToolsUi = '1';
+    ui.href = '/tools-ui.css';
+    document.head.appendChild(ui);
+  }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
     const lk = document.createElement('link');
     lk.rel = 'stylesheet';
@@ -38,8 +45,8 @@
       custBtn2: 'Enquiry Form →',
       moreTools: 'More Free Daily Tools',
       faqTitle: 'Quick FAQ',
-      openTool: 'Open Tool Page →',
-      previewSlot: 'Preview Slot'
+      openTool: 'Use Tool Free →',
+      previewSlot: 'Live Now'
     },
     bn: {
       backHome: '← হোমে ফিরে যান',
@@ -56,8 +63,8 @@
       custBtn2: 'এনকোয়ারি ফর্ম →',
       moreTools: 'আরও ফ্রি দৈনিক টুলস',
       faqTitle: 'সাধারণ প্রশ্ন',
-      openTool: 'টুল খুলুন →',
-      previewSlot: 'প্রিভিউ স্লট'
+      openTool: 'বিনামূল্যে ব্যবহার করুন →',
+      previewSlot: 'এখন চালু'
     },
     hi: {
       backHome: '← होम पर वापस जाएं',
@@ -74,8 +81,8 @@
       custBtn2: 'पूछताछ फ़ॉर्म →',
       moreTools: 'और फ्री दैनिक टूल्स',
       faqTitle: 'त्वरित प्रश्न',
-      openTool: 'टूल खोलें →',
-      previewSlot: 'प्रीव्यू स्लॉट'
+      openTool: 'मुफ़्त इस्तेमाल करें →',
+      previewSlot: 'अभी चालू'
     }
   };
 
@@ -84,7 +91,7 @@
       pill: 'KP Daily Tools Studio · 100% Free & Private',
       h1: 'Everyday tools built for instant use.',
       heroP: 'Fast, clean, ad-free utilities for normal daily tasks — Age Calculator, PDF Merge, Image Exact-KB Resizer, QR Code, Word Counter, and Quick Math. Everything runs inside your browser; your files never leave your device.',
-      btnBrowse: 'Browse 6 Tool Slots ↓',
+      btnBrowse: 'Browse 10 Live Tools ↓',
       btnSuggest: 'Suggest a Daily Tool →',
       dropTitle: 'Choose a tool above or below to open its dedicated page',
       dropSub: 'Each tool has its own clean URL (e.g. /tools/pdf-merge.html) for fast access and Google search indexing.',
@@ -99,7 +106,7 @@
       pill: 'KP দৈনিক টুলস স্টুডিও · ১০০% ফ্রি ও নিরাপদ',
       h1: 'দৈনন্দিন কাজের জন্য দ্রুত ও সহজ ফ্রি টুলস।',
       heroP: 'বয়স হিসাব, PDF মার্জ, ছবির নির্দিষ্ট KB সাইজ, QR কোড, ওয়ার্ড কাউন্টার ও সহজ হিসাব — বিজ্ঞাপন ছাড়াই সম্পূর্ণ আপনার ব্রাউজারে চলে, কোনো ফাইল সার্ভারে যায় না।',
-      btnBrowse: '৬টি টুল দেখুন ↓',
+      btnBrowse: '১০টি লাইভ টুল দেখুন ↓',
       btnSuggest: 'নতুন টুল সাজেস্ট করুন →',
       dropTitle: 'উপরে বা নিচে থেকে যেকোনো টুল বেছে নিয়ে তার পেজ খুলুন',
       dropSub: 'প্রতিটি টুলের নিজস্ব URL রয়েছে (যেমন /tools/pdf-merge.html) যাতে সহজে শেয়ার ও সার্চ করা যায়।',
@@ -114,7 +121,7 @@
       pill: 'KP दैनिक टूल्स स्टूडियो · 100% फ्री और सुरक्षित',
       h1: 'रोज़मर्रा के कामों के लिए तेज़ और आसान फ्री टूल्स।',
       heroP: 'उम्र कैलकुलेटर, PDF मर्ज, इमेज KB रीसाइज़र, QR कोड, वर्ड काउंटर और आसान गणित — बिना विज्ञापन के सीधे आपके ब्राउज़र में चलते हैं, कोई फ़ाइल बाहर नहीं जाती।',
-      btnBrowse: '6 टूल स्लॉट देखें ↓',
+      btnBrowse: '10 लाइव टूल्स देखें ↓',
       btnSuggest: 'नया टूल सुझाएं →',
       dropTitle: 'ऊपर या नीचे से कोई भी टूल चुनें और उसका पेज खोलें',
       dropSub: 'हर टूल का अपना अलग URL है (जैसे /tools/pdf-merge.html) ताकि आसानी से खोला और खोजा जा सके।',
@@ -157,6 +164,26 @@
       en: { title: 'Percentage, Discount & EMI Calculator', desc: 'Calculate percentages, shopping discounts, GST amounts, and monthly loan EMIs quickly on any device.' },
       bn: { title: 'শতাংশ, ডিসকাউন্ট ও EMI ক্যালকুলেটর', desc: 'শতাংশ, শপিং ডিসকাউন্ট, GST এবং মাসিক লোনের EMI হিসাব করুন কয়েক সেকেন্ডে।' },
       hi: { title: 'प्रतिशत, छूट और EMI कैलकुलेटर', desc: 'प्रतिशत, शॉपिंग डिस्काउंट, GST और मासिक लोन EMI कुछ ही सेकंड में निकालें।' }
+    },
+    sheet: {
+      en: { title: 'Passport Photo 4×6 Printable Sheet', desc: 'Upload 1 photo → create a 6, 8, or 24-photo 4×6 / A4 sheet with cut lines ready to print anywhere.' },
+      bn: { title: 'পাসপোর্ট সাইজ ৪×৬ ফটো শিট মেকার', desc: '১টি ছবি আপলোড করে ৬, ৮ বা ২৪ কপি পাসপোর্ট ফটোর প্রিন্ট-রেডি শিট বানান কয়েক সেকেন্ডে।' },
+      hi: { title: 'पासपोर्ट फ़ोटो 4×6 प्रिंट शीट मेकर', desc: '1 फ़ोटो अपलोड करें और 6, 8 या 24 कॉपी की प्रिंट-रेडी पासपोर्ट शीट बनाएं।' }
+    },
+    sign: {
+      en: { title: 'Signature Background Remover', desc: 'Snap a phone photo of your paper signature → strip paper background → download transparent PNG.' },
+      bn: { title: 'স্বাক্ষর ব্যাকগ্রাউন্ড রিমুভার (PNG)', desc: 'সাদা কাগজে সইয়ের ছবি থেকে ব্যাকগ্রাউন্ড সরিয়ে স্বচ্ছ PNG ডাউনলোড করুন।' },
+      hi: { title: 'हस्ताक्षर बैकग्राउंड रिमूवर (PNG)', desc: 'कागज़ पर किए हस्ताक्षर से बैकग्राउंड हटाकर साफ़ ट्रांसपेरेंट PNG डाउनलोड करें।' }
+    },
+    blur: {
+      en: { title: 'Aadhaar & Screenshot Privacy Blur', desc: 'Drag blur or blackout boxes over sensitive ID numbers, phones, or faces before sharing safely.' },
+      bn: { title: 'আধার ও স্ক্রিনশট প্রাইভেসি ব্লার', desc: 'শেয়ার করার আগে আইডি নম্বর বা ব্যক্তিগত তথ্য সহজে ব্লার বা কালো বক্স দিয়ে ঢাকুন।' },
+      hi: { title: 'आधार और स्क्रीनशॉट प्राइवेसी ब्लर', desc: 'शेयर करने से पहले ज़रूरी नंबर या चेहरे को सुरक्षित तरीके से ब्लर करें।' }
+    },
+    wa: {
+      en: { title: 'WhatsApp Direct Chat (No Save)', desc: 'Message any mobile number on WhatsApp immediately without saving temporary contacts.' },
+      bn: { title: 'নম্বর সেভ না করে WhatsApp চ্যাট', desc: 'ফোনে নম্বর সেভ না করেই সরাসরি WhatsApp মেসেজ পাঠান ও লিঙ্ক কপি করুন।' },
+      hi: { title: 'बिना नंबर सेव किए WhatsApp चैट', desc: 'फ़ोन में नंबर सेव किए बिना सीधे WhatsApp चैट शुरू करें।' }
     }
   };
 
@@ -168,6 +195,10 @@
     if (p.includes('qr-generator')) return 'qr';
     if (p.includes('word-counter')) return 'word';
     if (p.includes('percentage-emi')) return 'emi';
+    if (p.includes('passport-sheet')) return 'sheet';
+    if (p.includes('signature-cleaner')) return 'sign';
+    if (p.includes('privacy-blur')) return 'blur';
+    if (p.includes('whatsapp-direct')) return 'wa';
     return null;
   }
 
@@ -250,7 +281,7 @@
       const catP = catT?.nextElementSibling;
       if (catP) catP.textContent = h.catSub;
 
-      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi' };
+      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi', 'passport-sheet': 'sheet', 'signature-cleaner': 'sign', 'privacy-blur': 'blur', 'whatsapp-direct': 'wa' };
       Object.entries(mapIds).forEach(([id, k]) => {
         const card = document.getElementById(id);
         if (!card || !TOOLS[k]) return;
