@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10162d">
+<meta name="description" content="Read Kanan Pandit's AI/ML engineering notes, Voice AI & GraphRAG breakdowns, milestone stories, and practical 2026 online exam & govt form guides.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blog & Guides | KP Verse — Kanan Pandit">
+<meta property="og:description" content="AI/ML engineering notes, Voice AI & GraphRAG breakdowns, and practical online exam & form-fill guides.">
+<meta property="og:url" content="https://kananpandit.vercel.app/blog.html">
+<meta property="og:image" content="https://kananpandit.vercel.app/kp-orbit.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blog & Guides | KP Verse — Kanan Pandit">
+<meta name="twitter:description" content="AI/ML engineering notes, Voice AI & GraphRAG breakdowns, and practical online exam & form-fill guides.">
+<meta name="twitter:image" content="https://kananpandit.vercel.app/kp-orbit.png">
+<link rel="canonical" href="https://kananpandit.vercel.app/blog.html">
+<title>Blog &amp; Guides | KP Verse — Kanan Pandit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kp-verse.css">
+<link rel="stylesheet" href="presence.css">
+<link rel="stylesheet" href="announcements.css">
+<link rel="stylesheet" href="professional.css">
+<link rel="stylesheet" href="/chatbot/kai.css?v=release-7">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","url":"https://kananpandit.vercel.app/blog.html","name":"Blog & Guides | KP Verse — Kanan Pandit","author":{"@id":"https://kananpandit.vercel.app/#person"}}</script>
+<style>
+body{isolation:isolate}
+#kp-academic-universe{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.66}
+[data-kp-theme="dark"] #kp-academic-universe{opacity:.8}
+@media(max-width:600px){#kp-academic-universe{opacity:.35}}
+@media(forced-colors:active),(print){#kp-academic-universe{display:none}}
+
+.kp-blog{padding-bottom:48px}
+.bg-hero,.bg-featured,.bg-card,.bg-cta{position:relative;overflow:hidden;border-radius:24px;border:1px solid color-mix(in srgb,var(--accent,#7c3aed) 24%,var(--line,#a69acb55));background:var(--panel,#fff);color:var(--text);box-shadow:0 16px 40px rgba(15,23,42,.07)}
+.bg-hero,.bg-cta{background:radial-gradient(circle at 12% 18%,rgba(6,182,212,.14),transparent 44%),radial-gradient(circle at 88% 82%,rgba(124,58,237,.14),transparent 46%),var(--panel,#fff);padding:clamp(22px,4vw,40px);margin-top:8px}
+.bg-hero::before,.bg-featured::before,.bg-card::before,.bg-cta::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#059669,#0891b2,#7c3aed,#ec4899)}
+.bg-hero-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:center}
+.bg-kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--panel2);border:1px solid color-mix(in srgb,var(--accent,#7c3aed) 26%,var(--line,#a69acb55));color:var(--accent,#0891b2);font-size:.75rem;font-weight:800;letter-spacing:.12em;margin:0 0 12px}
+.bg-hero .bg-kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 0 0 rgba(16,185,129,.75);flex:none}
+.bg-hero h1{font-size:clamp(2rem,5vw,3.9rem);line-height:1.1;letter-spacing:-.04em;margin:0 0 12px}
+.bg-hero h1 em{font-style:normal;background:linear-gradient(95deg,#059669,#0891b2,#6d28d9);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-kp-theme="dark"] .bg-hero h1 em{background-image:linear-gradient(95deg,#34d399,#22d3ee,#c4b5fd)}
+.bg-lead{color:var(--muted);max-width:62ch;line-height:1.65;margin:0}
+.bg-hero-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bg-stat{padding:14px;border-radius:18px;background:var(--panel2);border:1px solid color-mix(in srgb,var(--accent,#7c3aed) 20%,var(--line,#a69acb55))}
+.bg-stat strong{display:block;font-size:1.35rem;background:linear-gradient(95deg,#059669,#0891b2,#6d28d9);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-kp-theme="dark"] .bg-stat strong{background-image:linear-gradient(95deg,#34d399,#22d3ee,#c4b5fd)}
+.bg-stat span{font-size:.78rem;color:var(--muted)}
+
+.bg-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:20px 0}
+.bg-filters{display:flex;flex-wrap:wrap;gap:8px}
+.bg-filter{min-height:40px;padding:7px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent,#7c3aed) 24%,var(--line,#a69acb55));background:var(--panel);color:var(--text);font:inherit;font-size:.86rem;font-weight:650;cursor:pointer;transition:transform .16s ease,background .16s ease,color .16s ease}
+.bg-filter.active,.bg-filter:hover{background:linear-gradient(120deg,#059669,#0891b2,#6d28d9);color:#fff;border-color:transparent}
+.bg-search{min-height:42px;min-width:min(100%,240px);flex:1 1 240px;max-width:340px;padding:9px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent,#7c3aed) 24%,var(--line,#a69acb55));background:var(--panel);color:var(--text);font:inherit}
+.bg-search:focus{outline:none;border-color:#0891b2;box-shadow:0 0 0 3px rgba(8,145,178,.18)}
+
+.bg-featured{border-radius:24px;padding:clamp(20px,3.5vw,32px);margin-bottom:20px;display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:center;background:radial-gradient(circle at 90% 20%,rgba(8,145,178,.12),transparent 48%),var(--panel,#fff)}
+.bg-featured[hidden]{display:none!important}
+.bg-featured-art{border-radius:18px;padding:20px;background:linear-gradient(135deg,#071324,#141b3c 55%,#0a2e38);color:#fff;display:grid;gap:10px;border:1px solid rgba(56,189,248,.3)}
+.bg-featured-art svg{width:100%;height:90px}
+.bg-featured-art small{color:#a5f3fc;font-weight:700;letter-spacing:.08em}
+
+.bg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.bg-card{border-radius:22px;padding:0;display:flex;flex-direction:column;transition:transform .2s ease,box-shadow .2s ease}
+.bg-card[hidden]{display:none!important}
+.bg-thumb{height:112px;padding:16px;display:flex;align-items:flex-end;justify-content:space-between;color:#fff;background:linear-gradient(135deg,#059669,#0891b2)}
+.bg-card[data-cat="ai"] .bg-thumb{background:linear-gradient(135deg,#312e81,#0891b2)}
+.bg-card[data-cat="milestones"] .bg-thumb{background:linear-gradient(135deg,#881337,#7c3aed)}
+.bg-thumb span{font-size:.76rem;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.bg-thumb svg{width:46px;height:46px;opacity:.9}
+.bg-body{padding:20px;display:flex;flex-direction:column;flex:1;gap:10px}
+.bg-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.76rem;font-weight:700;color:var(--muted)}
+.bg-author{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-weight:700}
+.bg-author i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(120deg,#059669,#0891b2,#6d28d9);color:#fff;font-style:normal;font-size:.65rem;font-weight:800}
+.bg-card h2,.bg-featured h2{font-size:clamp(1.15rem,2vw,1.45rem);line-height:1.28;margin:0;color:var(--text)}
+.bg-featured h2{font-size:clamp(1.45rem,2.6vw,2rem)}
+.bg-card p,.bg-featured p{color:var(--muted);line-height:1.62;margin:0}
+.bg-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
+.bg-pill{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 14px;border-radius:999px;background:linear-gradient(120deg,#059669,#0891b2,#6d28d9);color:#fff;font:inherit;font-size:.84rem;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.bg-pill.ghost{background:var(--panel2);color:var(--text);border:1px solid color-mix(in srgb,var(--accent,#7c3aed) 24%,var(--line,#a69acb55))}
+
+/* Article Reader Dialog */
+.bg-reader{width:min(760px,calc(100% - 24px));max-height:min(88vh,calc(100dvh - 24px));margin:auto;padding:0;border-radius:24px;border:1px solid color-mix(in srgb,var(--accent,#7c3aed) 28%,var(--line,#a69acb55));background:var(--panel,#fff);color:var(--text);box-shadow:0 28px 80px rgba(10,12,30,.36);overflow:hidden}
+.bg-reader::backdrop{background:rgba(10,12,30,.65);backdrop-filter:blur(5px)}
+.bg-reader-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--panel2);border-bottom:1px solid color-mix(in srgb,var(--accent,#7c3aed) 20%,var(--line,#a69acb55))}
+.bg-reader-body{padding:clamp(18px,3.5vw,32px);overflow:auto;max-height:calc(88vh - 68px);display:grid;gap:14px;line-height:1.75;color:var(--muted)}
+.bg-reader-body h2{margin:0;font-size:clamp(1.4rem,3vw,2rem);color:var(--text);line-height:1.2}
+.bg-reader-body h3{margin:8px 0 0;font-size:1.08rem;color:var(--text)}
+.bg-reader-body ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.bg-reader-body strong{color:var(--text)}
+.bg-close{min-width:40px;min-height:40px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent,#7c3aed) 24%,var(--line,#a69acb55));background:var(--panel);color:var(--text);font-size:1.2rem;cursor:pointer}
+
+.bg-cta{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.bg-cta h2{margin:0 0 6px;font-size:clamp(1.35rem,3vw,2rem)}
+.bg-cta p{margin:0;color:var(--muted)}
+
+@media(prefers-reduced-motion:no-preference){
+ .bg-hero .bg-kicker::before{animation:kpBgBeep 1.8s cubic-bezier(.2,.7,.3,1) infinite}
+ .bg-card:hover{transform:translateY(-3px);box-shadow:0 18px 42px rgba(8,145,178,.14)}
+}
+@keyframes kpBgBeep{0%{transform:scale(.95);box-shadow:0 0 0 0 rgba(16,185,129,.75)}70%{transform:scale(1.1);box-shadow:0 0 0 9px rgba(16,185,129,0)}100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@media(max-width:900px){.bg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bg-hero-grid,.bg-featured{grid-template-columns:1fr}}
+@media(max-width:640px){
+ .bg-hero{padding:18px 16px;border-radius:20px}
+ .bg-hero h1{font-size:clamp(1.75rem,8vw,2.3rem)}
+ .bg-toolbar{margin:14px 0;gap:10px}
+ .bg-search{max-width:none;width:100%}
+ .bg-featured{padding:18px 16px;border-radius:20px;gap:14px}
+ .bg-grid{grid-template-columns:1fr;gap:14px}
+ .bg-card{border-radius:18px}
+ .bg-body{padding:16px}
+ .bg-cta{padding:18px 16px;border-radius:20px;flex-direction:column;align-items:stretch;text-align:center}
+ .bg-cta .bg-links{justify-content:center}
+ .bg-cta .bg-pill{width:100%;justify-content:center}
+ footer.kp-gw-footer{padding-bottom:84px!important}
+}
+</style>
+</head>
+<body id="top"><canvas id="kp-academic-universe" aria-hidden="true"></canvas>
+<div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="experience.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="business.html"><span class="kp-hub-spark" aria-hidden="true">✦</span>Innovation Hub</a><a class="kp-tools-nav" href="/daily-tools.html"><svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free Tools</a><a href="blog.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="21" height="21" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 5h16v14H4z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Blog</a><a href="contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
+
+<main class="wrap kp-blog">
+<section class="bg-hero" aria-labelledby="blog-title">
+  <div class="bg-hero-grid">
+    <div>
+      <p class="bg-kicker">KP JOURNAL · TECH NOTES &amp; GUIDES</p>
+      <h1 id="blog-title">Engineering notes, <em>guides &amp; stories.</em></h1>
+      <p class="bg-lead">Real-world breakdowns on Voice AI, GraphRAG, and applied ML — alongside step-by-step 2026 online form &amp; document guides linked straight to your free browser tools.</p>
+    </div>
+    <div class="bg-hero-stats" aria-label="Publication overview">
+      <div class="bg-stat"><strong>4 Guides</strong><span>AI, RAG &amp; Forms</span></div>
+      <div class="bg-stat"><strong>~750 ms</strong><span>Voice AI Benchmark</span></div>
+      <div class="bg-stat"><strong>10 Tools</strong><span>Linked Free Utilities</span></div>
+      <div class="bg-stat"><strong>2026</strong><span>Updated Rules</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="bg-toolbar" aria-label="Filter articles">
+  <div class="bg-filters" role="group" aria-label="Categories">
+    <button type="button" class="bg-filter active" data-cat="all">All Posts (4)</button>
+    <button type="button" class="bg-filter" data-cat="ai">AI &amp; Voice</button>
+    <button type="button" class="bg-filter" data-cat="guides">Form Guides</button>
+    <button type="button" class="bg-filter" data-cat="milestones">Milestones</button>
+  </div>
+  <input id="bg-search" class="bg-search" type="search" placeholder="Search Voice AI, GraphRAG, SSC photo…" aria-label="Search blog posts">
+</div>
+
+<!-- Featured Flagship Post -->
+<article class="bg-featured bg-post" data-cat="ai" data-id="voice-ai">
+  <div>
+    <div class="bg-meta" style="margin-bottom:10px"><span class="bg-badge">FEATURED · AI &amp; VOICE</span><span class="bg-author"><i>KP</i> Kanan Pandit</span><span>· Dec 2026 · 4 min read</span></div>
+    <h2>How Low-Latency Voice AI Hits ~750 ms End-to-End</h2>
+    <p style="margin:10px 0 14px">Lessons from building production voice assistants with Pipecat, LiveKit, streaming STT/TTS, and real-voice VAD tuning — cutting split utterances from 6 down to 1.</p>
+    <div class="bg-links">
+      <button type="button" class="bg-pill bg-open" data-id="voice-ai">Read Full Article →</button>
+      <a class="bg-pill ghost" href="case-studies.html#applied-1">View Case Study</a>
+    </div>
+  </div>
+  <div class="bg-featured-art" aria-hidden="true">
+    <small>REAL-TIME VOICE PIPELINE</small>
+    <svg viewBox="0 0 280 90" fill="none">
+      <path d="M5 45 H35 L48 20 L62 70 L76 15 L90 75 L104 35 L118 55 H150" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="155" y="25" width="52" height="40" rx="8" stroke="#a78bfa" stroke-width="2"/>
+      <text x="181" y="49" fill="#e0e7ff" font-size="11" font-weight="700" text-anchor="middle">LLM</text>
+      <path d="M207 45 H225" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3"/>
+      <rect x="225" y="25" width="50" height="40" rx="8" stroke="#34d399" stroke-width="2"/>
+      <text x="250" y="49" fill="#d1fae5" font-size="11" font-weight="700" text-anchor="middle">TTS</text>
+    </svg>
+    <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#cbd5e1"><span>VAD + Streaming STT</span><strong style="color:#6ee7b7">~750 ms</strong></div>
+  </div>
+</article>
+
+<!-- Article Grid -->
+<section class="bg-grid" id="bg-grid" aria-label="More articles">
+  <article class="bg-card bg-post" data-cat="guides" data-id="form-guides">
+    <div class="bg-thumb" aria-hidden="true">
+      <span>FORM GUIDES · 2026</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+    </div>
+    <div class="bg-body">
+      <div class="bg-meta"><span class="bg-author"><i>KP</i> Kanan</span><span>3 min read</span></div>
+      <h2>Online Exam &amp; Govt Form Photo, Signature &amp; PDF Rules (2026)</h2>
+      <p>Exact 20 KB / 50 KB / 200 KB rules for SSC, UPSC, PAN, Passport, and College portals — fix files in 30 seconds.</p>
+      <div class="bg-links">
+        <button type="button" class="bg-pill bg-open" data-id="form-guides">Read Guide →</button>
+        <a class="bg-pill ghost" href="/tools/image-resizer.html">Photo Tool</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="bg-card bg-post" data-cat="ai" data-id="graphrag">
+    <div class="bg-thumb" aria-hidden="true">
+      <span>RAG &amp; GRAPHS</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg>
+    </div>
+    <div class="bg-body">
+      <div class="bg-meta"><span class="bg-author"><i>KP</i> Kanan</span><span>4 min read</span></div>
+      <h2>Hybrid Retrieval with GraphRAG: BM25 + FAISS + Neo4j</h2>
+      <p>Why combining lexical search, dense vectors, and knowledge-graph traversal yields grounded multi-doc answers.</p>
+      <div class="bg-links">
+        <button type="button" class="bg-pill bg-open" data-id="graphrag">Read Article →</button>
+        <a class="bg-pill ghost" href="projects.html">Source</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="bg-card bg-post" data-cat="milestones" data-id="math-to-ai">
+    <div class="bg-thumb" aria-hidden="true">
+      <span>MILESTONES</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg>
+    </div>
+    <div class="bg-body">
+      <div class="bg-meta"><span class="bg-author"><i>KP</i> Kanan</span><span>3 min read</span></div>
+      <h2>From Mathematics Classroom to Production AI Engineering</h2>
+      <p>How running Study for Knowledge Math Guide Centre shaped my approach to debugging, clarity, and ownership.</p>
+      <div class="bg-links">
+        <button type="button" class="bg-pill bg-open" data-id="math-to-ai">Read Story →</button>
+        <a class="bg-pill ghost" href="about.html#origin-story">About</a>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="bg-cta" aria-label="Explore more">
+  <div>
+    <h2>Need help with an AI project or online form?</h2>
+    <p>Try the 10 free browser tools or reach out directly for engineering &amp; form-fill assistance.</p>
+  </div>
+  <div class="bg-links">
+    <a class="bg-pill" href="/daily-tools.html">Open Free Tools →</a>
+    <a class="bg-pill ghost" href="contact.html">Contact Me →</a>
+  </div>
+</section>
+</main>
+
+<!-- Article Reader Modal -->
+<dialog id="bg-reader" class="bg-reader" aria-labelledby="bg-reader-title">
+  <div class="bg-reader-head">
+    <span id="bg-reader-cat" class="bg-badge" style="font-size:.74rem;font-weight:800">ARTICLE</span>
+    <button type="button" class="bg-close" id="bg-reader-close" aria-label="Close article">×</button>
+  </div>
+  <div class="bg-reader-body" id="bg-reader-body"></div>
+</dialog>
+
+<div class="wrap"><footer class="footer kp-gw-footer">
+  <div class="footer-main">
+    <a class="footer-brand" href="index.html#home" aria-label="Kanan Pandit — back to top">KP Verse<span>.</span></a>
+    <p class="footer-note">Building intelligent systems, one idea at a time.</p>
+    <nav class="footer-socials" aria-label="Social links">
+      <a href="https://github.com/kananpandit02" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" style="--gw-social:#242936"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 .72 2.5.72 3.27.54.1-.73.39-1.23.71-1.51-2.49-.28-5.1-1.25-5.1-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.49c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8z"/></svg></a>
+      <a href="https://www.linkedin.com/in/kananpandit02/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" style="--gw-social:#075b9d"><span aria-hidden="true">in</span></a>
+      <a href="mailto:kananpandit02@gmail.com" aria-label="Email" title="Email" style="--gw-social:#a94d27"><span aria-hidden="true">✉</span></a>
+      <a href="tel:+917384661310" aria-label="Call" title="Call" style="--gw-social:#08765d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2h3l1.4 5-2.3 2.3a15 15 0 0 0 6 6l2.3-2.3 5 1.4v3c0 2-1.5 4-4 4C9.5 21.4 2.6 14.5 2.6 6c0-2.5 2-4 4-4z"/></svg></a>
+    </nav>
+  </div>
+  <div class="kp-gw-signature"><p>Thank you for being part of my journey.</p><strong>Kanan Pandit</strong></div>
+  <div class="footer-bottom">
+    <span>© <span data-kp-year>2026</span> Kanan Pandit. All rights reserved.</span>
+    <span>Designed &amp; built with <span class="footer-heart" aria-label="love">♥</span></span>
+    <span class="footer-thanks">Thank you for visiting my profile!</span>
+    <a href="#top" class="back-to-top">Back to top ↑</a>
+  </div>
+</footer></div>
+
+<script>
+(() => {
+  const ARTICLES = {
+    'voice-ai': {
+      cat: 'AI & VOICE · 4 MIN READ',
+      title: 'How Low-Latency Voice AI Hits ~750 ms End-to-End',
+      html: `<p>In conversational voice AI, every extra 300 ms of silence feels unnatural. Achieving <strong>~750 ms</strong> end-to-end latency in testing requires tuning the entire audio-to-action loop together rather than optimizing just one model.</p>
+      <h3>Key Engineering Decisions</h3>
+      <ul>
+        <li><strong>Real-Voice VAD Tuning:</strong> Testing Voice Activity Detection against real speech reduced split utterances from 6 down to 1 in evaluated runs.</li>
+        <li><strong>Overlapped Streaming:</strong> Stream STT partial transcripts, LLM tokens, and chunked TTS audio concurrently instead of blocking on complete responses.</li>
+        <li><strong>Coordinator + Specialist Agents:</strong> Dedicated menu, cart, and loyalty workflows backed by Redis state keep tool execution predictable and fast.</li>
+      </ul>
+      <div class="bg-links"><a class="bg-pill" href="case-studies.html#applied-1">Explore Voice AI Case Study →</a></div>`
+    },
+    'form-guides': {
+      cat: 'FORM GUIDES · 2026 CHECKLIST',
+      title: 'Online Exam & Govt Form Photo, Signature & PDF Rules (2026)',
+      html: `<p>Most portal rejections happen because of wrong KB size, wrong pixel/cm dimensions, or dark backgrounds on scanned signatures. Use this checklist and fix everything privately in your browser:</p>
+      <ul>
+        <li><strong>SSC / Govt Form Photo:</strong> 20–50 KB JPG with clear face framing (plus optional Name &amp; Date stamp).</li>
+        <li><strong>PAN / UPSC / Passport:</strong> 20 KB–180 KB depending on portal, clean light background.</li>
+        <li><strong>Signature PNG/JPG:</strong> Sign on plain white paper with black/blue pen, remove paper background, and keep under 20 KB.</li>
+        <li><strong>Mark Sheets &amp; IDs:</strong> Combine multiple pages into one PDF and blur Aadhaar/sensitive numbers before sharing drafts.</li>
+      </ul>
+      <div class="bg-links">
+        <a class="bg-pill" href="/tools/image-resizer.html">Photo Exact-KB →</a>
+        <a class="bg-pill ghost" href="/tools/signature-cleaner.html">Signature Cleaner</a>
+        <a class="bg-pill ghost" href="/tools/passport-sheet.html">4×6 Passport Sheet</a>
+        <a class="bg-pill ghost" href="/tools/pdf-merge.html">PDF Merge</a>
+      </div>`
+    },
+    'graphrag': {
+      cat: 'RAG & KNOWLEDGE GRAPHS · 4 MIN READ',
+      title: 'Hybrid Retrieval with GraphRAG: BM25 + FAISS + Neo4j',
+      html: `<p>Single-vector similarity search often misses exact IDs, acronyms, or multi-hop relationships across documents. Combining three retrieval signals produces grounded, verifiable answers:</p>
+      <ul>
+        <li><strong>BM25 Sparse Retrieval:</strong> Catches exact names, codes, and domain keywords.</li>
+        <li><strong>FAISS Dense Vectors:</strong> Matches conceptual meaning across differently worded paragraphs.</li>
+        <li><strong>Neo4j Graph Traversal:</strong> Follows entity relationships across multiple documents before passing evidence to the LLM with source citations.</li>
+      </ul>
+      <div class="bg-links"><a class="bg-pill" href="projects.html">View GraphRAG Project →</a></div>`
+    },
+    'math-to-ai': {
+      cat: 'MILESTONES & TEACHING · 3 MIN READ',
+      title: 'From Mathematics Classroom to Production AI Engineering',
+      html: `<p>Before building multi-agent AI systems, I completed B.Sc. &amp; B.Ed. in Mathematics and founded <strong>Study for Knowledge Math Guide Centre</strong>, teaching Classes IX–XII.</p>
+      <ul>
+        <li><strong>First-Principles Intuition:</strong> Explaining linear algebra, probability, and optimization to students builds the exact clarity needed to debug ML pipelines.</li>
+        <li><strong>End-to-End Ownership:</strong> Running an independent coaching institute taught accountability — the same mindset behind shipping reliable APIs, voice bots, and automated test suites.</li>
+      </ul>
+      <div class="bg-links"><a class="bg-pill" href="about.html#origin-story">Read Full Story →</a></div>`
+    }
+  };
+
+  let activeCat = 'all';
+  const posts = [...document.querySelectorAll('.bg-post')];
+  const search = document.getElementById('bg-search');
+  const dialog = document.getElementById('bg-reader');
+  const body = document.getElementById('bg-reader-body');
+  const catEl = document.getElementById('bg-reader-cat');
+
+  function filter() {
+    const q = (search.value || '').trim().toLowerCase();
+    posts.forEach(c => {
+      const catOk = activeCat === 'all' || c.dataset.cat === activeCat;
+      const textOk = !q || c.textContent.toLowerCase().includes(q);
+      c.hidden = !(catOk && textOk);
+    });
+  }
+
+  document.querySelectorAll('.bg-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('.bg-filter').forEach(b => b.classList.toggle('active', b === btn));
+      filter();
+    });
+  });
+  search.addEventListener('input', filter);
+
+  document.querySelectorAll('.bg-open').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const art = ARTICLES[btn.dataset.id];
+      if (!art) return;
+      catEl.textContent = art.cat;
+      body.innerHTML = `<h2 id="bg-reader-title">${art.title}</h2>${art.html}`;
+      dialog.showModal();
+    });
+  });
+  document.getElementById('bg-reader-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+})();
+</script>
+<script src="kp-verse.js" defer></script>
+<script src="presence.js" defer></script>
+<script src="announcements.js" defer></script>
+<script src="professional.js" defer></script>
+<script src="/chatbot/kai.js?v=release-7" defer></script>
+</body>
+</html>
