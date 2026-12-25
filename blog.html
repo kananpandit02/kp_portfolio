@@ -135,7 +135,7 @@ body{isolation:isolate}
       <p class="bg-lead">Real-world breakdowns on Voice AI, GraphRAG, and applied ML — alongside step-by-step 2026 online form &amp; document guides linked straight to your free browser tools.</p>
     </div>
     <div class="bg-hero-stats" aria-label="Publication overview">
-      <div class="bg-stat"><strong>4 Guides</strong><span>AI, RAG &amp; Forms</span></div>
+      <div class="bg-stat"><strong>6 Posts</strong><span>AI, Forms &amp; Games</span></div>
       <div class="bg-stat"><strong>~750 ms</strong><span>Voice AI Benchmark</span></div>
       <div class="bg-stat"><strong>10 Tools</strong><span>Linked Free Utilities</span></div>
       <div class="bg-stat"><strong>2026</strong><span>Updated Rules</span></div>
@@ -145,9 +145,10 @@ body{isolation:isolate}
 
 <div class="bg-toolbar" aria-label="Filter articles">
   <div class="bg-filters" role="group" aria-label="Categories">
-    <button type="button" class="bg-filter active" data-cat="all">All Posts (4)</button>
+    <button type="button" class="bg-filter active" data-cat="all">All Posts (6)</button>
     <button type="button" class="bg-filter" data-cat="ai">AI &amp; Voice</button>
     <button type="button" class="bg-filter" data-cat="guides">Form Guides</button>
+    <button type="button" class="bg-filter" data-cat="games">Games</button>
     <button type="button" class="bg-filter" data-cat="milestones">Milestones</button>
   </div>
   <input id="bg-search" class="bg-search" type="search" placeholder="Search Voice AI, GraphRAG, SSC photo…" aria-label="Search blog posts">
@@ -224,6 +225,38 @@ body{isolation:isolate}
       <div class="bg-links">
         <button type="button" class="bg-pill bg-open" data-id="math-to-ai">Read Story →</button>
         <a class="bg-pill ghost" href="about.html#origin-story">About</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="bg-card bg-post" data-cat="guides" data-id="ssc-apply-preview">
+    <div class="bg-thumb" aria-hidden="true" style="background:linear-gradient(135deg,#0f766e,#0284c7)">
+      <span>PREVIEW · APPLY PORTALS</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
+    </div>
+    <div class="bg-body">
+      <div class="bg-meta"><span class="bg-author"><i>KP</i> Preview</span><span>External Apply Links</span></div>
+      <h2>SSC, UPSC &amp; Scholarship Form Apply Links (Preview)</h2>
+      <p>Direct official apply links paired with Photo Exact-KB, Signature Cleaner, and 1-on-1 form-fill assistance.</p>
+      <div class="bg-links">
+        <button type="button" class="bg-pill bg-open" data-id="ssc-apply-preview">View Apply Links →</button>
+        <a class="bg-pill ghost" href="https://ssc.gov.in/" target="_blank" rel="noopener noreferrer">SSC Portal ↗</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="bg-card bg-post" data-cat="games" data-id="game-preview">
+    <div class="bg-thumb" aria-hidden="true" style="background:linear-gradient(135deg,#b45309,#db2777)">
+      <span>PREVIEW · GAME</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+    </div>
+    <div class="bg-body">
+      <div class="bg-meta"><span class="bg-author"><i>KP</i> Preview</span><span>Interactive Build</span></div>
+      <h2>Browser Game &amp; Interactive Challenge (Preview Slot)</h2>
+      <p>Preview slot for your browser game or interactive AI challenge — ready to connect your live game link anytime.</p>
+      <div class="bg-links">
+        <button type="button" class="bg-pill bg-open" data-id="game-preview">Preview Details →</button>
+        <a class="bg-pill ghost" href="projects.html">Projects</a>
       </div>
     </div>
   </article>
@@ -322,6 +355,35 @@ body{isolation:isolate}
         <li><strong>End-to-End Ownership:</strong> Running an independent coaching institute taught accountability — the same mindset behind shipping reliable APIs, voice bots, and automated test suites.</li>
       </ul>
       <div class="bg-links"><a class="bg-pill" href="about.html#origin-story">Read Full Story →</a></div>`
+    },
+    'ssc-apply-preview': {
+      cat: 'PREVIEW · OFFICIAL APPLY PORTALS',
+      title: 'SSC, UPSC & Scholarship Form Apply Links (Preview)',
+      html: `<p><strong>Preview Slot:</strong> Add any active exam, scholarship, or admission portal link here alongside quick document-prep tools.</p>
+      <ul>
+        <li><strong>SSC Official Portal:</strong> Resize photo (20–50 KB) and clean signature before uploading.</li>
+        <li><strong>UPSC / State PSC / College Portals:</strong> Merge mark sheets into one clean PDF and verify age on the official cutoff date.</li>
+        <li><strong>Need 1-on-1 Form-Fill Assistance?</strong> Reach out via Contact for guided document prep and payment steps.</li>
+      </ul>
+      <div class="bg-links">
+        <a class="bg-pill" href="https://ssc.gov.in/" target="_blank" rel="noopener noreferrer">Open SSC Portal ↗</a>
+        <a class="bg-pill ghost" href="/tools/image-resizer.html">Photo Exact-KB</a>
+        <a class="bg-pill ghost" href="/tools/age-calculator.html">Age Calculator</a>
+        <a class="bg-pill ghost" href="contact.html">Form-Fill Help →</a>
+      </div>`
+    },
+    'game-preview': {
+      cat: 'PREVIEW · INTERACTIVE GAME',
+      title: 'Browser Game & Interactive Challenge (Preview Slot)',
+      html: `<p><strong>Preview Slot:</strong> Showcase your custom browser game or interactive AI build here with screenshots, rules, and a direct Play button.</p>
+      <ul>
+        <li><strong>Instant Play Link:</strong> Point the button below to your hosted game URL whenever it is ready.</li>
+        <li><strong>Tech Breakdown:</strong> Share how you built the game mechanics, canvas rendering, or AI opponent.</li>
+      </ul>
+      <div class="bg-links">
+        <a class="bg-pill" href="projects.html">Explore Interactive Projects →</a>
+        <a class="bg-pill ghost" href="contact.html">Share Feedback</a>
+      </div>`
     }
   };
 
