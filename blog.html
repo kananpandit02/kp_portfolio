@@ -363,10 +363,12 @@ body{isolation:isolate}
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 })();
 </script>
-<script src="kp-verse.js" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{const toggle=document.querySelector(".menu-toggle");const menu=document.getElementById("primary-navigation");if(!toggle||!menu)return;toggle.addEventListener("click",()=>{const open=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!open));toggle.setAttribute("aria-label",open?"Open navigation menu":"Close navigation menu");menu.classList.toggle("open",!open);toggle.textContent=open?"☰":"✕";});menu.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{menu.classList.remove("open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation menu");toggle.textContent="☰";}));});
+(()=>{const root=document.documentElement,button=document.querySelector('.kp-theme');if(!button)return;let mode='light';try{mode=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch(e){}function apply(){root.dataset.kpTheme=mode;button.textContent=mode==='dark'?'Light':'Dark';button.setAttribute('aria-pressed',String(mode==='dark'));button.setAttribute('aria-label','Switch to '+(mode==='dark'?'light':'dark')+' appearance');document.querySelector('meta[name="theme-color"]').content=mode==='dark'?'#111329':'#f7f7fc'}apply();button.addEventListener('click',()=>{mode=mode==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',mode)}catch(e){}apply()})})();
+</script>
 <script src="presence.js" defer></script>
-<script src="announcements.js" defer></script>
-<script src="professional.js" defer></script>
-<script src="/chatbot/kai.js?v=release-7" defer></script>
+<script type="module" src="announcements.js"></script>
+<script type="module" src="professional.js"></script>
 </body>
 </html>
