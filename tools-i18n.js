@@ -1,0 +1,340 @@
+(() => {
+  const KEY = 'kp_tools_lang';
+  const LANGS = ['en', 'bn', 'hi'];
+  const params = new URLSearchParams(location.search);
+  const qLang = (params.get('lang') || '').toLowerCase();
+  let lang = LANGS.includes(qLang) ? qLang : 'en';
+  if (!LANGS.includes(qLang)) {
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (LANGS.includes(saved)) lang = saved;
+    } catch {}
+  } else {
+    try { localStorage.setItem(KEY, lang); } catch {}
+  }
+
+  // Load Bengali + Devanagari fonts once for crisp rendering
+  if (!document.querySelector('link[data-kp-indic-fonts]')) {
+    const lk = document.createElement('link');
+    lk.rel = 'stylesheet';
+    lk.dataset.kpIndicFonts = '1';
+    lk.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap';
+    document.head.appendChild(lk);
+  }
+
+  const COMMON = {
+    en: {
+      backHome: '← Back to Home',
+      backTools: '← All Free Daily Tools',
+      allToolsNav: 'All Tools',
+      wsPreview: 'Tool Workspace (Preview Layout)',
+      wsPreviewSub: 'Layout preview — tell Kanan which tools to activate first.',
+      wsReady: 'Ready to Activate',
+      wsPrivate: '🔒 100% In-Browser · Zero Server Uploads',
+      custBadge: 'Customer Assistance Notice',
+      custTitle: 'Need help with an online form, document prep, or fee payment?',
+      custDesc: "If you're applying for exams, admissions, scholarships, or government portals and need help resizing photos/PDFs, filling online forms, or completing steps accurately, you can request direct assistance.",
+      custBtn1: 'Request Online Form Help →',
+      custBtn2: 'Enquiry Form →',
+      moreTools: 'More Free Daily Tools',
+      faqTitle: 'Quick FAQ',
+      openTool: 'Open Tool Page →',
+      previewSlot: 'Preview Slot'
+    },
+    bn: {
+      backHome: '← হোমে ফিরে যান',
+      backTools: '← সব ফ্রি দৈনিক টুলস',
+      allToolsNav: 'সব টুলস',
+      wsPreview: 'টুল ওয়ার্কস্পেস (প্রিভিউ)',
+      wsPreviewSub: 'লেআউট প্রিভিউ — কোন টুলটি আগে চালু করতে চান জানান।',
+      wsReady: 'চালু করার জন্য প্রস্তুত',
+      wsPrivate: '🔒 ১০০% ব্রাউজারে চলে · কোনো ফাইল আপলোড হয় না',
+      custBadge: 'গ্রাহক সহায়তা নোটিশ',
+      custTitle: 'অনলাইন ফর্ম ফিলাপ, ডকুমেন্ট বা ফি পেমেন্টে সাহায্য লাগবে?',
+      custDesc: 'পরীক্ষা, কলেজ ভর্তি, বৃত্তি বা সরকারি পোর্টালের ফর্ম ফিলাপ, ছবি/PDF সাইজ ঠিক করা বা আবেদন ফি পেমেন্টে সাহায্য চাইলে সরাসরি যোগাযোগ করতে পারেন।',
+      custBtn1: 'অনলাইন ফর্ম সাহায্য নিন →',
+      custBtn2: 'এনকোয়ারি ফর্ম →',
+      moreTools: 'আরও ফ্রি দৈনিক টুলস',
+      faqTitle: 'সাধারণ প্রশ্ন',
+      openTool: 'টুল খুলুন →',
+      previewSlot: 'প্রিভিউ স্লট'
+    },
+    hi: {
+      backHome: '← होम पर वापस जाएं',
+      backTools: '← सभी फ्री दैनिक टूल्स',
+      allToolsNav: 'सभी टूल्स',
+      wsPreview: 'टूल वर्कस्पेस (प्रीव्यू लेआउट)',
+      wsPreviewSub: 'लेआउट प्रीव्यू — बताएं कि पहले कौन-सा टूल चालू करना है।',
+      wsReady: 'शुरू करने के लिए तैयार',
+      wsPrivate: '🔒 100% ब्राउज़र में · कोई फ़ाइल अपलोड नहीं',
+      custBadge: 'ग्राहक सहायता सूचना',
+      custTitle: 'ऑनलाइन फ़ॉर्म, डॉक्यूमेंट या फ़ीस पेमेंट में मदद चाहिए?',
+      custDesc: 'परीक्षा, कॉलेज एडमिशन, स्कॉलरशिप या सरकारी पोर्टल के ऑनलाइन फ़ॉर्म भरने, फ़ोटो/PDF साइज ठीक करने या फ़ीस पेमेंट के लिए सीधे मदद ले सकते हैं।',
+      custBtn1: 'ऑनलाइन फ़ॉर्म मदद लें →',
+      custBtn2: 'पूछताछ फ़ॉर्म →',
+      moreTools: 'और फ्री दैनिक टूल्स',
+      faqTitle: 'त्वरित प्रश्न',
+      openTool: 'टूल खोलें →',
+      previewSlot: 'प्रीव्यू स्लॉट'
+    }
+  };
+
+  const HUB = {
+    en: {
+      pill: 'KP Daily Tools Studio · 100% Free & Private',
+      h1: 'Everyday tools built for instant use.',
+      heroP: 'Fast, clean, ad-free utilities for normal daily tasks — Age Calculator, PDF Merge, Image Exact-KB Resizer, QR Code, Word Counter, and Quick Math. Everything runs inside your browser; your files never leave your device.',
+      btnBrowse: 'Browse 6 Tool Slots ↓',
+      btnSuggest: 'Suggest a Daily Tool →',
+      dropTitle: 'Choose a tool above or below to open its dedicated page',
+      dropSub: 'Each tool has its own clean URL (e.g. /tools/pdf-merge.html) for fast access and Google search indexing.',
+      catKicker: 'Daily Utilities · Separate SEO Pages',
+      catTitle: 'Planned everyday tools',
+      catSub: 'Clean, zero-login utilities designed for students, job applicants, office workers, and everyday users — each on its own URL.',
+      sugTitle: 'Need another daily tool added?',
+      sugSub: 'Tell me what everyday utility would save you time — simple, fast, and 100% free.',
+      sugBtn: 'Request a Daily Tool →'
+    },
+    bn: {
+      pill: 'KP দৈনিক টুলস স্টুডিও · ১০০% ফ্রি ও নিরাপদ',
+      h1: 'দৈনন্দিন কাজের জন্য দ্রুত ও সহজ ফ্রি টুলস।',
+      heroP: 'বয়স হিসাব, PDF মার্জ, ছবির নির্দিষ্ট KB সাইজ, QR কোড, ওয়ার্ড কাউন্টার ও সহজ হিসাব — বিজ্ঞাপন ছাড়াই সম্পূর্ণ আপনার ব্রাউজারে চলে, কোনো ফাইল সার্ভারে যায় না।',
+      btnBrowse: '৬টি টুল দেখুন ↓',
+      btnSuggest: 'নতুন টুল সাজেস্ট করুন →',
+      dropTitle: 'উপরে বা নিচে থেকে যেকোনো টুল বেছে নিয়ে তার পেজ খুলুন',
+      dropSub: 'প্রতিটি টুলের নিজস্ব URL রয়েছে (যেমন /tools/pdf-merge.html) যাতে সহজে শেয়ার ও সার্চ করা যায়।',
+      catKicker: 'দৈনিক ইউটিলিটি · আলাদা পেজ',
+      catTitle: 'পরিকল্পিত দৈনিক টুলস',
+      catSub: 'ছাত্র-ছাত্রী, চাকরিপ্রার্থী, অফিস কর্মী ও সবার জন্য লগইন ছাড়াই পরিচ্ছন্ন ফ্রি টুলস।',
+      sugTitle: 'আরও কোনো দৈনিক টুল যোগ করা দরকার?',
+      sugSub: 'আপনার কাজের জন্য কোন টুলটি সবচেয়ে দরকারি তা জানান — সহজ, দ্রুত এবং ১০০% ফ্রি।',
+      sugBtn: 'নতুন টুলের অনুরোধ করুন →'
+    },
+    hi: {
+      pill: 'KP दैनिक टूल्स स्टूडियो · 100% फ्री और सुरक्षित',
+      h1: 'रोज़मर्रा के कामों के लिए तेज़ और आसान फ्री टूल्स।',
+      heroP: 'उम्र कैलकुलेटर, PDF मर्ज, इमेज KB रीसाइज़र, QR कोड, वर्ड काउंटर और आसान गणित — बिना विज्ञापन के सीधे आपके ब्राउज़र में चलते हैं, कोई फ़ाइल बाहर नहीं जाती।',
+      btnBrowse: '6 टूल स्लॉट देखें ↓',
+      btnSuggest: 'नया टूल सुझाएं →',
+      dropTitle: 'ऊपर या नीचे से कोई भी टूल चुनें और उसका पेज खोलें',
+      dropSub: 'हर टूल का अपना अलग URL है (जैसे /tools/pdf-merge.html) ताकि आसानी से खोला और खोजा जा सके।',
+      catKicker: 'दैनिक टूल्स · अलग पेज',
+      catTitle: 'नियोजित दैनिक टूल्स',
+      catSub: 'छात्रों, नौकरी आवेदकों, ऑफिस और आम उपयोगकर्ताओं के लिए बिना लॉगिन साफ़-सुथरे टूल्स।',
+      sugTitle: 'कोई और दैनिक टूल जोड़ना है?',
+      sugSub: 'बताएं कि कौन-सा टूल आपका समय बचाएगा — सरल, तेज़ और 100% फ्री।',
+      sugBtn: 'नए टूल का अनुरोध करें →'
+    }
+  };
+
+  const TOOLS = {
+    age: {
+      en: { title: 'Exact Age & Birthday Calculator', desc: 'Find your exact age in years, months, and days on any target date — ideal for government, exam, and admission forms.' },
+      bn: { title: 'সঠিক বয়স ও জন্মদিন ক্যালকুলেটর', desc: 'যেকোনো তারিখের সাপেক্ষে বছর, মাস ও দিন অনুযায়ী সঠিক বয়স হিসাব করুন — পরীক্ষা ও ভর্তির ফর্মের জন্য দারুণ উপযোগী।' },
+      hi: { title: 'सटीक उम्र और जन्मदिन कैलकुलेटर', desc: 'किसी भी तारीख़ के अनुसार साल, महीने और दिन में सही उम्र निकालें — परीक्षा और एडमिशन फ़ॉर्म के लिए बेहद उपयोगी।' }
+    },
+    pdf: {
+      en: { title: 'PDF Merge & Page Extractor', desc: 'Combine multiple PDF files, reorder ↑ / ↓, or extract specific pages directly inside your browser without uploading.' },
+      bn: { title: 'PDF মার্জ ও পেজ এক্সট্র্যাক্টর', desc: 'একাধিক PDF একসাথে জোড়া লাগান, ক্রম সাজান অথবা নির্দিষ্ট পেজ আলাদা করুন — কোনো ফাইল আপলোড ছাড়াই।' },
+      hi: { title: 'PDF मर्ज और पेज एक्सट्रैक्टर', desc: 'कई PDF फ़ाइलों को जोड़ें, क्रम बदलें या ज़रूरी पेज अलग करें — बिना किसी सर्वर पर अपलोड किए।' }
+    },
+    kb: {
+      en: { title: 'Image Compressor & Exact-KB Resizer', desc: 'Shrink PNG/JPG to an exact KB target (20 KB, 50 KB, 100 KB, 200 KB) or WebP for exam, passport, and job portals.' },
+      bn: { title: 'ইমেজ কম্প্রেসর ও নির্দিষ্ট-KB রিসাইজার', desc: 'পরীক্ষা, পাসপোর্ট বা চাকরির ফর্মের জন্য JPG/PNG ছবিকে নির্দিষ্ট KB-তে (20 KB, 50 KB, 100 KB) ছোট করুন।' },
+      hi: { title: 'इमेज कंप्रेसर और सटीक-KB रीसाइज़र', desc: 'परीक्षा, पासपोर्ट और नौकरी फ़ॉर्म के लिए JPG/PNG फ़ोटो को सटीक KB (20 KB, 50 KB, 100 KB) में बदलें।' }
+    },
+    qr: {
+      en: { title: 'Instant QR Code Generator', desc: 'Create clean, watermark-free QR codes for links, text, email, or Wi-Fi networks directly in your browser.' },
+      bn: { title: 'তাৎক্ষণিক QR কোড জেনারেটর', desc: 'লিঙ্ক, টেক্সট, ইমেইল বা Wi-Fi-এর জন্য ওয়াটারমার্ক ছাড়া পরিষ্কার QR কোড তৈরি করুন।' },
+      hi: { title: 'तुरंत QR कोड जनरेटर', desc: 'लिंक, टेक्स्ट, ईमेल या Wi-Fi के लिए बिना वॉटरमार्क साफ़ QR कोड बनाएं।' }
+    },
+    word: {
+      en: { title: 'Word Counter & Case Converter', desc: 'Count words, characters, sentences, and reading time instantly, plus convert text to UPPERCASE, lowercase, or Title Case.' },
+      bn: { title: 'ওয়ার্ড কাউন্টার ও কেস কনভার্টার', desc: 'শব্দ, অক্ষর, বাক্য ও পড়ার সময় হিসাব করুন এবং লেখাকে সহজে UPPERCASE, lowercase বা Title Case-এ বদলান।' },
+      hi: { title: 'वर्ड काउंटर और केस कन्वर्टर', desc: 'शब्द, अक्षर, वाक्य और पढ़ने का समय गिनें, तथा टेक्स्ट को UPPERCASE, lowercase या Title Case में बदलें।' }
+    },
+    emi: {
+      en: { title: 'Percentage, Discount & EMI Calculator', desc: 'Calculate percentages, shopping discounts, GST amounts, and monthly loan EMIs quickly on any device.' },
+      bn: { title: 'শতাংশ, ডিসকাউন্ট ও EMI ক্যালকুলেটর', desc: 'শতাংশ, শপিং ডিসকাউন্ট, GST এবং মাসিক লোনের EMI হিসাব করুন কয়েক সেকেন্ডে।' },
+      hi: { title: 'प्रतिशत, छूट और EMI कैलकुलेटर', desc: 'प्रतिशत, शॉपिंग डिस्काउंट, GST और मासिक लोन EMI कुछ ही सेकंड में निकालें।' }
+    }
+  };
+
+  function detectToolKey() {
+    const p = location.pathname.toLowerCase();
+    if (p.includes('age-calculator')) return 'age';
+    if (p.includes('pdf-merge')) return 'pdf';
+    if (p.includes('image-resizer')) return 'kb';
+    if (p.includes('qr-generator')) return 'qr';
+    if (p.includes('word-counter')) return 'word';
+    if (p.includes('percentage-emi')) return 'emi';
+    return null;
+  }
+
+  function injectBar() {
+    const nav = document.querySelector('.hub-back-nav');
+    if (!nav || document.getElementById('kp-global-lang')) return;
+    const bar = document.createElement('div');
+    bar.id = 'kp-global-lang';
+    bar.className = 'hub-filter-bar';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Select language / ভাষা / भाषा');
+    bar.style.margin = '0';
+    [['en', 'EN'], ['bn', 'বাংলা'], ['hi', 'हिन्दी']].forEach(([code, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.kplang = code;
+      b.textContent = label;
+      b.classList.toggle('active', code === lang);
+      b.setAttribute('aria-pressed', String(code === lang));
+      b.addEventListener('click', () => setLang(code));
+      bar.append(b);
+    });
+    nav.append(bar);
+  }
+
+  function updateLinks() {
+    document.querySelectorAll('a[href]').forEach(a => {
+      const raw = a.getAttribute('href') || '';
+      if (!/^\/?(?:daily-tools|tools\/[a-z0-9-]+)\.html(?:\?|$|#)/.test(raw)) return;
+      try {
+        const u = new URL(a.href, location.origin);
+        if (lang === 'en') u.searchParams.delete('lang');
+        else u.searchParams.set('lang', lang);
+        a.href = u.pathname + u.search + u.hash;
+      } catch {}
+    });
+  }
+
+  function applyPage() {
+    const c = COMMON[lang] || COMMON.en;
+    document.documentElement.lang = lang === 'bn' ? 'bn' : lang === 'hi' ? 'hi' : 'en';
+    const main = document.querySelector('main');
+    if (main) main.style.fontFamily = "'DM Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', system-ui, sans-serif";
+
+    const back = document.querySelector('.hub-back-link');
+    const isHub = location.pathname.toLowerCase().includes('daily-tools') || !detectToolKey();
+    if (back) back.textContent = isHub ? c.backHome : c.backTools;
+
+    const toolKey = detectToolKey();
+    if (isHub) {
+      const h = HUB[lang] || HUB.en;
+      const pill = document.querySelector('.hub-live-pill');
+      if (pill) {
+        const dot = pill.querySelector('.hub-live-dot');
+        pill.replaceChildren(...(dot ? [dot] : []), document.createTextNode(h.pill));
+      }
+      const h1 = document.getElementById('dt-hero-title');
+      if (h1) h1.textContent = h.h1;
+      const hp = document.querySelector('.hub-hero-copy p');
+      if (hp) hp.textContent = h.heroP;
+      const btns = document.querySelectorAll('.hub-hero-copy .biz-actions a');
+      if (btns[0]) btns[0].textContent = h.btnBrowse;
+      if (btns[1]) btns[1].textContent = h.btnSuggest;
+
+      const wsT = document.getElementById('workspace-preview-title');
+      if (wsT) wsT.textContent = c.wsPreview;
+      const wsP = wsT?.nextElementSibling;
+      if (wsP) wsP.textContent = c.wsPreviewSub;
+      const wsPriv = document.querySelector('.dt-pill-private');
+      if (wsPriv) wsPriv.textContent = c.wsPrivate;
+      const dzS = document.querySelector('.dt-dropzone strong');
+      if (dzS) dzS.textContent = h.dropTitle;
+      const dzP = document.querySelector('.dt-dropzone span');
+      if (dzP) dzP.textContent = h.dropSub;
+
+      const catK = document.querySelector('#tools-catalog .biz-kicker');
+      if (catK) catK.textContent = h.catKicker;
+      const catT = document.getElementById('dt-catalog-title');
+      if (catT) catT.textContent = h.catTitle;
+      const catP = catT?.nextElementSibling;
+      if (catP) catP.textContent = h.catSub;
+
+      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi' };
+      Object.entries(mapIds).forEach(([id, k]) => {
+        const card = document.getElementById(id);
+        if (!card || !TOOLS[k]) return;
+        const t = TOOLS[k][lang] || TOOLS[k].en;
+        const st = card.querySelector('.hub-status'); if (st) st.textContent = c.previewSlot;
+        const h3 = card.querySelector('h3'); if (h3) h3.textContent = t.title;
+        const p = card.querySelector('p'); if (p) p.textContent = t.desc;
+        const a = card.querySelector('.biz-btn'); if (a) a.textContent = c.openTool;
+      });
+      const sugT = document.getElementById('dt-suggest-title');
+      if (sugT) {
+        sugT.textContent = h.sugTitle;
+        const sp = sugT.nextElementSibling; if (sp) sp.textContent = h.sugSub;
+        const sBtns = sugT.parentElement?.querySelectorAll('.biz-actions a');
+        if (sBtns?.[0]) sBtns[0].textContent = h.sugBtn;
+        if (sBtns?.[1]) sBtns[1].textContent = c.backHome;
+      }
+    } else if (toolKey && TOOLS[toolKey]) {
+      const t = TOOLS[toolKey][lang] || TOOLS[toolKey].en;
+      const h1 = document.getElementById('tool-title');
+      if (h1) h1.textContent = t.title;
+      const hp = document.querySelector('.hub-hero-copy p');
+      if (hp) hp.textContent = t.desc;
+      const wsT = document.getElementById('workspace-title');
+      if (wsT) wsT.textContent = c.wsPreview;
+      const wsSt = wsT?.nextElementSibling;
+      if (wsSt) wsSt.textContent = c.wsReady;
+      const fh = document.getElementById('form-help-title');
+      if (fh) {
+        const box = fh.closest('.biz-final');
+        const badge = box?.querySelector('.hub-status'); if (badge) badge.textContent = c.custBadge;
+        fh.textContent = c.custTitle;
+        const fp = fh.nextElementSibling; if (fp) fp.textContent = c.custDesc;
+        const fas = box?.querySelectorAll('.biz-actions a');
+        if (fas?.[0]) fas[0].textContent = c.custBtn1;
+        if (fas?.[1]) fas[1].textContent = c.custBtn2;
+      }
+      const faqT = document.getElementById('faq-title');
+      if (faqT) faqT.textContent = c.faqTitle;
+      const moreT = document.getElementById('more-tools-title');
+      if (moreT) moreT.textContent = c.moreTools;
+
+      const hrefToKey = [
+        ['age-calculator', 'age'], ['pdf-merge', 'pdf'], ['image-resizer', 'kb'],
+        ['qr-generator', 'qr'], ['word-counter', 'word'], ['percentage-emi', 'emi']
+      ];
+      document.querySelectorAll('#more-tools-title ~ .biz-grid a, main section:last-of-type .biz-grid a').forEach(card => {
+        const hr = card.getAttribute('href') || '';
+        const match = hrefToKey.find(([slug]) => hr.includes(slug));
+        if (!match) return;
+        const item = TOOLS[match[1]][lang] || TOOLS[match[1]].en;
+        const st = card.querySelector('.hub-status'); if (st) st.textContent = c.previewSlot;
+        const h3 = card.querySelector('h3'); if (h3) h3.textContent = item.title;
+        const p = card.querySelector('p'); if (p) p.textContent = item.desc;
+      });
+    }
+
+    document.querySelectorAll('#kp-global-lang button[data-kplang]').forEach(b => {
+      const on = b.dataset.kplang === lang;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    updateLinks();
+  }
+
+  function setLang(next) {
+    lang = LANGS.includes(next) ? next : 'en';
+    window.KP_TOOLS_LANG = lang;
+    try { localStorage.setItem(KEY, lang); } catch {}
+    try {
+      const u = new URL(location.href);
+      if (lang === 'en') u.searchParams.delete('lang');
+      else u.searchParams.set('lang', lang);
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch {}
+    applyPage();
+    window.dispatchEvent(new CustomEvent('kp:langchange', { detail: { lang } }));
+  }
+
+  window.KP_TOOLS_LANG = lang;
+  window.KP_SET_TOOLS_LANG = setLang;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { injectBar(); applyPage(); });
+  } else {
+    injectBar(); applyPage();
+  }
+})();

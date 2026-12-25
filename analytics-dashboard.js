@@ -32,6 +32,7 @@
     waitlist: 'Product Waitlist',
     kai: 'KAI Health',
     announcements: 'Announcements',
+    notices: 'Daily Notices',
     controls: 'Site Controls',
     rag: 'RAG Knowledge'
   };
@@ -435,11 +436,12 @@
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-pressed', String(on));
     });
-    ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'controls', 'rag'].forEach(k => {
+    ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'notices', 'controls', 'rag'].forEach(k => {
       const p = $('ka-panel-' + k);
       if (p) p.hidden = k !== name;
     });
     if (authMode !== 'none' && name === 'announcements') loadAnnouncements();
+    else if (authMode !== 'none' && name === 'notices') loadDailyNotices();
     else if (authMode !== 'none' && name === 'controls') loadSiteControls();
     else if (authMode !== 'none' && name !== 'visitors') loadRecords(name);
   }
@@ -1047,7 +1049,152 @@
     }
   });
 
-  $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab === 'announcements') loadAnnouncements(); else if (activeTab === 'controls') loadSiteControls(); else if (activeTab !== 'visitors') loadRecords(activeTab); });
+  // Daily Notice Board (form-fill dates & customer notices on daily-tools.html)
+  const NOT_CATS = ['Admission', 'Exam', 'Scholarship', 'Govt Portal', 'General'];
+  const NOT_STATS = [['active', 'New / Active'], ['upcoming', 'Upcoming'], ['closing', 'Closing Soon'], ['closed', 'Closed / Archive']];
+  const NOT_LINKS = ['contact.html#contact', 'business.html#enquiry', 'daily-tools.html'];
+  let notState = { enabled: true, notices: [] };
+
+  function renderDailyNoticesEditor() {
+    $('ka-not-enabled').checked = notState.enabled !== false;
+    setBadge('ka-badge-notices', notState.notices.length);
+    const list = $('ka-not-list');
+    list.replaceChildren();
+    if (!notState.notices.length) {
+      list.append(el('p', 'No notices yet. Click "+ Add notice" to publish a form-fill date.', 'ka-empty'));
+      return;
+    }
+    notState.notices.forEach((item, idx) => {
+      const card = el('article', undefined, 'ka-ann-card');
+      const head = el('div', undefined, 'ka-ann-card-head');
+      const left = el('div', undefined, 'ka-record-meta');
+      left.append(el('strong', `#${idx + 1} · ${item.startLabel || 'Today'}`), el('span', item.category || 'General', 'ka-chip'));
+      const btns = el('div', undefined, 'ka-record-actions');
+      const up = el('button', '↑', 'ka-mini-btn'); up.type = 'button'; up.disabled = idx === 0;
+      up.addEventListener('click', () => { const t = notState.notices[idx - 1]; notState.notices[idx - 1] = item; notState.notices[idx] = t; renderDailyNoticesEditor(); });
+      const dn = el('button', '↓', 'ka-mini-btn'); dn.type = 'button'; dn.disabled = idx === notState.notices.length - 1;
+      dn.addEventListener('click', () => { const t = notState.notices[idx + 1]; notState.notices[idx + 1] = item; notState.notices[idx] = t; renderDailyNoticesEditor(); });
+      const del = el('button', 'Remove', 'ka-mini-btn del'); del.type = 'button';
+      del.addEventListener('click', () => { notState.notices.splice(idx, 1); renderDailyNoticesEditor(); });
+      btns.append(up, dn, del);
+      head.append(left, btns);
+
+      const grid = el('div', undefined, 'ka-ann-grid');
+      const field = (label, inp, full = false) => { const w = el('label', label, full ? 'ka-lbl full' : 'ka-lbl'); w.append(inp); return w; };
+      const titleInp = el('input'); titleInp.type = 'text'; titleInp.maxLength = 140; titleInp.value = item.title || '';
+      titleInp.addEventListener('input', () => { item.title = titleInp.value; });
+      const detInp = el('textarea'); detInp.maxLength = 400; detInp.value = item.details || '';
+      detInp.addEventListener('input', () => { item.details = detInp.value; });
+      const startInp = el('input'); startInp.type = 'text'; startInp.maxLength = 40; startInp.placeholder = 'e.g. From 24 Dec'; startInp.value = item.startLabel || '';
+      startInp.addEventListener('input', () => { item.startLabel = startInp.value; });
+      const endInp = el('input'); endInp.type = 'text'; endInp.maxLength = 40; endInp.placeholder = 'e.g. Last Date 15 Jan'; endInp.value = item.endLabel || '';
+      endInp.addEventListener('input', () => { item.endLabel = endInp.value; });
+      const catSel = el('select');
+      NOT_CATS.forEach(c => { const o = el('option', c); o.value = c; o.selected = c === item.category; catSel.append(o); });
+      catSel.addEventListener('change', () => { item.category = catSel.value; });
+      const stSel = el('select');
+      NOT_STATS.forEach(([v, lbl]) => { const o = el('option', lbl); o.value = v; o.selected = v === item.status; stSel.append(o); });
+      stSel.addEventListener('change', () => { item.status = stSel.value; });
+      const ctaInp = el('input'); ctaInp.type = 'text'; ctaInp.maxLength = 60; ctaInp.value = item.cta || '';
+      ctaInp.addEventListener('input', () => { item.cta = ctaInp.value; });
+      const hrefSel = el('select');
+      NOT_LINKS.forEach(h => { const o = el('option', h); o.value = h; o.selected = h === item.href; hrefSel.append(o); });
+      hrefSel.addEventListener('change', () => { item.href = hrefSel.value; });
+      const titleBnInp = el('input'); titleBnInp.type = 'text'; titleBnInp.maxLength = 180; titleBnInp.placeholder = 'বাংলায় শিরোনাম (ঐচ্ছিক)'; titleBnInp.value = item.titleBn || '';
+      titleBnInp.addEventListener('input', () => { item.titleBn = titleBnInp.value; });
+      const detBnInp = el('textarea'); detBnInp.maxLength = 480; detBnInp.placeholder = 'বাংলায় বিস্তারিত (ঐচ্ছিক)'; detBnInp.value = item.detailsBn || '';
+      detBnInp.addEventListener('input', () => { item.detailsBn = detBnInp.value; });
+      const startBnInp = el('input'); startBnInp.type = 'text'; startBnInp.maxLength = 50; startBnInp.placeholder = 'যেমন: ০২ জানু থেকে'; startBnInp.value = item.startLabelBn || '';
+      startBnInp.addEventListener('input', () => { item.startLabelBn = startBnInp.value; });
+      const ctaBnInp = el('input'); ctaBnInp.type = 'text'; ctaBnInp.maxLength = 70; ctaBnInp.placeholder = 'যেমন: যোগাযোগ করুন'; ctaBnInp.value = item.ctaBn || '';
+      ctaBnInp.addEventListener('input', () => { item.ctaBn = ctaBnInp.value; });
+      const titleHiInp = el('input'); titleHiInp.type = 'text'; titleHiInp.maxLength = 180; titleHiInp.placeholder = 'हिन्दी शीर्षक (वैकल्पिक)'; titleHiInp.value = item.titleHi || '';
+      titleHiInp.addEventListener('input', () => { item.titleHi = titleHiInp.value; });
+      const detHiInp = el('textarea'); detHiInp.maxLength = 480; detHiInp.placeholder = 'हिन्दी विवरण (वैकल्पिक)'; detHiInp.value = item.detailsHi || '';
+      detHiInp.addEventListener('input', () => { item.detailsHi = detHiInp.value; });
+      const startHiInp = el('input'); startHiInp.type = 'text'; startHiInp.maxLength = 50; startHiInp.placeholder = 'जैसे: 02 जन से'; startHiInp.value = item.startLabelHi || '';
+      startHiInp.addEventListener('input', () => { item.startLabelHi = startHiInp.value; });
+      const ctaHiInp = el('input'); ctaHiInp.type = 'text'; ctaHiInp.maxLength = 70; ctaHiInp.placeholder = 'जैसे: संपर्क करें'; ctaHiInp.value = item.ctaHi || '';
+      ctaHiInp.addEventListener('input', () => { item.ctaHi = ctaHiInp.value; });
+
+      grid.append(
+        field('Notice Title', titleInp, true),
+        field('Details / Documents needed', detInp, true),
+        field('Start Date label', startInp),
+        field('Last Date / Status note', endInp),
+        field('Category', catSel),
+        field('Status', stSel),
+        field('Button label', ctaInp),
+        field('Target link', hrefSel),
+        field('Title (বাংলা · optional)', titleBnInp, true),
+        field('Details (বাংলা · optional)', detBnInp, true),
+        field('Start Date (বাংলা · optional)', startBnInp),
+        field('Button (বাংলা · optional)', ctaBnInp),
+        field('Title (हिन्दी · optional)', titleHiInp, true),
+        field('Details (हिन्दी · optional)', detHiInp, true),
+        field('Start Date (हिन्दी · optional)', startHiInp),
+        field('Button (हिन्दी · optional)', ctaHiInp)
+      );
+      card.append(head, grid);
+      list.append(card);
+    });
+  }
+
+  async function loadDailyNotices() {
+    const list = $('ka-not-list');
+    if (list) skeletons(list, 2);
+    try {
+      const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'getDailyNotices' }) });
+      if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
+      if (!r.ok) throw Error();
+      const data = await r.json();
+      notState = {
+        enabled: data.config?.enabled !== false,
+        notices: Array.isArray(data.config?.notices) ? data.config.notices.map(n => ({ ...n })) : []
+      };
+      if (data.updatedAt) $('ka-not-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live on daily-tools.html (~30s).`;
+      renderDailyNoticesEditor();
+    } catch {
+      if (list) list.replaceChildren(el('p', 'Could not load notices right now.', 'ka-empty'));
+    }
+  }
+
+  $('ka-not-add')?.addEventListener('click', () => {
+    notState.notices.unshift({
+      id: 'notice-' + Date.now().toString(36).slice(-5),
+      category: 'Admission',
+      status: 'active',
+      startLabel: 'From Today',
+      endLabel: 'Open',
+      title: 'New Form-Fill & Application Notice',
+      details: 'Share start date, required documents, and how visitors can request assistance.',
+      cta: 'Request Form-Fill Help',
+      href: 'contact.html#contact'
+    });
+    renderDailyNoticesEditor();
+  });
+
+  $('ka-not-save')?.addEventListener('click', async () => {
+    const btn = $('ka-not-save');
+    btn.disabled = true;
+    const payload = { enabled: $('ka-not-enabled').checked, notices: notState.notices };
+    try {
+      const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'saveDailyNotices', config: payload }) });
+      const data = await r.json().catch(() => null);
+      if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
+      if (!r.ok || !data?.ok) { toast(data?.error || 'Could not save notices', true); return; }
+      notState = data.config;
+      $('ka-not-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live on daily-tools.html (~30s).`;
+      renderDailyNoticesEditor();
+      toast('Daily notices published live!');
+    } catch {
+      toast('Save failed — try again', true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab === 'announcements') loadAnnouncements(); else if (activeTab === 'notices') loadDailyNotices(); else if (activeTab === 'controls') loadSiteControls(); else if (activeTab !== 'visitors') loadRecords(activeTab); });
   $('ka-export').addEventListener('click', exportCsv);
   $('ka-lock').addEventListener('click', () => lock());
 

@@ -15,12 +15,66 @@ const DEFAULT_CONTROLS = {
   products: {}
 };
 
+const DEFAULT_NOTICES = {
+  enabled: true,
+  notices: [
+    {
+      id: 'jan-02-form-start',
+      category: 'General',
+      status: 'upcoming',
+      startLabel: 'From 02 Jan',
+      startLabelBn: '০২ জানু থেকে',
+      startLabelHi: '02 जन से',
+      endLabel: 'Starts 02 Jan',
+      endLabelBn: 'শুরু ০২ জানু',
+      endLabelHi: 'शुरू 02 जन',
+      title: 'Online Form Fill-Up Starting from 02 Jan — Need Assistance? Contact Me',
+      titleBn: '০২ জানুয়ারি থেকে অনলাইন ফর্ম ফিলাপ শুরু — সাহায্যের জন্য যোগাযোগ করুন',
+      titleHi: '02 जनवरी से ऑनलाइन फ़ॉर्म भरना शुरू — मदद के लिए संपर्क करें',
+      details: 'New online form fill-ups start from 02 Jan. If you need help filling out forms, resizing photos/signatures to exact KB, merging PDFs, or completing fee payments, contact me directly.',
+      detailsBn: 'আগামী ০২ জানুয়ারি থেকে নতুন অনলাইন ফর্ম ফিলাপ শুরু হচ্ছে। ফর্ম ফিলাপ, ছবি/স্বাক্ষরের KB সাইজ ঠিক করা, PDF মার্জ বা ফি পেমেন্টে সাহায্য চাইলে সরাসরি যোগাযোগ করুন।',
+      detailsHi: '02 जनवरी से नए ऑनलाइन फ़ॉर्म भरना शुरू हो रहे हैं। फ़ॉर्म भरने, फ़ोटो/हस्ताक्षर का KB साइज ठीक करने, PDF मर्ज करने या फ़ीस पेमेंट में मदद के लिए सीधे संपर्क करें।',
+      cta: 'Contact for Assistance',
+      ctaBn: 'সাহায্যের জন্য যোগাযোগ করুন',
+      ctaHi: 'मदद के लिए संपर्क करें',
+      href: 'contact.html#contact'
+    },
+    {
+      id: 'admission-dec-24',
+      category: 'Admission',
+      status: 'active',
+      startLabel: 'From 24 Dec',
+      startLabelBn: '২৪ ডিসে থেকে',
+      endLabel: 'Open',
+      endLabelBn: 'চলছে',
+      title: 'College Admission & Form Fill Assistance',
+      titleBn: 'কলেজ ভর্তি ও অনলাইন ফর্ম ফিলাপ সহায়তা',
+      details: 'Need help filling online admission forms, resizing photos/signatures to exact KB, merging mark-sheet PDFs, or completing application fee payments?',
+      detailsBn: 'কলেজ ভর্তির অনলাইন ফর্ম ফিলাপ, ছবি/স্বাক্ষর রিসাইজ, মার্কশিট PDF মার্জ বা আবেদন ফি পেমেন্ট করতে সাহায্য লাগলে যোগাযোগ করুন।',
+      cta: 'Request Form-Fill Help',
+      ctaBn: 'ফর্ম ফিলাপ সাহায্য নিন',
+      href: 'contact.html#contact'
+    },
+    {
+      id: 'exam-doc-prep',
+      category: 'Exam',
+      status: 'active',
+      startLabel: 'Daily',
+      endLabel: 'Always Open',
+      title: 'Exam & Portal Document Prep (Photo KB + PDF Merge)',
+      details: 'Fast 1-on-1 help preparing admit card photos, signatures, caste/income PDFs, and fee receipts to portal rules.',
+      cta: 'Get Document Help',
+      href: 'contact.html#contact'
+    }
+  ]
+};
+
 export async function GET(request) {
   const url = request?.url ? new URL(request.url) : null;
-  const isControls = url?.searchParams.get('type') === 'controls';
+  const type = url?.searchParams.get('type');
   const sql = getSql();
 
-  if (isControls) {
+  if (type === 'controls') {
     if (!sql) return Response.json(DEFAULT_CONTROLS, { headers: HEADERS });
     try {
       const rows = await sql`select value from public.site_settings where key = 'site_controls' limit 1`;
@@ -28,6 +82,17 @@ export async function GET(request) {
       return Response.json(val && typeof val === 'object' ? { ...DEFAULT_CONTROLS, ...val } : DEFAULT_CONTROLS, { headers: HEADERS });
     } catch {
       return Response.json(DEFAULT_CONTROLS, { headers: HEADERS });
+    }
+  }
+
+  if (type === 'notices') {
+    if (!sql) return Response.json(DEFAULT_NOTICES, { headers: HEADERS });
+    try {
+      const rows = await sql`select value from public.site_settings where key = 'daily_notices' limit 1`;
+      const val = rows[0]?.value;
+      return Response.json(val && typeof val === 'object' ? { ...DEFAULT_NOTICES, ...val } : DEFAULT_NOTICES, { headers: HEADERS });
+    } catch {
+      return Response.json(DEFAULT_NOTICES, { headers: HEADERS });
     }
   }
 

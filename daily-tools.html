@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kp-verse.css">
 <link rel="stylesheet" href="innovation-hub.css">
 <link rel="stylesheet" href="presence.css">
@@ -37,22 +37,73 @@
 .dt-dropzone{border:2px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;display:grid;gap:6px;justify-items:center;background:var(--panel2)}
 .dt-dropzone strong{font-size:1rem}
 .dt-dropzone span{font-size:.88rem;color:var(--muted)}
+.dt-board{border:1px solid var(--line);background:var(--panel);border-radius:24px;overflow:hidden;box-shadow:0 18px 46px rgba(24,18,58,.08);margin-bottom:26px;font-family:'DM Sans','Noto Sans Bengali',system-ui,sans-serif}
+.dt-marquee-bar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:linear-gradient(95deg,#5b21b6,#0891b2,#059669);color:#fff;font-size:.87rem;font-weight:650}
+.dt-marquee-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.2);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.dt-marquee-tag i{width:7px;height:7px;border-radius:999px;background:#6ee7b7;display:inline-block}
+.dt-marquee-view{flex:1;overflow:hidden;white-space:nowrap}
+.dt-marquee-track{display:inline-flex;gap:36px;padding-left:100%;will-change:transform}
+.dt-marquee-bar.is-paused .dt-marquee-track{animation-play-state:paused!important}
+.dt-marquee-item{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.dt-marquee-item:hover{text-decoration:underline}
+.dt-marquee-btn{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);color:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;white-space:nowrap}
+@keyframes dtScroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:no-preference){
+ .dt-marquee-track{animation:dtScroll 26s linear infinite}
+ .dt-marquee-tag i{animation:dtBeep 1.8s ease-out infinite}
+}
+@keyframes dtBeep{0%{box-shadow:0 0 0 0 rgba(110,231,183,.7)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.dt-board-head{padding:20px 22px 16px;border-bottom:1px solid var(--line);display:grid;gap:14px}
+.dt-board-title-row{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.dt-board-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dt-stat-pill{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font:inherit;color:var(--text);text-align:left;transition:border-color .15s,transform .15s,background .15s}
+.dt-stat-pill:hover,.dt-stat-pill.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));transform:translateY(-1px)}
+.dt-stat-pill span{font-size:.82rem;color:var(--muted);font-weight:600}
+.dt-stat-pill strong{font-size:1.25rem;font-weight:800;line-height:1}
+.dt-board-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 22px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.dt-board-search{min-height:38px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:.86rem;min-width:200px;flex:1}
+.dt-cat-select{min-height:38px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.dt-group-label{padding:10px 22px;background:color-mix(in srgb,var(--accent) 6%,var(--panel2));border-bottom:1px solid var(--line);font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:space-between}
+.dt-board-rows{display:grid}
+.dt-notice-row{padding:18px 22px;border-bottom:1px solid var(--line);border-left:5px solid #10b981;display:grid;grid-template-columns:148px minmax(0,1fr) auto;gap:16px;align-items:center;transition:background .15s}
+.dt-notice-row.st-upcoming{border-left-color:#2563eb}
+.dt-notice-row.st-closing{border-left-color:#d97706}
+.dt-notice-row.st-closed{border-left-color:var(--line);background:color-mix(in srgb,var(--panel2) 55%,transparent);opacity:.82}
+.dt-notice-row:last-child{border-bottom:0}
+.dt-notice-row:hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.dt-date-box{padding:10px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);display:grid;gap:4px}
+.dt-date-row{display:flex;justify-content:space-between;gap:6px;font-size:.76rem;color:var(--muted)}
+.dt-date-row b{color:var(--text);font-weight:700}
+.dt-notice-main{display:grid;gap:6px}
+.dt-notice-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dt-notice-main h3{margin:0;font-size:1.05rem;line-height:1.3}
+.dt-notice-main p{margin:0;font-size:.9rem;color:var(--muted);line-height:1.5}
+.dt-st{padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:750;display:inline-flex;align-items:center;gap:5px}
+.dt-st.active{background:color-mix(in srgb,#10b981 16%,transparent);color:#047857;border:1px solid color-mix(in srgb,#10b981 40%,transparent)}
+.dt-st.upcoming{background:color-mix(in srgb,#2563eb 15%,transparent);color:#1d4ed8;border:1px solid color-mix(in srgb,#2563eb 35%,transparent)}
+.dt-st.closing{background:color-mix(in srgb,#d97706 16%,transparent);color:#b45309;border:1px solid color-mix(in srgb,#d97706 40%,transparent)}
+.dt-st.closed{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+[data-kp-theme="dark"] .dt-st.active{color:#6ee7b7}
+[data-kp-theme="dark"] .dt-st.upcoming{color:#93c5fd}
+[data-kp-theme="dark"] .dt-st.closing{color:#fcd34d}
+@media(max-width:760px){.dt-board-stats{grid-template-columns:1fr}.dt-notice-row{grid-template-columns:minmax(0,1fr);gap:12px}.dt-date-box{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 </style>
 </head>
 <body id="top">
 <a class="biz-skip" href="#daily-tools-main">Skip to main content</a>
 <div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="experience.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="business.html"><span class="kp-hub-spark" aria-hidden="true">✦</span>Innovation Hub</a><a class="kp-tools-nav" href="/daily-tools.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free Tools</a><a href="contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
 
-<main class="biz wrap" id="daily-tools-main" data-hub-mood="products">
+<main class="biz wrap" id="daily-tools-main">
 <div class="hub-back-nav">
-<a class="hub-back-link" href="hub-products.html">← Back to Products</a>
-<nav class="hub-sibling-links" aria-label="Innovation Hub spaces">
-<a href="daily-tools.html" aria-current="page">Daily Tools</a>
-<a href="hub-products.html">Products</a>
-<a href="hub-clients.html">Clients</a>
-<a href="hub-students.html">Students</a>
-<a href="hub-research.html">Research</a>
-<a href="hub-startups.html">Startups</a>
+<a class="hub-back-link" href="index.html">← Back to Home</a>
+<nav class="hub-sibling-links" aria-label="Free Daily Tools">
+<a href="/daily-tools.html" aria-current="page">All Tools</a>
+<a href="/tools/age-calculator.html">Age</a>
+<a href="/tools/pdf-merge.html">PDF Merge</a>
+<a href="/tools/image-resizer.html">Image KB</a>
+<a href="/tools/qr-generator.html">QR</a>
+<a href="/tools/word-counter.html">Words</a>
+<a href="/tools/percentage-emi.html">% &amp; EMI</a>
 </nav>
 </div>
 
@@ -92,17 +143,199 @@
 </div>
 </section>
 
-<section aria-labelledby="form-assist-title">
-<div class="biz-final" style="text-align:left;display:grid;gap:10px">
-<span class="hub-status open" style="width:fit-content">Customer Notice · Online Form &amp; Payment Assistance</span>
-<h2 id="form-assist-title" style="margin:0">Need help with online form filling, document sizing, or application payments?</h2>
-<p style="margin:0">Applying for exams, college admissions, scholarships, passports, or government portals? If you need help resizing photos/PDFs to portal rules, filling out an online form accurately, or completing fee payment steps, get direct 1-on-1 assistance.</p>
-<div class="biz-actions">
-<a class="biz-btn primary" href="contact.html#contact">Request Form-Fill Assistance →</a>
-<a class="biz-btn" href="business.html#enquiry">Submit Service Enquiry →</a>
-</div>
+<section id="daily-notices" aria-labelledby="form-assist-title">
+<div class="dt-board">
+  <div id="dt-marquee-bar" class="dt-marquee-bar">
+    <span class="dt-marquee-tag"><i aria-hidden="true"></i>Live Notices</span>
+    <div class="dt-marquee-view" aria-live="off">
+      <div id="dt-marquee-track" class="dt-marquee-track">
+        <a class="dt-marquee-item" href="contact.html#contact">✦ From 24 Dec: College Admission &amp; Form Fill Assistance — Request Help →</a>
+      </div>
+    </div>
+    <button type="button" id="dt-marquee-pause" class="dt-marquee-btn" aria-pressed="false">Pause</button>
+  </div>
+
+  <div class="dt-board-head">
+    <div class="dt-board-title-row">
+      <div>
+        <h2 id="form-assist-title" style="margin:0">Daily Form &amp; Application Notice Board</h2>
+        <p id="dt-board-sub" style="margin:4px 0 0;color:var(--muted);font-size:.9rem">Clear dates for admissions, exams, scholarships &amp; form-fill help — new notices on top, past notices kept below.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <div class="hub-filter-bar" id="dt-lang-toggle" role="group" aria-label="Notice board language" style="margin:0">
+          <button type="button" class="active" data-nlang="en" aria-pressed="true">EN</button>
+          <button type="button" data-nlang="bn" aria-pressed="false">বাংলা</button>
+          <button type="button" data-nlang="hi" aria-pressed="false">हिन्दी</button>
+        </div>
+        <div class="hub-filter-bar" id="dt-status-filters" role="group" aria-label="View notice group" style="margin:0">
+          <button type="button" class="active" data-sfilter="all" aria-pressed="true">Show All</button>
+          <button type="button" data-sfilter="current" aria-pressed="false">Live &amp; Upcoming</button>
+          <button type="button" data-sfilter="closed" aria-pressed="false">Past / Archive</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dt-board-stats" id="dt-board-stats">
+      <button type="button" class="dt-stat-pill" data-quick="live">
+        <span id="dt-lbl-live">🟢 Open / Closing Soon</span>
+        <strong id="dt-cnt-live">1</strong>
+      </button>
+      <button type="button" class="dt-stat-pill" data-quick="upcoming">
+        <span id="dt-lbl-upcoming">🔵 Starting Soon</span>
+        <strong id="dt-cnt-upcoming">0</strong>
+      </button>
+      <button type="button" class="dt-stat-pill" data-quick="closed">
+        <span id="dt-lbl-closed">📁 Past / Archive</span>
+        <strong id="dt-cnt-closed">0</strong>
+      </button>
+    </div>
+  </div>
+
+  <div class="dt-board-controls">
+    <input type="search" id="dt-notice-search" class="dt-board-search" placeholder="Search by exam, college, or keyword…" aria-label="Search notices">
+    <select id="dt-cat-select" class="dt-cat-select" aria-label="Filter by category">
+      <option value="all">All Categories</option>
+      <option value="Admission">Admission</option>
+      <option value="Exam">Exam</option>
+      <option value="Scholarship">Scholarship</option>
+      <option value="Govt Portal">Govt Portal</option>
+      <option value="General">General</option>
+    </select>
+  </div>
+
+  <div id="dt-notice-list" class="dt-board-rows">
+    <article class="dt-notice-row">
+      <div class="dt-date-box">
+        <div class="dt-date-row"><span>Starts</span><b>From 24 Dec</b></div>
+        <div class="dt-date-row"><span>Status</span><b>Open</b></div>
+      </div>
+      <div class="dt-notice-main">
+        <div class="dt-notice-top"><span class="dt-st active">🟢 Open Now</span><span class="hub-status open">Admission</span></div>
+        <h3>College Admission &amp; Form Fill Assistance</h3>
+        <p>Need help filling online admission forms, resizing photos/signatures to exact KB, merging mark-sheet PDFs, or completing application fee payments?</p>
+      </div>
+      <div><a class="biz-btn primary sm" href="contact.html#contact">Request Form-Fill Help →</a></div>
+    </article>
+  </div>
 </div>
 </section>
+<script src="/tools-i18n.js" defer></script>
+<script>
+(()=>{
+ const list=document.getElementById('dt-notice-list'),stBar=document.getElementById('dt-status-filters'),catSel=document.getElementById('dt-cat-select'),searchEl=document.getElementById('dt-notice-search'),sec=document.getElementById('daily-notices'),track=document.getElementById('dt-marquee-track'),mBar=document.getElementById('dt-marquee-bar'),pBtn=document.getElementById('dt-marquee-pause'),statBar=document.getElementById('dt-board-stats'),langBar=document.getElementById('dt-lang-toggle');
+ const cLive=document.getElementById('dt-cnt-live'),cUp=document.getElementById('dt-cnt-upcoming'),cCl=document.getElementById('dt-cnt-closed');
+ const hTitle=document.getElementById('form-assist-title'),hSub=document.getElementById('dt-board-sub'),lLive=document.getElementById('dt-lbl-live'),lUp=document.getElementById('dt-lbl-upcoming'),lCl=document.getElementById('dt-lbl-closed');
+ if(!list||!stBar||!catSel)return;
+ let notices=[],cat='all',view='all',q='',lang=(window.KP_TOOLS_LANG||'en');
+ const UI={
+  en:{title:'Daily Form & Application Notice Board',sub:'Clear dates for admissions, exams, scholarships & form-fill help — new notices on top, past notices kept below.',tag:'Live Notices',pause:'Pause',play:'Play',all:'Show All',cur:'Live & Upcoming',old:'Past / Archive',sLive:'🟢 Open / Closing Soon',sUp:'🔵 Starting Soon',sOld:'📁 Past / Archive',search:'Search by exam, college, or keyword…',starts:'Starts',win:'Window',arch:'Archived for reference',gCur:'📌 Current & Upcoming Notices',gOld:'📁 Past / Archive Notices',empty:'No notices match this filter right now.',nActive:'active',nArch:'archived',cats:{all:'All Categories',Admission:'Admission',Exam:'Exam',Scholarship:'Scholarship','Govt Portal':'Govt Portal',General:'General'},st:{active:'🟢 Open Now',closing:'🟠 Closing Soon',upcoming:'🔵 Starting Soon',closed:'📁 Past · Ended'}},
+  bn:{title:'দৈনিক ফর্ম ও আবেদনের নোটিশ বোর্ড',sub:'ভর্তি, পরীক্ষা, বৃত্তি ও অনলাইন ফর্ম ফিলাপের তারিখ — নতুন নোটিশ উপরে এবং পুরনো নোটিশ নিচে সংরক্ষিত।',tag:'লাইভ নোটিশ',pause:'থামান',play:'চালান',all:'সব দেখুন',cur:'চালু ও আসন্ন',old:'পুরনো / আর্কাইভ',sLive:'🟢 এখন চালু / শেষের পথে',sUp:'🔵 শীঘ্রই শুরু',sOld:'📁 পুরনো / আর্কাইভ',search:'পরীক্ষা, কলেজ বা ফর্ম লিখে খুঁজুন…',starts:'শুরু',win:'সময়সীমা',arch:'পুরনো রেফারেন্স হিসেবে রাখা',gCur:'📌 বর্তমান ও আসন্ন নোটিশ',gOld:'📁 পুরনো / আর্কাইভ নোটিশ',empty:'এই ফিল্টারে কোনো নোটিশ পাওয়া যায়নি।',nActive:'টি চালু',nArch:'টি পুরনো',cats:{all:'সব বিভাগ',Admission:'ভর্তি',Exam:'পরীক্ষা',Scholarship:'বৃত্তি','Govt Portal':'সরকারি পোর্টাল',General:'সাধারণ'},st:{active:'🟢 এখন চালু',closing:'🟠 শেষ হওয়ার পথে',upcoming:'🔵 শীঘ্রই শুরু',closed:'📁 পুরনো · শেষ'}},
+  hi:{title:'दैनिक फ़ॉर्म और आवेदन सूचना बोर्ड',sub:'एडमिशन, परीक्षा, स्कॉलरशिप और ऑनलाइन फ़ॉर्म की तारीख़ें — नए नोटिस ऊपर और पुराने नोटिस नीचे सुरक्षित।',tag:'लाइव नोटिस',pause:'रोकें',play:'चलाएं',all:'सभी देखें',cur:'चालू और आगामी',old:'पुराने / आर्काइव',sLive:'🟢 अभी चालू / जल्द बंद',sUp:'🔵 जल्द शुरू',sOld:'📁 पुराने / आर्काइव',search:'परीक्षा, कॉलेज या फ़ॉर्म खोजें…',starts:'शुरू',win:'समय',arch:'संदर्भ के लिए सुरक्षित',gCur:'📌 वर्तमान और आगामी नोटिस',gOld:'📁 पुराने / आर्काइव नोटिस',empty:'इस फ़िल्टर में कोई नोटिस नहीं मिला।',nActive:'चालू',nArch:'आर्काइव',cats:{all:'सभी श्रेणियां',Admission:'एडमिशन',Exam:'परीक्षा',Scholarship:'स्कॉलरशिप','Govt Portal':'सरकारी पोर्टल',General:'सामान्य'},st:{active:'🟢 अभी चालू',closing:'🟠 जल्द बंद',upcoming:'🔵 जल्द शुरू',closed:'📁 पुराना · समाप्त'}}
+ };
+ const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
+ const pick=(n,k)=>{const s=lang==='bn'?'Bn':lang==='hi'?'Hi':'';return s&&n[k+s]?n[k+s]:n[k];};
+ function applyLangUI(){
+  const u=UI[lang];
+  if(hTitle)hTitle.textContent=u.title;
+  if(hSub)hSub.textContent=u.sub;
+  const tag=mBar?.querySelector('.dt-marquee-tag');
+  if(tag){tag.replaceChildren(el('i'),document.createTextNode(u.tag));}
+  if(pBtn)pBtn.textContent=mBar?.classList.contains('is-paused')?u.play:u.pause;
+  stBar.querySelectorAll('button').forEach(b=>{const k=b.dataset.sfilter;b.textContent=k==='all'?u.all:k==='current'?u.cur:u.old;});
+  if(lLive)lLive.textContent=u.sLive;if(lUp)lUp.textContent=u.sUp;if(lCl)lCl.textContent=u.sOld;
+  if(searchEl)searchEl.placeholder=u.search;
+  Array.from(catSel.options).forEach(o=>{if(u.cats[o.value])o.textContent=u.cats[o.value];});
+  langBar?.querySelectorAll('button').forEach(b=>{const on=b.dataset.nlang===lang;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
+ }
+ pBtn?.addEventListener('click',()=>{const p=mBar.classList.toggle('is-paused');pBtn.textContent=p?UI[lang].play:UI[lang].pause;pBtn.setAttribute('aria-pressed',String(p));});
+ langBar?.querySelectorAll('button[data-nlang]').forEach(b=>b.addEventListener('click',()=>{
+  const next=['en','bn','hi'].includes(b.dataset.nlang)?b.dataset.nlang:'en';
+  if(window.KP_SET_TOOLS_LANG)window.KP_SET_TOOLS_LANG(next);
+  else{lang=next;applyLangUI();paintMarquee();paint();}
+ }));
+ window.addEventListener('kp:langchange',e=>{
+  const next=e?.detail?.lang||'en';
+  if(next===lang)return;
+  lang=next;applyLangUI();paintMarquee();paint();
+ });
+ function setView(next){
+  view=next;
+  stBar.querySelectorAll('button').forEach(x=>{const on=x.dataset.sfilter===next;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});
+  statBar?.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.quick===next));
+  paint();
+ }
+ function paintMarquee(){
+  if(!track)return;
+  const hot=notices.filter(n=>n.status!=='closed');
+  if(!hot.length){mBar.hidden=true;return;}
+  mBar.hidden=false;track.replaceChildren();
+  hot.forEach(n=>{
+   const s=pick(n,'startLabel')||'Today',e=pick(n,'endLabel')||'Open',t=pick(n,'title');
+   const a=el('a','✦ '+s+': '+t+' ('+e+') →','dt-marquee-item');
+   a.href=/^(?:contact|business|daily-tools)\.html/.test(n.href||'')?n.href:'contact.html#contact';
+   track.append(a);
+  });
+ }
+ function renderCard(n){
+  const u=UI[lang],st=u.st[n.status]?n.status:'active';
+  const row=el('article',undefined,'dt-notice-row st-'+st+(st==='closed'?' is-closed':''));
+  const dBox=el('div',undefined,'dt-date-box');
+  const r1=el('div',undefined,'dt-date-row');r1.append(el('span',u.starts),el('b',pick(n,'startLabel')||'Today'));
+  const r2=el('div',undefined,'dt-date-row');r2.append(el('span',u.win),el('b',pick(n,'endLabel')||'Open'));
+  dBox.append(r1,r2);
+  const main=el('div',undefined,'dt-notice-main');
+  const top=el('div',undefined,'dt-notice-top');
+  top.append(el('span',u.st[st],'dt-st '+st),el('span',u.cats[n.category]||n.category||'General','hub-status open'));
+  main.append(top,el('h3',pick(n,'title')),el('p',pick(n,'details')));
+  const act=el('div');
+  if(st!=='closed'){
+   const a=el('a',(pick(n,'cta')||'Contact')+' →','biz-btn primary sm');
+   a.href=/^(?:contact|business|daily-tools)\.html/.test(n.href||'')?n.href:'contact.html#contact';
+   act.append(a);
+  }else act.append(el('span',u.arch,'hub-status soon'));
+  row.append(dBox,main,act);
+  return row;
+ }
+ function paint(){
+  const u=UI[lang];
+  if(cLive)cLive.textContent=String(notices.filter(n=>n.status==='active'||n.status==='closing').length);
+  if(cUp)cUp.textContent=String(notices.filter(n=>n.status==='upcoming').length);
+  if(cCl)cCl.textContent=String(notices.filter(n=>n.status==='closed').length);
+  const query=q.trim().toLowerCase();
+  const shown=notices.filter(n=>{
+   const st=n.status||'active';
+   if(cat!=='all'&&n.category!==cat)return false;
+   if(view==='current'&&st==='closed')return false;
+   if(view==='live'&&st!=='active'&&st!=='closing')return false;
+   if(view==='upcoming'&&st!=='upcoming')return false;
+   if(view==='closed'&&st!=='closed')return false;
+   if(query&&!((n.title||'')+' '+(n.titleBn||'')+' '+(n.titleHi||'')+' '+(n.details||'')+' '+(n.detailsBn||'')+' '+(n.detailsHi||'')+' '+(n.startLabel||'')+' '+(n.category||'')).toLowerCase().includes(query))return false;
+   return true;
+  });
+  list.replaceChildren();
+  if(!shown.length){const p=el('p',u.empty);p.style.padding='22px';list.append(p);return;}
+  const cur=shown.filter(n=>n.status!=='closed'),old=shown.filter(n=>n.status==='closed');
+  if(cur.length){
+   if(view==='all'&&old.length){const g=el('div',undefined,'dt-group-label');g.append(el('span',u.gCur),el('span',cur.length+' '+u.nActive));list.append(g);}
+   cur.forEach(n=>list.append(renderCard(n)));
+  }
+  if(old.length){
+   if(view==='all'&&cur.length){const g=el('div',undefined,'dt-group-label');g.append(el('span',u.gOld),el('span',old.length+' '+u.nArch));list.append(g);}
+   old.forEach(n=>list.append(renderCard(n)));
+  }
+ }
+ applyLangUI();
+ stBar.querySelectorAll('button[data-sfilter]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.sfilter)));
+ statBar?.querySelectorAll('button[data-quick]').forEach(b=>b.addEventListener('click',()=>setView(view===b.dataset.quick?'all':b.dataset.quick)));
+ catSel.addEventListener('change',()=>{cat=catSel.value;paint();});
+ searchEl?.addEventListener('input',()=>{q=searchEl.value;paint();});
+ fetch('/api/announcements?type=notices',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
+  if(!d)return;
+  if(d.enabled===false){sec.hidden=true;return;}
+  if(Array.isArray(d.notices)){notices=d.notices;paintMarquee();paint();}
+ }).catch(()=>{});
+})();
+</script>
 
 <section id="tools-catalog" aria-labelledby="dt-catalog-title">
 <div class="biz-head">
@@ -165,12 +398,12 @@
 <div class="biz-final">
 <h2 id="dt-suggest-title">Need another daily tool added?</h2>
 <p>Tell me what everyday utility would save you time — simple, fast, and 100% free.</p>
-<div class="biz-actions"><a class="biz-btn primary" href="business.html#enquiry">Suggest a Tool →</a><a class="biz-btn" href="hub-products.html">Back to Products →</a></div>
+<div class="biz-actions"><a class="biz-btn primary" href="contact.html#contact">Request a Daily Tool →</a><a class="biz-btn" href="index.html">← Back to Home</a></div>
 </div>
 </section>
 </main>
 
-<div class="wrap"><footer class="footer kp-gw-footer"><div class="footer-main"><a class="footer-brand" href="index.html#home">KP Verse<span>.</span></a><p class="footer-note">Building intelligent systems, one idea at a time.</p></div><div class="footer-bottom"><span>© <span data-kp-year>2026</span> Kanan Pandit. All rights reserved.</span><a href="hub-products.html" class="back-to-top">← Products</a><a href="#top" class="back-to-top">Top ↑</a></div></footer></div>
+<div class="wrap"><footer class="footer kp-gw-footer"><div class="footer-main"><a class="footer-brand" href="index.html#home">KP Verse<span>.</span></a><p class="footer-note">Building intelligent systems, one idea at a time.</p></div><div class="footer-bottom"><span>© <span data-kp-year>2026</span> Kanan Pandit. All rights reserved.</span><a href="index.html" class="back-to-top">← Home</a><a href="#top" class="back-to-top">Top ↑</a></div></footer></div>
 <div id="ai-chatbot-root"></div>
 <button type="button" onclick="loadAIChatbot()" class="ai-chatbot-btn" aria-expanded="false" aria-controls="kai-chat-panel" aria-label="Open Message Me AI chatbot" title="Chat with KAI"><span class="kai-hyperverse" aria-hidden="true"><svg viewBox="0 0 138 138" focusable="false"><path class="kai-links" d="M18 38L43 15L95 15L119 38L126 73L111 99L69 122L25 99L12 73Z M18 38L69 60L119 38M12 73L69 60L126 73M25 99L69 60L111 99M43 15L69 60L95 15"/><path class="kai-spiral" d="M69 60C79 49 88 64 76 76C58 92 35 71 44 48C55 18 99 22 114 55C135 102 80 137 35 112C-4 89 2 38 32 16"/><circle class="kai-node" cx="18" cy="38" r="4"/><circle class="kai-node" cx="43" cy="15" r="4"/><circle class="kai-node" cx="95" cy="15" r="4"/><circle class="kai-node" cx="119" cy="38" r="4"/><circle class="kai-node" cx="126" cy="73" r="4"/><circle class="kai-node" cx="111" cy="99" r="4"/><circle class="kai-node" cx="25" cy="99" r="4"/><circle class="kai-node" cx="12" cy="73" r="4"/><circle class="kai-packet" r="3.5"/></svg><span class="kai-cube"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="kai-sigma">∑</span><span class="kai-brand">KAI</span></span></button>
 <script>function loadAIChatbot(){if(window.__aiChatbotLoaded)return;window.__aiChatbotLoaded=true;const s=document.createElement("script");s.src="/chatbot/chatbot.js?v=release-7";s.async=true;const b=document.querySelector(".ai-chatbot-btn");if(b){b.classList.add("opened");b.setAttribute("aria-busy","true");}s.onload=()=>b?.removeAttribute("aria-busy");s.onerror=()=>{window.__aiChatbotLoaded=false;b?.classList.remove("opened");b?.removeAttribute("aria-busy");s.remove();};document.body.appendChild(s);}</script>

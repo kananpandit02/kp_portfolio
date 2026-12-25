@@ -28,6 +28,73 @@ const safeOptUrl = v => {
   return null;
 };
 
+const NOTICE_CATEGORIES = ['Admission', 'Exam', 'Scholarship', 'Govt Portal', 'General'];
+const NOTICE_STATUSES = ['active', 'upcoming', 'closing', 'closed'];
+const DEFAULT_DAILY_NOTICES = {
+  enabled: true,
+  notices: [
+    {
+      id: 'admission-dec-24',
+      category: 'Admission',
+      status: 'active',
+      startLabel: 'From 24 Dec',
+      endLabel: 'Open',
+      title: 'College Admission & Form Fill Assistance',
+      details: 'Need help filling online admission forms, resizing photos/signatures to exact KB, merging mark-sheet PDFs, or completing application fee payments?',
+      cta: 'Request Form-Fill Help',
+      href: 'contact.html#contact'
+    }
+  ]
+};
+
+function sanitizeDailyNotices(raw) {
+  if (!raw || typeof raw !== 'object') return { error: 'Invalid notices.' };
+  const enabled = raw.enabled !== false;
+  if (!Array.isArray(raw.notices) || raw.notices.length > 30) return { error: 'Provide up to 30 notices.' };
+  const clean = s => String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+  const seen = new Set();
+  const list = [];
+  for (const x of raw.notices) {
+    const id = clean(x?.id).toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(id) || seen.has(id)) return { error: `Invalid or duplicate notice ID "${id}".` };
+    seen.add(id);
+    const title = clean(x?.title).slice(0, 140);
+    const details = clean(x?.details).slice(0, 400);
+    const startLabel = clean(x?.startLabel || 'Today').slice(0, 40);
+    const endLabel = clean(x?.endLabel || 'Open').slice(0, 40);
+    const cta = clean(x?.cta || 'Request Assistance').slice(0, 60);
+    const titleBn = clean(x?.titleBn).slice(0, 180);
+    const detailsBn = clean(x?.detailsBn).slice(0, 480);
+    const startLabelBn = clean(x?.startLabelBn).slice(0, 50);
+    const endLabelBn = clean(x?.endLabelBn).slice(0, 50);
+    const ctaBn = clean(x?.ctaBn).slice(0, 70);
+    const titleHi = clean(x?.titleHi).slice(0, 180);
+    const detailsHi = clean(x?.detailsHi).slice(0, 480);
+    const startLabelHi = clean(x?.startLabelHi).slice(0, 50);
+    const endLabelHi = clean(x?.endLabelHi).slice(0, 50);
+    const ctaHi = clean(x?.ctaHi).slice(0, 70);
+    const href = clean(x?.href || 'contact.html#contact');
+    const category = NOTICE_CATEGORIES.includes(x?.category) ? x.category : 'General';
+    const status = NOTICE_STATUSES.includes(x?.status) ? x.status : 'active';
+    if (!title || !details) return { error: `Notice "${id}" needs a title and details.` };
+    if (!safeHref(href)) return { error: `Notice "${id}" has an unsafe link "${href}".` };
+    list.push({
+      id, category, status, startLabel, endLabel, title, details, cta, href,
+      ...(titleBn ? { titleBn } : {}),
+      ...(detailsBn ? { detailsBn } : {}),
+      ...(startLabelBn ? { startLabelBn } : {}),
+      ...(endLabelBn ? { endLabelBn } : {}),
+      ...(ctaBn ? { ctaBn } : {}),
+      ...(titleHi ? { titleHi } : {}),
+      ...(detailsHi ? { detailsHi } : {}),
+      ...(startLabelHi ? { startLabelHi } : {}),
+      ...(endLabelHi ? { endLabelHi } : {}),
+      ...(ctaHi ? { ctaHi } : {})
+    });
+  }
+  return { config: { enabled, notices: list } };
+}
+
 function sanitizeSiteControls(raw) {
   if (!raw || typeof raw !== 'object') return { error: 'Invalid controls.' };
   const avail = raw.availability || {};
@@ -137,6 +204,26 @@ export async function POST(request) {
   const table = body?.table;
 
   try {
+    if (action === 'getDailyNotices') {
+      const rows = await sql`select value, updated_at from public.site_settings where key = 'daily_notices' limit 1`;
+      return json(200, {
+        ok: true,
+        config: rows[0]?.value || DEFAULT_DAILY_NOTICES,
+        updatedAt: rows[0]?.updated_at || null
+      });
+    }
+
+    if (action === 'saveDailyNotices') {
+      const { config, error } = sanitizeDailyNotices(body?.config);
+      if (error) return json(400, { error });
+      await sql`
+        insert into public.site_settings (key, value, updated_at)
+        values ('daily_notices', ${JSON.stringify(config)}::jsonb, now())
+        on conflict (key) do update set value = excluded.value, updated_at = now()
+      `;
+      return json(200, { ok: true, config, updatedAt: new Date().toISOString() });
+    }
+
     if (action === 'getSiteControls') {
       const rows = await sql`select value, updated_at from public.site_settings where key = 'site_controls' limit 1`;
       return json(200, {
