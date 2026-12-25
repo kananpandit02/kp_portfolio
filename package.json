@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "sitemap:sync": "node scripts/generate-sitemap.mjs",
     "kai:index": "node scripts/kai-index.cjs",
     "rag:sync": "node scripts/rag-sync.mjs",
     "test:kai": "node --test scripts/kai.test.cjs scripts/kai.edge.test.cjs scripts/kai.sync.test.cjs scripts/kai.visitor.test.cjs scripts/kai.business.test.mjs",

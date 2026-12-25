@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm install",
-  "buildCommand": "npm run kai:assets && npm run kai:index",
+  "buildCommand": "npm run sitemap:sync && npm run kai:assets && npm run kai:index",
   "outputDirectory": ".",
   "cleanUrls": false,
   "trailingSlash": false,
