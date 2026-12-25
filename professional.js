@@ -132,3 +132,9 @@ async function applySiteControls(){
   }
  }catch{}
 }
+(()=>{
+ document.querySelectorAll('.topbar a[href*="KananPandit_Resume.pdf"]').forEach(a=>{
+  a.setAttribute('download','KananPandit_Resume.pdf');
+  a.removeAttribute('target');
+ });
+})();
