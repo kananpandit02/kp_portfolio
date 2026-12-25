@@ -166,3 +166,5 @@
 .kp-hub-grid>a{display:block;color:var(--text);text-decoration:none}
 .kp-hub-grid>a strong{color:var(--accent)}
 .kp-hub-grid>a:is(:hover,:focus-visible){border-color:var(--accent)}
+.kp-tools-nav{border:1px solid color-mix(in srgb,#0891b2 35%,transparent)!important;background:linear-gradient(120deg,rgba(8,145,178,.11),rgba(109,40,217,.1))!important;color:var(--text)!important;font-weight:650!important}
+.kp-tools-nav:hover,.kp-tools-nav[aria-current="page"]{border-color:#0891b2!important;background:linear-gradient(120deg,rgba(8,145,178,.2),rgba(109,40,217,.18))!important}
