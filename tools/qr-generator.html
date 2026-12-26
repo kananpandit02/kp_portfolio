@@ -71,6 +71,7 @@
     </div>
   </div>
 
+  <form id="qr-form" class="qr-wrap" novalidate>
   <div id="qr-fields-upi" class="qr-grid">
     <label class="qr-lbl">UPI ID<input type="text" id="qr-upi-id" value="yourname@upi" placeholder="name@okicici"></label>
     <label class="qr-lbl">Payee / Shop Name<input type="text" id="qr-upi-name" value="Your Name / Shop" placeholder="Shop or Name"></label>
@@ -88,11 +89,14 @@
     <label class="qr-lbl">Security<select id="qr-wifi-sec"><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">Open (No Password)</option></select></label>
   </div>
 
-  <div class="qr-stage"><canvas id="qr-canvas" width="380" height="460"></canvas></div>
-
   <div class="biz-actions qr-actions">
-    <a class="biz-btn primary" id="qr-dl" download="kp-upi-qr.png">Download PNG Poster ↓</a>
+    <button type="submit" class="biz-btn primary" id="qr-gen">Generate QR Code ⚡</button>
+    <a class="biz-btn" id="qr-dl" download="kp-upi-poster.png">Download PNG Poster ↓</a>
+    <span id="qr-status" role="status" aria-live="polite" style="font-size:.84rem;font-weight:600;color:var(--muted)"></span>
   </div>
+  </form>
+
+  <div class="qr-stage"><canvas id="qr-canvas" width="380" height="460"></canvas></div>
 </div>
 </section>
 
@@ -148,7 +152,7 @@
 <script>(()=>{const r=document.documentElement,b=document.querySelector('.kp-theme');if(!b)return;let m='light';try{m=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch{}function a(){r.dataset.kpTheme=m;b.textContent=m==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',String(m==='dark'));}a();b.addEventListener('click',()=>{m=m==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',m)}catch{}a()})})();</script>
 <script>
 (()=>{
- const cv=document.getElementById('qr-canvas'),dl=document.getElementById('qr-dl');
+ const cv=document.getElementById('qr-canvas'),dl=document.getElementById('qr-dl'),form=document.getElementById('qr-form'),status=document.getElementById('qr-status');
  const fUpi=document.getElementById('qr-fields-upi'),fLink=document.getElementById('qr-fields-link'),fWifi=document.getElementById('qr-fields-wifi');
  let mode='upi';
  function loadQrLib(){
@@ -159,8 +163,13 @@
    s.onload=res;s.onerror=rej;document.head.appendChild(s);
   });
  }
- async function draw(){
-  await loadQrLib();
+ async function draw(announce=false){
+  try{
+   await loadQrLib();
+  }catch{
+   if(status)status.textContent='Could not load QR library. Check internet and try again.';
+   return;
+  }
   let data='',title='QR Code',sub='Scan with any camera';
   if(mode==='upi'){
    const id=(document.getElementById('qr-upi-id').value||'yourname@upi').trim();
@@ -197,15 +206,17 @@
   if(mode==='upi'){ctx.fillStyle='#059669';ctx.font='700 12px "DM Sans",sans-serif';ctx.fillText('SCAN & PAY · 100% VERIFIED UPI',W/2,oy+size+64);}
   dl.href=cv.toDataURL('image/png');
   dl.download=mode==='upi'?'kp-upi-poster.png':'kp-qr-code.png';
+  if(announce&&status)status.textContent='✓ QR updated — ready to download';
  }
  document.querySelectorAll('#qr-modes .qr-mode').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('#qr-modes .qr-mode').forEach(x=>x.classList.remove('active'));
   b.classList.add('active');mode=b.dataset.qmode;
   fUpi.hidden=mode!=='upi';fLink.hidden=mode!=='link';fWifi.hidden=mode!=='wifi';
-  draw();
+  if(status)status.textContent='';
+  draw(false);
  }));
- document.querySelectorAll('#qr-ws-title ~ div input, #qr-ws-title ~ div select').forEach(el=>el.addEventListener('input',draw));
- draw();
+ form?.addEventListener('submit',e=>{e.preventDefault();draw(true);});
+ draw(false);
 })();
 </script>
 <script src="/tools-upi.js" defer></script>
