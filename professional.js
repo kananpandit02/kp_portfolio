@@ -137,4 +137,21 @@ async function applySiteControls(){
   a.setAttribute('download','KananPandit_Resume.pdf');
   a.removeAttribute('target');
  });
+ if(!window.__kpPrefetchInit&&!navigator.connection?.saveData){
+  window.__kpPrefetchInit=true;
+  const prefetched=new Set([location.href.split('#')[0]]);
+  const warm=e=>{
+   const link=e.target.closest?.('a[href]');
+   if(!link||link.target==='_blank'||link.hasAttribute('download'))return;
+   let url;try{url=new URL(link.href,location.href);}catch{return;}
+   if(url.origin!==location.origin)return;
+   const clean=url.origin+url.pathname+url.search;
+   if(prefetched.has(clean)||!/(?:\/|\.html)$/i.test(url.pathname))return;
+   prefetched.add(clean);
+   const hint=document.createElement('link');hint.rel='prefetch';hint.as='document';hint.href=clean;
+   document.head.append(hint);
+  };
+  document.addEventListener('pointerenter',warm,{capture:true,passive:true});
+  document.addEventListener('touchstart',warm,{capture:true,passive:true});
+ }
 })();

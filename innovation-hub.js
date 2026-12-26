@@ -4,32 +4,27 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(pointer: fine)');
 
-  // 0. Cinematic HUD portal sweep on open + smooth transition when jumping between hub spaces
-  const hubMain = document.querySelector('[data-hub-mood]');
-  if (hubMain && !reduced.matches) {
-    const moodRoot = getComputedStyle(hubMain);
-    const bar = document.createElement('div');
-    bar.className = 'hub-portal-flash';
-    bar.setAttribute('aria-hidden', 'true');
-    bar.style.setProperty('--neon-a', moodRoot.getPropertyValue('--neon-a').trim() || '#22d3ee');
-    bar.style.setProperty('--neon-b', moodRoot.getPropertyValue('--neon-b').trim() || '#e879f9');
-    document.body.append(bar);
-    setTimeout(() => bar.remove(), 1100);
-
-    // Smooth exit transition only for same-origin hub space links
-    document.addEventListener('click', e => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  // 0. Instant hover/touch prefetch for same-origin pages (zero click delay)
+  if (!window.__kpPrefetchInit && !navigator.connection?.saveData) {
+    window.__kpPrefetchInit = true;
+    const prefetched = new Set([location.href.split('#')[0]]);
+    const warm = e => {
       const link = e.target.closest?.('a[href]');
-      if (!link || link.target === '_blank') return;
-      const raw = link.getAttribute('href') || '';
-      if (!/^(?:business|hub-products|hub-clients|hub-students|hub-research|hub-startups)\.html$/i.test(raw)) return;
-      if (link.href === location.href) return;
-      e.preventDefault();
-      hubMain.classList.add('hub-page-exit');
-      setTimeout(() => { location.href = link.href; }, 175);
-    });
-    // Ensure back/forward browser cache restores visibility cleanly
-    window.addEventListener('pageshow', () => hubMain.classList.remove('hub-page-exit'));
+      if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+      let url;
+      try { url = new URL(link.href, location.href); } catch { return; }
+      if (url.origin !== location.origin) return;
+      const clean = url.origin + url.pathname + url.search;
+      if (prefetched.has(clean) || !/(?:\/|\.html)$/i.test(url.pathname)) return;
+      prefetched.add(clean);
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.as = 'document';
+      hint.href = clean;
+      document.head.append(hint);
+    };
+    document.addEventListener('pointerenter', warm, { capture: true, passive: true });
+    document.addEventListener('touchstart', warm, { capture: true, passive: true });
   }
 
   // 0b. Bold one-by-one spotlight highlight across hub overview AND all 5 sub-pages
