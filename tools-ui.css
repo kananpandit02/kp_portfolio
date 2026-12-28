@@ -2,11 +2,18 @@
 
 .hub-studio-hero {
   position: relative;
-  border-radius: 22px !important;
+  border-radius: 20px !important;
+  padding: 16px 22px !important;
+  margin-bottom: 16px !important;
   border: 2.5px solid #0f172a !important;
   background: linear-gradient(135deg, #fef08a 0%, #bae6fd 55%, #bbf7d0 100%) !important;
-  box-shadow: 6px 6px 0 #0f172a !important;
+  box-shadow: 5px 5px 0 #0f172a !important;
   color: #0f172a !important;
+}
+.hub-studio-hero .hub-hero-copy h1 {
+  font-size: clamp(1.35rem, 2.5vw, 1.9rem) !important;
+  line-height: 1.18 !important;
+  margin: 6px 0 4px !important;
 }
 [data-kp-theme="dark"] .hub-studio-hero {
   border-color: #e2e8f0 !important;
@@ -23,6 +30,9 @@
 }
 .hub-studio-hero .hub-hero-copy p {
   color: #1e293b !important;
+  margin: 0 !important;
+  font-size: 0.9rem !important;
+  line-height: 1.42 !important;
 }
 [data-kp-theme="dark"] .hub-studio-hero .hub-hero-copy p {
   color: #cbd5e1 !important;
@@ -194,13 +204,20 @@ main .biz-btn:active {
 .ag-stat,
 .wc-stat,
 .pe-stat {
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  border: 2px solid #0f172a !important;
+  border-radius: 14px !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+[data-kp-theme="dark"] .ag-stat,
+[data-kp-theme="dark"] .wc-stat,
+[data-kp-theme="dark"] .pe-stat {
+  border-color: #94a3b8 !important;
 }
 .ag-stat:hover,
 .wc-stat:hover,
 .pe-stat:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  transform: translateY(-1px);
+  box-shadow: 3px 3px 0 #0f172a;
+  transform: translate(-1px, -1px);
 }
 
 .dt-mini-viz {
