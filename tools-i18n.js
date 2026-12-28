@@ -91,7 +91,7 @@
       pill: 'KP Daily Tools Studio · 100% Free & Private',
       h1: 'Everyday tools built for instant use.',
       heroP: 'Fast, clean, ad-free utilities for normal daily tasks — Age Calculator, PDF Merge, Image Exact-KB Resizer, QR Code, Word Counter, and Quick Math. Everything runs inside your browser; your files never leave your device.',
-      btnBrowse: 'Browse 31 Live Tools ↓',
+      btnBrowse: 'Browse 30 Live Tools ↓',
       btnSuggest: 'Suggest a Daily Tool →',
       dropTitle: 'Choose a tool above or below to open its dedicated page',
       dropSub: 'Each tool has its own clean URL (e.g. /tools/pdf-merge.html) for fast access and Google search indexing.',
@@ -106,7 +106,7 @@
       pill: 'KP দৈনিক টুলস স্টুডিও · ১০০% ফ্রি ও নিরাপদ',
       h1: 'দৈনন্দিন কাজের জন্য দ্রুত ও সহজ ফ্রি টুলস।',
       heroP: 'বয়স হিসাব, PDF মার্জ, ছবির নির্দিষ্ট KB সাইজ, QR কোড, ওয়ার্ড কাউন্টার ও সহজ হিসাব — বিজ্ঞাপন ছাড়াই সম্পূর্ণ আপনার ব্রাউজারে চলে, কোনো ফাইল সার্ভারে যায় না।',
-      btnBrowse: '৩১টি লাইভ টুল দেখুন ↓',
+      btnBrowse: '৩০টি লাইভ টুল দেখুন ↓',
       btnSuggest: 'নতুন টুল সাজেস্ট করুন →',
       dropTitle: 'উপরে বা নিচে থেকে যেকোনো টুল বেছে নিয়ে তার পেজ খুলুন',
       dropSub: 'প্রতিটি টুলের নিজস্ব URL রয়েছে (যেমন /tools/pdf-merge.html) যাতে সহজে শেয়ার ও সার্চ করা যায়।',
@@ -121,7 +121,7 @@
       pill: 'KP दैनिक टूल्स स्टूडियो · 100% फ्री और सुरक्षित',
       h1: 'रोज़मर्रा के कामों के लिए तेज़ और आसान फ्री टूल्स।',
       heroP: 'उम्र कैलकुलेटर, PDF मर्ज, इमेज KB रीसाइज़र, QR कोड, वर्ड काउंटर और आसान गणित — बिना विज्ञापन के सीधे आपके ब्राउज़र में चलते हैं, कोई फ़ाइल बाहर नहीं जाती।',
-      btnBrowse: '31 लाइव टूल्स देखें ↓',
+      btnBrowse: '30 लाइव टूल्स देखें ↓',
       btnSuggest: 'नया टूल सुझाएं →',
       dropTitle: 'ऊपर या नीचे से कोई भी टूल चुनें और उसका पेज खोलें',
       dropSub: 'हर टूल का अपना अलग URL है (जैसे /tools/pdf-merge.html) ताकि आसानी से खोला और खोजा जा सके।',
@@ -284,11 +284,6 @@
       en: { title: 'PC Keyboard, Mic, Cam & Screen Test', desc: '5-second browser diagnostic for stuck keys, microphone audio level, webcam feed, and dead screen pixels.' },
       bn: { title: 'পিসি কিবোর্ড, মাইক, ক্যামেরা ও স্ক্রিন টেস্ট', desc: 'কিবোর্ড বাটন, মাইক্রোফোন, ওয়েবক্যাম এবং মনিটরের ডেড পিক্সেল ৫ সেকেন্ডে পরীক্ষা করুন।' },
       hi: { title: 'PC कीबोर्ड, माइक, कैमरा और स्क्रीन टेस्ट', desc: 'कीबोर्ड बटन, माइक आवाज, वेबकैम और स्क्रीन डेड पिक्सल 5 सेकंड में जांचें।' }
-    },
-    sigVerify: {
-      en: { title: 'PDF Digital Signature Inspector', desc: 'Inspect WB e-District, e-Aadhaar, or GST PDFs for embedded PKCS#7 signatures, signer/CA details, ByteRange integrity & password lock.' },
-      bn: { title: 'PDF ডিজিটাল সিগনেচার ইন্সপেক্টর', desc: 'ই-ডিস্ট্রিক্ট বা ই-আধার PDF-এ ডিজিটাল সিগনেচার, স্বাক্ষরকারী ও পাসওয়ার্ড লক যাচাই করুন।' },
-      hi: { title: 'PDF डिजिटल सिग्नेचर इंस्पेक्टर', desc: 'ई-डिस्ट्रिक्ट, ई-आधार या GST PDF में डिजिटल सिग्नेचर, साइनर और पासवर्ड लॉक जांचें।' }
     }
   };
 
@@ -324,7 +319,6 @@
     if (p.includes('qr-scanner')) return 'qrScan';
     if (p.includes('notice-maker')) return 'notice';
     if (p.includes('hardware-tester')) return 'hwTest';
-    if (p.includes('pdf-sig-verify')) return 'sigVerify';
     return null;
   }
 
@@ -407,7 +401,7 @@
       const catP = catT?.nextElementSibling;
       if (catP) catP.textContent = h.catSub;
 
-      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi', 'passport-sheet': 'sheet', 'signature-cleaner': 'sign', 'privacy-blur': 'blur', 'whatsapp-direct': 'wa', 'pdf-compressor': 'pdfCompress', 'ats-checker': 'ats', 'unit-converter': 'unit', 'letter-maker': 'letter', 'id-card-sheet': 'idCard', 'photo-sign-joiner': 'photoSign', 'scan-enhancer': 'scanFix', 'biodata-maker': 'biodata', 'receipt-cash': 'receipt', 'pdf-organizer': 'pdfOrg', 'self-attested': 'stamp', 'pdf-nup': 'pdfNup', 'gst-invoice': 'gstInv', 'cheque-helper': 'cheque', 'form-pad': 'formPad', 'pdf-unlocker': 'pdfUnlock', 'investment-calc': 'invest', 'qr-scanner': 'qrScan', 'notice-maker': 'notice', 'hardware-tester': 'hwTest', 'pdf-sig-verify': 'sigVerify' };
+      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi', 'passport-sheet': 'sheet', 'signature-cleaner': 'sign', 'privacy-blur': 'blur', 'whatsapp-direct': 'wa', 'pdf-compressor': 'pdfCompress', 'ats-checker': 'ats', 'unit-converter': 'unit', 'letter-maker': 'letter', 'id-card-sheet': 'idCard', 'photo-sign-joiner': 'photoSign', 'scan-enhancer': 'scanFix', 'biodata-maker': 'biodata', 'receipt-cash': 'receipt', 'pdf-organizer': 'pdfOrg', 'self-attested': 'stamp', 'pdf-nup': 'pdfNup', 'gst-invoice': 'gstInv', 'cheque-helper': 'cheque', 'form-pad': 'formPad', 'pdf-unlocker': 'pdfUnlock', 'investment-calc': 'invest', 'qr-scanner': 'qrScan', 'notice-maker': 'notice', 'hardware-tester': 'hwTest' };
       Object.entries(mapIds).forEach(([id, k]) => {
         const card = document.getElementById(id);
         if (!card || !TOOLS[k]) return;
@@ -457,7 +451,7 @@
         ['letter-maker', 'letter'], ['id-card-sheet', 'idCard'], ['photo-sign-joiner', 'photoSign'], ['scan-enhancer', 'scanFix'],
         ['biodata-maker', 'biodata'], ['receipt-cash', 'receipt'], ['pdf-organizer', 'pdfOrg'], ['self-attested', 'stamp'], ['pdf-nup', 'pdfNup'],
         ['gst-invoice', 'gstInv'], ['cheque-helper', 'cheque'], ['form-pad', 'formPad'], ['pdf-unlocker', 'pdfUnlock'],
-        ['investment-calc', 'invest'], ['qr-scanner', 'qrScan'], ['notice-maker', 'notice'], ['hardware-tester', 'hwTest'], ['pdf-sig-verify', 'sigVerify']
+        ['investment-calc', 'invest'], ['qr-scanner', 'qrScan'], ['notice-maker', 'notice'], ['hardware-tester', 'hwTest']
       ];
       document.querySelectorAll('#more-tools-title ~ .biz-grid a, main section:last-of-type .biz-grid a').forEach(card => {
         const hr = card.getAttribute('href') || '';
