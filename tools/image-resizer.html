@@ -64,6 +64,13 @@
         <button type="button" id="is-fresh" class="is-chip" hidden>✕ Clear (মুছুন)</button>
       </div>
     </div>
+    <div class="is-steps" aria-label="Quick workflow">
+      <span><b>①</b> ছবি দিন / তুলুন</span>
+      <i>→</i>
+      <span><b>②</b> BG, রঙ ও সাইজ</span>
+      <i>→</i>
+      <span><b>③</b> View / Print / PDF</span>
+    </div>
 
     <input id="is-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 
@@ -149,6 +156,7 @@
           <label>Aspect Ratio<select id="is-crop-ratio"><option value="free">Free</option><option value="1">1:1 (Square)</option><option value="0.777">3.5 × 4.5 (Passport)</option><option value="0.75">3:4 (Portrait)</option><option value="1.333">4:3 (Landscape)</option><option value="1.777">16:9 (Wide)</option></select></label>
           <div class="is-row">
             <button type="button" id="is-apply-crop" class="is-chip" style="background:var(--pop);color:var(--ink)">✓ Apply crop</button>
+            <button type="button" id="is-apply-to-pp" class="is-chip" hidden style="background:#4f46e5;color:#fff;font-weight:700">✓ Apply &amp; Print Passport →</button>
             <button type="button" id="is-undo" class="is-chip" disabled>↶ Undo</button>
             <button type="button" id="is-redo" class="is-chip" disabled>↷ Redo</button>
             <button type="button" id="is-rot-l" class="is-chip">↶ 90°</button>
@@ -163,10 +171,10 @@
           <label>Saturation<input id="is-sat" type="range" min="-100" max="100" value="0"></label>
         </div>
 
-        <!-- SHARED AI BACKGROUND CHANGER (Resize & Crop) -->
-        <div data-sec="resize crop" class="is-bg-box">
+        <!-- SHARED AI BACKGROUND CHANGER (Resize, Crop & Passport) -->
+        <div data-sec="resize crop passport" class="is-bg-box">
           <div class="is-row" style="justify-content:space-between">
-            <label class="is-inline"><input id="is-bg-replace" type="checkbox"> Replace photo background (AI)</label>
+            <label class="is-inline"><input id="is-bg-replace" type="checkbox"> Replace photo background</label>
             <small id="is-bg-tip" class="is-bg-tip" hidden></small>
           </div>
           <div id="is-bg-swatches" class="is-swatches" aria-label="Background color presets">
@@ -180,6 +188,43 @@
           <label id="is-bg-tol-wrap" hidden>Edge softness / tolerance (কিনারার মসৃণতা)<input id="is-bg-tol" type="range" min="15" max="110" value="36"></label>
         </div>
 
+        <!-- SHARED STUDIO TONE, SHARPNESS & NAME/DATE (Resize & Passport) -->
+        <div data-sec="resize passport" class="is-bg-box">
+          <div class="is-row" style="justify-content:space-between;align-items:center">
+            <label>Studio Look (প্রো টোন)</label>
+            <div class="is-row" style="gap:6px">
+              <button type="button" id="is-smart-enhance" class="is-chip" style="background:var(--hot);color:var(--ink);font-weight:800">🪄 Auto Enhance</button>
+              <button type="button" id="is-tone-reset" class="is-chip">↺ Reset</button>
+            </div>
+          </div>
+          <div class="is-row" id="is-pp-looks" style="gap:6px;flex-wrap:wrap">
+            <button type="button" class="is-chip" data-pp-look="natural" aria-pressed="true">Natural</button>
+            <button type="button" class="is-chip" data-pp-look="passport">Passport Clear</button>
+            <button type="button" class="is-chip" data-pp-look="glow">✨ Studio Glow</button>
+            <button type="button" class="is-chip" data-pp-look="skin">Skin Bright</button>
+            <button type="button" class="is-chip" data-pp-look="vivid">DSLR Vivid</button>
+            <button type="button" class="is-chip" data-pp-look="warm">Warm Fair</button>
+            <button type="button" class="is-chip" data-pp-look="cool">Cool Crisp</button>
+            <button type="button" class="is-chip" data-pp-look="bw">Sharp B&amp;W</button>
+          </div>
+          <details class="is-adv">
+            <summary>More Tone &amp; Sharpness (সূক্ষ্ম রঙ ও ঝকঝকে)</summary>
+            <div class="is-fields">
+              <label><span>Brightness <em id="v-bri">0</em></span><input id="is-pp-bri" type="range" min="-40" max="50" step="1" value="0"></label>
+              <label><span>Contrast <em id="v-con">0</em></span><input id="is-pp-con" type="range" min="-30" max="60" step="1" value="0"></label>
+            </div>
+            <div class="is-fields">
+              <label><span>Cool ↔ Warm <em id="v-warm">0</em></span><input id="is-pp-warm" type="range" min="-20" max="35" step="1" value="0"></label>
+              <label><span>Vibrance <em id="v-sat">0</em></span><input id="is-pp-sat" type="range" min="-40" max="50" step="1" value="0"></label>
+            </div>
+            <label><span>Sharpness (ঝকঝকে) <em id="v-sharp">0%</em></span><input id="is-pp-sharp" type="range" min="0" max="100" step="5" value="0"></label>
+            <div class="is-fields" style="grid-template-columns:1fr auto;align-items:end">
+              <label>Name &amp; Date on Photo (ঐচ্ছিক)<input id="is-pp-label" maxlength="44" placeholder="e.g. RAHUL DAS · 28/12/2026"></label>
+              <button type="button" id="is-add-today" class="is-chip" style="min-height:42px">+ Today</button>
+            </div>
+          </details>
+        </div>
+
         <!-- PASSPORT SHEET -->
         <div data-sec="passport" class="is-section" hidden>
           <h3>Printable Passport Sheet (300 DPI)</h3>
@@ -188,12 +233,46 @@
             <label>Photo Size<select id="is-pp-size"><option value="in">35 × 45 mm (India)</option><option value="us">2 × 2 inch (US)</option></select></label>
           </div>
           <label>Copies (সংখ্যা)<input id="is-pp-count" type="number" min="1" max="30" value="8"></label>
-          <label class="is-inline"><input id="is-pp-border" type="checkbox" checked> Print cut border</label>
+          <div id="is-pp-person-switch" class="is-row" hidden style="gap:6px;padding:6px;border-radius:10px;background:#ede9fe;border:1.5px solid #6d28d9">
+            <small style="font-weight:800;color:#3b0764;margin-right:4px">Editing:</small>
+            <button type="button" class="is-chip" data-pp-person="1" aria-pressed="true">Person 1</button>
+            <button type="button" class="is-chip" data-pp-person="2" aria-pressed="false">Person 2</button>
+          </div>
+          <label><span>Face Zoom (জুম) <em id="v-zoom">1.0×</em></span><input id="is-pp-zoom" type="range" min="1" max="2" step="0.05" value="1"></label>
+          <div class="is-fields">
+            <label>Left / Right (ডানে/বামে)<input id="is-pp-pos-x" type="range" min="0" max="100" step="1" value="50"></label>
+            <label>Up / Down (উপরে/নিচে)<input id="is-pp-pos" type="range" min="0" max="100" step="1" value="25"></label>
+          </div>
+          <details class="is-adv">
+            <summary>Border, 2nd Person &amp; Studio Footer (আরও অপশন)</summary>
+            <label>Border &amp; Cut Marks<select id="is-pp-border-style"><option value="hairline">Hairline Cut Border</option><option value="frame">White Frame + Cut Marks</option><option value="none">No Border</option></select></label>
+            <div class="is-fields">
+              <label>2nd Person (4+4 সেভ)<input id="is-pp-p2" type="file" accept="image/jpeg,image/png,image/webp" style="padding:6px;font-size:12px"></label>
+              <button type="button" id="is-pp-p2-rm" class="is-chip" hidden style="align-self:end">✕ Remove 2nd</button>
+            </div>
+            <div class="is-fields">
+              <label>Studio / Shop Footer (ঐচ্ছিক)<input id="is-pp-shop" maxlength="40" placeholder="e.g. Maa Kali Photo Studio"></label>
+              <label class="is-inline" style="align-self:end;padding-bottom:8px"><input id="is-pp-footer" type="checkbox" checked> Lab footer strip</label>
+            </div>
+            <label class="is-inline"><input id="is-pp-border" type="checkbox" checked> Print cut border</label>
+          </details>
+          <div class="is-row" style="justify-content:space-between;align-items:center">
+            <button type="button" id="is-pp-reset" class="is-chip">↺ Reset</button>
+            <button type="button" id="is-pp-go-crop" class="is-chip">✂ Crop / Rotate</button>
+          </div>
+          <small id="is-pp-info" style="display:block;color:var(--muted,#475569);font-weight:600"></small>
         </div>
 
         <!-- PHOTO + SIGN JOINER -->
         <div data-sec="join" class="is-section" hidden>
           <h3>Photo + Signature Joiner</h3>
+          <div class="is-row" id="is-join-presets" style="gap:6px;flex-wrap:wrap">
+            <button type="button" class="is-chip" data-join-preset="vertical,50">SSC / Rail (50 KB)</button>
+            <button type="button" class="is-chip" data-join-preset="vertical,100">UPSC (100 KB)</button>
+            <button type="button" class="is-chip" data-join-preset="vertical,80">WBPSC (80 KB)</button>
+            <button type="button" class="is-chip" data-join-preset="vertical,50">IBPS / Bank (50 KB)</button>
+            <button type="button" class="is-chip" data-join-preset="side,30">PAN Card (30 KB)</button>
+          </div>
           <div class="is-fields">
             <label>Layout<select id="is-join-dir"><option value="vertical">Top &amp; Bottom</option><option value="side">Side by Side</option></select></label>
             <label>Target KB<input id="is-join-kb" type="number" min="5" max="5000" value="50"></label>
@@ -235,6 +314,10 @@
             <label>Paper<select id="is-id-paper"><option value="A4">A4 Sheet</option><option value="4x6">4 × 6 inch</option></select></label>
             <label>Layout<select id="is-id-layout"><option value="side">Side by Side</option><option value="stack">Top &amp; Bottom</option></select></label>
           </div>
+          <div class="is-fields">
+            <label>Brightness (আলো)<input id="is-id-bri" type="range" min="-40" max="60" step="1" value="0"></label>
+            <label>Contrast (স্পষ্টতা)<input id="is-id-con" type="range" min="-30" max="60" step="1" value="0"></label>
+          </div>
           <label class="is-inline"><input id="is-id-gray" type="checkbox"> Black &amp; White photocopy style</label>
         </div>
 
@@ -242,7 +325,7 @@
         <div data-sec="batch" class="is-section" hidden>
           <h3>Batch Convert &amp; Resize (ZIP)</h3>
           <div class="is-fields">
-            <label>Format<select id="is-batch-fmt"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></label>
+            <label>Format<select id="is-batch-fmt"><option value="image/jpeg">JPG (ZIP)</option><option value="image/webp">WebP (ZIP)</option><option value="image/png">PNG (ZIP)</option><option value="application/pdf">PDF (All in 1 A4 PDF)</option></select></label>
             <label>Max Width (px)<input id="is-batch-w" type="number" min="100" max="6000" value="1600"></label>
           </div>
           <label>Target KB per image (0 = auto)<input id="is-batch-kb" type="number" min="0" max="10000" value="200"></label>
@@ -271,7 +354,9 @@
         <input type="range" id="is-split-range" min="0" max="100" value="50" aria-label="Before and after comparison slider">
       </div>
       <div class="is-row">
+        <button type="button" id="is-view-btn" style="background:#ffda70;color:#191931;border:2px solid #191931;box-shadow:3px 3px 0 #191931;padding:11px 16px;font-size:15px">👁 View (দেখুন)</button>
         <a id="is-dl" class="is-dl" download>Download (ডাউনলোড) ↓</a>
+        <button type="button" id="is-dl-pdf" hidden style="background:#4f46e5;color:#fff;border:2px solid #191931;box-shadow:3px 3px 0 #191931;padding:11px 16px;font-size:15px">Download PDF (প্রিন্ট) ↓</button>
         <button type="button" id="is-copy-img">Copy Image (কপি)</button>
         <button type="button" id="is-share">Share / WhatsApp</button>
         <button type="button" id="is-print">Print (প্রিন্ট)</button>
@@ -283,6 +368,18 @@
       </div>
     </section>
   </div>
+  <dialog id="is-view-dlg" aria-label="Full size preview" style="width:min(96vw,920px);max-height:94dvh">
+    <div class="is-row" style="justify-content:space-between;margin-bottom:10px">
+      <strong id="is-view-title" style="font-size:16px">Preview</strong>
+      <div class="is-row" style="gap:8px">
+        <button type="button" id="is-view-print" class="is-chip">Print (প্রিন্ট)</button>
+        <button type="button" id="is-view-close" aria-label="Close preview">✕</button>
+      </div>
+    </div>
+    <div style="display:grid;place-items:center;background:#e2e8f0;border-radius:12px;padding:12px;max-height:76dvh;overflow:auto">
+      <img id="is-view-img" alt="Full size output preview" style="max-width:100%;max-height:72dvh;height:auto;border-radius:6px;background:#fff;box-shadow:0 8px 28px #19193138">
+    </div>
+  </dialog>
   <dialog id="is-cam-dlg" aria-labelledby="is-cam-title">
     <div class="is-row" style="justify-content:space-between">
       <h2 id="is-cam-title" style="font-size:18px">Camera (ক্যামেরা)</h2>

@@ -142,7 +142,8 @@
   .kps-modes span{font-size:10.5px}
 }
 @media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   .topbar,.hub-back-nav,.kps-modes,.kps-top,.kps-no-print,.kps-toast,#ir-upi-sec,.biz-faq,.footer,.ai-chatbot-btn{display:none!important}
   .kps-frame{border:none!important;box-shadow:none!important;padding:0!important}
-  .kps-sheet{border:1px solid #999!important;box-shadow:none!important;padding:12px!important}
+  .kps-sheet{border:1px solid #999!important;box-shadow:none!important;padding:14px!important}
 }

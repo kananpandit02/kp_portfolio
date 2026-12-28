@@ -342,34 +342,209 @@
   return out;
  }
 
- function buildPassportSheet(src){
+ function getPassportMetrics(){
   const paper=val('is-pp-paper'),size=val('is-pp-size'),copies=clamp(num('is-pp-count')||8,1,30);
-  const sheetW=paper==='A4'?2480:1800,sheetH=paper==='A4'?3508:1200; // 300 DPI
-  const cellW=size==='us'?600:413,cellH=size==='us'?600:531;
-  const gap=28,pad=44;
-  const out=makeCanvas(sheetW,sheetH),ctx=out.getContext('2d');
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,sheetW,sheetH);
+  const sheetW=paper==='A4'?2480:1800,sheetH=paper==='A4'?3508:1200; // 300 DPI exact
+  const cellW=size==='us'?600:413,cellH=size==='us'?600:531; // 2×2 in or 35×45 mm @ 300 DPI
+  // Standard 4×6 fits 4×2 = 8 India passport photos (pad=36, gap=20 → 1784×1154 ≤ 1800×1200).
+  // US 2×2 in on 4×6 requires borderless (pad=0, gap=0 → 3×2 = 6 exact 2×2 in photos).
+  const borderless=paper==='4x6'&&size==='us';
+  const pad=borderless?0:36,gap=borderless?0:20;
   const cols=Math.max(1,Math.floor((sheetW-pad*2+gap)/(cellW+gap)));
   const rows=Math.max(1,Math.floor((sheetH-pad*2+gap)/(cellH+gap)));
   const maxFit=cols*rows,total=Math.min(copies,maxFit);
+  return {paper,size,copies,sheetW,sheetH,cellW,cellH,pad,gap,cols,rows,maxFit,total,borderless};
+ }
+ function updatePassportInfo(){
+  const el=$('is-pp-info'),cntEl=$('is-pp-count');if(!el)return;
+  const m=getPassportMetrics();
+  const sheetTxt=m.paper==='A4'?'A4 (210×297 mm)':'6×4 in';
+  if(cntEl){
+   cntEl.max=String(m.maxFit);
+   const raw=Number(cntEl.value);
+   if(raw>m.maxFit){
+    cntEl.value=String(m.maxFit);
+    say(`Max ${m.maxFit} photos fit on ${sheetTxt} (সর্বোচ্চ ${m.maxFit}টি বসবে)`);
+   }else if(cntEl.value!==''&&raw<1){
+    cntEl.value='1';
+   }
+  }
+  const note=m.borderless?' · Borderless print':'';
+  el.textContent=`Fits: ${m.cols}×${m.rows} = max ${m.maxFit} photos on ${sheetTxt} @ 300 DPI${note}`;
+ }
+ let ppSecondImg=null,ppActivePerson=1;
+ const defaultPpProfile=()=>({zoom:1,posX:50,posY:25,bri:0,con:0,warm:0,sat:0,sharp:0,look:'natural',label:''});
+ const ppProfiles={1:defaultPpProfile(),2:defaultPpProfile()};
+ function saveActivePpProfile(){
+  const p=ppProfiles[ppActivePerson];
+  p.zoom=Number($('is-pp-zoom')?.value)||1;
+  p.posX=Number($('is-pp-pos-x')?.value??50);
+  p.posY=Number($('is-pp-pos')?.value??25);
+  p.bri=Number($('is-pp-bri')?.value)||0;
+  p.con=Number($('is-pp-con')?.value)||0;
+  p.warm=Number($('is-pp-warm')?.value)||0;
+  p.sat=Number($('is-pp-sat')?.value)||0;
+  p.sharp=Number($('is-pp-sharp')?.value)||0;
+  p.look=root.querySelector('[data-pp-look][aria-pressed="true"]')?.dataset.ppLook||'natural';
+  p.label=($('is-pp-label')?.value||'').trim();
+ }
+ function loadActivePpProfile(who){
+  ppActivePerson=who;
+  const p=ppProfiles[who];
+  if($('is-pp-zoom'))$('is-pp-zoom').value=p.zoom;
+  if($('is-pp-pos-x'))$('is-pp-pos-x').value=p.posX;
+  if($('is-pp-pos'))$('is-pp-pos').value=p.posY;
+  if($('is-pp-bri'))$('is-pp-bri').value=p.bri;
+  if($('is-pp-con'))$('is-pp-con').value=p.con;
+  if($('is-pp-warm'))$('is-pp-warm').value=p.warm;
+  if($('is-pp-sat'))$('is-pp-sat').value=p.sat;
+  if($('is-pp-sharp'))$('is-pp-sharp').value=p.sharp;
+  if($('is-pp-label'))$('is-pp-label').value=p.label;
+  all('[data-pp-look]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ppLook===p.look)));
+  all('[data-pp-person]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.ppPerson)===who)));
+ }
+ function buildFilterFromProfile(p){
+  const f=[];
+  if(p.look==='bw')f.push('grayscale(100%)');
+  if(p.bri!==0)f.push(`brightness(${100+p.bri}%)`);
+  if(p.con!==0)f.push(`contrast(${100+p.con}%)`);
+  if(p.warm>0&&p.look!=='bw')f.push(`sepia(${p.warm}%)`);
+  else if(p.warm<0&&p.look!=='bw')f.push(`hue-rotate(${Math.round(p.warm*0.9)}deg) saturate(${100+Math.round(Math.abs(p.warm)*0.5)}%)`);
+  if(p.sat!==0&&p.look!=='bw')f.push(`saturate(${100+p.sat}%)`);
+  return f.join(' ');
+ }
+ function sharpenCanvas(src,amount){
+  if(amount<=0)return src;
+  const maxD=1200,scale=Math.min(1,maxD/Math.max(src.width,src.height));
+  const w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));
+  const out=makeCanvas(w,h),ctx=out.getContext('2d');
+  ctx.drawImage(src,0,0,w,h);
+  const imgData=ctx.getImageData(0,0,w,h),d=imgData.data,copy=new Uint8ClampedArray(d);
+  const k=amount/100*0.8;
+  for(let y=1;y<h-1;y++){
+   for(let x=1;x<w-1;x++){
+    const i=(y*w+x)*4;
+    for(let c=0;c<3;c++){
+     const avg=(copy[i-4+c]+copy[i+4+c]+copy[i-w*4+c]+copy[i+w*4+c])*0.25;
+     d[i+c]=clamp(Math.round(copy[i+c]+(copy[i+c]-avg)*k),0,255);
+    }
+   }
+  }
+  ctx.putImageData(imgData,0,0);
+  return out;
+ }
+ function drawCutMarks(ctx,x,y,w,h,len=12){
+  ctx.save();ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;
+  ctx.beginPath();
+  // TL
+  ctx.moveTo(x-len,y);ctx.lineTo(x-2,y);ctx.moveTo(x,y-len);ctx.lineTo(x,y-2);
+  // TR
+  ctx.moveTo(x+w+2,y);ctx.lineTo(x+w+len,y);ctx.moveTo(x+w,y-len);ctx.lineTo(x+w,y-2);
+  // BL
+  ctx.moveTo(x-len,y+h);ctx.lineTo(x-2,y+h);ctx.moveTo(x,y+h+2);ctx.lineTo(x,y+h+len);
+  // BR
+  ctx.moveTo(x+w+2,y+h);ctx.lineTo(x+w+len,y+h);ctx.moveTo(x+w,y+h+2);ctx.lineTo(x+w,y+h+len);
+  ctx.stroke();ctx.restore();
+ }
+ function buildPassportSheet(src){
+  saveActivePpProfile();
+  const m=getPassportMetrics();
+  const {sheetW,sheetH,cellW,cellH,pad,gap,cols,maxFit,total,borderless}=m;
+  // Use AI-replaced background directly inside Passport tab (fallback to white paper if Clear PNG chosen)
+  const useBg=chk('is-bg-replace');
+  let photoSrc=src;
+  if(useBg){
+   const prevTrans=bgTransparent;
+   if(prevTrans)bgTransparent=false;
+   photoSrc=getBgReplacedSource(src);
+   if(prevTrans)bgTransparent=true;
+  }
+  const p1=ppProfiles[1],p2=ppProfiles[2];
+  const src1=p1.sharp>0?sharpenCanvas(photoSrc,p1.sharp):photoSrc;
+  const src2=ppSecondImg?(p2.sharp>0?sharpenCanvas(ppSecondImg.bitmap,p2.sharp):ppSecondImg.bitmap):null;
+  const splitAt=src2?Math.ceil(total/2):total;
+  const flt1=buildFilterFromProfile(p1),flt2=buildFilterFromProfile(p2);
+
+  const bStyle=chk('is-pp-border')?(val('is-pp-border-style')||'hairline'):'none';
+  const framePad=bStyle==='frame'&&!borderless?8:0;
+
+  const out=makeCanvas(sheetW,sheetH),ctx=out.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,sheetW,sheetH);
   const usedCols=Math.min(cols,total),usedRows=Math.ceil(total/cols);
   const startX=Math.round((sheetW-(usedCols*cellW+(usedCols-1)*gap))/2);
-  const startY=Math.round((sheetH-(usedRows*cellH+(usedRows-1)*gap))/2);
-  const drawBorder=chk('is-pp-border');
+  // Zero-waste cyber-cafe mode: partial sheets start at the TOP so the unused lower paper can be reused.
+  const usedH=usedRows*cellH+(usedRows-1)*gap;
+  const startY=total<maxFit?Math.max(pad,borderless?0:36):Math.round((sheetH-usedH)/2);
   let placed=0;
   for(let r=0;r<usedRows;r++){
    for(let c=0;c<cols&&placed<total;c++){
     const x=startX+c*(cellW+gap),y=startY+r*(cellH+gap);
-    // Cover-crop photo into passport aspect ratio
-    const sr=src.width/src.height,dr=cellW/cellH;
-    let sx=0,sy=0,sw=src.width,sh=src.height;
-    if(sr>dr){sw=src.height*dr;sx=(src.width-sw)/2;}else{sh=src.width/dr;sy=(src.height-sh)/2;}
-    ctx.drawImage(src,sx,sy,sw,sh,x,y,cellW,cellH);
-    if(drawBorder){ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.strokeRect(x,y,cellW,cellH);}
+    const isP2=placed>=splitAt;
+    const activeSrc=isP2?src2:src1;
+    const prof=isP2?p2:p1;
+    const activeFilter=isP2?flt2:flt1;
+    const labelText=prof.label;
+    const stripH=labelText?Math.round(cellH*0.13):0;
+    const ix=x+framePad,iy=y+framePad,iw=cellW-framePad*2,ih=cellH-framePad*2-stripH;
+    const sr=activeSrc.width/activeSrc.height,dr=iw/ih;
+    let baseW=activeSrc.width,baseH=activeSrc.height;
+    if(sr>dr){baseW=activeSrc.height*dr;}else{baseH=activeSrc.width/dr;}
+    const sw=baseW/clamp(prof.zoom,1,2),sh=baseH/clamp(prof.zoom,1,2);
+    const sx=clamp((activeSrc.width-sw)*(prof.posX/100),0,Math.max(0,activeSrc.width-sw));
+    const sy=clamp((activeSrc.height-sh)*(prof.posY/100),0,Math.max(0,activeSrc.height-sh));
+    ctx.save();
+    if(activeFilter)ctx.filter=activeFilter;
+    ctx.drawImage(activeSrc,sx,sy,sw,sh,ix,iy,iw,ih);
+    ctx.restore();
+    if(stripH){
+     ctx.fillStyle='#ffffff';ctx.fillRect(ix,iy+ih,iw,stripH);
+     ctx.fillStyle='#111111';ctx.textAlign='center';ctx.textBaseline='middle';
+     const fs=Math.max(14,Math.round(iw*(labelText.length>22?0.055:0.068)));
+     ctx.font=`700 ${fs}px sans-serif`;
+     ctx.fillText(labelText,ix+iw/2,iy+ih+stripH/2,iw-12);
+    }
+    if(bStyle==='hairline'){
+     ctx.strokeStyle=borderless?'#94a3b8':'#333333';
+     ctx.lineWidth=borderless?1:2;
+     ctx.strokeRect(x+(borderless?0.5:0),y+(borderless?0.5:0),cellW-(borderless?1:0),cellH-(borderless?1:0));
+    }else if(bStyle==='frame'){
+     ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.strokeRect(x,y,cellW,cellH);
+     if(!borderless)drawCutMarks(ctx,x,y,cellW,cellH,10);
+    }
     placed++;
    }
   }
+  updatePassportInfo();
+  // Real Photo-Lab micro footer in the safe bottom margin (never overlaps photos, skipped on borderless)
+  if(chk('is-pp-footer')&&!borderless&&sheetH-(startY+usedH)>=28){
+   let shopName=($('is-pp-shop')?.value||'').trim();
+   if(!shopName){try{shopName=JSON.parse(localStorage.getItem('kp_business_shop')||'{}').name||'';}catch{}}
+   const szLabel=m.size==='us'?'2×2 in':'35×45 mm';
+   const paperLabel=m.paper==='A4'?'A4':'4×6 in';
+   const d=new Date(),dt=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+   const txt=[shopName||'KP PHOTO STUDIO',`${szLabel} · ${paperLabel} · 300 DPI · ${total} Copies`,dt].join('   •   ');
+   ctx.save();
+   ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(44,sheetH-34);ctx.lineTo(sheetW-44,sheetH-34);ctx.stroke();
+   ctx.fillStyle='#64748b';ctx.font='600 18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText(txt,sheetW/2,sheetH-17,sheetW-88);
+   ctx.restore();
+  }
   return out;
+ }
+ async function setJpegDpi(blob,dpi=300){
+  if(blob.type!=='image/jpeg')return blob;
+  const buf=new Uint8Array(await blob.arrayBuffer());
+  if(buf.length<4||buf[0]!==0xFF||buf[1]!==0xD8)return blob;
+  const hi=(dpi>>8)&0xFF,lo=dpi&0xFF;
+  if(buf[2]===0xFF&&buf[3]===0xE0&&buf.length>=18&&buf[6]===0x4A&&buf[7]===0x46&&buf[8]===0x49&&buf[9]===0x46&&buf[10]===0x00){
+   buf[13]=1;buf[14]=hi;buf[15]=lo;buf[16]=hi;buf[17]=lo;
+   return new Blob([buf],{type:'image/jpeg'});
+  }
+  const app0=new Uint8Array([0xFF,0xE0,0x00,0x10,0x4A,0x46,0x49,0x46,0x00,0x01,0x01,0x01,hi,lo,hi,lo,0x00,0x00]);
+  const out=new Uint8Array(buf.length+app0.length);
+  out.set(buf.subarray(0,2),0);out.set(app0,2);out.set(buf.subarray(2),2+app0.length);
+  return new Blob([out],{type:'image/jpeg'});
  }
 
  function buildJoinCanvas(photo,sign){
@@ -415,29 +590,53 @@
 
  function buildIdSheet(front,back){
   const paper=val('is-id-paper'),layout=val('is-id-layout'),mono=chk('is-id-gray');
+  const idBri=clamp(Number($('is-id-bri')?.value)||0,-40,60);
+  const idCon=clamp(Number($('is-id-con')?.value)||0,-30,60);
+  const idFilters=[];
+  if(mono)idFilters.push('grayscale(100%)');
+  if(idBri!==0)idFilters.push(`brightness(${100+idBri}%)`);
+  if(idCon!==0||mono)idFilters.push(`contrast(${100+(mono?Math.max(12,idCon):idCon)}%)`);
+  const idFilterStr=idFilters.join(' ');
   const sheetW=paper==='A4'?2480:1800,sheetH=paper==='A4'?3508:1200;
-  const cw=1011,ch=638; // 85.6 × 54 mm at 300 DPI
+  const cw=1011,ch=638; // 85.6 × 54 mm exact at 300 DPI
   const gap=64;
   const out=makeCanvas(sheetW,sheetH),ctx=out.getContext('2d');
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,sheetW,sheetH);
-  const drawCard=(im,x,y,label)=>{
+  const drawCard=(im,x,y,label,rotate90=false)=>{
    if(!im)return;
+   const dw=rotate90?ch:cw,dh=rotate90?cw:ch;
    ctx.save();
-   if(mono)ctx.filter='grayscale(100%) contrast(112%)';
-   const sr=im.width/im.height,dr=cw/ch;
-   let sx=0,sy=0,sw=im.width,sh=im.height;
-   if(sr>dr){sw=im.height*dr;sx=(im.width-sw)/2;}else{sh=im.width/dr;sy=(im.height-sh)/2;}
-   ctx.drawImage(im,sx,sy,sw,sh,x,y,cw,ch);
+   if(idFilterStr)ctx.filter=idFilterStr;
+   if(rotate90){
+    ctx.translate(x+dw/2,y+dh/2);
+    ctx.rotate(-Math.PI/2);
+    const sr=im.width/im.height,dr=cw/ch;
+    let sx=0,sy=0,sw=im.width,sh=im.height;
+    if(sr>dr){sw=im.height*dr;sx=(im.width-sw)/2;}else{sh=im.width/dr;sy=(im.height-sh)/2;}
+    ctx.drawImage(im,sx,sy,sw,sh,-cw/2,-ch/2,cw,ch);
+   }else{
+    const sr=im.width/im.height,dr=cw/ch;
+    let sx=0,sy=0,sw=im.width,sh=im.height;
+    if(sr>dr){sw=im.height*dr;sx=(im.width-sw)/2;}else{sh=im.width/dr;sy=(im.height-sh)/2;}
+    ctx.drawImage(im,sx,sy,sw,sh,x,y,cw,ch);
+   }
    ctx.restore();
-   ctx.strokeStyle='#334155';ctx.lineWidth=3;ctx.setLineDash([12,8]);ctx.strokeRect(x,y,cw,ch);ctx.setLineDash([]);
-   ctx.fillStyle='#64748b';ctx.font='600 22px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+cw/2,y+ch+30);
+   ctx.strokeStyle='#334155';ctx.lineWidth=3;ctx.setLineDash([12,8]);ctx.strokeRect(x,y,dw,dh);ctx.setLineDash([]);
+   ctx.fillStyle='#64748b';ctx.font='600 22px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+dw/2,y+dh+30);
   };
-  if(layout==='side'&&sheetW>=cw*2+gap+40){
-   const sx=Math.round((sheetW-(cw*2+gap))/2),sy=Math.round((sheetH-ch)/2);
+  if(paper==='4x6'){
+   // Rotate both cards 90° side-by-side so BOTH fit on 4×6 at exact 85.6×54 mm with zero clipping.
+   const rw=ch,rh=cw,g46=60;
+   const sx=Math.round((sheetW-(rw*2+g46))/2),sy=Math.round((sheetH-rh)/2)-12;
+   drawCard(front,sx,sy,'FRONT',true);
+   drawCard(back,sx+rw+g46,sy,'BACK',true);
+  }else if(layout==='side'&&sheetW>=cw*2+gap+40){
+   // Zero-waste top align on A4 so lower 75% of the page stays clean for reuse.
+   const sx=Math.round((sheetW-(cw*2+gap))/2),sy=90;
    drawCard(front,sx,sy,'FRONT');
    drawCard(back,sx+cw+gap,sy,'BACK');
   }else{
-   const sx=Math.round((sheetW-cw)/2),sy=Math.round((sheetH-(ch*2+gap+40))/2);
+   const sx=Math.round((sheetW-cw)/2),sy=90;
    drawCard(front,sx,sy,'FRONT');
    drawCard(back,sx,sy+ch+gap+30,'BACK');
   }
@@ -450,8 +649,8 @@
   if(!mainImg||mode==='batch'){cv.width=1;cv.height=1;cv.classList.remove('interactive');return;}
 
   let renderSrc=mainImg.bitmap;
-  if(mode==='resize'&&chk('is-bg-replace')){
-   renderSrc=getBgReplacedSource(mainImg.bitmap);
+  if(mode==='resize'){
+   renderSrc=resizeForOutput(mainImg.bitmap);
   }else if(mode==='crop'){
    renderSrc=applyFilterCanvas(getBgReplacedSource(mainImg.bitmap),editState);
   }else if(mode==='sign'){
@@ -669,30 +868,55 @@
   return replaceBackgroundCanvas(src,val('is-bg'),num('is-bg-tol'));
  }
 
+ function getStudioFilter(){
+  return buildFilterFromProfile({
+   bri:clamp(Number($('is-pp-bri')?.value)||0,-40,50),
+   con:clamp(Number($('is-pp-con')?.value)||0,-30,60),
+   warm:clamp(Number($('is-pp-warm')?.value)||0,-20,35),
+   sat:clamp(Number($('is-pp-sat')?.value)||0,-40,50),
+   look:root.querySelector('[data-pp-look][aria-pressed="true"]')?.dataset.ppLook||'natural'
+  });
+ }
  function resizeForOutput(src){
-  const source=getBgReplacedSource(src);
+  let source=getBgReplacedSource(src);
+  const sharp=clamp(Number($('is-pp-sharp')?.value)||0,0,100);
+  if(sharp>0)source=sharpenCanvas(source,sharp);
   const unit=val('is-unit');
   const tw=unitToPx(num('is-w')||source.width,unit);
   const th=unitToPx(num('is-h')||source.height,unit);
   const out=makeCanvas(clamp(tw,16,6000),clamp(th,16,6000));
   const ctx=out.getContext('2d');
   const useTransparent=bgTransparent&&chk('is-bg-replace');
-  if(!useTransparent&&(val('is-fmt')==='image/jpeg'||chk('is-bg-replace'))){
+  const labelText=($('is-pp-label')?.value||'').trim();
+  const stripH=labelText?Math.max(22,Math.round(out.height*0.13)):0;
+  const drawH=out.height-stripH;
+  if(!useTransparent&&(val('is-fmt')==='image/jpeg'||chk('is-bg-replace')||stripH>0)){
    ctx.fillStyle=val('is-bg');ctx.fillRect(0,0,out.width,out.height);
   }
-  const sr=source.width/source.height,dr=out.width/out.height;
+  const sr=source.width/source.height,dr=out.width/drawH;
+  const sf=getStudioFilter();
+  ctx.save();
+  if(sf)ctx.filter=sf;
   if(val('is-fit')==='fit'){
-   const k=Math.min(out.width/source.width,out.height/source.height);
+   const k=Math.min(out.width/source.width,drawH/source.height);
    const dw=source.width*k,dh=source.height*k;
-   ctx.drawImage(source,(out.width-dw)/2,(out.height-dh)/2,dw,dh);
+   ctx.drawImage(source,(out.width-dw)/2,(drawH-dh)/2,dw,dh);
   }else if(Math.abs(sr-dr)<.01){
-   ctx.drawImage(source,0,0,out.width,out.height);
+   ctx.drawImage(source,0,0,out.width,drawH);
   }else if(sr>dr){
    const sw=source.height*dr,sx=(source.width-sw)/2;
-   ctx.drawImage(source,sx,0,sw,source.height,0,0,out.width,out.height);
+   ctx.drawImage(source,sx,0,sw,source.height,0,0,out.width,drawH);
   }else{
    const sh=source.width/dr,sy=(source.height-sh)*.35;
-   ctx.drawImage(source,0,sy,source.width,sh,0,0,out.width,out.height);
+   ctx.drawImage(source,0,sy,source.width,sh,0,0,out.width,drawH);
+  }
+  ctx.restore();
+  if(stripH){
+   ctx.fillStyle='#ffffff';ctx.fillRect(0,drawH,out.width,stripH);
+   ctx.fillStyle='#111111';ctx.textAlign='center';ctx.textBaseline='middle';
+   const fs=Math.max(11,Math.round(out.width*(labelText.length>22?0.055:0.068)));
+   ctx.font=`700 ${fs}px sans-serif`;
+   ctx.fillText(labelText,out.width/2,drawH+stripH/2,out.width-10);
   }
   return out;
  }
@@ -842,13 +1066,43 @@
  $('is-crop-ratio').onchange=()=>{cropBox=applyAspectToBox(cropBox,'se');scheduleCropPaint();};
 
  /* ===== Build Output ===== */
+ async function loadPdfLibForBatch(){
+  if(window.PDFLib)return window.PDFLib;
+  await new Promise((res,rej)=>{
+   const s=document.createElement('script');s.src='./pdf-assets/write.js';s.onload=res;s.onerror=rej;document.head.append(s);
+  });
+  return window.PDFLib;
+ }
  async function build(){
   say('');clearResult();
   if(mode==='batch'){
    if(!batchItems.length)return say('Add images first (আগে ছবি বাছুন)');
-   if(!window.fflate?.zipSync)return say('ZIP helper not loaded. Refresh the page.');
-   const mime=val('is-batch-fmt'),ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
+   const mime=val('is-batch-fmt');
    const maxW=num('is-batch-w')||1600,kb=num('is-batch-kb')*1000;
+   if(mime==='application/pdf'){
+    say('Building PDF (PDF তৈরি হচ্ছে)…');
+    const PDFLib=await loadPdfLibForBatch();
+    const doc=await PDFLib.PDFDocument.create();
+    let totalOrig=0;
+    for(const it of batchItems){
+     totalOrig+=it.size;
+     const scale=Math.min(1,maxW/it.bitmap.width);
+     const out=makeCanvas(it.bitmap.width*scale,it.bitmap.height*scale);
+     out.getContext('2d').drawImage(it.bitmap,0,0,out.width,out.height);
+     const jpg=await canvasToTargetBlob(out,'image/jpeg',kb);
+     const img=await doc.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+     const page=doc.addPage([595.28,841.89]); // A4 portrait
+     const s=Math.min((595.28-40)/img.width,(841.89-40)/img.height);
+     const dw=img.width*s,dh=img.height*s;
+     page.drawImage(img,{x:(595.28-dw)/2,y:(841.89-dh)/2,width:dw,height:dh});
+    }
+    const bytes=await doc.save();
+    say('');
+    showResult(new Blob([bytes],{type:'application/pdf'}),'pdf',0,0,totalOrig,0);
+    return;
+   }
+   if(!window.fflate?.zipSync)return say('ZIP helper not loaded. Refresh the page.');
+   const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
    const files={};let totalOrig=0,totalOut=0;
    for(const [idx,it] of batchItems.entries()){
     totalOrig+=it.size;
@@ -882,6 +1136,9 @@
    outCanvas=applyFilterCanvas(getBgReplacedSource(mainImg.bitmap),editState);
    mime=(bgTransparent&&chk('is-bg-replace'))?'image/png':'image/jpeg';
   }else if(mode==='passport'){
+   if(chk('is-bg-replace')&&aiMaskCache?.src!==mainImg.bitmap&&!aiFailed){
+    try{await computeAiMask(mainImg.bitmap);}catch{}
+   }
    outCanvas=buildPassportSheet(mainImg.bitmap);
    mime='image/jpeg';
   }else if(mode==='join'){
@@ -900,7 +1157,10 @@
    mime='image/jpeg';
   }
 
-  const blob=await canvasToTargetBlob(outCanvas,mime,targetBytes,val('is-bg'));
+  let blob=await canvasToTargetBlob(outCanvas,mime,targetBytes,val('is-bg'));
+  if(mime==='image/jpeg'&&(mode==='passport'||mode==='idcard'||(mode==='resize'&&val('is-unit')!=='px'))){
+   blob=await setJpegDpi(blob,300);
+  }
   const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
   showResult(blob,ext,outCanvas.width,outCanvas.height,mainImg.size,targetBytes);
  }
@@ -923,7 +1183,10 @@
   }else $('is-limit').hidden=true;
 
   $('is-dl').href=url;$('is-dl').download=file.name;
-  const isImg=ext!=='zip';
+  if($('is-view-btn'))$('is-view-btn').hidden=ext==='zip';
+  const isSheetMode=mode==='passport'||mode==='idcard';
+  if($('is-dl-pdf'))$('is-dl-pdf').hidden=!(isSheetMode&&ext!=='zip'&&ext!=='pdf');
+  const isImg=ext!=='zip'&&ext!=='pdf';
   $('is-compare').hidden=!isImg||!mainImg;
   if(isImg&&mainImg){
    $('is-cmp-orig').src=mainImg.bitmap.toDataURL('image/jpeg',.75);
@@ -956,7 +1219,50 @@
  $('is-batch-clear').onclick=()=>{batchItems.forEach(x=>URL.revokeObjectURL(x.url));batchItems=[];renderBatch();openMode();};
  $('is-build').onclick=build;
  $('is-share').onclick=async()=>{try{await navigator.share({files:[result.file]});}catch{say('Download the file and share manually.');}};
- $('is-print').onclick=()=>{if(!result)return;const tab=window.open(result.url,'_blank');if(tab){tab.opener=null;tab.addEventListener('load',()=>{try{tab.print();}catch{}},{once:true});}};
+ $('is-view-btn').onclick=()=>{
+  if(!result||result.ext==='zip')return;
+  if(result.ext==='pdf'){window.open(result.url,'_blank','noopener');return;}
+  $('is-view-title').textContent=`${result.file.name} (${result.w}×${result.h} px)`;
+  $('is-view-img').src=result.url;
+  $('is-view-dlg').showModal();
+ };
+ $('is-view-close').onclick=()=>$('is-view-dlg').close();
+ $('is-view-print').onclick=()=>$('is-print').click();
+ $('is-dl-pdf').onclick=async()=>{
+  if(!result||result.ext==='zip'||result.ext==='pdf')return;
+  const btn=$('is-dl-pdf'),orig=btn.textContent;
+  btn.disabled=true;btn.textContent='Building PDF…';
+  try{
+   const PDFLib=await loadPdfLibForBatch();
+   const doc=await PDFLib.PDFDocument.create();
+   const paper=mode==='idcard'?val('is-id-paper'):val('is-pp-paper');
+   // Exact physical PDF page size in points (72 pt = 1 inch): 6×4 in = 432×288 pt, A4 = 595.28×841.89 pt
+   const pw=paper==='A4'?595.28:432,ph=paper==='A4'?841.89:288;
+   const img=await doc.embedJpg(new Uint8Array(await result.blob.arrayBuffer()));
+   const page=doc.addPage([pw,ph]);
+   page.drawImage(img,{x:0,y:0,width:pw,height:ph});
+   const pdfBytes=await doc.save();
+   const a=document.createElement('a');
+   const base=result.file.name.replace(/\.[^.]+$/,'');
+   a.href=URL.createObjectURL(new Blob([pdfBytes],{type:'application/pdf'}));
+   a.download=`${base}-${paper}.pdf`;
+   document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+   say(`✓ Exact ${paper==='A4'?'A4':'4×6 in'} Print PDF downloaded!`);
+  }catch{say('Could not build PDF — try Download JPG.');}
+  finally{btn.disabled=false;btn.textContent=orig;}
+ };
+ $('is-print').onclick=()=>{
+  if(!result||result.ext==='zip')return;
+  if(result.ext==='pdf'){window.open(result.url,'_blank','noopener');return;}
+  const isSheet=mode==='passport'||mode==='idcard';
+  const paper=mode==='idcard'?val('is-id-paper'):val('is-pp-paper');
+  const pageSize=isSheet?(paper==='A4'?'A4 portrait':'6in 4in'):'auto';
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Print — Image Studio</title><style>@page{size:${pageSize};margin:0}html,body{margin:0;padding:0;width:100%;height:100%;background:#fff;display:flex;align-items:center;justify-content:center}img{width:100%;height:100%;object-fit:contain;display:block}</style></head><body><img src="${result.url}" alt="Print sheet" onload="setTimeout(()=>{window.focus();window.print();},120)"></body></html>`;
+  const tab=window.open('','_blank');
+  if(!tab)return say('Popup blocked — download and print directly.');
+  tab.opener=null;tab.document.open();tab.document.write(html);tab.document.close();
+ };
  $('is-fresh').onclick=()=>{
   mainImg=null;secondImg=null;aiMaskCache=null;bgTransparent=false;histPast=[];histFuture=[];updateUndoUI();
   batchItems.forEach(x=>URL.revokeObjectURL(x.url));batchItems=[];blurRects=[];
@@ -1184,7 +1490,144 @@
  $('is-cam-file').onclick=()=>{stopCam();camDlg.close();$('is-cam-fallback').click();};
  $('is-cam-fallback').onchange=e=>{const fs=[...e.target.files];e.target.value='';handleFiles(fs);};
 
- window.addEventListener('hashchange',openMode);
+  $('is-pp-paper').addEventListener('change',updatePassportInfo);
+  $('is-pp-size').addEventListener('change',updatePassportInfo);
+  $('is-pp-count').addEventListener('input',updatePassportInfo);
+  function updateSliderBadges(){
+   const fmtSigned=v=>(Number(v)>0?'+':'')+v;
+   if($('v-bri'))$('v-bri').textContent=fmtSigned($('is-pp-bri').value);
+   if($('v-con'))$('v-con').textContent=fmtSigned($('is-pp-con').value);
+   if($('v-warm'))$('v-warm').textContent=$('is-pp-warm').value;
+   if($('v-sat'))$('v-sat').textContent=fmtSigned($('is-pp-sat').value);
+   if($('v-sharp'))$('v-sharp').textContent=$('is-pp-sharp').value+'%';
+   if($('v-zoom'))$('v-zoom').textContent=Number($('is-pp-zoom').value).toFixed(2)+'×';
+  }
+  for(const id of ['is-pp-zoom','is-pp-pos-x','is-pp-pos','is-pp-bri','is-pp-con','is-pp-warm','is-pp-sat','is-pp-sharp','is-pp-label','is-pp-shop','is-id-bri','is-id-con']){
+   $(id).addEventListener('input',()=>{updateSliderBadges();clearResult();updatePreview();});
+  }
+  updateSliderBadges();
+  $('is-pp-footer').addEventListener('change',()=>{clearResult();updatePreview();});
+  try{
+   const savedShop=localStorage.getItem('kp_photo_studio_name');
+   if(savedShop&&$('is-pp-shop'))$('is-pp-shop').value=savedShop;
+   $('is-pp-shop').addEventListener('input',()=>{try{localStorage.setItem('kp_photo_studio_name',$('is-pp-shop').value);}catch{}});
+  }catch{}
+  $('is-pp-border-style').addEventListener('change',()=>{clearResult();updatePreview();});
+  $('is-pp-p2').onchange=async e=>{
+   const f=e.target.files?.[0];e.target.value='';
+   if(!f)return;
+   try{
+    saveActivePpProfile();
+    ppSecondImg=await loadImage(f);
+    $('is-pp-p2-rm').hidden=false;
+    $('is-pp-person-switch').hidden=false;
+    clearResult();updatePreview();
+    say('✓ 2nd person added! Switch Person 1 / Person 2 to adjust separately.');
+   }catch(err){say(err.message);}
+  };
+  $('is-pp-p2-rm').onclick=()=>{
+   ppSecondImg=null;ppProfiles[2]=defaultPpProfile();
+   $('is-pp-p2-rm').hidden=true;$('is-pp-person-switch').hidden=true;
+   loadActivePpProfile(1);updateSliderBadges();
+   clearResult();updatePreview();
+  };
+  all('[data-pp-person]').forEach(b=>b.onclick=()=>{
+   saveActivePpProfile();
+   loadActivePpProfile(Number(b.dataset.ppPerson));
+   updateSliderBadges();
+   clearResult();
+  });
+  all('[data-join-preset]').forEach(b=>b.onclick=()=>{
+   const [dir,kb]=b.dataset.joinPreset.split(',');
+   $('is-join-dir').value=dir;$('is-join-kb').value=kb;
+   clearResult();updatePreview();say(`Preset applied: ${b.textContent}`);
+  });
+  window.addEventListener('keydown',e=>{
+   if(!result||$('is-result').hidden)return;
+   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();$('is-print').click();}
+   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('is-dl').click();}
+  });
+  const PP_LOOKS={
+   natural:{bri:0,con:0,warm:0,sat:0},
+   passport:{bri:8,con:12,warm:-6,sat:2},
+   glow:{bri:12,con:14,warm:8,sat:12},
+   skin:{bri:18,con:8,warm:5,sat:8},
+   vivid:{bri:6,con:22,warm:4,sat:24},
+   warm:{bri:14,con:8,warm:18,sat:10},
+   cool:{bri:10,con:16,warm:-12,sat:-4},
+   bw:{bri:8,con:28,warm:0,sat:0}
+  };
+  const setPpLook=k=>{
+   const p=PP_LOOKS[k]||PP_LOOKS.natural;
+   $('is-pp-bri').value=p.bri;$('is-pp-con').value=p.con;$('is-pp-warm').value=p.warm;$('is-pp-sat').value=p.sat;
+   updateSliderBadges();
+   all('[data-pp-look]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ppLook===k)));
+   clearResult();updatePreview();
+  };
+  all('[data-pp-look]').forEach(b=>b.onclick=()=>setPpLook(b.dataset.ppLook));
+  $('is-tone-reset').onclick=()=>{
+   $('is-pp-sharp').value=0;
+   setPpLook('natural');say('Tone & sharpness reset');
+  };
+  $('is-add-today').onclick=()=>{
+   const d=new Date(),dt=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+   const cur=$('is-pp-label').value.trim();
+   $('is-pp-label').value=cur?(cur.includes(dt)?cur:`${cur} · ${dt}`):dt;
+   clearResult();updatePreview();
+  };
+  $('is-smart-enhance').onclick=()=>{
+   if(!mainImg)return say('Upload a photo first (আগে ছবি বাছুন)');
+   // Fast 96×96 luminance & contrast analysis directly in browser (<2ms)
+   const t=makeCanvas(96,96),tx=t.getContext('2d');
+   tx.drawImage(mainImg.bitmap,0,0,96,96);
+   const data=tx.getImageData(0,0,96,96).data;
+   let sum=0,sumSq=0;const n=data.length/4;
+   for(let i=0;i<data.length;i+=4){
+    const lum=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];
+    sum+=lum;sumSq+=lum*lum;
+   }
+   const mean=sum/n,std=Math.sqrt(Math.max(0,sumSq/n-mean*mean));
+   let bri=0,con=12,warm=6,sat=10,sharp=25;
+   if(mean<95)bri=Math.min(30,Math.round((135-mean)*0.42));
+   else if(mean<125)bri=Math.round((138-mean)*0.32);
+   else if(mean>195)bri=Math.max(-18,Math.round((170-mean)*0.35));
+   else bri=6;
+   if(std<42){con=22;sat=14;sharp=30;}
+   else if(std>75){con=6;sat=6;sharp=20;}
+   $('is-pp-bri').value=clamp(bri,-40,50);
+   $('is-pp-con').value=clamp(con,-30,60);
+   $('is-pp-warm').value=warm;
+   $('is-pp-sat').value=clamp(sat,-40,50);
+   $('is-pp-sharp').value=sharp;
+   updateSliderBadges();
+   all('[data-pp-look]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ppLook==='glow')));
+   clearResult();updatePreview();
+   say(`🪄 Smart Enhance applied (Bright ${bri>=0?'+':''}${bri}, Contrast +${con}, Sharp +${sharp})`);
+  };
+  $('is-pp-reset').onclick=()=>{
+   $('is-pp-zoom').value=1;$('is-pp-pos-x').value=50;$('is-pp-pos').value=25;$('is-pp-sharp').value=0;
+   $('is-pp-border-style').value='hairline';ppSecondImg=null;$('is-pp-p2-rm').hidden=true;
+   setPpLook('natural');say('Passport adjustments reset');
+  };
+  $('is-pp-go-crop').onclick=()=>{
+   navigate('crop');
+   $('is-crop-ratio').value=val('is-pp-size')==='us'?'1':'0.777';
+   cropBox=applyAspectToBox({x:.1,y:.05,w:.8,h:.9},'se');
+   $('is-apply-to-pp').hidden=false;
+   scheduleCropPaint();
+   say('Exact Passport ratio locked! Drag box & tap "Apply & Print Passport →"');
+  };
+  $('is-apply-to-pp').onclick=async()=>{
+   await $('is-apply-crop').onclick();
+   $('is-apply-to-pp').hidden=true;
+   if($('is-pp-zoom'))$('is-pp-zoom').value=1;
+   if($('is-pp-pos-x'))$('is-pp-pos-x').value=50;
+   if($('is-pp-pos'))$('is-pp-pos').value=25;
+   navigate('passport');
+   say('✓ Exact Passport crop applied — ready to print!');
+  };
+  updatePassportInfo();
+  window.addEventListener('hashchange',openMode);
  window.addEventListener('pagehide',e=>{stopCam();if(!e.persisted)clearResult();});
  openMode();
  // Auto-apply ?preset=<index>&kb=<target> when launched from Form Studio

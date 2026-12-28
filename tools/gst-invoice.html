@@ -53,46 +53,174 @@
     <div class="kps-top"><div><h2 id="bs-title">A4 GST Tax Invoice &amp; Quotation</h2><p id="bs-hint">Add items, auto CGST/SGST calculation &amp; clean printable A4 invoice.</p></div></div>
     <div id="bs-toast" class="kps-toast" role="status" aria-live="polite"></div>
 
+    <!-- Shared colorful theme picker -->
+    <div class="kps-row kps-no-print" id="bs-themes" style="justify-content:space-between">
+      <strong style="font-size:13px">Color Theme (রঙ বাছুন):</strong>
+      <div class="kps-chips">
+        <button type="button" class="kps-chip" data-bstm="#4f46e5|#7c3aed" style="background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;border-color:#191931">Indigo</button>
+        <button type="button" class="kps-chip" data-bstm="#059669|#0891b2" style="background:linear-gradient(120deg,#059669,#0891b2);color:#fff;border-color:#191931">Emerald</button>
+        <button type="button" class="kps-chip" data-bstm="#ea580c|#e11d48" style="background:linear-gradient(120deg,#ea580c,#e11d48);color:#fff;border-color:#191931">Sunset</button>
+        <button type="button" class="kps-chip" data-bstm="#0284c7|#2563eb" style="background:linear-gradient(120deg,#0284c7,#2563eb);color:#fff;border-color:#191931">Ocean</button>
+        <button type="button" class="kps-chip" data-bstm="#111827|#334155" style="background:linear-gradient(120deg,#111827,#334155);color:#fff;border-color:#191931">Classic</button>
+      </div>
+    </div>
+
     <!-- 1. GST INVOICE -->
     <section data-sec="invoice" class="kps-panel">
       <div class="kps-card kps-no-print">
-        <div class="kps-fields">
-          <label>Business / Shop Name<input id="inv-biz" placeholder="KP Digital Seva"></label>
-          <label>GSTIN (Optional)<input id="inv-gstin" placeholder="19ABCDE1234F1Z5"></label>
+        <div class="kps-fields-3">
+          <label>Shop Name (দোকানের নাম)<input id="inv-biz" placeholder="KP Digital Seva"></label>
+          <label>GSTIN (ঐচ্ছিক)<input id="inv-gstin" placeholder="19ABCDE1234F1Z5"></label>
+          <label>UPI ID (পেমেন্ট)<input id="inv-upi" placeholder="yourname@upi"></label>
         </div>
         <div class="kps-fields-3">
-          <label>Invoice No<input id="inv-no" value="INV-001"></label>
-          <label>Date<input id="inv-date" type="date"></label>
-          <label>Customer Name<input id="inv-client" placeholder="Customer Name"></label>
+          <label>Shop Address (ঠিকানা)<input id="inv-biz-addr" placeholder="Main Road, Kolkata"></label>
+          <label>Shop Mobile (ফোন)<input id="inv-biz-mob" placeholder="+91 9876543210"></label>
+          <label>Shop Email (ইমেইল)<input id="inv-biz-email" placeholder="shop@example.com"></label>
+        </div>
+        <div class="kps-fields-3">
+          <label>Customer Name (ক্রেতার নাম)<input id="inv-client" placeholder="Customer Name"></label>
+          <label>Customer Address &amp; Phone<input id="inv-client-addr" placeholder="Optional"></label>
+          <label>Payment Mode (মাধ্যম)<select id="inv-paymode"><option>Paid · Cash</option><option>Paid · UPI</option><option>Paid · Bank / Card</option><option>Unpaid / Due</option></select></label>
+        </div>
+        <div class="kps-fields-3">
+          <label>Invoice No (বিল নং)<input id="inv-no" value="INV-001"></label>
+          <label>Date (তারিখ)<input id="inv-date" type="date"></label>
+          <label>Discount % (ছাড় %)<input id="inv-disc" type="number" min="0" max="99" value="0"></label>
+        </div>
+        <div class="kps-fields-3">
+          <label>Bill Type (বিলের ধরন)<select id="inv-type"><option>TAX INVOICE</option><option>CASH MEMO</option><option>QUOTATION</option><option>ESTIMATE</option><option>PROFORMA INVOICE</option></select></label>
+          <div class="kps-row" style="align-items:end">
+            <input id="inv-logo-in" type="file" accept="image/*" hidden>
+            <input id="inv-sign-in" type="file" accept="image/*" hidden>
+            <button type="button" id="inv-logo-btn" class="kps-chip" style="background:linear-gradient(120deg,#ffda70,#fbbf24);color:#191931;border:2px solid #191931;box-shadow:2px 3px 0 #191931;font-weight:850">＋ Logo (লোগো)</button>
+            <button type="button" id="inv-sign-btn" class="kps-chip" style="background:linear-gradient(120deg,#c7b9ff,#a78bfa);color:#191931;border:2px solid #191931;box-shadow:2px 3px 0 #191931;font-weight:850">＋ Sign (স্বাক্ষর)</button>
+            <button type="button" id="inv-save-biz" class="kps-chip" style="background:var(--pop);color:var(--ink)">Save Shop Details (সেভ)</button>
+          </div>
         </div>
         <div id="inv-items" class="kps-panel"></div>
         <div class="kps-row">
-          <button type="button" id="inv-add" class="kps-chip" style="background:var(--pop);color:var(--ink)">＋ Add Item</button>
-          <button type="button" id="inv-print" class="kps-dl">Print / Save PDF ↓</button>
-          <button type="button" id="inv-clear" class="kps-chip">✕ Reset</button>
+          <button type="button" id="inv-add" class="kps-chip" style="background:var(--pop);color:var(--ink)">＋ Add Item (পণ্য)</button>
+          <button type="button" id="inv-view" class="kps-chip">👁 View (দেখুন)</button>
+          <button type="button" id="inv-print" class="kps-chip">Print (প্রিন্ট)</button>
+          <button type="button" id="inv-pdf" class="kps-dl">Download PDF (ডাউনলোড) ↓</button>
+          <button type="button" id="inv-wa" class="kps-primary">Share PDF (হোয়াটসঅ্যাপ) →</button>
+          <button type="button" id="inv-copy" class="kps-chip">Copy Bill (কপি)</button>
+          <button type="button" id="inv-clear" class="kps-chip">✕ Reset (মুছুন)</button>
         </div>
       </div>
-      <div class="kps-sheet">
-        <div class="kps-row" style="justify-content:space-between;align-items:start">
-          <div><h2 id="pv-biz" style="font-size:22px">Your Business Name</h2><small id="pv-gstin"></small></div>
-          <div style="text-align:right"><strong>TAX INVOICE</strong><br><small>No: <b id="pv-no">INV-001</b> · Date: <b id="pv-date"></b></small></div>
+      <div class="kps-sheet" id="inv-sheet" style="padding:0;overflow:hidden;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(15,23,42,.10);font-family:'DM Sans',system-ui,sans-serif">
+        <div class="bs-banner" style="height:8px;background:linear-gradient(90deg,#4f46e5,#7c3aed)"></div>
+        <div style="padding:26px 28px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:16px;border-bottom:1.5px solid #e2e8f0">
+          <div style="display:flex;align-items:center;gap:14px">
+            <img id="pv-logo" alt="Shop logo" hidden style="width:58px;height:58px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;padding:3px;background:#fff">
+            <div>
+              <h2 id="pv-biz" style="font-size:22px;font-weight:800;color:#0f172a;letter-spacing:-.02em;margin:0">Your Business Name</h2>
+              <small id="pv-biz-addr" style="color:#475569;display:block;font-size:12.5px;margin-top:2px"></small>
+              <small id="pv-gstin" style="color:#334155;font-weight:700;font-size:12px"></small>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div id="pv-type" class="bs-accent-txt" style="letter-spacing:.12em;font-size:18px;font-weight:900;color:#4f46e5">TAX INVOICE</div>
+            <div style="margin-top:6px;font-size:12.5px;color:#475569;line-height:1.55">
+              <div>Invoice No: <b id="pv-no" style="color:#0f172a">INV-001</b></div>
+              <div>Date: <b id="pv-date" style="color:#0f172a"></b></div>
+            </div>
+          </div>
         </div>
-        <div><small>Bill To:</small> <strong id="pv-client">Customer Name</strong></div>
-        <table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Rate</th><th>GST</th><th>Total</th></tr></thead><tbody id="pv-tbody"></tbody></table>
-        <div style="text-align:right;display:grid;gap:4px">
-          <span>Subtotal: <b id="pv-sub">₹0.00</b></span>
-          <span>CGST: <b id="pv-cgst">₹0.00</b> · SGST: <b id="pv-sgst">₹0.00</b></span>
-          <strong style="font-size:20px">Grand Total: <span id="pv-total">₹0.00</span></strong>
-          <small id="pv-words" style="font-weight:700"></small>
+        <div style="padding:18px 28px 24px;display:grid;gap:18px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:14px 16px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc">
+            <div>
+              <div style="font-size:10.5px;font-weight:800;letter-spacing:.09em;color:#64748b;margin-bottom:4px">BILLED TO</div>
+              <div id="pv-client" style="font-size:15.5px;font-weight:800;color:#0f172a">Customer Name</div>
+              <small id="pv-client-addr" style="color:#475569;font-size:12.5px"></small>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:10.5px;font-weight:800;letter-spacing:.09em;color:#64748b;margin-bottom:4px">PAYMENT STATUS</div>
+              <div id="pv-paymode" style="font-size:14px;font-weight:800;color:#059669">Paid · Cash</div>
+              <small id="pv-upi-top" style="color:#475569;font-size:12px"></small>
+            </div>
+          </div>
+          <table style="border-collapse:collapse;width:100%;font-size:13px">
+            <thead>
+              <tr class="bs-thead" style="background:#0f172a;color:#fff">
+                <th style="background:inherit;color:inherit;border:none;padding:10px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;width:42px">#</th>
+                <th style="background:inherit;color:inherit;border:none;padding:10px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase">Item Description</th>
+                <th style="background:inherit;color:inherit;border:none;padding:10px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:right">Qty</th>
+                <th style="background:inherit;color:inherit;border:none;padding:10px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:right">Rate</th>
+                <th style="background:inherit;color:inherit;border:none;padding:10px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:right">GST</th>
+                <th style="background:inherit;color:inherit;border:none;padding:10px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="pv-tbody"></tbody>
+          </table>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;align-items:start">
+            <div style="display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc">
+              <canvas id="pv-upi-qr" width="96" height="96" hidden style="width:90px;height:90px;flex:none;background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:3px"></canvas>
+              <div style="display:grid;gap:4px">
+                <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#64748b">AMOUNT IN WORDS</div>
+                <div id="pv-words" style="font-weight:700;font-size:13px;color:#0f172a;line-height:1.4">Zero Rupees Only</div>
+                <small id="pv-upi" style="font-weight:750;color:#059669;font-size:12px" hidden></small>
+              </div>
+            </div>
+            <div style="display:grid;gap:6px;font-size:13px">
+              <div style="display:flex;justify-content:space-between;padding:2px 6px;color:#475569"><span>Subtotal</span><b id="pv-sub" style="color:#0f172a">₹0.00</b></div>
+              <div id="pv-disc-wrap" hidden style="display:flex;justify-content:space-between;padding:2px 6px;color:#b91c1c"><span>Discount</span><b id="pv-disc">₹0.00</b></div>
+              <div style="display:flex;justify-content:space-between;padding:2px 6px;color:#475569"><span>CGST</span><b id="pv-cgst" style="color:#0f172a">₹0.00</b></div>
+              <div style="display:flex;justify-content:space-between;padding:2px 6px;color:#475569"><span>SGST</span><b id="pv-sgst" style="color:#0f172a">₹0.00</b></div>
+              <div class="bs-thead" style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:6px;background:#4f46e5;color:#fff;font-size:16px;font-weight:800;margin-top:4px"><span>Grand Total</span><span id="pv-total">₹0.00</span></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:end;border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;font-size:11.5px;color:#64748b">
+            <div style="max-width:60%;line-height:1.45">
+              <strong style="color:#334155">Terms &amp; Conditions:</strong> Goods once sold will not be taken back. Subject to local jurisdiction. This is a computer-generated invoice.
+            </div>
+            <div style="text-align:center;min-width:150px">
+              <img id="pv-sign" alt="Authorised signature" hidden style="max-height:46px;max-width:140px;object-fit:contain;margin:0 auto 2px;display:block;mix-blend-mode:multiply">
+              <div style="border-top:1px solid #94a3b8;padding-top:4px;font-weight:700;color:#334155">Authorised Signatory</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. CASH NOTE COUNTER -->
+    <!-- 2. CASH RECEIPT & NOTE COUNTER -->
     <section data-sec="receipt" class="kps-panel" hidden>
-      <div class="kps-stat"><span>Total Cash: <b id="cash-total">₹0.00</b></span><span id="cash-count">0 notes / coins</span></div>
+      <div class="kps-card kps-no-print">
+        <h3>Quick Payment Receipt (রসিদ তৈরি)</h3>
+        <div class="kps-fields-3">
+          <label>Receipt No (রসিদ নং)<input id="rc-no" value="RCP-001"></label>
+          <label>Received From (যার থেকে পেলেন)<input id="rc-from" placeholder="Customer Name"></label>
+          <label>Payment Mode (মাধ্যম)<select id="rc-mode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option></select></label>
+        </div>
+        <div class="kps-fields">
+          <label>For / Purpose (কিসের জন্য)<input id="rc-for" placeholder="e.g. Form fill-up / Tuition fee / Advance"></label>
+          <label>Amount ₹ (টাকার পরিমাণ)<input id="rc-amt" type="number" min="0" placeholder="Auto"></label>
+        </div>
+        <div class="kps-row">
+          <button type="button" id="rc-view" class="kps-chip">👁 View (দেখুন)</button>
+          <button type="button" id="rc-print" class="kps-chip">Print (প্রিন্ট)</button>
+          <button type="button" id="rc-pdf" class="kps-dl">Download PDF (ডাউনলোড) ↓</button>
+          <button type="button" id="rc-wa" class="kps-primary">Share PDF (হোয়াটসঅ্যাপ) →</button>
+        </div>
+      </div>
+      <div class="kps-sheet" style="padding:0;overflow:hidden">
+        <div class="bs-banner" style="background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <img id="rc-pv-logo" alt="Shop logo" hidden style="width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;padding:3px">
+            <div><strong style="font-size:18px;letter-spacing:.05em;display:block">PAYMENT RECEIPT</strong><small id="rc-pv-shop" style="color:#e0e7ff"></small></div>
+          </div>
+          <small style="color:#e0e7ff;text-align:right">No: <b id="rc-pv-no">RCP-001</b><br><span id="rc-pv-date"></span></small>
+        </div>
+        <div style="padding:18px 22px;display:grid;gap:8px">
+          <div>Received with thanks from <strong id="rc-pv-from">Customer Name</strong></div>
+          <div>Sum of <strong class="bs-accent-txt" id="rc-pv-amt" style="font-size:20px;color:#4f46e5">₹0.00</strong> (<span id="rc-pv-words">Zero Rupees Only</span>)</div>
+          <div>Mode: <strong id="rc-pv-mode">Cash</strong> · For: <strong id="rc-pv-for">Payment</strong></div>
+        </div>
+      </div>
+      <div class="kps-stat"><span>Total Cash Tally: <b id="cash-total">₹0.00</b></span><span id="cash-count">0 notes / coins</span></div>
       <small id="cash-words" style="font-weight:750"></small>
-      <div class="kps-card">
+      <div class="kps-card kps-no-print">
         <div class="kps-fields">
           <label>₹500 ×<input id="note-500" type="number" min="0" placeholder="0"><small id="ntot-500">₹0.00</small></label>
           <label>₹200 ×<input id="note-200" type="number" min="0" placeholder="0"><small id="ntot-200">₹0.00</small></label>
@@ -103,7 +231,10 @@
           <label>₹5 ×<input id="note-5" type="number" min="0" placeholder="0"><small id="ntot-5">₹0.00</small></label>
           <label>₹1 Coins ×<input id="note-1" type="number" min="0" placeholder="0"><small id="ntot-1">₹0.00</small></label>
         </div>
-        <div class="kps-row"><button type="button" id="cash-clear" class="kps-chip">✕ Clear All</button></div>
+        <div class="kps-row">
+          <button type="button" id="cash-copy" class="kps-primary">Copy Note Tally (কপি)</button>
+          <button type="button" id="cash-clear" class="kps-chip">✕ Clear All</button>
+        </div>
       </div>
     </section>
 
@@ -111,16 +242,18 @@
     <section data-sec="cheque" class="kps-panel" hidden>
       <div class="kps-card">
         <div class="kps-fields-3">
-          <label>Payee Name<input id="chq-pay" placeholder="e.g. Kanan Pandit"></label>
-          <label>Date<input id="chq-date" placeholder="DD/MM/YYYY"></label>
-          <label>Amount ₹<input id="chq-amt" type="number" min="0" placeholder="e.g. 25500"></label>
+          <label>Payee Name (প্রাপকের নাম)<input id="chq-pay" placeholder="e.g. Kanan Pandit"></label>
+          <label>Date (তারিখ)<input id="chq-date" placeholder="DD/MM/YYYY"></label>
+          <label>Amount ₹ (টাকা)<input id="chq-amt" type="number" min="0" placeholder="e.g. 25500"></label>
         </div>
         <div class="kps-row">
-          <button type="button" id="chq-copy" class="kps-primary">Copy Words</button>
-          <button type="button" id="chq-clear" class="kps-chip">✕ Clear</button>
+          <label class="kps-inline"><input id="chq-acpayee" type="checkbox" checked> A/C Payee Only (ক্রস চেক)</label>
+          <button type="button" id="chq-copy" class="kps-primary">Copy Words (কপি)</button>
+          <button type="button" id="chq-clear" class="kps-chip">✕ Clear (মুছুন)</button>
         </div>
       </div>
-      <div class="kps-sheet" style="background:linear-gradient(120deg,#f0fdf4,#eff6ff)">
+      <div class="kps-sheet" style="position:relative;overflow:hidden;background:linear-gradient(120deg,#f0fdf4,#eff6ff)">
+        <div id="chq-ac-mark" style="position:absolute;top:14px;left:-26px;transform:rotate(-35deg);border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;padding:2px 34px;font-size:11px;font-weight:900;letter-spacing:.08em;color:#0f172a;background:#ffffff88">A/C PAYEE</div>
         <div class="kps-row" style="justify-content:space-between"><strong>Pay: <span id="chq-pv-pay">PAYEE NAME</span></strong><span>Date: <b id="chq-pv-date"></b></span></div>
         <div style="font-size:16px;font-weight:800;border-bottom:2px dashed #94a3b8;padding:8px 0">Rupees: <span id="chq-pv-words">Zero Rupees Only</span></div>
         <div style="text-align:right;font-size:22px;font-weight:900" id="chq-pv-amt">₹0.00</div>
@@ -131,22 +264,49 @@
     <section data-sec="notice" class="kps-panel" hidden>
       <div class="kps-card kps-no-print">
         <div class="kps-chips">
-          <button type="button" class="kps-chip" data-nt-tpl="TO-LET|Room Available for Rent|2 BHK with water & electricity. Near main road.">TO-LET</button>
-          <button type="button" class="kps-chip" data-nt-tpl="TUITION|Admission Open|Classes 5–12 · Maths, Science & English.">Tuition</button>
-          <button type="button" class="kps-chip" data-nt-tpl="NOTICE|Shop Closed Today|Will reopen tomorrow at 10:00 AM. Sorry for inconvenience.">Shop Notice</button>
+          <button type="button" class="kps-chip" data-nt-tpl="TO-LET|Room Available for Rent|2 BHK with water & electricity 24×7. Family / Students welcome.">TO-LET</button>
+          <button type="button" class="kps-chip" data-nt-tpl="ভাড়া দেওয়া হবে|রুম ভাড়া পাওয়া যাচ্ছে|২৪ ঘণ্টা জল ও বিদ্যুৎ সহ পরিষ্কার ঘর।">ভাড়া (BN)</button>
+          <button type="button" class="kps-chip" data-nt-tpl="TUITION|Admission Open|Classes 5–12 · Maths, Science & English. Limited seats.">Tuition</button>
+          <button type="button" class="kps-chip" data-nt-tpl="SALE!|Up to 50% OFF|Limited time festival offer. Hurry while stocks last!">Sale / Offer</button>
+          <button type="button" class="kps-chip" data-nt-tpl="HIRING|Staff Wanted|Experienced & fresher candidates welcome. Walk-in 11 AM–5 PM.">Hiring</button>
+          <button type="button" class="kps-chip" data-nt-tpl="NO PARKING|Please Do Not Park Here|Strictly no parking in front of this gate. Thank you!">No Parking</button>
+          <button type="button" class="kps-chip" data-nt-tpl="CLOSED TODAY|Shop Will Reopen Tomorrow|Timing: 10:00 AM – 8:30 PM. Sorry for the inconvenience.">Closed Notice</button>
+          <button type="button" class="kps-chip" data-nt-tpl="WE SHIFTED!|New Shop Address|Visit us at our new location just 2 minutes from the old shop.">New Address</button>
         </div>
-        <div class="kps-fields"><label>Big Heading<input id="nt-head" value="TO-LET"></label><label>Subtitle<input id="nt-sub" value="Room Available for Rent"></label></div>
-        <label>Details<textarea id="nt-body">2 BHK, Water &amp; Electricity 24×7. Near Main Road.</textarea></label>
-        <div class="kps-fields"><label>Phone Number<input id="nt-phone" placeholder="9876543210"></label><div class="kps-row" style="align-items:end"><button type="button" id="nt-print" class="kps-dl">Print Poster ↓</button></div></div>
+        <div class="kps-fields-3">
+          <label>Big Heading (শিরোনাম)<input id="nt-head" value="TO-LET"></label>
+          <label>Subtitle (উপশিরোনাম)<input id="nt-sub" value="Room Available for Rent"></label>
+          <label>Poster Style<select id="nt-style"><option value="frame">Classic Frame</option><option value="banner">Modern Banner</option><option value="alert">Alert Red</option></select></label>
+        </div>
+        <label>Details (বিস্তারিত)<textarea id="nt-body">2 BHK, Water &amp; Electricity 24×7. Near Main Road.</textarea></label>
+        <div class="kps-fields">
+          <label>Address / Location (ঠিকানা)<input id="nt-addr" placeholder="Near Station Road, Kolkata"></label>
+          <label>Phone Number (ফোন নম্বর)<input id="nt-phone" placeholder="9876543210"></label>
+        </div>
+        <div class="kps-row">
+          <button type="button" id="nt-png" class="kps-dl">Download PNG (ছবি) ↓</button>
+          <button type="button" id="nt-wa" class="kps-primary">Share Poster (হোয়াটসঅ্যাপ) →</button>
+          <button type="button" id="nt-print" class="kps-chip">Print (প্রিন্ট)</button>
+        </div>
       </div>
-      <div class="kps-sheet" style="text-align:center;padding:42px 24px">
-        <div id="nt-pv-head" style="font-size:clamp(42px,8vw,74px);font-weight:900;letter-spacing:.04em;color:#b91c1c">TO-LET</div>
-        <div id="nt-pv-sub" style="font-size:24px;font-weight:800">Room Available for Rent</div>
-        <p id="nt-pv-body" style="font-size:18px;color:#1f2937">2 BHK, Water &amp; Electricity 24×7. Near Main Road.</p>
-        <div id="nt-pv-phone" style="font-size:26px;font-weight:900;margin-top:8px"></div>
+      <div class="kps-sheet" id="nt-sheet" style="text-align:center;padding:38px 24px;border:5px solid #4f46e5">
+        <div id="nt-pv-head" style="font-size:clamp(42px,8vw,72px);font-weight:900;letter-spacing:.03em;color:#4f46e5;line-height:1.1">TO-LET</div>
+        <div id="nt-pv-sub" style="font-size:24px;font-weight:800;color:#0f172a">Room Available for Rent</div>
+        <p id="nt-pv-body" style="font-size:18px;color:#334155;max-width:620px;margin:0 auto">2 BHK, Water &amp; Electricity 24×7. Near Main Road.</p>
+        <div id="nt-pv-addr" style="font-size:15px;font-weight:700;color:#475569"></div>
+        <div id="nt-pv-phone" style="font-size:26px;font-weight:900;margin-top:6px;color:#0f172a"></div>
       </div>
     </section>
   </div>
+  <dialog id="bs-view-dlg" style="margin:auto;border:2px solid #191931;border-radius:18px;padding:16px;width:min(94vw,760px);max-height:92dvh;background:var(--panel);color:var(--text)">
+    <div class="kps-row" style="justify-content:space-between;margin-bottom:10px">
+      <strong id="bs-view-title">Bill Preview (বিল প্রিভিউ)</strong>
+      <button type="button" id="bs-view-close" class="kps-chip">Close ✕</button>
+    </div>
+    <div style="overflow:auto;max-height:76dvh;border-radius:12px;border:1.5px solid var(--line);background:#e5e7eb;padding:10px;text-align:center">
+      <img id="bs-view-img" alt="Bill preview" style="max-width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 4px 16px #0002">
+    </div>
+  </dialog>
 </div>
 
 <section id="ir-upi-sec" aria-label="Support via UPI"><div class="ir-upi"><div><strong style="font-size:1rem">☕ Saved you time?</strong><p style="margin:3px 0 0;font-size:.88rem;color:var(--muted)">Support any amount via UPI: <code id="ir-upi-code">kananpandit@upi</code></p></div><div class="biz-actions" style="margin:0"><a class="biz-btn primary sm" id="ir-upi-pay" href="upi://pay?pa=kananpandit@upi&pn=Kanan%20Pandit&cu=INR&tn=Support%20KP%20Daily%20Tools">Support via UPI →</a><button type="button" class="biz-btn sm" id="ir-upi-copy">Copy UPI ID</button><button type="button" class="biz-btn sm" id="ir-upi-qr-btn" aria-expanded="false">Show UPI QR</button></div></div><div id="ir-upi-qr-box" hidden style="margin-top:12px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-align:center"><div id="ir-upi-qr-img" style="padding:10px;background:#fff;border-radius:12px;display:inline-grid;place-items:center;margin:0 auto 8px"></div><div style="font-size:.82rem;color:var(--muted)" id="ir-upi-qr-cap">Scan with GPay, PhonePe, Paytm</div></div></section>
@@ -157,6 +317,7 @@
 <script>function loadAIChatbot(){if(window.__aiChatbotLoaded)return;window.__aiChatbotLoaded=true;const s=document.createElement("script");s.src="/chatbot/chatbot.js?v=release-7";s.async=true;const b=document.querySelector(".ai-chatbot-btn");if(b){b.classList.add("opened");b.setAttribute("aria-busy","true");}s.onload=()=>b?.removeAttribute("aria-busy");s.onerror=()=>{window.__aiChatbotLoaded=false;b?.classList.remove("opened");b?.removeAttribute("aria-busy");s.remove();};document.body.appendChild(s);}</script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".menu-toggle"),m=document.getElementById("primary-navigation");if(!t||!m)return;t.addEventListener("click",()=>{const o=t.getAttribute("aria-expanded")==="true";t.setAttribute("aria-expanded",String(!o));m.classList.toggle("open",!o);t.textContent=o?"☰":"✕";});});</script>
 <script>(()=>{const r=document.documentElement,b=document.querySelector('.kp-theme');if(!b)return;let m='light';try{m=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch{}function a(){r.dataset.kpTheme=m;b.textContent=m==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',String(m==='dark'));}a();b.addEventListener('click',()=>{m=m==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',m)}catch{}a()})})();</script>
+<script src="./pdf-assets/write.js" defer></script>
 <script src="./business-studio.js" defer></script>
 <script src="../tools-upi.js" defer></script>
 <script src="../tools-i18n.js" defer></script>
