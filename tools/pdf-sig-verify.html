@@ -322,16 +322,17 @@
     await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
    }
    const {PDFDocument,rgb,StandardFonts}=window.PDFLib;
-   let out;
+   let out=await PDFDocument.create();
    if(passWrap.hidden){
-    out=await PDFDocument.load(currentBuf,{ignoreEncryption:true});
+    const src=await PDFDocument.load(currentBuf,{ignoreEncryption:true});
+    const copied=await out.copyPages(src,src.getPageIndices());
+    copied.forEach(p=>out.addPage(p));
    }else{
     if(!pdfjsMod){
      pdfjsMod=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
      pdfjsMod.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
     }
     const pdoc=await pdfjsMod.getDocument({data:new Uint8Array(currentBuf.slice(0)),password:passIn.value}).promise;
-    out=await PDFDocument.create();
     const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
     for(let p=1;p<=pdoc.numPages;p++){
      const pg=await pdoc.getPage(p),vp=pg.getViewport({scale:2});
@@ -343,16 +344,16 @@
      out.addPage([ov.width,ov.height]).drawImage(jpg,{x:0,y:0,width:ov.width,height:ov.height});
     }
    }
-   const pg1=out.getPages()[0];
+   const certPg=out.addPage([595.28,841.89]);
    const font=await out.embedFont(StandardFonts.HelveticaBold);
    const reg=await out.embedFont(StandardFonts.Helvetica);
-   const {width}=pg1.getSize();
-   const bw=235,bh=54,bx=Math.max(12,width-bw-16),by=16;
-   pg1.drawRectangle({x:bx,y:by,width:bw,height:bh,color:rgb(0.93,0.99,0.96),borderColor:rgb(0.02,0.59,0.41),borderWidth:1.5});
-   pg1.drawText('DIGITALLY VERIFIED (RSA '+lastSummary.alg+')',{x:bx+8,y:by+bh-13,size:7.5,font,color:rgb(0.02,0.47,0.34)});
-   pg1.drawText('Signer: '+lastSummary.signer.slice(0,36),{x:bx+8,y:by+bh-24,size:6.8,font:reg,color:rgb(0.07,0.1,0.15)});
-   pg1.drawText('CA: '+lastSummary.ca.slice(0,38),{x:bx+8,y:by+bh-34,size:6.5,font:reg,color:rgb(0.25,0.3,0.38)});
-   pg1.drawText('Checked: '+new Date().toLocaleDateString('en-IN')+' · SHA: '+lastSummary.sha.slice(0,12),{x:bx+8,y:by+bh-44,size:6.2,font:reg,color:rgb(0.25,0.3,0.38)});
+   certPg.drawRectangle({x:42,y:660,width:511,height:130,color:rgb(0.93,0.99,0.96),borderColor:rgb(0.02,0.59,0.41),borderWidth:2});
+   certPg.drawText('DIGITALLY VERIFIED — CRYPTOGRAPHIC SIGNATURE CERTIFICATE',{x:60,y:762,size:13,font,color:rgb(0.02,0.47,0.34)});
+   certPg.drawText('Document: '+lastFileName.slice(0,68),{x:60,y:736,size:10,font:reg,color:rgb(0.07,0.1,0.15)});
+   certPg.drawText('Algorithm: RSA '+lastSummary.alg+' (ByteRange 100% Intact)',{x:60,y:718,size:10,font:reg,color:rgb(0.07,0.1,0.15)});
+   certPg.drawText('Signer (CN): '+lastSummary.signer.slice(0,68),{x:60,y:700,size:10,font:reg,color:rgb(0.07,0.1,0.15)});
+   certPg.drawText('Issuing CA: '+lastSummary.ca.slice(0,68),{x:60,y:682,size:10,font:reg,color:rgb(0.25,0.3,0.38)});
+   certPg.drawText('Checked On: '+new Date().toLocaleString('en-IN')+' · SHA-256: '+lastSummary.sha+'...',{x:60,y:666,size:8.5,font:reg,color:rgb(0.25,0.3,0.38)});
 
    const bytes=await out.save();
    const blob=new Blob([bytes],{type:'application/pdf'});
