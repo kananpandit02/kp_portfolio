@@ -34,7 +34,7 @@ test('canonical URLs, social image and shared utility scripts',async()=>{
  }
 });
 test('sitemap exactly covers public pages and excludes analytics and 404',async()=>{
- const toolPaths=['blog.html','daily-tools.html','tools/image-resizer.html','tools/pdf-merge.html','tools/qr-generator.html','tools/age-calculator.html','tools/word-counter.html','tools/percentage-emi.html','tools/unit-converter.html','tools/biodata-maker.html','tools/gst-invoice.html','tools/form-pad.html','tools/investment-calc.html','tools/hardware-tester.html'];
+ const toolPaths=['blog.html','daily-tools.html','tools/image-resizer.html','tools/pdf-merge.html','tools/pdf-editor.html','tools/qr-generator.html','tools/age-calculator.html','tools/word-counter.html','tools/percentage-emi.html','tools/unit-converter.html','tools/biodata-maker.html','tools/gst-invoice.html','tools/form-pad.html','tools/investment-calc.html','tools/hardware-tester.html'];
  for(const [slug,tab] of Object.entries({compressor:'compress',organizer:'organize',unlocker:'unlock',nup:'print'})){
   const shortcut=await read('tools/pdf-'+slug+'.html');
   assert.ok(shortcut.includes('href="pdf-merge.html#'+tab+'"'));
