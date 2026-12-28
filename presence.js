@@ -3,7 +3,7 @@
  const footer=document.querySelector('footer.kp-gw-footer');
  if(!footer)return;
  const page=(location.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/i,'');
- const allowed=['index','about','education','skills','projects','experience','case-studies','business','hub-products','hub-clients','hub-students','hub-research','hub-startups','contact'];
+ const allowed=['index','about','education','skills','projects','experience','case-studies','business','hub-products','hub-clients','hub-students','hub-research','hub-startups','contact','daily-tools'];
  if(!allowed.includes(page))return;
  const box=document.createElement('section');
  box.className='kp-presence';

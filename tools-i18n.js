@@ -88,46 +88,52 @@
 
   const HUB = {
     en: {
-      pill: 'KP Daily Tools Studio · 100% Free & Private',
-      h1: 'Everyday tools built for instant use.',
-      heroP: 'Fast, clean, ad-free utilities for normal daily tasks — Age Calculator, PDF Merge, Image Exact-KB Resizer, QR Code, Word Counter, and Quick Math. Everything runs inside your browser; your files never leave your device.',
-      btnBrowse: 'Browse 30 Live Tools ↓',
-      btnSuggest: 'Suggest a Daily Tool →',
+      pill: 'ToolVerse · Instant, Free & 100% Private',
+      h1: "Welcome to KP's ToolVerse — Smart Solutions for Your Daily Needs.",
+      heroP: 'Solve everyday tasks in seconds — resize photos to exact KB, merge or unlock PDFs, print 4×6 sheets, create QR codes, and draft letters or invoices 100% privately in your browser.',
+      btnBrowse: 'Explore All Tools ↓',
+      btnNotices: '📢 Live Exam & Form Notices ↓',
+      btnSuggest: 'Request a Tool →',
+      wsQuickTitle: '⚡ Most Used Everyday Tools',
       dropTitle: 'Choose a tool above or below to open its dedicated page',
       dropSub: 'Each tool has its own clean URL (e.g. /tools/pdf-merge.html) for fast access and Google search indexing.',
-      catKicker: 'Daily Utilities · Separate SEO Pages',
-      catTitle: 'Planned everyday tools',
-      catSub: 'Clean, zero-login utilities designed for students, job applicants, office workers, and everyday users — each on its own URL.',
+      catKicker: '30 Live Utilities · 100% In-Browser & Free',
+      catTitle: 'All 30 Everyday Tools',
+      catSub: 'Clean, zero-login utilities built for students, professionals, offices, and everyday tasks worldwide — search or filter below.',
       sugTitle: 'Need another daily tool added?',
       sugSub: 'Tell me what everyday utility would save you time — simple, fast, and 100% free.',
       sugBtn: 'Request a Daily Tool →'
     },
     bn: {
-      pill: 'KP দৈনিক টুলস স্টুডিও · ১০০% ফ্রি ও নিরাপদ',
-      h1: 'দৈনন্দিন কাজের জন্য দ্রুত ও সহজ ফ্রি টুলস।',
-      heroP: 'বয়স হিসাব, PDF মার্জ, ছবির নির্দিষ্ট KB সাইজ, QR কোড, ওয়ার্ড কাউন্টার ও সহজ হিসাব — বিজ্ঞাপন ছাড়াই সম্পূর্ণ আপনার ব্রাউজারে চলে, কোনো ফাইল সার্ভারে যায় না।',
-      btnBrowse: '৩০টি লাইভ টুল দেখুন ↓',
-      btnSuggest: 'নতুন টুল সাজেস্ট করুন →',
+      pill: 'ToolVerse · দ্রুত, ফ্রি ও ১০০% নিরাপদ',
+      h1: "KP's ToolVerse-এ স্বাগতম — আপনার দৈনন্দিন কাজের স্মার্ট সমাধান।",
+      heroP: 'দৈনন্দিন সব কাজ করুন কয়েক সেকেন্ডে — নির্দিষ্ট KB-তে ছবি, PDF মার্জ বা আনলক, ৪×৬ শিট, QR কোড, আবেদনপত্র ও বিল সম্পূর্ণ নিরাপদে সরাসরি আপনার ব্রাউজারে।',
+      btnBrowse: 'সব টুল দেখুন ↓',
+      btnNotices: '📢 লাইভ পরীক্ষা ও ফর্ম নোটিশ ↓',
+      btnSuggest: 'নতুন টুল চান? →',
+      wsQuickTitle: '⚡ সবচেয়ে বেশি ব্যবহৃত টুলস',
       dropTitle: 'উপরে বা নিচে থেকে যেকোনো টুল বেছে নিয়ে তার পেজ খুলুন',
       dropSub: 'প্রতিটি টুলের নিজস্ব URL রয়েছে (যেমন /tools/pdf-merge.html) যাতে সহজে শেয়ার ও সার্চ করা যায়।',
-      catKicker: 'দৈনিক ইউটিলিটি · আলাদা পেজ',
-      catTitle: 'পরিকল্পিত দৈনিক টুলস',
-      catSub: 'ছাত্র-ছাত্রী, চাকরিপ্রার্থী, অফিস কর্মী ও সবার জন্য লগইন ছাড়াই পরিচ্ছন্ন ফ্রি টুলস।',
+      catKicker: '৩০টি লাইভ টুল · ১০০% ব্রাউজারে ও ফ্রি',
+      catTitle: 'সব ৩০টি দৈনিক টুলস',
+      catSub: 'ছাত্র-ছাত্রী, অফিস, পেশাদার ও সবার দৈনন্দিন কাজের জন্য লগইন ছাড়াই পরিচ্ছন্ন ফ্রি টুলস — নিচে সার্চ বা ফিল্টার করুন।',
       sugTitle: 'আরও কোনো দৈনিক টুল যোগ করা দরকার?',
       sugSub: 'আপনার কাজের জন্য কোন টুলটি সবচেয়ে দরকারি তা জানান — সহজ, দ্রুত এবং ১০০% ফ্রি।',
       sugBtn: 'নতুন টুলের অনুরোধ করুন →'
     },
     hi: {
-      pill: 'KP दैनिक टूल्स स्टूडियो · 100% फ्री और सुरक्षित',
-      h1: 'रोज़मर्रा के कामों के लिए तेज़ और आसान फ्री टूल्स।',
-      heroP: 'उम्र कैलकुलेटर, PDF मर्ज, इमेज KB रीसाइज़र, QR कोड, वर्ड काउंटर और आसान गणित — बिना विज्ञापन के सीधे आपके ब्राउज़र में चलते हैं, कोई फ़ाइल बाहर नहीं जाती।',
-      btnBrowse: '30 लाइव टूल्स देखें ↓',
+      pill: 'ToolVerse · तेज़, फ्री और 100% सुरक्षित',
+      h1: "KP's ToolVerse में आपका स्वागत है — आपके रोज़मर्रा के कामों का स्मार्ट समाधान।",
+      heroP: 'रोज़मर्रा के हर काम को कुछ ही सेकंड में हल करें — सटीक KB फ़ोटो, PDF मर्ज या अनलॉक, 4×6 शीट, QR कोड, पत्र और इनवॉइस 100% सुरक्षित अपने ब्राउज़र में।',
+      btnBrowse: 'सभी टूल्स देखें ↓',
+      btnNotices: '📢 लाइव परीक्षा और फ़ॉर्म नोटिस ↓',
       btnSuggest: 'नया टूल सुझाएं →',
+      wsQuickTitle: '⚡ सबसे ज़्यादा इस्तेमाल होने वाले टूल्स',
       dropTitle: 'ऊपर या नीचे से कोई भी टूल चुनें और उसका पेज खोलें',
       dropSub: 'हर टूल का अपना अलग URL है (जैसे /tools/pdf-merge.html) ताकि आसानी से खोला और खोजा जा सके।',
-      catKicker: 'दैनिक टूल्स · अलग पेज',
-      catTitle: 'नियोजित दैनिक टूल्स',
-      catSub: 'छात्रों, नौकरी आवेदकों, ऑफिस और आम उपयोगकर्ताओं के लिए बिना लॉगिन साफ़-सुथरे टूल्स।',
+      catKicker: '30 लाइव टूल्स · 100% ब्राउज़र में और फ्री',
+      catTitle: 'सभी 30 दैनिक टूल्स',
+      catSub: 'छात्रों, प्रोफेशनल्स, ऑफिस और दुनिया भर के रोज़मर्रा के कामों के लिए बिना लॉगिन साफ़-सुथरे टूल्स — नीचे खोजें या फ़िल्टर करें।',
       sugTitle: 'कोई और दैनिक टूल जोड़ना है?',
       sugSub: 'बताएं कि कौन-सा टूल आपका समय बचाएगा — सरल, तेज़ और 100% फ्री।',
       sugBtn: 'नए टूल का अनुरोध करें →'
@@ -381,12 +387,11 @@
       if (hp) hp.textContent = h.heroP;
       const btns = document.querySelectorAll('.hub-hero-copy .biz-actions a');
       if (btns[0]) btns[0].textContent = h.btnBrowse;
-      if (btns[1]) btns[1].textContent = h.btnSuggest;
+      if (btns[1]) btns[1].textContent = h.btnNotices;
+      if (btns[2]) btns[2].textContent = h.btnSuggest;
 
       const wsT = document.getElementById('workspace-preview-title');
-      if (wsT) wsT.textContent = c.wsPreview;
-      const wsP = wsT?.nextElementSibling;
-      if (wsP) wsP.textContent = c.wsPreviewSub;
+      if (wsT) wsT.textContent = h.wsQuickTitle;
       const wsPriv = document.querySelector('.dt-pill-private');
       if (wsPriv) wsPriv.textContent = c.wsPrivate;
       const dzS = document.querySelector('.dt-dropzone strong');
