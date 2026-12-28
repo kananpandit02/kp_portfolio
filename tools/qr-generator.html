@@ -136,30 +136,55 @@
 
     <!-- 3. WHATSAPP DIRECT -->
     <section data-sec="whatsapp" class="kps-panel" hidden>
-      <div class="kps-card">
-        <div class="kps-fields">
-          <label>Country Code<input id="wa-cc" value="91" inputmode="numeric" maxlength="4"></label>
-          <label>Phone Number<input id="wa-num" inputmode="numeric" placeholder="9876543210" maxlength="15"></label>
+      <div class="kps-split">
+        <div class="kps-card">
+          <div class="kps-fields">
+            <label>Country Code<input id="wa-cc" value="91" inputmode="numeric" maxlength="4"></label>
+            <label>Phone Number<input id="wa-num" inputmode="numeric" placeholder="9876543210" maxlength="15"></label>
+          </div>
+          <label>Quick Formatting &amp; Templates</label>
+          <div class="kps-chips">
+            <button type="button" class="kps-chip" data-wa-fmt="bold"><b>*Bold*</b></button>
+            <button type="button" class="kps-chip" data-wa-fmt="italic"><i>_Italic_</i></button>
+            <button type="button" class="kps-chip" data-wa-fmt="strike"><s>~Strike~</s></button>
+            <button type="button" class="kps-chip" data-wa-fmt="bullet">• Bullet</button>
+            <button type="button" class="kps-chip" data-wa-fmt="name">{name}</button>
+          </div>
+          <div class="kps-chips">
+            <button type="button" class="kps-chip" data-wa-tpl="Hello {name},%0A%0APlease find the *documents* attached as requested.%0A• Verified copy%0A• Ready to submit%0A%0AThank you!">Share Docs</button>
+            <button type="button" class="kps-chip" data-wa-tpl="Hi {name},%0A%0A*Gentle Payment Reminder* 🙏%0A• Amount: ₹[Amount]%0A• Due Date: [Date]%0A%0APlease share a screenshot once paid. Thank you!">Payment</button>
+            <button type="button" class="kps-chip" data-wa-tpl="Hello {name}!%0A%0A*Order Confirmed* ✅%0A• Order ID: #[ID]%0A• Status: Ready for dispatch%0A%0AThank you for choosing us!">Order Update</button>
+            <button type="button" class="kps-chip" data-wa-tpl="নমস্কার {name},%0A%0Aআপনার *ফর্ম / কাগজপত্র* তৈরি হয়ে গেছে ✅%0Aঅনুগ্রহ করে এসে সংগ্রহ করে নেবেন।%0A%0Aধন্যবাদ!">বাংলা আপডেট</button>
+            <button type="button" class="kps-chip" data-wa-tpl="Hi {name},%0A%0AI would like to inquire about *[Service / Product]*. Please share details &amp; pricing.%0A%0AThanks!">Inquiry</button>
+          </div>
+          <label>Message (supports *bold*, _italic_, ~strike~, {name})<textarea id="wa-msg" rows="5" placeholder="Hello {name}, …"></textarea></label>
+          <small id="wa-preview">Enter a valid phone number</small>
+          <div class="kps-row">
+            <a id="wa-open" class="kps-btn kps-dl" target="_blank" rel="noopener">Open WhatsApp →</a>
+            <button type="button" id="wa-copy" class="kps-chip">Copy Link</button>
+            <button type="button" id="wa-clear" class="kps-chip">✕ Clear</button>
+          </div>
         </div>
-        <label>Message (Optional)<textarea id="wa-msg" placeholder="Hello, …"></textarea></label>
-        <div class="kps-chips">
-          <button type="button" class="kps-chip" data-wa-tpl="Hello, I am sharing my documents.">Share docs</button>
-          <button type="button" class="kps-chip" data-wa-tpl="Hi, please confirm the payment details.">Payment</button>
-          <button type="button" class="kps-chip" data-wa-tpl="Hello, is this item available?">Inquiry</button>
-        </div>
-        <small id="wa-preview">Enter a valid phone number</small>
-        <div class="kps-row">
-          <a id="wa-open" class="kps-btn kps-dl" target="_blank" rel="noopener">Open WhatsApp →</a>
-          <button type="button" id="wa-copy" class="kps-chip">Copy Link</button>
-          <button type="button" id="wa-clear" class="kps-chip">✕ Clear</button>
+        <div class="kps-card" style="background:linear-gradient(160deg,#dcf8c6,#e7ffdb);border-color:#166534;color:#111827">
+          <div class="kps-row" style="justify-content:space-between">
+            <strong style="color:#166534">Live WhatsApp Preview</strong>
+            <span class="kps-pill" style="background:#fff;border-color:#166534;color:#166534">Formatted</span>
+          </div>
+          <div id="wa-bubble" style="background:#fff;color:#111827;border-radius:14px 14px 2px 14px;padding:14px 16px;box-shadow:0 2px 8px #00000018;line-height:1.55;white-space:pre-wrap;min-height:110px">Type a message to preview…</div>
+          <small style="color:#14532d">Tip: Use <b>{name}</b> in Bulk Queue like <code>9876543210, Rahul</code> to auto-personalize!</small>
         </div>
       </div>
       <div class="kps-card">
-        <h3>Bulk WhatsApp Queue (একাধিক নম্বর)</h3>
-        <small>Paste numbers (one per line or comma-separated). Official safe 1-click links — tracks who you messaged.</small>
-        <textarea id="wa-bulk-nums" rows="3" placeholder="9876543210&#10;9123456789"></textarea>
+        <div class="kps-row" style="justify-content:space-between">
+          <h3>Bulk WhatsApp Queue (একাধিক নম্বর + নাম)</h3>
+          <span id="wa-bulk-prog" class="kps-pill" hidden>0 / 0 sent</span>
+        </div>
+        <small>One per line: <code>9876543210</code> or <code>9876543210, Rahul</code>. Import a <code>.txt</code> / <code>.csv</code> list or paste directly.</small>
+        <textarea id="wa-bulk-nums" rows="4" placeholder="9876543210, Rahul&#10;9123456789, Priya&#10;9988776655"></textarea>
         <div class="kps-row">
+          <input id="wa-bulk-file" type="file" accept=".txt,.csv" hidden>
           <button type="button" id="wa-bulk-gen" class="kps-primary">Generate Queue Links</button>
+          <button type="button" id="wa-bulk-imp" class="kps-chip">＋ Import CSV / TXT</button>
           <button type="button" id="wa-bulk-clr" class="kps-chip">✕ Clear Queue</button>
         </div>
         <div id="wa-bulk-list" class="kps-panel"></div>
@@ -168,24 +193,74 @@
 
     <!-- 4. BULK MAIL COMPOSER -->
     <section data-sec="mail" class="kps-panel" hidden>
-      <div class="kps-card">
-        <div class="kps-chips">
-          <button type="button" class="kps-chip" data-ml-tpl="job">Job Apply</button>
-          <button type="button" class="kps-chip" data-ml-tpl="pay">Payment Reminder</button>
-          <button type="button" class="kps-chip" data-ml-tpl="update">Customer Update</button>
-          <button type="button" class="kps-chip" data-ml-tpl="invoice">Invoice Share</button>
+      <div class="kps-split">
+        <div class="kps-card">
+          <label>Impressive Ready Templates</label>
+          <div class="kps-chips">
+            <button type="button" class="kps-chip" data-ml-tpl="job">Job Apply</button>
+            <button type="button" class="kps-chip" data-ml-tpl="intern">Internship</button>
+            <button type="button" class="kps-chip" data-ml-tpl="follow">Follow-up</button>
+            <button type="button" class="kps-chip" data-ml-tpl="resign">Resignation</button>
+            <button type="button" class="kps-chip" data-ml-tpl="complaint">Complaint</button>
+            <button type="button" class="kps-chip" data-ml-tpl="refund">Refund / Support</button>
+            <button type="button" class="kps-chip" data-ml-tpl="proposal">Proposal</button>
+            <button type="button" class="kps-chip" data-ml-tpl="pay">Payment Reminder</button>
+            <button type="button" class="kps-chip" data-ml-tpl="invoice">Invoice Share</button>
+            <button type="button" class="kps-chip" data-ml-tpl="scholarship">Fee / Scholarship</button>
+            <button type="button" class="kps-chip" data-ml-tpl="update">Announcement</button>
+            <button type="button" class="kps-chip" data-ml-tpl="leave">Leave Request</button>
+          </div>
+          <div class="kps-fields-3">
+            <label>To<textarea id="ml-to" rows="2" placeholder="user1@gmail.com"></textarea></label>
+            <label>CC<textarea id="ml-cc" rows="2" placeholder="Optional"></textarea></label>
+            <label>BCC (Bulk)<textarea id="ml-bcc" rows="2" placeholder="Hidden list"></textarea></label>
+          </div>
+          <div class="kps-row" style="justify-content:space-between">
+            <small id="ml-count">0 recipients ready</small>
+            <div class="kps-chips">
+              <button type="button" class="kps-chip" data-ml-cmd="bold" title="Bold"><b>B</b></button>
+              <button type="button" class="kps-chip" data-ml-cmd="italic" title="Italic"><i>I</i></button>
+              <button type="button" class="kps-chip" data-ml-cmd="underline" title="Underline"><u>U</u></button>
+              <button type="button" class="kps-chip" data-ml-cmd="insertUnorderedList" title="Bullet list">• List</button>
+              <button type="button" class="kps-chip" data-ml-cmd="insertOrderedList" title="Numbered list">1. List</button>
+              <button type="button" class="kps-chip" data-ml-ins="<br>Best regards,<br><b>[Your Name]</b><br>Phone: [Mobile]">+ Sign-off</button>
+            </div>
+          </div>
+          <label>Subject<input id="ml-sub" placeholder="Clear, professional subject line…"></label>
+          <label>Formatted Email Body (paste directly into Gmail with bold &amp; bullets!)
+            <div id="ml-rich" contenteditable="true" style="min-height:190px;padding:12px;border:1.8px solid var(--line-s);border-radius:11px;background:var(--surface);color:var(--line-s);line-height:1.6;overflow:auto"></div>
+          </label>
+          <div class="kps-row" style="justify-content:space-between">
+            <input id="ml-att-in" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" hidden>
+            <button type="button" id="ml-att-btn" class="kps-chip" style="background:var(--hot);color:#191931">📎 Attach PDF / File (Local Only)</button>
+            <small>Never uploaded or stored anywhere.</small>
+          </div>
+          <div id="ml-att-list" class="kps-chips"></div>
+          <div class="kps-row">
+            <a id="ml-mailto" class="kps-btn kps-dl">Open Mail App →</a>
+            <a id="ml-gmail" class="kps-btn kps-primary" target="_blank" rel="noopener">Open in Gmail Web ↗</a>
+            <button type="button" id="ml-eml" class="kps-chip" style="background:var(--pop);color:#191931" hidden>Download .eml (with file) ↓</button>
+            <button type="button" id="ml-share" class="kps-chip" hidden>Share w/ File ↗</button>
+            <button type="button" id="ml-copy" class="kps-chip">Copy Email</button>
+            <button type="button" id="ml-clear" class="kps-chip">✕ Clear</button>
+          </div>
         </div>
-        <div class="kps-fields">
-          <label>To (comma or new line)<textarea id="ml-to" rows="2" placeholder="user1@gmail.com, user2@gmail.com"></textarea></label>
-          <label>BCC (recommended for bulk)<textarea id="ml-bcc" rows="2" placeholder="Optional hidden recipients"></textarea></label>
-        </div>
-        <label>Subject<input id="ml-sub" placeholder="Email subject line…"></label>
-        <label>Formatted Message<textarea id="ml-body" rows="7" placeholder="Write your message…"></textarea></label>
-        <div class="kps-row">
-          <a id="ml-mailto" class="kps-btn kps-dl">Open Mail App →</a>
-          <a id="ml-gmail" class="kps-btn kps-primary" target="_blank" rel="noopener">Open in Gmail Web ↗</a>
-          <button type="button" id="ml-copy" class="kps-chip">Copy Message</button>
-          <button type="button" id="ml-clear" class="kps-chip">✕ Clear</button>
+        <div class="kps-sheet" style="align-content:start">
+          <div class="kps-row" style="justify-content:space-between;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px">
+            <strong style="font-size:13px;color:#4f46e5">LIVE EMAIL PREVIEW</strong>
+            <span id="ml-pv-badge" class="kps-pill">0 To/BCC</span>
+          </div>
+          <div style="display:grid;gap:4px;font-size:13px;color:#334155">
+            <div><b>To:</b> <span id="ml-pv-to">—</span></div>
+            <div id="ml-pv-bcc-row" hidden><b>BCC:</b> <span id="ml-pv-bcc">—</span></div>
+            <div><b>Subject:</b> <span id="ml-pv-sub" style="color:#111827;font-weight:800">—</span></div>
+          </div>
+          <hr style="border:none;border-top:1.5px dashed #cbd5e1">
+          <div id="ml-pv-body" style="white-space:pre-wrap;line-height:1.65;font-size:14px;color:#1f2937;min-height:180px">Select a template or type your email to preview…</div>
+          <div id="ml-pv-att" hidden style="border-top:1.5px dashed #cbd5e1;padding-top:10px;display:grid;gap:6px">
+            <strong style="font-size:12px;color:#475569">📎 ATTACHMENTS (attach in Gmail or open .eml draft)</strong>
+            <div id="ml-pv-att-chips" class="kps-chips"></div>
+          </div>
         </div>
       </div>
     </section>

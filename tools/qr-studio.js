@@ -254,69 +254,210 @@
   if(f){e.preventDefault();scanFile(f);}
  });
 
- /* ===== 3. WHATSAPP DIRECT ===== */
+ /* ===== 3. WHATSAPP DIRECT & BULK QUEUE ===== */
+ function renderWaBubble(text){
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  let html=esc((text||'Type a message to preview…').replace(/\{name\}/g,'Rahul'));
+  html=html.replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>').replace(/~([^~\n]+)~/g,'<s>$1</s>');
+  $('wa-bubble').innerHTML=html;
+ }
  function updateWa(){
   const cc=val('wa-cc').replace(/\D/g,'')||'91';
   const numStr=val('wa-num').replace(/\D/g,'');
-  const msg=val('wa-msg');
+  const msg=$('wa-msg').value;
+  renderWaBubble(msg);
   const ok=numStr.length>=8;
-  const url=ok?`https://wa.me/${cc}${numStr}${msg?'?text='+encodeURIComponent(msg):''}`:'#';
+  const cleanMsg=msg.replace(/\{name\}/g,'there');
+  const url=ok?`https://wa.me/${cc}${numStr}${cleanMsg.trim()?'?text='+encodeURIComponent(cleanMsg):''}`:'#';
   $('wa-open').href=url;$('wa-open').classList.toggle('disabled',!ok);
   $('wa-preview').textContent=ok?url:'Enter a valid phone number';
  }
  for(const id of ['wa-cc','wa-num','wa-msg'])$(id).addEventListener('input',updateWa);
- all('[data-wa-tpl]').forEach(b=>b.onclick=()=>{$('wa-msg').value=b.dataset.waTpl;updateWa();});
+ all('[data-wa-tpl]').forEach(b=>b.onclick=()=>{
+  $('wa-msg').value=decodeURIComponent(b.dataset.waTpl);
+  updateWa();toast('✓ Template applied!');
+ });
+ all('[data-wa-fmt]').forEach(b=>b.onclick=()=>{
+  const ta=$('wa-msg'),s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(s,e);
+  const wrap={bold:['*','*'],italic:['_','_'],strike:['~','~'],bullet:['\n• ',''],name:['{name}','']}[b.dataset.waFmt];
+  ta.value=ta.value.slice(0,s)+wrap[0]+sel+wrap[1]+ta.value.slice(e);
+  ta.focus();updateWa();
+ });
  $('wa-copy').onclick=async()=>{
   const u=$('wa-open').href;if(u.endsWith('#'))return toast('Enter number first.');
   try{await navigator.clipboard.writeText(u);toast('✓ WhatsApp link copied!');}catch{}
  };
  $('wa-clear').onclick=()=>{$('wa-num').value='';$('wa-msg').value='';updateWa();};
- $('wa-bulk-gen').onclick=()=>{
-  const cc=val('wa-cc').replace(/\D/g,'')||'91',msg=val('wa-msg');
-  const raw=$('wa-bulk-nums').value.split(/[\n,;]+/).map(s=>s.replace(/\D/g,'')).filter(s=>s.length>=8);
-  const uniq=[...new Set(raw)];
-  const list=$('wa-bulk-list');list.replaceChildren();
-  if(!uniq.length)return toast('Enter at least one valid number.');
-  uniq.forEach((n,idx)=>{
-   const row=document.createElement('div');row.className='kps-row';
-   row.style.cssText='justify-content:space-between;padding:8px 11px;border-radius:10px;border:1.5px solid var(--line-s);background:var(--surface)';
-   const link=`https://wa.me/${cc}${n}${msg?'?text='+encodeURIComponent(msg):''}`;
-   const lbl=document.createElement('strong');lbl.textContent=`${idx+1}. +${cc} ${n}`;
-   const actions=document.createElement('div');actions.className='kps-row';actions.style.gap='6px';
-   const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.className='kps-btn kps-chip';a.style.cssText='background:var(--pop);color:var(--ink)';a.textContent='Send →';
-   a.onclick=()=>{a.textContent='Sent ✓';row.style.opacity='.68';};
-   actions.append(a);row.append(lbl,actions);list.append(row);
-  });
-  toast(`✓ Generated ${uniq.length} WhatsApp link(s)!`);
+
+ $('wa-bulk-imp').onclick=()=>$('wa-bulk-file').click();
+ $('wa-bulk-file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('wa-bulk-nums').value=await f.text();
+  toast(`✓ Imported ${f.name}`);
  };
- $('wa-bulk-clr').onclick=()=>{$('wa-bulk-nums').value='';$('wa-bulk-list').replaceChildren();};
+ $('wa-bulk-gen').onclick=()=>{
+  const cc=val('wa-cc').replace(/\D/g,'')||'91',rawMsg=$('wa-msg').value;
+  const rows=$('wa-bulk-nums').value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const entries=[];const seen=new Set();
+  for(const line of rows){
+   // Support "9876543210, Rahul" OR comma-separated numbers on one line
+   const parts=line.split(/[,;]+/).map(p=>p.trim()).filter(Boolean);
+   if(parts.length===2&&parts[0].replace(/\D/g,'').length>=8&&!/^\d{8,}$/.test(parts[1].replace(/\D/g,''))){
+    const n=parts[0].replace(/\D/g,'');if(!seen.has(n)){seen.add(n);entries.push({n,name:parts[1]});}
+   }else{
+    for(const p of parts){const n=p.replace(/\D/g,'');if(n.length>=8&&!seen.has(n)){seen.add(n);entries.push({n,name:''});}}
+   }
+  }
+  const list=$('wa-bulk-list');list.replaceChildren();
+  const prog=$('wa-bulk-prog');
+  if(!entries.length){prog.hidden=true;return toast('Enter at least one valid number.');}
+  let sentCount=0;prog.hidden=false;prog.textContent=`0 / ${entries.length} sent`;
+  entries.forEach(({n,name},idx)=>{
+   const row=document.createElement('div');row.className='kps-row';
+   row.style.cssText='justify-content:space-between;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line-s);background:var(--surface)';
+   const msg=rawMsg.replace(/\{name\}/g,name||'there');
+   const link=`https://wa.me/${cc}${n}${msg.trim()?'?text='+encodeURIComponent(msg):''}`;
+   const lbl=document.createElement('strong');lbl.textContent=`${idx+1}. ${name?name+' · ':''}+${cc} ${n}`;
+   const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.className='kps-btn kps-chip';a.style.cssText='background:var(--pop);color:var(--ink)';a.textContent='Send →';
+   a.onclick=()=>{if(!a.dataset.done){a.dataset.done='1';sentCount++;prog.textContent=`${sentCount} / ${entries.length} sent`;a.textContent='Sent ✓';row.style.opacity='.65';}};
+   row.append(lbl,a);list.append(row);
+  });
+  toast(`✓ Generated ${entries.length} personalized link(s)!`);
+ };
+ $('wa-bulk-clr').onclick=()=>{$('wa-bulk-nums').value='';$('wa-bulk-list').replaceChildren();$('wa-bulk-prog').hidden=true;};
 
  /* ===== 4. BULK MAIL COMPOSER ===== */
  const MAIL_TPLS={
-  job:['Application for [Role Name] — [Your Name]','Respected Hiring Team,\n\nI am writing to apply for the [Role Name] position. Please find my resume attached.\n\nKey highlights:\n• [Skill / Experience 1]\n• [Skill / Experience 2]\n\nBest regards,\n[Your Name]\nPhone: [Your Mobile]'],
-  pay:['Gentle Payment Reminder — Invoice #[No]','Hello [Name],\n\nThis is a friendly reminder regarding payment of ₹[Amount] for Invoice #[No] due on [Date].\n\nPlease share confirmation once completed.\n\nRegards,\n[Your Business Name]'],
-  update:['Important Update from [Your Name / Shop]','Hello,\n\nWe are sharing a quick update regarding [Topic].\n\nDetails:\n• [Point 1]\n• [Point 2]\n\nFeel free to reply for any questions.\n\nBest regards,\n[Your Name]'],
-  invoice:['Invoice #[No] — [Your Business Name]','Hello [Customer Name],\n\nThank you for your business! Please find your invoice #[No] for ₹[Amount] attached.\n\nRegards,\n[Your Business Name]\nUPI / Contact: [Details]']
+  job:['Application for [Role Name] — [Your Name]','Dear Hiring Manager / Recruitment Team,\n\nI am writing to express my strong interest in the [Role Name] position at [Company Name]. With hands-on experience in [Your Core Domain], I am confident in my ability to add immediate value to your team.\n\nKey Highlights:\n• Core Skills: [Skill 1, Skill 2, Skill 3]\n• Notable Achievement: [Brief measurable result or project]\n• Availability: [Immediate / Notice Period]\n\nPlease find my updated resume attached for your review. I would welcome the opportunity to discuss how my background aligns with your goals.\n\nThank you for your time and consideration.\n\nBest regards,\n[Your Full Name]\nPhone: [Your Mobile]\nEmail: [Your Email]\nPortfolio / LinkedIn: [Link]'],
+  intern:['Internship Application — [Domain / Role] | [Your Name]','Dear [Hiring Manager / Coordinator],\n\nI am a [Year / Degree] student in [Branch / Subject] at [College / University], writing to apply for an internship opportunity in [Domain / Role] at [Company Name].\n\nWhat I Bring:\n• Technical / Practical Skills: [Skill 1, Skill 2, Skill 3]\n• Project Work: [Project Name — 1 line summary]\n• Preferred Duration: [Start Month – End Month]\n\nMy resume and portfolio link are attached for your consideration. I am eager to learn, contribute sincerely, and grow with your team.\n\nWarm regards,\n[Your Full Name]\n[College Name]\nPhone: [Your Mobile]'],
+  follow:['Following Up — [Role Name] Interview | [Your Name]','Dear [Interviewer Name],\n\nThank you once again for taking the time to speak with me on [Interview Date] regarding the [Role Name] position at [Company Name]. I genuinely enjoyed learning about the team’s priorities and upcoming initiatives.\n\nOur conversation further reinforced my enthusiasm for this role, especially [mention 1 specific topic discussed].\n\nPlease let me know if you require any additional details or references from my side. I look forward to hearing about the next steps.\n\nWarm regards,\n[Your Full Name]\nPhone: [Your Mobile]\nLinkedIn: [Link]'],
+  resign:['Resignation Notice — [Your Full Name] ([Your Designation])','Dear [Manager Name],\n\nPlease accept this email as formal notification that I am resigning from my position as [Your Designation] at [Company Name]. As per my notice period, my last working day will be [Last Working Date].\n\nTransition Plan:\n• I will document all ongoing responsibilities and complete pending handovers.\n• I am happy to train or brief my replacement during the notice period.\n\nThank you sincerely for the opportunities, guidance, and support I have received during my time here. I wish you and the team continued success.\n\nSincerely,\n[Your Full Name]\nEmployee ID: [ID]\nPhone: [Your Mobile]'],
+  complaint:['Formal Complaint — [Issue / Reference #ID] | [Your Name]','Dear [Support Team / Concerned Authority],\n\nI am writing to formally report an issue regarding [Product / Service / Transaction] and request a prompt resolution.\n\nIssue Details:\n• Date of Incident: [Date]\n• Reference / Order / Account No: [Number]\n• Description: [Clearly explain what went wrong and how it affected you]\n• Supporting Proof: Attached (screenshot / receipt / PDF)\n\nRequested Action:\nPlease investigate this matter and provide [replacement / full refund / written update / fix] within [3–5 business days].\n\nThank you for your prompt attention. I look forward to your reply.\n\nRegards,\n[Your Full Name]\nPhone: [Your Mobile]\nEmail: [Your Email]'],
+  refund:['Refund / Billing Resolution Request — Order #[ID]','Dear Customer Support Team,\n\nI am requesting assistance with a refund / billing correction for the order detailed below:\n\nOrder Summary:\n• Order / Transaction ID: [ID]\n• Amount Paid: ₹[Amount]\n• Payment Date & Mode: [Date · UPI / Card]\n• Reason: [Failed delivery / duplicate debit / defective item]\n\nThe payment receipt / screenshot is attached. Kindly process the refund to my original payment method and share the confirmation reference.\n\nThank you,\n[Your Full Name]\nPhone: [Your Mobile]'],
+  proposal:['Project Proposal for [Client / Business Name] — [Project Title]','Hello [Client Name],\n\nIt was great connecting with you! Based on our discussion regarding [Project / Goal], here is a structured proposal outline:\n\nScope & Deliverables:\n• [Deliverable 1 — clear outcome]\n• [Deliverable 2 — clear outcome]\n• [Revisions / Support included]\n\nTimeline & Investment:\n• Estimated Timeline: [X Days / Weeks]\n• Total Investment: ₹[Amount] ([payment terms, e.g. 50% advance])\n\nPlease reply with your confirmation or let me know if you would like to schedule a quick call to finalize the details.\n\nBest regards,\n[Your Full Name]\n[Your Brand / Role]\nPhone: [Your Mobile]'],
+  pay:['Gentle Payment Reminder — Invoice #[No] (Due: [Date])','Hello [Client Name],\n\nI hope you are doing well. This is a polite reminder regarding the pending payment for the invoice below:\n\nPayment Details:\n• Invoice Number: #[No]\n• Amount Due: ₹[Amount]\n• Original Due Date: [Date]\n• Payment Option: UPI ([yourname@upi]) / Bank Transfer\n\nIf payment has already been processed, please disregard this note. Otherwise, kindly share confirmation once completed.\n\nThank you for your cooperation,\n[Your Full Name / Business]\nPhone: [Your Mobile]'],
+  invoice:['Invoice #[No] from [Your Business Name] — ₹[Amount]','Hello [Customer Name],\n\nThank you for choosing [Your Business Name]! Please find your tax invoice attached with this email.\n\nInvoice Summary:\n• Invoice No: #[No]\n• Invoice Date: [Date]\n• Total Payable: ₹[Amount]\n• Payment Method: UPI ([yourname@upi]) / Bank\n\nPlease feel free to reply if you have any questions regarding this bill.\n\nWarm regards,\n[Your Business Name]\nGSTIN / Phone: [Details]'],
+  scholarship:['Request for Fee Concession / Scholarship Consideration — [Your Name]','Respected Sir / Madam,\n\nI am [Your Full Name], a student of [Class / Semester, Department], Roll No: [Roll No]. I am writing to respectfully request consideration for a fee concession / scholarship for the academic session [Year].\n\nSupporting Highlights:\n• Academic Performance: [Percentage / CGPA]\n• Family Financial Situation: [Brief honest note]\n• Documents Attached: Marksheet, Income Certificate & ID proof\n\nI am deeply committed to my studies and would be truly grateful for your kind support.\n\nYours obediently,\n[Your Full Name]\nRoll No: [Roll No]\nPhone: [Your Mobile]'],
+  update:['Important Announcement — [Topic] | [Your Name / Shop]','Hello Everyone,\n\nWe are writing to share an important update regarding [Topic / Service / Schedule].\n\nKey Details:\n• What is Changing: [Brief summary]\n• Effective Date: [Date]\n• Action Required (if any): [Next step or "No action needed"]\n\nThank you for your continued trust and support. Reply directly to this email if you have any questions.\n\nBest regards,\n[Your Full Name / Organization]\nPhone: [Your Mobile]'],
+  leave:['Leave Request — [Start Date] to [End Date] | [Your Name]','Dear [Manager / Principal Name],\n\nI am writing to formally request leave from [Start Date] to [End Date] ([Total Days] days) due to [personal reason / medical appointment / family commitment].\n\nHandover / Coverage:\n• Urgent tasks will be completed before [Date].\n• In my absence, [Colleague Name] can help with [Topic] / I will remain reachable for urgent matters.\n\nThank you for your understanding and approval.\n\nSincerely,\n[Your Full Name]\n[Designation / Class & Roll No]\nPhone: [Your Mobile]']
  };
- const cleanEmails=s=>s.split(/[\n,;]+/).map(x=>x.trim()).filter(x=>x.includes('@')).join(',');
+ const cleanList=s=>[...new Set(s.split(/[\n,;]+/).map(x=>x.trim()).filter(x=>x.includes('@')))];
+ const richEl=$('ml-rich');
+ const getMailPlain=()=>(richEl.innerText||'').replace(/\n{3,}/g,'\n\n').trim();
+ const getMailHtml=()=>richEl.innerHTML||'';
+ const plainToHtml=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
  function updateMailLinks(){
-  const to=cleanEmails($('ml-to').value),bcc=cleanEmails($('ml-bcc').value);
-  const su=val('ml-sub'),body=$('ml-body').value;
-  const mp=new URLSearchParams();if(bcc)mp.set('bcc',bcc);if(su)mp.set('subject',su);if(body)mp.set('body',body);
+  const toArr=cleanList($('ml-to').value),ccArr=cleanList($('ml-cc').value),bccArr=cleanList($('ml-bcc').value);
+  const to=toArr.join(','),cc=ccArr.join(','),bcc=bccArr.join(',');
+  const su=val('ml-sub'),body=getMailPlain(),html=getMailHtml();
+  const total=toArr.length+ccArr.length+bccArr.length;
+  $('ml-count').textContent=`${total} recipient(s) ready`;
+  $('ml-pv-badge').textContent=`${total} recipient(s)`;
+  $('ml-pv-to').textContent=to||'—';
+  $('ml-pv-bcc-row').hidden=!bcc;
+  $('ml-pv-bcc').textContent=bcc||'—';
+  $('ml-pv-sub').textContent=su||'—';
+  $('ml-pv-body').innerHTML=html||'Select a template or type your email to preview…';
+
+  const mp=new URLSearchParams();
+  if(cc)mp.set('cc',cc);if(bcc)mp.set('bcc',bcc);if(su)mp.set('subject',su);if(body)mp.set('body',body);
   $('ml-mailto').href=`mailto:${to}${mp.toString()?'?'+mp.toString().replace(/\+/g,'%20'):''}`;
   const gp=new URLSearchParams({view:'cm',fs:'1'});
-  if(to)gp.set('to',to);if(bcc)gp.set('bcc',bcc);if(su)gp.set('su',su);if(body)gp.set('body',body);
+  if(to)gp.set('to',to);if(cc)gp.set('cc',cc);if(bcc)gp.set('bcc',bcc);if(su)gp.set('su',su);if(body)gp.set('body',body);
   $('ml-gmail').href=`https://mail.google.com/mail/?${gp.toString()}`;
  }
- for(const id of ['ml-to','ml-bcc','ml-sub','ml-body'])$(id).addEventListener('input',updateMailLinks);
+ for(const id of ['ml-to','ml-cc','ml-bcc','ml-sub'])$(id).addEventListener('input',updateMailLinks);
+ richEl.addEventListener('input',updateMailLinks);
+ all('[data-ml-cmd]').forEach(b=>b.onclick=()=>{
+  richEl.focus();
+  document.execCommand(b.dataset.mlCmd,false,null);
+  updateMailLinks();
+ });
  all('[data-ml-tpl]').forEach(b=>b.onclick=()=>{
   const [s,body]=MAIL_TPLS[b.dataset.mlTpl]||['',''];
-  $('ml-sub').value=s;$('ml-body').value=body;updateMailLinks();
+  $('ml-sub').value=s;
+  richEl.innerHTML=plainToHtml(body).replace(/(^|<br>)((?:Dear|Hello|Respected)[^<]*|Key Highlights:|What I Bring:|Transition Plan:|Issue Details:|Requested Action:|Order Summary:|Scope &amp; Deliverables:|Timeline &amp; Investment:|Payment Details:|Invoice Summary:|Supporting Highlights:|Key Details:|Handover \/ Coverage:|Best regards,|Warm regards,|Thank you[^<]*,|Sincerely,|Regards,|Yours obediently,)(?=<br>|$)/g,'$1<b>$2</b>');
+  updateMailLinks();toast('✓ Bold formatted template applied!');
  });
- $('ml-copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(`Subject: ${val('ml-sub')}\n\n${$('ml-body').value}`);toast('✓ Email copied!');}catch{}
+ all('[data-ml-ins]').forEach(b=>b.onclick=()=>{
+  richEl.focus();
+  document.execCommand('insertHTML',false,b.dataset.mlIns);
+  updateMailLinks();
+ });
+
+ /* ===== Local Attachments (Zero Server Storage) + Rich .eml Draft with Embedded PDF ===== */
+ let mailFiles=[];
+ const fmtSz=n=>n>=1e6?(n/1e6).toFixed(2)+' MB':n>=1000?(n/1000).toFixed(1)+' KB':n+' B';
+ function renderAttachments(){
+  const list=$('ml-att-list'),pv=$('ml-pv-att'),pvChips=$('ml-pv-att-chips');
+  list.replaceChildren();pvChips.replaceChildren();
+  pv.hidden=!mailFiles.length;
+  $('ml-eml').hidden=!mailFiles.length;
+  try{$('ml-share').hidden=!(mailFiles.length&&navigator.share&&navigator.canShare?.({files:mailFiles}));}catch{$('ml-share').hidden=true;}
+  mailFiles.forEach((f,i)=>{
+   const chip=document.createElement('span');chip.className='kps-pill';chip.style.gap='6px';
+   chip.textContent=`📎 ${f.name} (${fmtSz(f.size)}) `;
+   const rm=document.createElement('button');rm.type='button';rm.textContent='×';
+   rm.style.cssText='min-height:20px;padding:0 5px;border:none;background:transparent;font-weight:900;cursor:pointer';
+   rm.onclick=()=>{mailFiles.splice(i,1);renderAttachments();};
+   chip.append(rm);list.append(chip);
+   const pc=document.createElement('span');pc.className='kps-pill';pc.textContent=`📎 ${f.name} (${fmtSz(f.size)})`;
+   pvChips.append(pc);
+  });
+ }
+ $('ml-att-btn').onclick=()=>$('ml-att-in').click();
+ $('ml-att-in').onchange=e=>{
+  for(const f of e.target.files)mailFiles.push(f);
+  e.target.value='';renderAttachments();
+  if(mailFiles.length)toast(`📎 ${mailFiles.length} file(s) ready locally (not uploaded).`);
  };
- $('ml-clear').onclick=()=>{for(const id of ['ml-to','ml-bcc','ml-sub','ml-body'])$(id).value='';updateMailLinks();};
+ $('ml-share').onclick=async()=>{
+  try{await navigator.share({title:val('ml-sub'),text:getMailPlain(),files:mailFiles});}
+  catch{}
+ };
+ $('ml-eml').onclick=async()=>{
+  const boundary='----=_KPVerse_'+Date.now();
+  const to=cleanList($('ml-to').value).join(', '),cc=cleanList($('ml-cc').value).join(', '),bcc=cleanList($('ml-bcc').value).join(', ');
+  const headers=[
+   'MIME-Version: 1.0',
+   `To: ${to}`,
+   cc?`Cc: ${cc}`:'',
+   bcc?`Bcc: ${bcc}`:'',
+   `Subject: ${val('ml-sub')}`,
+   'X-Unsent: 1',
+   `Content-Type: multipart/mixed; boundary="${boundary}"`
+  ].filter(Boolean).join('\r\n');
+  const htmlDoc=`<!doctype html><html><body style="font-family:Arial,sans-serif;line-height:1.6;color:#111">${getMailHtml()}</body></html>`;
+  let mime=`${headers}\r\n\r\n--${boundary}\r\nContent-Type: text/html; charset="UTF-8"\r\nContent-Transfer-Encoding: 8bit\r\n\r\n${htmlDoc}\r\n\r\n`;
+  for(const f of mailFiles){
+   const buf=new Uint8Array(await f.arrayBuffer());
+   let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));
+   const b64=btoa(bin).replace(/(.{76})/g,'$1\r\n');
+   mime+=`--${boundary}\r\nContent-Type: ${f.type||'application/octet-stream'}; name="${f.name}"\r\nContent-Disposition: attachment; filename="${f.name}"\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64}\r\n\r\n`;
+  }
+  mime+=`--${boundary}--\r\n`;
+  const blob=new Blob([mime],{type:'message/rfc822'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='email-draft.eml';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  toast('✓ Rich .eml draft downloaded with PDF attached!');
+ };
+
+ $('ml-copy').onclick=async()=>{
+  try{
+   if(window.ClipboardItem){
+    await navigator.clipboard.write([new ClipboardItem({
+     'text/html':new Blob([getMailHtml()],{type:'text/html'}),
+     'text/plain':new Blob([`Subject: ${val('ml-sub')}\n\n${getMailPlain()}`],{type:'text/plain'})
+    })]);
+   }else{
+    await navigator.clipboard.writeText(`Subject: ${val('ml-sub')}\n\n${getMailPlain()}`);
+   }
+   toast('✓ Rich formatted email copied! Paste into Gmail (Ctrl+V).');
+  }catch{toast('Copy blocked — select and press Ctrl+C.');}
+ };
+ $('ml-clear').onclick=()=>{for(const id of ['ml-to','ml-cc','ml-bcc','ml-sub'])$(id).value='';richEl.innerHTML='';mailFiles=[];renderAttachments();updateMailLinks();};
+ $('ml-mailto').addEventListener('click',()=>{if(mailFiles.length)toast('📎 Attach selected file(s) inside your Mail app.');});
+ $('ml-gmail').addEventListener('click',()=>{if(mailFiles.length)toast('📎 Attach selected file(s) inside Gmail.');});
  updateMailLinks();
 
  window.addEventListener('hashchange',openMode);
