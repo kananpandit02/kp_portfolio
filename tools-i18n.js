@@ -91,7 +91,7 @@
       pill: 'KP Daily Tools Studio · 100% Free & Private',
       h1: 'Everyday tools built for instant use.',
       heroP: 'Fast, clean, ad-free utilities for normal daily tasks — Age Calculator, PDF Merge, Image Exact-KB Resizer, QR Code, Word Counter, and Quick Math. Everything runs inside your browser; your files never leave your device.',
-      btnBrowse: 'Browse 10 Live Tools ↓',
+      btnBrowse: 'Browse 22 Live Tools ↓',
       btnSuggest: 'Suggest a Daily Tool →',
       dropTitle: 'Choose a tool above or below to open its dedicated page',
       dropSub: 'Each tool has its own clean URL (e.g. /tools/pdf-merge.html) for fast access and Google search indexing.',
@@ -106,7 +106,7 @@
       pill: 'KP দৈনিক টুলস স্টুডিও · ১০০% ফ্রি ও নিরাপদ',
       h1: 'দৈনন্দিন কাজের জন্য দ্রুত ও সহজ ফ্রি টুলস।',
       heroP: 'বয়স হিসাব, PDF মার্জ, ছবির নির্দিষ্ট KB সাইজ, QR কোড, ওয়ার্ড কাউন্টার ও সহজ হিসাব — বিজ্ঞাপন ছাড়াই সম্পূর্ণ আপনার ব্রাউজারে চলে, কোনো ফাইল সার্ভারে যায় না।',
-      btnBrowse: '১০টি লাইভ টুল দেখুন ↓',
+      btnBrowse: '২২টি লাইভ টুল দেখুন ↓',
       btnSuggest: 'নতুন টুল সাজেস্ট করুন →',
       dropTitle: 'উপরে বা নিচে থেকে যেকোনো টুল বেছে নিয়ে তার পেজ খুলুন',
       dropSub: 'প্রতিটি টুলের নিজস্ব URL রয়েছে (যেমন /tools/pdf-merge.html) যাতে সহজে শেয়ার ও সার্চ করা যায়।',
@@ -121,7 +121,7 @@
       pill: 'KP दैनिक टूल्स स्टूडियो · 100% फ्री और सुरक्षित',
       h1: 'रोज़मर्रा के कामों के लिए तेज़ और आसान फ्री टूल्स।',
       heroP: 'उम्र कैलकुलेटर, PDF मर्ज, इमेज KB रीसाइज़र, QR कोड, वर्ड काउंटर और आसान गणित — बिना विज्ञापन के सीधे आपके ब्राउज़र में चलते हैं, कोई फ़ाइल बाहर नहीं जाती।',
-      btnBrowse: '10 लाइव टूल्स देखें ↓',
+      btnBrowse: '22 लाइव टूल्स देखें ↓',
       btnSuggest: 'नया टूल सुझाएं →',
       dropTitle: 'ऊपर या नीचे से कोई भी टूल चुनें और उसका पेज खोलें',
       dropSub: 'हर टूल का अपना अलग URL है (जैसे /tools/pdf-merge.html) ताकि आसानी से खोला और खोजा जा सके।',
@@ -184,6 +184,66 @@
       en: { title: 'WhatsApp Direct Chat (No Save)', desc: 'Message any mobile number on WhatsApp immediately without saving temporary contacts.' },
       bn: { title: 'নম্বর সেভ না করে WhatsApp চ্যাট', desc: 'ফোনে নম্বর সেভ না করেই সরাসরি WhatsApp মেসেজ পাঠান ও লিঙ্ক কপি করুন।' },
       hi: { title: 'बिना नंबर सेव किए WhatsApp चैट', desc: 'फ़ोन में नंबर सेव किए बिना सीधे WhatsApp चैट शुरू करें।' }
+    },
+    pdfCompress: {
+      en: { title: 'PDF Compressor & Exact-KB Shrinker', desc: 'Shrink heavy mark-sheet, certificate, or resume PDFs down to 100 KB, 200 KB, 500 KB, or 1 MB directly in your browser.' },
+      bn: { title: 'PDF কম্প্রেসর ও নির্দিষ্ট-KB শ্রিংকার', desc: 'মার্কশিট, সার্টিফিকেট বা রিজিউম PDF ফাইলকে ব্রাউজারেই ১০০ KB, ২০০ KB বা ৫০০ KB-তে ছোট করুন।' },
+      hi: { title: 'PDF कंप्रेसर और सटीक-KB श्रिंकर', desc: 'मार्कशीट, सर्टिफिकेट या रिज़्यूमे PDF को ब्राउज़र में ही 100 KB, 200 KB या 500 KB तक छोटा करें।' }
+    },
+    ats: {
+      en: { title: 'Offline Resume ATS & Keyword Matcher', desc: 'Compare your PDF or text resume against any Job Description to find missing keywords and ATS checks — 100% locally.' },
+      bn: { title: 'অফলাইন রিজিউম ATS ও কীওয়ার্ড ম্যাচ', desc: 'কোনো সার্ভারে আপলোড ছাড়াই জব ডেসক্রিপশনের সাথে আপনার রিজিউমের কীওয়ার্ড ও ATS স্কোর যাচাই করুন।' },
+      hi: { title: 'ऑफ़लाइन रिज़्यूमे ATS और कीवर्ड मैचर', desc: 'बिना किसी सर्वर पर अपलोड किए जॉब डिस्क्रिप्शन के साथ अपने रिज़्यूमे का ATS स्कोर और मिसिंग कीवर्ड जांचें।' }
+    },
+    unit: {
+      en: { title: 'Unit & Indian Land Area Converter', desc: 'Convert Bigha, Katha, Decimal (Satak), Sq. Ft, Acre, Hectare, Length, Weight, Temperature, and Data Storage live.' },
+      bn: { title: 'ইউনিট ও ভারতীয় জমির মাপ কনভার্টার', desc: 'বিঘা, কাঠা, শতক/ডেসিমেল, স্কয়ার ফুট, একর, দৈর্ঘ্য, ওজন ও তাপমাত্রার তাৎক্ষণিক হিসাব করুন।' },
+      hi: { title: 'यूनिट और भारतीय भूमि माप कन्वर्टर', desc: 'बीघा, कट्ठा, डिसमिल, वर्ग फुट, एकड़, हेक्टेयर, लंबाई, वजन और तापमान तुरंत बदलें।' }
+    },
+    letter: {
+      en: { title: 'Bengali & English Letter Maker', desc: 'Ready-to-print application letters for Gram Panchayat Pradhan, BDO, Bank Manager, School Principal, and Police Station (GD).' },
+      bn: { title: 'বাংলা ও ইংরেজি আবেদনপত্র মেকার', desc: 'গ্রাম পঞ্চায়েত প্রধান, BDO, ব্যাংক ম্যানেজার, স্কুল ও থানার (GD) জন্য রেডি চিঠি তৈরি ও প্রিন্ট করুন।' },
+      hi: { title: 'बंगाली और अंग्रेज़ी आवेदन पत्र मेकर', desc: 'ग्राम पंचायत प्रधान, BDO, बैंक मैनेजर, स्कूल और पुलिस स्टेशन (GD) के लिए तुरंत आवेदन पत्र बनाएं।' }
+    },
+    idCard: {
+      en: { title: 'ID / PVC Card Print Sheet Maker', desc: 'Place Front & Back of Aadhaar, PAN, Voter ID, or Driving License on A4 or 4×6 at exact 85.6×54mm size.' },
+      bn: { title: 'ID / PVC কার্ড প্রিন্ট শিট মেকার', desc: 'আধার, প্যান বা ভোটার কার্ডের সামনের ও পিছনের দিক সঠিক সাইজে A4 বা ৪×৬ শিটে সাজিয়ে প্রিন্ট করুন।' },
+      hi: { title: 'ID / PVC कार्ड प्रिंट शीट मेकर', desc: 'आधार, पैन या वोटर कार्ड के फ्रंट और बैक को सही साइज़ में A4 या 4×6 शीट पर प्रिंट के लिए तैयार करें।' }
+    },
+    photoSign: {
+      en: { title: 'Photo + Signature Joiner', desc: 'Combine Passport Photo and Signature into 1 single JPG under exact KB (50 KB, 80 KB, 100 KB) for govt & exam portals.' },
+      bn: { title: 'ফটো ও স্বাক্ষর জয়েনার (১টি ছবি)', desc: 'পাসপোর্ট ফটো ও সই একসাথে জোড়া লাগিয়ে সরকারি ফর্মের জন্য নির্দিষ্ট KB-তে ১টি JPG বানান।' },
+      hi: { title: 'फ़ोटो + हस्ताक्षर जॉइनर', desc: 'पासपोर्ट फ़ोटो और साइन को जोड़कर सरकारी फ़ॉर्म के लिए सटीक KB में 1 JPG बनाएं।' }
+    },
+    scanFix: {
+      en: { title: 'Document & Mark-Sheet Scan Fix', desc: 'Turn dark or yellow phone photos of mark sheets, deeds, and certificates into crisp white-paper scans.' },
+      bn: { title: 'ডকুমেন্ট ও মার্কশিট স্ক্যান এনহ্যান্সার', desc: 'ফোনে তোলা অন্ধকার বা হলদেটে ডকুমেন্টের ছবিকে পরিষ্কার সাদা স্ক্যানের মতো উজ্জ্বল করুন।' },
+      hi: { title: 'डॉक्यूमेंट और मार्कशीट स्कैन एनहांसर', desc: 'फ़ोन से खींची धुंधली या पीली फ़ोटो को साफ़ सफेद स्कैन जैसा बनाएं।' }
+    },
+    biodata: {
+      en: { title: 'Resume & Marriage Biodata Maker', desc: 'Create a clean 1-page Job Resume or Marriage Biodata with photo and print or save as A4 PDF.' },
+      bn: { title: 'রিজিউম ও বিয়ের বায়োডাটা মেকার', desc: 'ছবিসহ ১-পেজের চাকরির রিজিউম বা বিয়ের বায়োডাটা তৈরি করে A4 প্রিন্ট বা PDF সেভ করুন।' },
+      hi: { title: 'रिज़्यूमे और मैरिज बायोडाटा मेकर', desc: 'फ़ोटो के साथ 1-पेज का जॉब रिज़्यूमे या मैरिज बायोडाटा बनाएं और A4 प्रिंट करें।' }
+    },
+    receipt: {
+      en: { title: 'Receipt Maker & Cash Note Counter', desc: 'Print or WhatsApp itemized customer bills plus count ₹500–₹10 cash notes & UPI tally at closing.' },
+      bn: { title: 'বিল রসিদ ও ক্যাশ নোট কাউন্টার', desc: 'গ্রাহকের বিল প্রিন্ট বা WhatsApp করুন এবং দিনের শেষে ₹৫০০–₹১০ নোট ও UPI হিসাব মেলাতে ব্যবহার করুন।' },
+      hi: { title: 'बिल रसीद और कैश नोट काउंटर', desc: 'ग्राहक का बिल प्रिंट या WhatsApp करें और दिन के अंत में ₹500–₹10 नोट व UPI जोड़ें।' }
+    },
+    pdfOrg: {
+      en: { title: 'PDF Page Rotator & Deleter', desc: 'Fix upside-down or sideways scanned pages, delete blank pages, and reorder PDF pages visually.' },
+      bn: { title: 'PDF পেজ রোটেটর ও ডিলিটার', desc: 'উল্টো বা বাঁকা স্ক্যান করা PDF পেজ সোজা করুন, অপ্রয়োজনীয় পেজ ডিলিট ও ক্রম ঠিক করুন।' },
+      hi: { title: 'PDF पेज रोटेटर और डिलीटर', desc: 'उलटे या तिरछे स्कैन किए गए PDF पेज घुमाएं, खाली पेज हटाएं और क्रम बदलें।' }
+    },
+    stamp: {
+      en: { title: 'SELF ATTESTED & Watermark Stamper', desc: 'Stamp “SELF ATTESTED”, “FOR BANK KYC ONLY”, or custom watermark + date onto any ID copy.' },
+      bn: { title: 'SELF ATTESTED ও ওয়াটারমার্ক স্ট্যাম্প', desc: 'আধার বা সার্টিফিকেটের কপিতে “SELF ATTESTED” বা কাস্টম স্ট্যাম্প ও তারিখ বসান।' },
+      hi: { title: 'SELF ATTESTED और वॉटरमार्क स्टैम्प', desc: 'आधार या डॉक्यूमेंट कॉपी पर “SELF ATTESTED” या कस्टम वॉटरमार्क व तारीख़ लगाएं।' }
+    },
+    pdfNup: {
+      en: { title: '2-in-1 & 4-in-1 PDF Paper-Saver', desc: 'Place 2 or 4 PDF pages onto 1 A4 sheet to save 50%–75% paper and ink when printing notes.' },
+      bn: { title: '২-ইন-১ ও ৪-ইন-১ PDF পেপার সেভার', desc: 'নোটস প্রিন্টের খরচ কমাতে ১টি A4 কাগজে ২টি বা ৪টি PDF পেজ একসাথে সাজান।' },
+      hi: { title: '2-इन-1 और 4-इन-1 PDF पेपर सेवर', desc: 'नोट्स प्रिंट का खर्च बचाने के लिए 1 A4 शीट पर 2 या 4 PDF पेज सेट करें।' }
     }
   };
 
@@ -199,6 +259,18 @@
     if (p.includes('signature-cleaner')) return 'sign';
     if (p.includes('privacy-blur')) return 'blur';
     if (p.includes('whatsapp-direct')) return 'wa';
+    if (p.includes('pdf-compressor')) return 'pdfCompress';
+    if (p.includes('ats-checker')) return 'ats';
+    if (p.includes('unit-converter')) return 'unit';
+    if (p.includes('letter-maker')) return 'letter';
+    if (p.includes('id-card-sheet')) return 'idCard';
+    if (p.includes('photo-sign-joiner')) return 'photoSign';
+    if (p.includes('scan-enhancer')) return 'scanFix';
+    if (p.includes('biodata-maker')) return 'biodata';
+    if (p.includes('receipt-cash')) return 'receipt';
+    if (p.includes('pdf-organizer')) return 'pdfOrg';
+    if (p.includes('self-attested')) return 'stamp';
+    if (p.includes('pdf-nup')) return 'pdfNup';
     return null;
   }
 
@@ -281,7 +353,7 @@
       const catP = catT?.nextElementSibling;
       if (catP) catP.textContent = h.catSub;
 
-      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi', 'passport-sheet': 'sheet', 'signature-cleaner': 'sign', 'privacy-blur': 'blur', 'whatsapp-direct': 'wa' };
+      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi', 'passport-sheet': 'sheet', 'signature-cleaner': 'sign', 'privacy-blur': 'blur', 'whatsapp-direct': 'wa', 'pdf-compressor': 'pdfCompress', 'ats-checker': 'ats', 'unit-converter': 'unit', 'letter-maker': 'letter', 'id-card-sheet': 'idCard', 'photo-sign-joiner': 'photoSign', 'scan-enhancer': 'scanFix', 'biodata-maker': 'biodata', 'receipt-cash': 'receipt', 'pdf-organizer': 'pdfOrg', 'self-attested': 'stamp', 'pdf-nup': 'pdfNup' };
       Object.entries(mapIds).forEach(([id, k]) => {
         const card = document.getElementById(id);
         if (!card || !TOOLS[k]) return;
@@ -326,7 +398,10 @@
 
       const hrefToKey = [
         ['age-calculator', 'age'], ['pdf-merge', 'pdf'], ['image-resizer', 'kb'],
-        ['qr-generator', 'qr'], ['word-counter', 'word'], ['percentage-emi', 'emi']
+        ['qr-generator', 'qr'], ['word-counter', 'word'], ['percentage-emi', 'emi'],
+        ['pdf-compressor', 'pdfCompress'], ['ats-checker', 'ats'], ['unit-converter', 'unit'],
+        ['letter-maker', 'letter'], ['id-card-sheet', 'idCard'], ['photo-sign-joiner', 'photoSign'], ['scan-enhancer', 'scanFix'],
+        ['biodata-maker', 'biodata'], ['receipt-cash', 'receipt'], ['pdf-organizer', 'pdfOrg'], ['self-attested', 'stamp'], ['pdf-nup', 'pdfNup']
       ];
       document.querySelectorAll('#more-tools-title ~ .biz-grid a, main section:last-of-type .biz-grid a').forEach(card => {
         const hr = card.getAttribute('href') || '';

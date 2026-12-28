@@ -76,6 +76,12 @@
     <span class="hub-status open" style="display:inline-flex;align-items:center;gap:7px"><i class="pm-beep" aria-hidden="true"></i>Live · 100% Private</span>
   </div>
 
+  <div class="kp-tool-steps" aria-label="3 easy steps">
+    <div class="kp-tool-step"><span>①</span><span>Add PDFs or Photos</span></div>
+    <div class="kp-tool-step"><span>②</span><span>Reorder or Pick Pages</span></div>
+    <div class="kp-tool-step"><span>③</span><span>Merge &amp; Download</span></div>
+  </div>
+
   <label class="pm-drop" id="pm-drop" for="pm-files">
     <strong>Tap or drop PDFs &amp; JPG/PNG photos here (select multiple)</strong>
     <span style="font-size:.86rem;color:var(--muted)">Merge mark sheets, Aadhaar/IDs, or extract pages — nothing leaves your device.</span>
@@ -92,6 +98,14 @@
     <button type="button" class="biz-btn primary" id="pm-build" disabled>Merge &amp; Create PDF →</button>
     <a class="biz-btn primary" id="pm-dl" hidden download="kp-merged.pdf" style="background:linear-gradient(120deg,#059669,#0891b2)">Download PDF ↓</a>
     <button type="button" class="biz-btn" id="pm-clear" hidden>Clear All</button>
+  </div>
+
+  <div class="kp-tool-loader" id="pm-loader" hidden role="status" aria-live="polite">
+    <div class="kp-tool-loader-row">
+      <span style="display:inline-flex;align-items:center;gap:9px"><i class="kp-tool-spin" aria-hidden="true"></i><span id="pm-load-txt">Preparing PDF engine…</span></span>
+      <strong id="pm-load-pct" style="color:var(--accent)">0%</strong>
+    </div>
+    <div class="kp-tool-bar"><i id="pm-load-bar"></i></div>
   </div>
 
   <div class="pm-ready" id="pm-ready" hidden>
@@ -156,8 +170,10 @@
  const dz=document.getElementById('pm-drop'),fIn=document.getElementById('pm-files'),listEl=document.getElementById('pm-list');
  const pgIn=document.getElementById('pm-pages'),buildBtn=document.getElementById('pm-build'),dlBtn=document.getElementById('pm-dl'),clrBtn=document.getElementById('pm-clear');
  const readyBox=document.getElementById('pm-ready'),readyTxt=document.getElementById('pm-ready-txt');
+ const loader=document.getElementById('pm-loader'),loadTxt=document.getElementById('pm-load-txt'),loadPct=document.getElementById('pm-load-pct'),loadBar=document.getElementById('pm-load-bar');
  let items=[],outUrl=null;
  const fmtSize=b=>b>=1048576?(b/1048576).toFixed(2)+' MB':(b/1024).toFixed(1)+' KB';
+ const setLoad=(pct,msg)=>{const p=Math.max(0,Math.min(100,Math.round(pct)));loadBar.style.width=p+'%';loadPct.textContent=p+'%';if(msg)loadTxt.textContent=msg;};
 
  function ensurePdfLib(){
   if(window.PDFLib)return Promise.resolve(window.PDFLib);
@@ -217,12 +233,14 @@
  }
  buildBtn.addEventListener('click',async()=>{
   if(!items.length)return;
-  buildBtn.disabled=true;buildBtn.textContent='Building PDF…';
+  buildBtn.disabled=true;buildBtn.textContent='Building PDF…';dlBtn.hidden=true;readyBox.hidden=true;loader.hidden=false;
+  setLoad(10,'Loading PDF engine…');
   try{
    const {PDFDocument}=await ensurePdfLib();
    const out=await PDFDocument.create();
    for(let i=0;i<items.length;i++){
     const it=items[i];
+    setLoad(20+(i/items.length)*70,`Processing file ${i+1} of ${items.length}: ${it.name}…`);
     if(it.type==='application/pdf'){
      const src=await PDFDocument.load(await it.file.arrayBuffer());
      const idxs=items.length===1?parsePages(pgIn.value,src.getPageCount()):src.getPageIndices();
@@ -235,7 +253,9 @@
      page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
     }
    }
+   setLoad(95,'Saving final PDF…');
    const bytes=await out.save();
+   setLoad(100,'Done!');
    const blob=new Blob([bytes],{type:'application/pdf'});
    if(outUrl)URL.revokeObjectURL(outUrl);
    outUrl=URL.createObjectURL(blob);
@@ -246,6 +266,7 @@
    readyTxt.textContent='Could not process PDF: '+(e?.message||'check file');
    readyBox.hidden=false;
   }finally{
+   loader.hidden=true;
    buildBtn.disabled=false;buildBtn.textContent='Merge & Create PDF →';
   }
  });

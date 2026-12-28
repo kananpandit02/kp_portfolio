@@ -155,3 +155,67 @@ main .biz-card[data-no-tilt] textarea:focus {
     border-radius: 18px !important;
   }
 }
+
+.kp-tool-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+.kp-tool-step {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, #10b981 35%, var(--line));
+  background: color-mix(in srgb, #10b981 9%, var(--panel2));
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.kp-tool-loader {
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel2));
+  display: grid;
+  gap: 9px;
+}
+.kp-tool-loader[hidden] {
+  display: none !important;
+}
+.kp-tool-loader-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+.kp-tool-spin {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  border: 2.5px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  display: inline-block;
+  flex: none;
+  animation: kpToolSpin 0.75s linear infinite;
+}
+@keyframes kpToolSpin {
+  to { transform: rotate(360deg); }
+}
+.kp-tool-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.kp-tool-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #6d28d9, #0891b2, #10b981);
+  transition: width 0.2s ease;
+}
