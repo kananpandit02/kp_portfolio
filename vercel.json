@@ -48,6 +48,12 @@
       ]
     },
     {
+      "source": "/tools/pdf-merge.html",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "has": [
         { "type": "host", "value": ".*\\.vercel\\.app" }

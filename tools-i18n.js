@@ -147,9 +147,9 @@
       hi: {title:'आयु और जन्म राशि कैलकुलेटर',desc:'आयु, अगला जन्मदिन, चंद्र राशि, नक्षत्र और मूलांक जानें।'}
     },
     pdf: {
-      en: { title: 'PDF Merge & Page Extractor', desc: 'Combine multiple PDF files, reorder ↑ / ↓, or extract specific pages directly inside your browser without uploading.' },
-      bn: { title: 'PDF মার্জ ও পেজ এক্সট্র্যাক্টর', desc: 'একাধিক PDF একসাথে জোড়া লাগান, ক্রম সাজান অথবা নির্দিষ্ট পেজ আলাদা করুন — কোনো ফাইল আপলোড ছাড়াই।' },
-      hi: { title: 'PDF मर्ज और पेज एक्सट्रैक्टर', desc: 'कई PDF फ़ाइलों को जोड़ें, क्रम बदलें या ज़रूरी पेज अलग करें — बिना किसी सर्वर पर अपलोड किए।' }
+      en:{title:'PDF Studio',desc:'Merge, split, compress, convert, organize, sign and print PDFs in one place.'},
+      bn:{title:'পিডিএফ স্টুডিও',desc:'PDF জুড়ুন, ভাগ করুন, সাইজ কমান, ছবি বদলান ও সই করুন।'},
+      hi:{title:'पीडीएफ स्टूडियो',desc:'PDF जोड़ें, बाँटें, छोटा करें और हस्ताक्षर करें।'}
     },
     kb: {
       en: { title: 'Image Compressor & Exact-KB Resizer', desc: 'Shrink PNG/JPG to an exact KB target (20 KB, 50 KB, 100 KB, 200 KB) or WebP for exam, passport, and job portals.' },
@@ -192,9 +192,9 @@
       hi: { title: 'बिना नंबर सेव किए WhatsApp चैट', desc: 'फ़ोन में नंबर सेव किए बिना सीधे WhatsApp चैट शुरू करें।' }
     },
     pdfCompress: {
-      en: { title: 'PDF Compressor & Exact-KB Shrinker', desc: 'Shrink heavy mark-sheet, certificate, or resume PDFs down to 100 KB, 200 KB, 500 KB, or 1 MB directly in your browser.' },
-      bn: { title: 'PDF কম্প্রেসর ও নির্দিষ্ট-KB শ্রিংকার', desc: 'মার্কশিট, সার্টিফিকেট বা রিজিউম PDF ফাইলকে ব্রাউজারেই ১০০ KB, ২০০ KB বা ৫০০ KB-তে ছোট করুন।' },
-      hi: { title: 'PDF कंप्रेसर और सटीक-KB श्रिंकर', desc: 'मार्कशीट, सर्टिफिकेट या रिज़्यूमे PDF को ब्राउज़र में ही 100 KB, 200 KB या 500 KB तक छोटा करें।' }
+      en: { title: 'PDF Compressor', desc: 'Pick a size limit, reduce PDF size and compare quality before saving.' },
+      bn: { title: 'PDF কম্প্রেসর', desc: 'সাইজের সীমা বেছে PDF ছোট করুন, তারপর মান যাচাই করে সেভ করুন।' },
+      hi: { title: 'PDF कंप्रेसर', desc: 'मार्कशीट, सर्टिफिकेट या रिज़्यूमे PDF को ब्राउज़र में ही 100 KB, 200 KB या 500 KB तक छोटा करें।' }
     },
     ats: {
       en: { title: 'Offline Resume ATS & Keyword Matcher', desc: 'Compare your PDF or text resume against any Job Description to find missing keywords and ATS checks — 100% locally.' },
@@ -247,7 +247,7 @@
       hi: { title: 'SELF ATTESTED और वॉटरमार्क स्टैम्प', desc: 'आधार या डॉक्यूमेंट कॉपी पर “SELF ATTESTED” या कस्टम वॉटरमार्क व तारीख़ लगाएं।' }
     },
     pdfNup: {
-      en: { title: '2-in-1 & 4-in-1 PDF Paper-Saver', desc: 'Place 2 or 4 PDF pages onto 1 A4 sheet to save 50%–75% paper and ink when printing notes.' },
+      en: { title: 'PDF Print Layout', desc: 'Fit 2, 4, 6 or 8 pages per sheet. Preview your print layout.' },
       bn: { title: '২-ইন-১ ও ৪-ইন-১ PDF পেপার সেভার', desc: 'নোটস প্রিন্টের খরচ কমাতে ১টি A4 কাগজে ২টি বা ৪টি PDF পেজ একসাথে সাজান।' },
       hi: { title: '2-इन-1 और 4-इन-1 PDF पेपर सेवर', desc: 'नोट्स प्रिंट का खर्च बचाने के लिए 1 A4 शीट पर 2 या 4 PDF पेज सेट करें।' }
     },
@@ -382,7 +382,7 @@
     if (back) back.textContent = isHub ? c.backHome : c.backTools;
 
     const toolKey = detectToolKey();
-    if(back && toolKey==='age')back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
+    if(back && (toolKey==='age'||toolKey==='pdf'))back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
     if (isHub) {
       const h = HUB[lang] || HUB.en;
       const pill = document.querySelector('.hub-live-pill');

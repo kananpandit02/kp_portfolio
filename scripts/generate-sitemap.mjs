@@ -48,8 +48,9 @@ const rootPages = readdirSync(ROOT)
     return a.localeCompare(b);
   });
 
+const studioRedirects = new Set(['pdf-compressor.html','pdf-organizer.html','pdf-unlocker.html','pdf-nup.html']);
 const toolPages = readdirSync(join(ROOT, 'tools'))
-  .filter(name => name.endsWith('.html'))
+  .filter(name => name.endsWith('.html') && !studioRedirects.has(name))
   .sort()
   .map(name => `tools/${name}`);
 

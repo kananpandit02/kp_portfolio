@@ -9,14 +9,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10162d">
 <meta name="robots" content="index,follow">
-<meta name="description" content="Merge PDF files, extract specific pages, and convert JPG/PNG photos to PDF online free — 100% private in-browser processing with zero file uploads or watermarks.">
-<title>Merge PDF, Split Pages &amp; JPG to PDF Online Free (No Upload) | KP Verse</title>
+<meta name="description" content="Merge, split, compress and organize PDFs, convert photos, sign and print pages in your browser. No account or file upload needed.">
+<title>PDF Studio – Merge, Split, Compress &amp; Convert PDF | ToolVerse</title>
 <link rel="canonical" href="https://kananpandit.vercel.app/tools/pdf-merge.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PDF Merge, Split & JPG-to-PDF Studio","url":"https://kananpandit.vercel.app/tools/pdf-merge.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are my PDFs or mark sheets uploaded to any server?","acceptedAnswer":{"@type":"Answer","text":"No. Merging, page extraction, and JPG-to-PDF conversion happen 100% inside your browser using pdf-lib. Your documents never leave your device."}},{"@type":"Question","name":"Can I combine JPG/PNG photos and PDFs together?","acceptedAnswer":{"@type":"Answer","text":"Yes. Upload any mix of PDFs and JPG/PNG photos, reorder them with Up/Down buttons, and download a single combined PDF."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PDF Studio","url":"https://kananpandit.vercel.app/tools/pdf-merge.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"},"description":"Merge, split, compress and organize PDFs, convert photos, sign and print pages in your browser. No account or file upload needed."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do my files go? (ফাইল কোথায় যায়?)","acceptedAnswer":{"@type":"Answer","text":"PDF Studio processes files in this tab. Download the result before closing it. Sharing sends the selected result to the app you choose."}},{"@type":"Question","name":"Can I use a size limit? (নির্দিষ্ট সাইজ হবে?)","acceptedAnswer":{"@type":"Answer","text":"Choose Compress and a target in KB. Check the actual size and preview. Some targets cannot be met without losing legibility."}},{"@type":"Question","name":"How do I extract pages? (পৃষ্ঠা আলাদা করব কীভাবে?)","acceptedAnswer":{"@type":"Answer","text":"Choose Split, select thumbnails or type 1-3, 5. Create one PDF or a ZIP of individual pages."}},{"@type":"Question","name":"Can I edit signed or protected documents?","acceptedAnswer":{"@type":"Answer","text":"Use the correct password. Changes can invalidate signatures, links, forms and bookmarks. Keep the original. Drawn signatures are visual marks."}}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kananpandit.vercel.app/tools/pdf-merge.html">
-<meta property="og:title" content="Merge PDF, Split Pages &amp; JPG to PDF Free (No Upload) | KP Verse">
+<meta property="og:title" content="PDF Studio – Merge, Split, Compress &amp; Convert PDF | ToolVerse">
+<meta property="og:description" content="Merge, split, compress and organize PDFs, convert photos, sign and print pages in your browser. No account or file upload needed.">
+<meta name="twitter:card" content="summary">
 <meta property="og:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <meta name="twitter:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,32 +31,12 @@
 <script defer src="../kp-brand.js"></script>
 <link rel="stylesheet" href="../professional.css">
 <link rel="stylesheet" href="../chatbot/kai.css?v=release-7">
-<style>
-.pm-wrap{display:grid;gap:16px}
-.pm-drop{border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:24px 16px;text-align:center;background:var(--panel2);cursor:pointer;display:grid;gap:6px;justify-items:center}
-.pm-drop.drag{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
-.pm-list{display:grid;gap:8px}
-.pm-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
-.pm-item-meta{display:grid;gap:2px}
-.pm-item-meta strong{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pm-item-meta span{font-size:.78rem;color:var(--muted)}
-.pm-btns{display:flex;gap:6px;flex-wrap:wrap}
-.pm-mini{min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
-.pm-mini:disabled{opacity:.4;cursor:not-allowed}
-.pm-lbl{display:grid;gap:5px;font-size:.82rem;font-weight:650;color:var(--muted)}
-.pm-lbl input{min-height:42px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:.92rem;width:100%}
-.pm-ready{padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,#10b981 40%,transparent);background:color-mix(in srgb,#10b981 10%,var(--panel));font-size:.86rem;font-weight:650;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.pm-ready[hidden]{display:none!important}
-.pm-beep{width:8px;height:8px;border-radius:999px;background:#10b981;display:inline-block;flex:none}
-@media(prefers-reduced-motion:no-preference){.pm-beep{animation:pmPulse 1.7s ease-out infinite}}
-@keyframes pmPulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.75)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.ir-upi{border:1px solid color-mix(in srgb,#10b981 38%,var(--line));background:linear-gradient(125deg,color-mix(in srgb,#10b981 8%,var(--panel)),color-mix(in srgb,#0891b2 8%,var(--panel)));border-radius:18px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-@media(max-width:640px){.pm-item{grid-template-columns:1fr}.pm-lbl input{font-size:16px;min-height:44px}.pm-actions .biz-btn{width:100%;min-height:44px;justify-content:center}}
-</style>
+<link rel="stylesheet" data-kp-tools-ui href="../tools-ui.css">
+<link rel="stylesheet" href="./pdf-studio.css">
 </head>
 <body id="top">
 <a class="biz-skip" href="#tool-main">Skip to main content</a>
-<div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="/index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="/about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="/education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="/skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="/projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="/experience.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="/case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="/business.html"><span class="kp-hub-spark" aria-hidden="true">✦</span>Innovation Hub</a><a class="kp-tools-nav" href="/daily-tools.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free Tools</a><a href="/blog.html"><svg aria-hidden="true" focusable="false" width="21" height="21" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 5h16v14H4z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Blog</a><a href="/contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="/KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
+<div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="/index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="/about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="/education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="/skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="/projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="/experience.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="/case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="/business.html"><span class="kp-hub-spark" aria-hidden="true">✦</span>Innovation Hub</a><a class="kp-tools-nav" href="../daily-tools.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free Tools</a><a href="/blog.html"><svg aria-hidden="true" focusable="false" width="21" height="21" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 5h16v14H4z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Blog</a><a href="/contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="/KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
 
 <main class="biz wrap" id="tool-main">
 <div class="hub-back-nav">
@@ -62,60 +44,189 @@
 <nav class="hub-sibling-links" aria-label="Daily tools"><a href="/tools/age-calculator.html">AGE</a><a href="/tools/pdf-merge.html" aria-current="page">PDF</a><a href="/tools/image-resizer.html">KB</a><a href="/tools/qr-generator.html">QR</a><a href="/tools/word-counter.html">TXT</a><a href="/tools/percentage-emi.html">%</a></nav>
 </div>
 
-<section class="hub-studio-hero" aria-labelledby="tool-title">
-<div class="hub-hero-copy">
-<span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>PDF · 100% Free &amp; Private · Runs In-Browser</span>
-<h1 id="tool-title">PDF Merge, Split &amp; JPG-to-PDF Studio</h1>
-<p>Combine PDFs, reorder pages, extract page ranges, or turn JPG/PNG photos into a clean PDF directly inside your browser — zero server uploads.</p>
-</div>
-</section>
-
-<section aria-labelledby="pm-ws-title">
-<div class="biz-card pm-wrap" data-no-tilt style="padding:clamp(18px,3vw,28px)">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <h2 id="pm-ws-title" style="margin:0">Document PDF Studio</h2>
-    <span class="hub-status open" style="display:inline-flex;align-items:center;gap:7px"><i class="pm-beep" aria-hidden="true"></i>Live · 100% Private</span>
-  </div>
-
-  <div class="kp-tool-steps" aria-label="3 easy steps">
-    <div class="kp-tool-step"><span>①</span><span>Add PDFs or Photos</span></div>
-    <div class="kp-tool-step"><span>②</span><span>Reorder or Pick Pages</span></div>
-    <div class="kp-tool-step"><span>③</span><span>Merge &amp; Download</span></div>
-  </div>
-
-  <label class="pm-drop" id="pm-drop" for="pm-files">
-    <strong>Tap or drop PDFs &amp; JPG/PNG photos here (select multiple)</strong>
-    <span style="font-size:.86rem;color:var(--muted)">Merge mark sheets, Aadhaar/IDs, or extract pages — nothing leaves your device.</span>
-    <input type="file" id="pm-files" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>
-  </label>
-
-  <div class="pm-list" id="pm-list"></div>
-
-  <label class="pm-lbl">Optional Page Range to Extract (only when 1 PDF is loaded, e.g. <code>1-3, 5</code> — leave blank for all pages)
-    <input type="text" id="pm-pages" placeholder="e.g. 1-3, 5">
-  </label>
-
-  <div class="biz-actions pm-actions">
-    <button type="button" class="biz-btn primary" id="pm-build" disabled>Merge &amp; Create PDF →</button>
-    <a class="biz-btn primary" id="pm-dl" hidden download="kp-merged.pdf" style="background:linear-gradient(120deg,#059669,#0891b2)">Download PDF ↓</a>
-    <button type="button" class="biz-btn" id="pm-clear" hidden>Clear All</button>
-  </div>
-
-  <div class="kp-tool-loader" id="pm-loader" hidden role="status" aria-live="polite">
-    <div class="kp-tool-loader-row">
-      <span style="display:inline-flex;align-items:center;gap:9px"><i class="kp-tool-spin" aria-hidden="true"></i><span id="pm-load-txt">Preparing PDF engine…</span></span>
-      <strong id="pm-load-pct" style="color:var(--accent)">0%</strong>
+<div id="studio">
+  <header class="ps-heading">
+    <h1>PDF Studio <span>(পিডিএফ স্টুডিও)</span></h1>
+    <span class="ps-private"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg> On your device (আপনার ডিভাইসে)</span>
+  </header>
+  <nav id="modes" aria-label="PDF tools"></nav>
+  <div id="more-tools" hidden></div>
+  <div class="ps-frame">
+    <div class="ps-top"><div><h2 id="work-title">Merge, split and compress PDF</h2><p id="hint">Convert photos, sign or arrange PDF pages on your device.</p></div><span id="count" hidden></span></div>
+    <div id="drop">
+      <svg class="ps-art" width="128" height="86" viewBox="0 0 144 96" aria-hidden="true">
+        <g stroke="#191833" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M19 30l41 6 11 13h49v35H19z" fill="#18182f"/>
+          <g transform="rotate(-14 48 46)"><rect x="19" y="14" width="50" height="61" rx="6" fill="#ffb2cf"/><path d="M29 27h30M29 36h19" fill="none"/></g>
+          <g transform="rotate(13 95 42)"><rect x="70" y="9" width="51" height="64" rx="5" fill="#a69bff"/><path d="M77 44l10-12 8 9 7-5 12 13" fill="#fff"/><circle cx="104" cy="23" r="4" fill="#ffde74"/></g>
+          <rect x="46" y="4" width="50" height="64" rx="5" fill="#fff"/>
+          <path d="M56 16h28M56 24h16" fill="none"/>
+          <path d="M14 35h39l10 10h67l-7 41H22z" fill="#ffdd72"/>
+          <path d="M70 76V55m-9 9 9-9 9 9M132 15v12m-6-6h12M6 10v7m-4-4h8" fill="none"/>
+        </g>
+      </svg>
+      <div>
+        <div class="ps-row ps-choose">
+          <button id="choose" class="ps-primary" type="button">＋ Choose files (ফাইল বাছুন)</button>
+          <button id="camera" type="button" aria-haspopup="dialog">Camera (ক্যামেরা)</button>
+        </div>
+        <p>Drop files here (এখানে ফাইল ছাড়ুন) · PDF, JPG, PNG, WebP</p>
+      </div>
+      <input id="pm-files" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple hidden>
+      <input id="photo" type="file" accept="image/*" capture="environment" hidden>
     </div>
-    <div class="kp-tool-bar"><i id="pm-load-bar"></i></div>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="busy" hidden aria-live="polite"><label id="activity" for="meter"></label><progress id="meter" max="100"></progress><button id="cancel">Cancel (বাতিল)</button></div>
+    <div id="desk">
+      <div id="pages-box" hidden>
+        <div class="ps-row">
+          <strong id="summary"></strong>
+          <button id="undo">↶ Undo (ফেরান)</button><button id="redo">↷ Redo (আবার)</button>
+          <button id="clear">Clear all (মুছুন)</button>
+        </div>
+        <div id="files"></div>
+        <details id="picker"><summary>Page selection (পৃষ্ঠা বাছুন)</summary>
+        <div class="ps-row picks">
+          <label>Pages (পৃষ্ঠা) <input id="range" placeholder="1-3, 5" autocomplete="off"></label>
+          <button id="pick">Select (বাছুন)</button>
+          <button data-pick="all">All (সব)</button><button data-pick="odd">Odd (বিজোড়)</button><button data-pick="even">Even (জোড়)</button>
+          <button data-pick="first">First (প্রথম)</button><button data-pick="last">Last (শেষ)</button><button data-pick="none">None (কোনোটিই নয়)</button>
+        </div>
+        </details>
+        <p id="selection" aria-live="polite"></p>
+        <small>Tap a thumbnail to preview or crop a photo. (প্রিভিউ বা ছবি কাটতে ছবিতে চাপুন।)</small>
+        <div id="pages"></div>
+        <details id="organizer"><summary>Page tools (পৃষ্ঠা সাজান)</summary>
+        <div class="ps-row" id="actions">
+          <button data-op="left">↶ 90°</button><button data-op="right">↷ 90°</button>
+          <button data-op="duplicate">Duplicate (কপি)</button><button data-op="remove">Delete (বাদ দিন)</button>
+          <button data-op="reverse">Reverse (উল্টান)</button><button data-op="blank">＋ Blank (খালি পৃষ্ঠা)</button>
+        </div>
+        </details>
+      </div>
+      <aside id="options">
+        <div data-section="split">
+          <label>Split into (আলাদা করুন)<select id="split"><option value="single">One PDF (একটি ফাইল)</option><option value="zip">ZIP (আলাদা PDF)</option></select></label>
+        </div>
+        <div data-section="compress">
+          <h3>Maximum size (সর্বোচ্চ সাইজ)</h3>
+          <div id="sizes" class="ps-row"></div>
+          <div class="ps-fields"><label>Custom limit (KB)<input id="target" required type="number" min="1" max="500000" value="200" step="1"></label>
+          <label>Quality (মান)<select id="quality"><option value="balanced">Balanced (প্রস্তাবিত)</option><option value="high">Best quality</option><option value="small">Smallest size</option></select></label></div>
+          <label class="ps-inline"><input id="gray" type="checkbox"> Grayscale (সাদা-কালো)</label>
+          <p>Image compression flattens pages. Check small text before using. (লেখা পড়া যাচ্ছে কি না দেখুন।)</p>
+        </div>
+        <div data-section="convert">
+          <label>Convert to (ফরম্যাট)<select id="convert"><option value="pdf">PDF · Photos to PDF</option><option value="jpg">JPG · PDF to images</option><option value="png">PNG · PDF to images</option></select></label>
+        </div>
+        <div data-section="print">
+          <label>Pages per sheet (প্রতি পাতায় পৃষ্ঠা)<select id="nup"><option>1</option><option selected>2</option><option>4</option><option>6</option><option>8</option></select></label>
+          <label class="ps-inline"><input id="mono" type="checkbox"> Black &amp; white (সাদা-কালো)</label>
+        </div>
+        <div data-section="edit">
+          <h3>Add to selected pages (নির্বাচিত পৃষ্ঠায় যোগ করুন)</h3>
+          <label>Text or name (লেখা)<input id="text" maxlength="120" placeholder="Your name"></label>
+          <label>Watermark (জলছাপ)<input id="water" maxlength="70" placeholder="Optional"></label>
+          <div class="ps-row"><label class="ps-inline"><input type="checkbox" id="date"> Date (তারিখ)</label><label class="ps-inline"><input type="checkbox" id="numbers"> Page numbers (পৃষ্ঠা নম্বর)</label></div>
+          <details open><summary>Signature (স্বাক্ষর)</summary>
+          <canvas id="ink" width="720" height="200" aria-label="Draw your signature"></canvas>
+          <div class="ps-row"><button id="sign-upload">Upload signature (সই বাছুন)</button><button id="erase">Erase (মুছুন)</button><input hidden id="signature" type="file" accept="image/png,image/jpeg,image/webp"></div>
+          <small>Visual signature only (ডিজিটাল সার্টিফিকেট নয়)</small></details>
+          <div class="ps-fields">
+            <label>Left ↔ Right (ডানে-বামে)<input type="range" id="pos-x" step="0.01" value="70"></label>
+            <label>Top ↕ Bottom (ওপরে-নিচে)<input type="range" id="pos-y" step="0.01" value="80"></label>
+            <label>Signature % (সইয়ের মাপ)<input type="range" min="8" max="65" id="sign-size" value="28"></label>
+            <label>Text size (লেখার মাপ)<input type="range" min="10" max="44" id="font" value="18"></label>
+          </div>
+          <button id="placement">Move signature / text (সই বা লেখা সরান)</button>
+        </div>
+        <div data-section="security">
+          <label>Action (কাজ)<select id="secure"><option value="protect">Protect PDF (পাসওয়ার্ড দিন)</option><option value="unlock">Unlock with known password</option></select></label>
+          <div id="passwords">
+            <label>New password (নতুন পাসওয়ার্ড)<input type="password" id="password" autocomplete="new-password"></label>
+            <label>Confirm (আবার লিখুন)<input type="password" id="confirm-password" autocomplete="new-password"></label>
+            <label class="ps-inline"><input type="checkbox" id="show-password"> Show password (দেখুন)</label>
+          </div>
+          <p id="unlock-help" hidden>Choose a protected file and enter its password when asked. (ফাইল বেছে সঠিক পাসওয়ার্ড দিন।)</p>
+        </div>
+        <details id="layout" data-section="merge convert print">
+          <summary>Page setup (পাতার মাপ)</summary>
+          <p>Applies to images and print sheets (ছবি ও প্রিন্টের জন্য)</p>
+          <div class="ps-fields">
+            <label>Paper (মাপ)<select id="paper"><option>Original</option><option>A4</option><option>A3</option><option>Letter</option></select></label>
+            <label>Orientation (দিক)<select id="orientation"><option>Auto</option><option>Portrait</option><option>Landscape</option></select></label>
+            <label>Margin (মিমি)<input id="margin" type="number" min="0" max="50" value="0"></label>
+            <label>Images per sheet (ছবি সংখ্যা)<select id="per"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+            <label>Quality % (মান)<input type="range" min="30" max="100" id="image-q" value="90"></label>
+            <label>Fit<select id="fit"><option>Fit</option><option>Fill & crop</option></select></label>
+          </div>
+        </details>
+        <div id="output-controls" hidden>
+          <label>File name (ফাইলের নাম)<input id="filename" maxlength="100" value="My Document" list="names"></label>
+          <datalist id="names"><option>Resume</option><option>Marksheet</option><option>Certificate</option><option>Application_Documents</option></datalist>
+          <button id="build" class="ps-primary"></button>
+        </div>
+      </aside>
+    </div>
+    <section id="result" hidden tabindex="-1">
+      <h2 id="result-title"></h2>
+      <p id="stats"></p><strong id="limit"></strong>
+      <p id="quality-note" hidden>Zoom in to check small text before submitting. (জমা দেওয়ার আগে জুম করে লেখা যাচাই করুন।)</p>
+      <div class="ps-row">
+        <button id="view">Preview (দেখুন)</button><a id="save" class="ps-primary" download>Download (ডাউনলোড)</a>
+        <button id="share">Share / WhatsApp</button><button id="print">Print (প্রিন্ট)</button>
+      </div>
+      <p id="share-help" hidden>Save the file, then attach it in WhatsApp. (ফাইল সেভ করে হোয়াটসঅ্যাপে পাঠান।)</p>
+      <div id="continue"><h3>Continue with this PDF (এই PDF নিয়ে আরও কাজ)</h3><div class="ps-row" id="next"></div></div>
+      <button id="fresh">Start new (নতুন কাজ)</button>
+    </section>
   </div>
-
-  <div class="pm-ready" id="pm-ready" hidden>
-    <span id="pm-ready-txt">PDF Ready!</span>
-    <span class="hub-status open" style="display:inline-flex;align-items:center;gap:6px"><i class="pm-beep" aria-hidden="true"></i>Ready to Download</span>
-  </div>
+  <dialog id="scan" aria-labelledby="scan-title">
+    <div class="ps-row"><h2 id="scan-title">Scan document (স্ক্যান করুন)</h2><button id="scan-close" aria-label="Close camera">✕</button></div>
+    <p id="scan-msg" role="status" aria-live="polite"></p>
+    <div id="scan-live" hidden>
+      <div class="scan-stage"><video id="scan-video" autoplay muted playsinline></video></div>
+      <div class="ps-row"><select aria-label="Camera (ক্যামেরা)" id="scan-device" hidden></select><button id="scan-torch" aria-pressed="false" hidden>Light (ফ্ল্যাশ)</button></div>
+      <button id="scan-shutter" class="ps-primary" disabled>Capture (ছবি তুলুন)</button>
+    </div>
+    <div id="scan-review" hidden>
+      <div class="scan-stage"><canvas id="scan-image" aria-label="Document preview"></canvas></div>
+      <div class="ps-row">
+        <button id="scan-crop" aria-pressed="false">Crop (কাটুন)</button>
+        <button id="scan-rotate">↻ 90°</button>
+        <button id="scan-retake">Retake (আবার তুলুন)</button>
+      </div>
+      <div id="scan-corners" class="ps-row" hidden>
+        <button id="scan-auto">Auto crop (নিজে থেকে)</button><button id="scan-full">Full page (পুরো ছবি)</button>
+      </div>
+      <div id="scan-tune">
+        <select id="scan-look" aria-label="Scan style">
+          <option value="color">Color (রঙিন)</option>
+          <option value="gray">Grayscale (ধূসর)</option>
+          <option value="bw">Black &amp; white (সাদা-কালো)</option>
+        </select>
+        <details><summary>Adjust (মান ঠিক করুন)</summary>
+          <label>Brightness (আলো)<input id="scan-light" type="range" min="-80" max="80" value="0"></label>
+          <label>Contrast (কনট্রাস্ট)<input id="scan-contrast" type="range" min="-50" max="100" value="0"></label>
+        </details>
+      </div>
+      <div class="ps-row" id="scan-save">
+        <button id="scan-another">＋ Add &amp; scan next (আরও তুলুন)</button>
+        <button id="scan-add" class="ps-primary">Add page (যোগ করুন)</button>
+      </div>
+    </div>
+    <div class="ps-row" id="scan-fallback">
+      <button id="scan-retry" hidden>Try again (আবার চেষ্টা)</button>
+      <button id="scan-file">Use phone camera or photo (ছবি বাছুন)</button>
+    </div>
+  </dialog>
+  <dialog id="viewer"><div class="ps-row"><b id="view-title"></b><button id="close">Close ✕</button></div>
+    <p id="drag-tip" hidden>Drag the outlined area or use arrow keys. Applies to all selected pages. (চিহ্নিত অংশ ধরে সরান। বাছা সব পৃষ্ঠায় একই জায়গায় বসবে।)</p>
+    <div id="canvases"></div><div class="ps-row"><button id="prev">←</button><span id="page-num"></span><button id="next-page">→</button><button id="zoom-out">−</button><button id="zoom-in">＋</button></div>
+    <div id="crop" hidden><h3>Crop edges % (ছবি কাটুন)</h3><div class="ps-fields"><label>Left<input id="cl" type="range" min="0" max="45"></label><label>Right<input id="cr" type="range" min="0" max="45"></label><label>Top<input id="ct" type="range" min="0" max="45"></label><label>Bottom<input id="cb" type="range" min="0" max="45"></label></div><button id="apply-crop">Apply crop</button></div>
+  </dialog>
+  <dialog id="prompt"><form method="dialog"><h3 id="question"></h3><input type="password" id="key" autocomplete="off" aria-label="PDF password"><div class="ps-row"><button value="cancel" formnovalidate>Cancel</button><button class="ps-primary" value="ok">Confirm (ঠিক আছে)</button></div></form></dialog>
 </div>
-</section>
-
 <section id="ir-upi-sec" aria-label="Support via UPI">
 <div class="ir-upi">
   <div>
@@ -145,11 +256,10 @@
 
 <section aria-labelledby="faq-title">
 <div class="biz-head"><h2 id="faq-title">Quick FAQ</h2></div>
-<div class="biz-faq">
-<details open><summary>Are my PDFs or mark sheets uploaded anywhere?</summary><p>No. Merging, page splitting, and JPG-to-PDF conversion happen 100% inside your browser. Zero server storage.</p></details>
-<details><summary>Can I mix PDF files and phone camera photos?</summary><p>Yes! Upload both PDFs and JPG/PNG photos, reorder them with ↑ / ↓, and click Merge &amp; Create PDF.</p></details>
-</div>
-</section>
+<div class="biz-faq"><details><summary>Where do my files go? (ফাইল কোথায় যায়?)</summary><p>PDF Studio processes files in this tab. Download the result before closing it. Sharing sends the selected result to the app you choose.</p></details>
+<details><summary>Can I use a size limit? (নির্দিষ্ট সাইজ হবে?)</summary><p>Choose Compress and a target in KB. Check the actual size and preview. Some targets cannot be met without losing legibility.</p></details>
+<details><summary>How do I extract pages? (পৃষ্ঠা আলাদা করব কীভাবে?)</summary><p>Choose Split, select thumbnails or type 1-3, 5. Create one PDF or a ZIP of individual pages.</p></details>
+<details><summary>Can I edit signed or protected documents?</summary><p>Use the correct password. Changes can invalidate signatures, links, forms and bookmarks. Keep the original. Drawn signatures are visual marks.</p></details></div></section>
 
 <section aria-labelledby="more-tools-title">
 <div class="biz-head"><h2 id="more-tools-title">More Free Daily Tools</h2></div>
@@ -166,120 +276,11 @@
 <script>function loadAIChatbot(){if(window.__aiChatbotLoaded)return;window.__aiChatbotLoaded=true;const s=document.createElement("script");s.src="/chatbot/chatbot.js?v=release-7";s.async=true;const b=document.querySelector(".ai-chatbot-btn");if(b){b.classList.add("opened");b.setAttribute("aria-busy","true");}s.onload=()=>b?.removeAttribute("aria-busy");s.onerror=()=>{window.__aiChatbotLoaded=false;b?.classList.remove("opened");b?.removeAttribute("aria-busy");s.remove();};document.body.appendChild(s);}</script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".menu-toggle"),m=document.getElementById("primary-navigation");if(!t||!m)return;t.addEventListener("click",()=>{const o=t.getAttribute("aria-expanded")==="true";t.setAttribute("aria-expanded",String(!o));m.classList.toggle("open",!o);t.textContent=o?"☰":"✕";});});</script>
 <script>(()=>{const r=document.documentElement,b=document.querySelector('.kp-theme');if(!b)return;let m='light';try{m=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch{}function a(){r.dataset.kpTheme=m;b.textContent=m==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',String(m==='dark'));}a();b.addEventListener('click',()=>{m=m==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',m)}catch{}a()})})();</script>
-<script>
-(()=>{
- const dz=document.getElementById('pm-drop'),fIn=document.getElementById('pm-files'),listEl=document.getElementById('pm-list');
- const pgIn=document.getElementById('pm-pages'),buildBtn=document.getElementById('pm-build'),dlBtn=document.getElementById('pm-dl'),clrBtn=document.getElementById('pm-clear');
- const readyBox=document.getElementById('pm-ready'),readyTxt=document.getElementById('pm-ready-txt');
- const loader=document.getElementById('pm-loader'),loadTxt=document.getElementById('pm-load-txt'),loadPct=document.getElementById('pm-load-pct'),loadBar=document.getElementById('pm-load-bar');
- let items=[],outUrl=null;
- const fmtSize=b=>b>=1048576?(b/1048576).toFixed(2)+' MB':(b/1024).toFixed(1)+' KB';
- const setLoad=(pct,msg)=>{const p=Math.max(0,Math.min(100,Math.round(pct)));loadBar.style.width=p+'%';loadPct.textContent=p+'%';if(msg)loadTxt.textContent=msg;};
-
- function ensurePdfLib(){
-  if(window.PDFLib)return Promise.resolve(window.PDFLib);
-  return new Promise((res,rej)=>{
-   const s=document.createElement('script');
-   s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
-   s.onload=()=>res(window.PDFLib);
-   s.onerror=()=>rej(new Error('Failed to load PDF engine'));
-   document.head.appendChild(s);
-  });
- }
- function addFiles(files){
-  Array.from(files||[]).forEach(f=>{
-   if(/^(application\/pdf|image\/(jpeg|png|webp))$/i.test(f.type))items.push({file:f,name:f.name,size:f.size,type:f.type});
-  });
-  renderList();
- }
- function renderList(){
-  listEl.replaceChildren();
-  buildBtn.disabled=items.length===0;
-  clrBtn.hidden=items.length===0;
-  items.forEach((it,i)=>{
-   const row=document.createElement('div');row.className='pm-item';
-   const meta=document.createElement('div');meta.className='pm-item-meta';
-   const st=document.createElement('strong');st.textContent=(i+1)+'. '+it.name;
-   const sp=document.createElement('span');sp.textContent=(it.type==='application/pdf'?'PDF':'Image')+' · '+fmtSize(it.size);
-   meta.append(st,sp);
-   const btns=document.createElement('div');btns.className='pm-btns';
-   const up=document.createElement('button');up.type='button';up.className='pm-mini';up.textContent='↑';up.disabled=i===0;
-   up.addEventListener('click',()=>{const t=items[i-1];items[i-1]=it;items[i]=t;renderList();});
-   const dn=document.createElement('button');dn.type='button';dn.className='pm-mini';dn.textContent='↓';dn.disabled=i===items.length-1;
-   dn.addEventListener('click',()=>{const t=items[i+1];items[i+1]=it;items[i]=t;renderList();});
-   const rm=document.createElement('button');rm.type='button';rm.className='pm-mini';rm.textContent='✕';
-   rm.addEventListener('click',()=>{items.splice(i,1);renderList();});
-   btns.append(up,dn,rm);row.append(meta,btns);listEl.append(row);
-  });
- }
- function parsePages(str,max){
-  const s=str.trim();if(!s)return Array.from({length:max},(_,i)=>i);
-  const out=[];
-  s.split(',').forEach(part=>{
-   const m=part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
-   if(m){let a=parseInt(m[1],10),b=parseInt(m[2],10);if(a>b)[a,b]=[b,a];for(let k=a;k<=b;k++)if(k>=1&&k<=max)out.push(k-1);}
-   else{const n=parseInt(part.trim(),10);if(n>=1&&n<=max)out.push(n-1);}
-  });
-  return [...new Set(out)];
- }
- async function imgToJpgBytes(file){
-  const url=URL.createObjectURL(file);
-  try{
-   const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
-   const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
-   const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(im,0,0);
-   const b=await new Promise(res=>cv.toBlob(res,'image/jpeg',0.88));
-   return new Uint8Array(await b.arrayBuffer());
-  }finally{URL.revokeObjectURL(url);}
- }
- buildBtn.addEventListener('click',async()=>{
-  if(!items.length)return;
-  buildBtn.disabled=true;buildBtn.textContent='Building PDF…';dlBtn.hidden=true;readyBox.hidden=true;loader.hidden=false;
-  setLoad(10,'Loading PDF engine…');
-  try{
-   const {PDFDocument}=await ensurePdfLib();
-   const out=await PDFDocument.create();
-   for(let i=0;i<items.length;i++){
-    const it=items[i];
-    setLoad(20+(i/items.length)*70,`Processing file ${i+1} of ${items.length}: ${it.name}…`);
-    if(it.type==='application/pdf'){
-     const src=await PDFDocument.load(await it.file.arrayBuffer());
-     const idxs=items.length===1?parsePages(pgIn.value,src.getPageCount()):src.getPageIndices();
-     const copied=await out.copyPages(src,idxs.length?idxs:src.getPageIndices());
-     copied.forEach(p=>out.addPage(p));
-    }else{
-     const jpg=await imgToJpgBytes(it.file);
-     const img=await out.embedJpg(jpg);
-     const page=out.addPage([img.width,img.height]);
-     page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
-    }
-   }
-   setLoad(95,'Saving final PDF…');
-   const bytes=await out.save();
-   setLoad(100,'Done!');
-   const blob=new Blob([bytes],{type:'application/pdf'});
-   if(outUrl)URL.revokeObjectURL(outUrl);
-   outUrl=URL.createObjectURL(blob);
-   dlBtn.href=outUrl;dlBtn.hidden=false;
-   readyTxt.textContent='✅ Ready! '+out.getPageCount()+' page(s) · '+fmtSize(blob.size);
-   readyBox.hidden=false;
-  }catch(e){
-   readyTxt.textContent='Could not process PDF: '+(e?.message||'check file');
-   readyBox.hidden=false;
-  }finally{
-   loader.hidden=true;
-   buildBtn.disabled=false;buildBtn.textContent='Merge & Create PDF →';
-  }
- });
- clrBtn.addEventListener('click',()=>{items=[];fIn.value='';dlBtn.hidden=true;readyBox.hidden=true;renderList();});
- fIn.addEventListener('change',()=>addFiles(fIn.files));
- dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
- dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
- dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');addFiles(e.dataTransfer.files);});
-})();
-</script>
-<script src="/tools-upi.js" defer></script>
-<script src="/tools-i18n.js" defer></script>
-<script src="/innovation-hub.js" defer></script>
+<script src="./pdf-engine.js" defer></script>
+<script src="./pdf-camera.js" defer></script>
+<script src="./pdf-studio.js" defer></script>
+<script src="../tools-upi.js" defer></script>
+<script src="../tools-i18n.js" defer></script>
+<script src="../innovation-hub.js" defer></script>
 </body>
 </html>
