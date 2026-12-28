@@ -50,7 +50,7 @@
     {
       "source": "/tools/pdf-merge.html",
       "headers": [
-        { "key": "Permissions-Policy", "value": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" }
+        { "key": "Permissions-Policy", "value": "camera=(self), geolocation=(), payment=(), usb=()" }
       ]
     },
     {

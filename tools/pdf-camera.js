@@ -91,7 +91,16 @@ window.setupPdfCamera=function setupPdfCamera(addPage){
      const color=(from[t]*(1-fx)+from[t+4]*fx)*(1-fy)+(from[bottom]*(1-fx)+from[bottom+4]*fx)*fy;
      to[offset+channel]=(color-128)*gain+128+light;
     }
-    if(look!=='color'){
+    if(look==='magic'){
+     const r=to[offset],gr=to[offset+1],bl=to[offset+2];
+     const lum=.299*r+.587*gr+.114*bl;
+     const boost=c=>bounded((c-122)*1.32+136+(c-lum)*.18,255);
+     to[offset]=boost(r);to[offset+1]=boost(gr);to[offset+2]=boost(bl);
+    }else if(look==='light'){
+     for(let c=0;c<3;c++)to[offset+c]=bounded((to[offset+c]-128)*1.08+156,255);
+    }else if(look==='dark'){
+     for(let c=0;c<3;c++)to[offset+c]=bounded((to[offset+c]-128)*1.48+112,255);
+    }else if(look!=='color'){
      const gray=.299*to[offset]+.587*to[offset+1]+.114*to[offset+2];
      to[offset]=to[offset+1]=to[offset+2]=look==='gray'?gray:gray>150?255:0;
     }
@@ -100,7 +109,7 @@ window.setupPdfCamera=function setupPdfCamera(addPage){
   }
   ctx.putImageData(image,0,0);return out;
  }
- let stream,session=0,original,pixels,corners,cropping=false,handle=-1,frame,deviceId='',count=0,saving=false;
+ let stream,session=0,original,pixels,corners,cropping=false,handle=-1,frame,deviceId='',count=0,saving=false,editCallback=null;
  const stop=()=>{
   session++;
   if(stream)stream.getTracks().forEach(t=>t.stop());
@@ -221,6 +230,12 @@ window.setupPdfCamera=function setupPdfCamera(addPage){
  };
  surface.onlostpointercapture=()=>{handle=-1;};
  for(const id of ['scan-look','scan-light','scan-contrast'])$(id).oninput=redraw;
+ function configureEditor(editing){
+  $('scan-title').textContent=editing?'Edit scan (ক্রপ ও রঙ)':'Scan document (স্ক্যান করুন)';
+  $('scan-retake').hidden=editing;$('scan-another').hidden=editing;
+  $('scan-add').textContent=editing?'Save changes (সেভ করুন)':'Add page (যোগ করুন)';
+  if(editing)$('scan-fallback').hidden=true;
+ }
  async function save(more){
   if(saving||!pixels)return;
   saving=true;review.inert=true;const request=session;
@@ -230,7 +245,14 @@ window.setupPdfCamera=function setupPdfCamera(addPage){
    const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.96));
    if(request!==session||!d.open)return;
    if(!blob)throw Error();
-   const file=new File([blob],'Scan-'+String(count+1).padStart(2,'0')+'.jpg',{type:'image/jpeg'});
+   const name=editCallback?editCallback.name:'Scan-'+String(count+1).padStart(2,'0')+'.jpg';
+   const file=new File([blob],name,{type:'image/jpeg'});
+   if(editCallback){
+    const done=editCallback.fn;
+    if(!await done(file))throw Error();
+    if(request===session&&d.open)d.close();
+    return;
+   }
    if(!await addPage(file))throw Error();
    if(request!==session||!d.open)return;
    count++;
@@ -255,10 +277,29 @@ window.setupPdfCamera=function setupPdfCamera(addPage){
   }catch{if(request===session)msg('Could not open image (ছবি খোলা যায়নি)');}
  };
  $('camera').onclick=()=>{
+  editCallback=null;configureEditor(false);
   count=0;deviceId='';$('scan-look').value='color';$('scan-light').value=$('scan-contrast').value=0;
   d.showModal();start();
  };
- d.onclose=()=>{stop();release();};
+ window.editPdfPhoto=async function(file,onSave){
+  stop();release();
+  editCallback={fn:onSave,name:(file.name||'Photo').replace(/\.[^.]+$/,'')+'-scan.jpg'};
+  configureEditor(true);
+  $('scan-look').value='color';$('scan-light').value=$('scan-contrast').value=0;
+  d.showModal();state('waiting');msg('Opening photo (ছবি খুলছে)…');
+  const request=session;
+  try{
+   const image=new Image(),url=URL.createObjectURL(file);
+   try{
+    image.src=url;await image.decode();
+    if(d.open&&request===session){
+     capture(image,image.naturalWidth,image.naturalHeight);
+     configureEditor(true);
+    }
+   }finally{URL.revokeObjectURL(url);}
+  }catch{if(request===session)msg('Could not open image (ছবি খোলা যায়নি)');}
+ };
+ d.onclose=()=>{stop();release();editCallback=null;configureEditor(false);};
  window.addEventListener('pagehide',()=>{stop();release();if(d.open)d.close();});
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&d.open&&stream){

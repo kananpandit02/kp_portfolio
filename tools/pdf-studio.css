@@ -36,7 +36,7 @@
 .ps-frame{border:2px solid var(--line-ps);box-shadow:5px 5px 0 var(--ink);border-radius:22px;background:var(--surface);padding:clamp(14px,2.3vw,27px);display:grid;gap:16px}
 #studio .ps-top p{margin-top:5px}
 #studio #count{color:var(--ink);background:#e4dcff;border:1.5px solid var(--ink);border-radius:40px;padding:6px 14px;font-weight:750}
-#drop{display:flex;align-items:center;justify-content:center;text-align:center;gap:26px;border:2px dashed #7464ba;border-radius:17px;padding:32px 18px;background:radial-gradient(#9686cb35 1.1px,transparent 1.2px) 0 0/16px 16px,linear-gradient(120deg,#efeaff,#e3fcf6);color:#292544}
+#drop{display:flex;align-items:center;justify-content:center;text-align:center;gap:26px;border:2px dashed #7464ba;border-radius:17px;padding:32px 18px;background:radial-gradient(#9686cb35 1.1px,transparent 1.2px) 0 0/16px 16px,linear-gradient(120deg,#efeaff,#e3fcf6);color:#292544;cursor:pointer}
 #studio #drop p{color:#413b61;font-size:13px;margin-top:12px}
 #studio #drop.drag{background:#a3f5d1;border-style:solid}
 #studio .ps-choose{justify-content:center}
