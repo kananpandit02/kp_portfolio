@@ -208,8 +208,10 @@
           <label>Threshold (সাদা কাটার মাত্রা)<input id="is-sign-thresh" type="range" min="90" max="240" value="175"></label>
           <div class="is-fields">
             <label>Ink Color<select id="is-sign-ink"><option value="#0b1f5e">Dark Blue</option><option value="#111111">Black</option><option value="#1d4ed8">Royal Blue</option></select></label>
+            <label>Target KB (0 = auto)<input id="is-sign-kb" type="number" min="0" max="2000" value="20"></label>
           </div>
-          <label class="is-inline"><input id="is-sign-trans" type="checkbox" checked> Transparent PNG</label>
+          <label>Ink Thickness (কালির পুরুত্ব)<input id="is-sign-thick" type="range" min="0" max="2" step="1" value="0"></label>
+          <label class="is-inline"><input id="is-sign-trans" type="checkbox"> Transparent PNG (off = Pure White JPG)</label>
           <label class="is-inline"><input id="is-sign-trim" type="checkbox" checked> Auto-trim empty edges</label>
         </div>
 

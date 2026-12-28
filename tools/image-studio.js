@@ -253,18 +253,41 @@
  function buildSignatureCanvas(src){
   const thresh=num('is-sign-thresh'),inkHex=val('is-sign-ink'),transparent=chk('is-sign-trans');
   const rInk=parseInt(inkHex.slice(1,3),16),gInk=parseInt(inkHex.slice(3,5),16),bInk=parseInt(inkHex.slice(5,7),16);
-  const tmp=makeCanvas(src.width,src.height),ctx=tmp.getContext('2d');
+  const w=src.width,h=src.height;
+  const tmp=makeCanvas(w,h),ctx=tmp.getContext('2d');
   ctx.drawImage(src,0,0);
-  const id=ctx.getImageData(0,0,tmp.width,tmp.height),d=id.data;
-  let minX=tmp.width,minY=tmp.height,maxX=0,maxY=0;
-  for(let y=0;y<tmp.height;y++){
-   for(let x=0;x<tmp.width;x++){
-    const i=(y*tmp.width+x)*4;
+  // Adaptive local paper-brightness map removes uneven phone shadows & yellow tints.
+  const bgScale=Math.min(1,64/Math.max(w,h));
+  const bw=Math.max(8,Math.round(w*bgScale)),bh=Math.max(8,Math.round(h*bgScale));
+  const small=makeCanvas(bw,bh),sctx=small.getContext('2d');
+  sctx.filter='blur(3px)';
+  sctx.drawImage(src,0,0,bw,bh);
+  const bgMap=makeCanvas(w,h),bctx=bgMap.getContext('2d');
+  bctx.drawImage(small,0,0,w,h);
+  const bgData=bctx.getImageData(0,0,w,h).data;
+
+  const id=ctx.getImageData(0,0,w,h),d=id.data;
+  const cutoff=clamp(thresh/255,.35,.95);
+  let minX=w,minY=h,maxX=0,maxY=0;
+  for(let y=0;y<h;y++){
+   for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
     const lum=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-    if(lum<thresh){
-     const alpha=clamp(Math.round((thresh-lum)/Math.max(1,thresh*.6)*255),80,255);
-     d[i]=rInk;d[i+1]=gInk;d[i+2]=bInk;d[i+3]=transparent?alpha:255;
-     if(!transparent){const f=alpha/255;d[i]=Math.round(rInk*f+255*(1-f));d[i+1]=Math.round(gInk*f+255*(1-f));d[i+2]=Math.round(bInk*f+255*(1-f));}
+    const localBg=Math.max(40,.299*bgData[i]+.587*bgData[i+1]+.114*bgData[i+2]);
+    // Normalized brightness relative to surrounding paper (1.0 = paper white)
+    const ratio=lum/localBg;
+    const isInk=ratio<cutoff||(lum<thresh-45);
+    if(isInk){
+     const strength=clamp((cutoff-ratio)/.28+.25,0,1);
+     const alpha=clamp(Math.round(strength*255),110,255);
+     if(transparent){d[i]=rInk;d[i+1]=gInk;d[i+2]=bInk;d[i+3]=alpha;}
+     else{
+      const f=alpha/255;
+      d[i]=Math.round(rInk*f+255*(1-f));
+      d[i+1]=Math.round(gInk*f+255*(1-f));
+      d[i+2]=Math.round(bInk*f+255*(1-f));
+      d[i+3]=255;
+     }
      if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;
     }else{
      d[i]=255;d[i+1]=255;d[i+2]=255;d[i+3]=transparent?0:255;
@@ -272,13 +295,24 @@
    }
   }
   ctx.putImageData(id,0,0);
+  // Optional ink thickening for faint ballpoint signatures
+  const thick=num('is-sign-thick')||0;
+  let resultCv=tmp;
+  for(let pass=0;pass<thick;pass++){
+   const bold=makeCanvas(w,h),bctx2=bold.getContext('2d');
+   if(!transparent){bctx2.fillStyle='#ffffff';bctx2.fillRect(0,0,w,h);bctx2.globalCompositeOperation='multiply';}
+   bctx2.drawImage(resultCv,0,0);
+   bctx2.drawImage(resultCv,1,0);
+   bctx2.drawImage(resultCv,0,1);
+   resultCv=bold;
+  }
   if(chk('is-sign-trim')&&maxX>minX&&maxY>minY){
-   const pad=12,cw=Math.min(tmp.width,maxX-minX+pad*2),ch=Math.min(tmp.height,maxY-minY+pad*2);
+   const pad=14,cw=Math.min(w,maxX-minX+pad*2+thick),ch=Math.min(h,maxY-minY+pad*2+thick);
    const out=makeCanvas(cw,ch);
-   out.getContext('2d').drawImage(tmp,Math.max(0,minX-pad),Math.max(0,minY-pad),cw,ch,0,0,cw,ch);
+   out.getContext('2d').drawImage(resultCv,Math.max(0,minX-pad),Math.max(0,minY-pad),cw,ch,0,0,cw,ch);
    return out;
   }
-  return tmp;
+  return resultCv;
  }
 
  function buildBlurCanvas(src){
@@ -857,6 +891,7 @@
   }else if(mode==='sign'){
    outCanvas=buildSignatureCanvas(mainImg.bitmap);
    mime=chk('is-sign-trans')?'image/png':'image/jpeg';
+   targetBytes=(num('is-sign-kb')||0)*1000;
   }else if(mode==='blur'){
    outCanvas=buildBlurCanvas(mainImg.bitmap);
    mime='image/jpeg';
@@ -1056,7 +1091,7 @@
  $('is-bg-tol').oninput=()=>{clearResult();updatePreview();};
 
  // Live redraw for Passport / Join / Sign / Blur / ID controls
- for(const id of ['is-pp-paper','is-pp-size','is-pp-count','is-pp-border','is-join-dir','is-join-name','is-join-date','is-sign-thresh','is-sign-ink','is-sign-trans','is-sign-trim','is-blur-style','is-blur-str','is-id-paper','is-id-layout','is-id-gray']){
+ for(const id of ['is-pp-paper','is-pp-size','is-pp-count','is-pp-border','is-join-dir','is-join-name','is-join-date','is-sign-thresh','is-sign-ink','is-sign-thick','is-sign-kb','is-sign-trans','is-sign-trim','is-blur-style','is-blur-str','is-id-paper','is-id-layout','is-id-gray']){
   $(id).addEventListener('input',()=>{clearResult();updatePreview();});
   $(id).addEventListener('change',()=>{clearResult();updatePreview();});
  }
