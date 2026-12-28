@@ -157,9 +157,9 @@
       hi: { title: 'इमेज स्टूडियो', desc: 'सटीक KB रिसाइज़, क्रॉप, फ़िल्टर, पासपोर्ट शीट, फ़ोटो+साइन, सिग्नेचर क्लीनर, ब्लर और ID कार्ड शीट।' }
     },
     qr: {
-      en: { title: 'Instant QR Code Generator', desc: 'Create clean, watermark-free QR codes for links, text, email, or Wi-Fi networks directly in your browser.' },
-      bn: { title: 'তাৎক্ষণিক QR কোড জেনারেটর', desc: 'লিঙ্ক, টেক্সট, ইমেইল বা Wi-Fi-এর জন্য ওয়াটারমার্ক ছাড়া পরিষ্কার QR কোড তৈরি করুন।' },
-      hi: { title: 'तुरंत QR कोड जनरेटर', desc: 'लिंक, टेक्स्ट, ईमेल या Wi-Fi के लिए बिना वॉटरमार्क साफ़ QR कोड बनाएं।' }
+      en: { title: 'QR & Chat Studio', desc: 'Create UPI posters, Link/Wi-Fi/vCard QR, scan QR codes via camera or image & send direct WhatsApp messages.' },
+      bn: { title: 'QR ও চ্যাট স্টুডিও', desc: 'UPI পোস্টার, লিংক/ওয়াই-ফাই QR তৈরি, স্ক্যান ও নম্বর সেভ না করেই হোয়াটসঅ্যাপ চ্যাট।' },
+      hi: { title: 'QR और चैट स्टूडियो', desc: 'UPI पोस्टर, लिंक/वाई-फ़ाई QR बनाएं, स्कैन करें और बिना नंबर सेव किए WhatsApp चैट करें।' }
     },
     word: {
       en: { title: 'Word Counter & Case Converter', desc: 'Count words, characters, sentences, and reading time instantly, plus convert text to UPPERCASE, lowercase, or Title Case.' },
@@ -227,9 +227,9 @@
       hi: { title: 'डॉक्यूमेंट और मार्कशीट स्कैन एनहांसर', desc: 'फ़ोन से खींची धुंधली या पीली फ़ोटो को साफ़ सफेद स्कैन जैसा बनाएं।' }
     },
     biodata: {
-      en: { title: 'Resume & Marriage Biodata Maker', desc: 'Create a clean 1-page Job Resume or Marriage Biodata with photo and print or save as A4 PDF.' },
-      bn: { title: 'রিজিউম ও বিয়ের বায়োডাটা মেকার', desc: 'ছবিসহ ১-পেজের চাকরির রিজিউম বা বিয়ের বায়োডাটা তৈরি করে A4 প্রিন্ট বা PDF সেভ করুন।' },
-      hi: { title: 'रिज़्यूमे और मैरिज बायोडाटा मेकर', desc: 'फ़ोटो के साथ 1-पेज का जॉब रिज़्यूमे या मैरिज बायोडाटा बनाएं और A4 प्रिंट करें।' }
+      en: { title: 'Career & Docs Studio', desc: 'Printable Job Resume & Marriage Biodata, offline ATS keyword matcher & Bengali/English letters.' },
+      bn: { title: 'ক্যারিয়ার ও চিঠি স্টুডিও', desc: 'চাকরি ও বিয়ের বায়োডাটা, অফলাইন ATS স্কোর এবং বাংলা ও ইংরেজি আবেদনপত্র।' },
+      hi: { title: 'करियर और लेटर स्टूडियो', desc: 'रिज़्यूमे व मैरिज बायोडाटा, ऑफ़लाइन ATS स्कोर और आवेदन पत्र।' }
     },
     receipt: {
       en: { title: 'Receipt Maker & Cash Note Counter', desc: 'Print or WhatsApp itemized customer bills plus count ₹500–₹10 cash notes & UPI tally at closing.' },
@@ -252,9 +252,9 @@
       hi: { title: '2-इन-1 और 4-इन-1 PDF पेपर सेवर', desc: 'नोट्स प्रिंट का खर्च बचाने के लिए 1 A4 शीट पर 2 या 4 PDF पेज सेट करें।' }
     },
     gstInv: {
-      en: { title: 'A4 GST Tax Invoice & Quotation Maker', desc: 'Save shop info once, tap 1-click service chips, auto CGST/SGST & Amount in Words, and print A4 bills.' },
-      bn: { title: 'A4 GST ট্যাক্স ইনভয়েস ও কোটেশন মেকার', desc: 'দোকানের তথ্য সেভ করে রাখুন এবং ১-ক্লিকে A4 GST বিল বা কোটেশন প্রিন্ট করুন।' },
-      hi: { title: 'A4 GST टैक्स इनवॉइस और कोटेशन मेकर', desc: 'दुकान की जानकारी एक बार सेव करें और 1-क्लिक में A4 GST बिल या कोटेशन प्रिंट करें।' }
+      en: { title: 'Business & Bill Studio', desc: 'A4 GST invoices, cash note counter, bank cheque words helper & printable TO-LET/notice posters.' },
+      bn: { title: 'বিল ও ব্যবসা স্টুডিও', desc: 'A4 GST বিল, নোট গণনা, চেকে কথায় টাকা ও TO-LET/নোটিশ পোস্টার।' },
+      hi: { title: 'बिल और बिज़नेस स्टूडियो', desc: 'A4 GST बिल, नोट काउंटर, चेक शब्द सहायक और TO-LET/नोटिस पोस्टर।' }
     },
     cheque: {
       en: { title: 'Bank Cheque & Challan Helper', desc: 'Convert Rupees to exact English words (Lakhs & Crores) with a live visual cheque placement guide.' },
@@ -381,7 +381,7 @@
     if (back) back.textContent = isHub ? c.backHome : c.backTools;
 
     const toolKey = detectToolKey();
-    if(back && (toolKey==='age'||toolKey==='pdf'||toolKey==='kb'||toolKey==='formPad'))back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
+    if(back && (toolKey==='age'||toolKey==='pdf'||toolKey==='kb'||toolKey==='formPad'||toolKey==='qr'||toolKey==='gstInv'||toolKey==='biodata'))back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
     if (isHub) {
       const h = HUB[lang] || HUB.en;
       const pill = document.querySelector('.hub-live-pill');

@@ -60,6 +60,12 @@
       ]
     },
     {
+      "source": "/tools/qr-generator.html",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "camera=(self), geolocation=(), payment=(), usb=()" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "has": [
         { "type": "host", "value": ".*\\.vercel\\.app" }

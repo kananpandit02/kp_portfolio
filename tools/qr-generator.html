@@ -9,14 +9,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10162d">
 <meta name="robots" content="index,follow">
-<meta name="description" content="Create UPI Payment QR posters (GPay, PhonePe, Paytm) or instant QR codes for links, Wi-Fi, and text online free — 100% private in-browser PNG download with zero watermarks.">
-<title>UPI Payment QR Poster &amp; Instant QR Code Generator Free | KP Verse</title>
+<meta name="description" content="QR & Chat Studio: Create UPI Scan & Pay posters, Link, Wi-Fi & Contact vCard QR codes, scan QR via camera or image, and start WhatsApp chats without saving numbers.">
+<title>QR &amp; Chat Studio – UPI Poster, QR Generator, Scanner &amp; WhatsApp Direct | ToolVerse</title>
 <link rel="canonical" href="https://kananpandit.vercel.app/tools/qr-generator.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"UPI Payment QR Poster & Instant QR Code Generator","url":"https://kananpandit.vercel.app/tools/qr-generator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I create a UPI Scan and Pay QR poster with my shop name and amount?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose UPI Payment QR mode, enter your UPI ID, Payee or Shop Name, and an optional amount, then download your ready-to-print Scan & Pay PNG poster."}},{"@type":"Question","name":"Is my UPI ID or Wi-Fi password stored anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything is generated 100% locally inside your browser with zero server storage or tracking."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"QR & Chat Studio","url":"https://kananpandit.vercel.app/tools/qr-generator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"}}</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kananpandit.vercel.app/tools/qr-generator.html">
-<meta property="og:title" content="UPI Payment QR Poster &amp; Link QR Generator Free | KP Verse">
+<meta property="og:title" content="QR &amp; Chat Studio – UPI Poster, QR Generator, Scanner &amp; WhatsApp Direct">
+<meta property="og:description" content="Create UPI, Wi-Fi & Link QR codes, scan QR codes privately, and send direct WhatsApp messages without saving numbers.">
+<meta name="twitter:card" content="summary">
 <meta property="og:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <meta name="twitter:image" content="https://kananpandit.vercel.app/kp-orbit.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,127 +30,169 @@
 <script defer src="../kp-brand.js"></script>
 <link rel="stylesheet" href="../professional.css">
 <link rel="stylesheet" href="../chatbot/kai.css?v=release-7">
-<style>
-.qr-wrap{display:grid;gap:16px}
-.qr-modes{display:flex;flex-wrap:wrap;gap:8px}
-.qr-mode{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
-.qr-mode.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
-.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.qr-lbl{display:grid;gap:5px;font-size:.82rem;font-weight:650;color:var(--muted)}
-.qr-lbl input,.qr-lbl select{min-height:42px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:.92rem;width:100%}
-.qr-stage{display:grid;place-items:center;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel2)}
-.qr-stage canvas{max-width:100%;height:auto;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12)}
-.ir-upi{border:1px solid color-mix(in srgb,#10b981 38%,var(--line));background:linear-gradient(125deg,color-mix(in srgb,#10b981 8%,var(--panel)),color-mix(in srgb,#0891b2 8%,var(--panel)));border-radius:18px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-@media(max-width:640px){.qr-lbl input,.qr-lbl select{font-size:16px;min-height:44px}.qr-actions .biz-btn{width:100%;min-height:44px;justify-content:center}}
-</style>
+<link rel="stylesheet" data-kp-tools-ui href="../tools-ui.css">
+<link rel="stylesheet" href="./kp-studio.css">
 </head>
 <body id="top">
 <a class="biz-skip" href="#tool-main">Skip to main content</a>
-<div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="/index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="/about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="/education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="/skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="/projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="/experience.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="/case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="/business.html"><span class="kp-hub-spark" aria-hidden="true">✦</span>Innovation Hub</a><a class="kp-tools-nav" href="/daily-tools.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free Tools</a><a href="/blog.html"><svg aria-hidden="true" focusable="false" width="21" height="21" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 5h16v14H4z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Blog</a><a href="/contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="/KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
+<div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/index.html#home" aria-label="KP Verse — Kanan Pandit">KP <span>Verse.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button><div class="navlinks" id="primary-navigation"><a href="/index.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a><a href="/about.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>About</a><a href="/education.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Education</a><a href="/skills.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Skills</a><a href="/projects.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Projects</a><a href="/experience.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Experience</a><a href="/case-studies.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v5 M5 16v-4h14v4 M12 8v4 M2 16h6v5H2z M16 16h6v5h-6z M9 2h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Applied Work</a><a href="/business.html"><span class="kp-hub-spark" aria-hidden="true">✦</span>Innovation Hub</a><a class="kp-tools-nav" href="../daily-tools.html" aria-current="page"><svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free Tools</a><a href="/blog.html"><svg aria-hidden="true" focusable="false" width="21" height="21" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 5h16v14H4z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Blog</a><a href="/contact.html"><svg aria-hidden="true" focusable="false" width="23" height="23" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 5l10 8L22 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Contact</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button><a class="pill" href="/KananPandit_Resume.pdf" target="_blank" rel="noopener">Download CV <span aria-hidden="true">↓</span></a></nav></div>
 
 <main class="biz wrap" id="tool-main">
 <div class="hub-back-nav">
-<a class="hub-back-link" href="/daily-tools.html">← All Free Daily Tools</a>
-<nav class="hub-sibling-links" aria-label="Daily tools"><a href="/tools/age-calculator.html">AGE</a><a href="/tools/pdf-merge.html">PDF</a><a href="/tools/image-resizer.html">KB</a><a href="/tools/qr-generator.html" aria-current="page">QR</a><a href="/tools/word-counter.html">TXT</a><a href="/tools/percentage-emi.html">%</a></nav>
+<a class="hub-back-link" href="/daily-tools.html">← Tools (সব টুল)</a>
+<nav class="hub-sibling-links" aria-label="Daily tools"><a href="/tools/pdf-merge.html">PDF</a><a href="/tools/image-resizer.html">IMG</a><a href="/tools/form-pad.html">FORM</a><a href="/tools/qr-generator.html" aria-current="page">QR</a><a href="/tools/gst-invoice.html">BILL</a><a href="/tools/biodata-maker.html">CAREER</a></nav>
 </div>
 
-<section class="hub-studio-hero" aria-labelledby="tool-title">
-<div class="hub-hero-copy">
-<span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>QR · 100% Free &amp; Private · Runs In-Browser</span>
-<h1 id="tool-title">UPI Payment QR Poster &amp; Instant QR Generator</h1>
-<p>Generate a scannable UPI Scan &amp; Pay poster (GPay, PhonePe, Paytm) or a clean QR code for links, Wi-Fi, and text — zero watermarks, instant PNG download.</p>
-</div>
-</section>
-
-<section aria-labelledby="qr-ws-title">
-<div class="biz-card qr-wrap" data-no-tilt style="padding:clamp(18px,3vw,28px)">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <h2 id="qr-ws-title" style="margin:0">QR &amp; UPI Poster Studio</h2>
-    <div class="qr-modes" id="qr-modes">
-      <button type="button" class="qr-mode active" data-qmode="upi">💳 UPI Scan &amp; Pay Poster</button>
-      <button type="button" class="qr-mode" data-qmode="link">🔗 URL / Text QR</button>
-      <button type="button" class="qr-mode" data-qmode="wifi">📶 Wi-Fi QR</button>
+<div id="qr-studio" class="kps" style="--cols:4">
+  <header class="kps-heading">
+    <h1>QR &amp; Chat Studio <span>(QR ও চ্যাট স্টুডিও)</span></h1>
+    <span class="kps-private">100% Free &amp; Private · On your device</span>
+  </header>
+  <nav id="qs-modes" class="kps-modes" aria-label="QR and chat tools"></nav>
+  <div class="kps-frame">
+    <div class="kps-top">
+      <div><h2 id="qs-title">QR &amp; UPI Poster Generator</h2><p id="qs-hint">Create Link, UPI Scan &amp; Pay Poster, Wi-Fi, Contact vCard or Text QR.</p></div>
     </div>
-  </div>
+    <div id="qs-toast" class="kps-toast" role="status" aria-live="polite"></div>
 
-  <div class="kp-tool-steps" aria-label="3 easy steps">
-    <div class="kp-tool-step"><span>①</span><span>Pick QR Type (UPI / Link / Wi-Fi)</span></div>
-    <div class="kp-tool-step"><span>②</span><span>Enter Details &amp; Generate</span></div>
-    <div class="kp-tool-step"><span>③</span><span>Download PNG Poster</span></div>
-  </div>
+    <!-- 1. QR MAKER -->
+    <section data-sec="generate" class="kps-panel">
+      <div class="kps-split">
+        <div class="kps-card">
+          <label>QR Type<select id="qr-type"><option value="upi">UPI Scan &amp; Pay Poster</option><option value="text">Link / URL / Text</option><option value="wifi">Wi-Fi Login QR</option><option value="vcard">Contact vCard QR</option></select></label>
+          <div data-qrt="upi" class="kps-panel">
+            <div class="kps-fields"><label>UPI ID<input id="upi-id" placeholder="yourname@upi"></label><label>Shop / Name<input id="upi-name" placeholder="e.g. KP Studio"></label></div>
+            <div class="kps-fields"><label>Amount ₹ (Optional)<input id="upi-amt" type="number" min="0" placeholder="Auto"></label><label>Note<input id="upi-note" placeholder="Payment for…"></label></div>
+          </div>
+          <div data-qrt="text" class="kps-panel" hidden>
+            <label>Website URL or Text<textarea id="qr-text" placeholder="https://example.com"></textarea></label>
+          </div>
+          <div data-qrt="wifi" class="kps-panel" hidden>
+            <div class="kps-fields"><label>Wi-Fi Name (SSID)<input id="wifi-ssid" placeholder="MyWiFi"></label><label>Password<input id="wifi-pass" placeholder="Password"></label></div>
+            <label>Security<select id="wifi-sec"><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">Open (No Password)</option></select></label>
+          </div>
+          <div data-qrt="vcard" class="kps-panel" hidden>
+            <label>Full Name<input id="vc-name" placeholder="Kanan Pandit"></label>
+            <div class="kps-fields"><label>Phone<input id="vc-phone" placeholder="+91…"></label><label>Email<input id="vc-email" placeholder="name@example.com"></label></div>
+          </div>
+          <div class="kps-chips" id="qr-themes" aria-label="QR color themes">
+            <button type="button" class="kps-chip" data-qrtm="#191931|#191931|#ffffff">Classic</button>
+            <button type="button" class="kps-chip" data-qrtm="#6d28d9|#ec4899|#ffffff" style="background:linear-gradient(120deg,#6d28d9,#ec4899);color:#fff;border-color:#191931">Purple</button>
+            <button type="button" class="kps-chip" data-qrtm="#0284c7|#10b981|#ffffff" style="background:linear-gradient(120deg,#0284c7,#10b981);color:#fff;border-color:#191931">Ocean</button>
+            <button type="button" class="kps-chip" data-qrtm="#f97316|#e11d48|#ffffff" style="background:linear-gradient(120deg,#f97316,#e11d48);color:#fff;border-color:#191931">Sunset</button>
+            <button type="button" class="kps-chip" data-qrtm="#059669|#0891b2|#ffffff" style="background:linear-gradient(120deg,#059669,#0891b2);color:#fff;border-color:#191931">Emerald</button>
+            <button type="button" class="kps-chip" data-qrtm="#22d3ee|#a78bfa|#0f172a" style="background:#0f172a;color:#22d3ee;border-color:#191931">Neon</button>
+          </div>
+          <div class="kps-fields-3">
+            <label>Start Color<input id="qr-fg" type="color" value="#6d28d9"></label>
+            <label>End Color<input id="qr-fg2" type="color" value="#ec4899"></label>
+            <label>Background<input id="qr-bg" type="color" value="#ffffff"></label>
+          </div>
+          <div class="kps-fields">
+            <label>QR Dot Style<select id="qr-style"><option value="round">Rounded Modern</option><option value="dot">Smooth Dots</option><option value="square">Classic Square</option></select></label>
+            <label>Size (px)<input id="qr-size" type="number" min="240" max="800" value="440"></label>
+          </div>
+          <div class="kps-row">
+            <input id="qr-logo-in" type="file" accept="image/*" hidden>
+            <button type="button" id="qr-logo-btn" class="kps-chip">＋ Center Logo</button>
+            <button type="button" id="qr-logo-clr" class="kps-chip" hidden>Remove Logo</button>
+          </div>
+          <div class="kps-row">
+            <button type="button" id="qs-qr-dl" class="kps-dl">Download PNG ↓</button>
+            <button type="button" id="qs-qr-copy" class="kps-primary">Copy QR</button>
+            <button type="button" id="qs-qr-print" class="kps-chip">Print Poster</button>
+            <button type="button" id="qs-qr-clear" class="kps-chip">✕ Clear</button>
+          </div>
+        </div>
+        <div class="kps-preview">
+          <canvas id="qs-qr-cv" width="320" height="240" aria-label="QR code preview"></canvas>
+        </div>
+      </div>
+    </section>
 
-  <form id="qr-form" class="qr-wrap" novalidate>
-  <div id="qr-fields-upi" class="qr-grid">
-    <label class="qr-lbl">UPI ID<input type="text" id="qr-upi-id" value="yourname@upi" placeholder="name@okicici"></label>
-    <label class="qr-lbl">Payee / Shop Name<input type="text" id="qr-upi-name" value="Your Name / Shop" placeholder="Shop or Name"></label>
-    <label class="qr-lbl">Amount ₹ (optional)<input type="number" id="qr-upi-amt" min="0" step="any" placeholder="Leave blank for any amount"></label>
-    <label class="qr-lbl">Note (optional)<input type="text" id="qr-upi-note" placeholder="Payment"></label>
-  </div>
+    <!-- 2. QR SCANNER -->
+    <section data-sec="scan" class="kps-panel" hidden>
+      <div class="kps-row">
+        <button type="button" id="qs-cam-start" class="kps-primary">Start Camera Scan</button>
+        <button type="button" id="qs-cam-stop" class="kps-chip" hidden>Stop Camera</button>
+      </div>
+      <div class="kps-preview">
+        <video id="qs-cam-vid" autoplay muted playsinline hidden></video>
+        <input id="qs-scan-in" type="file" accept="image/*" hidden>
+        <div id="qs-scan-drop" class="kps-drop" style="width:100%">
+          <strong>＋ Upload QR Image (বা Ctrl+V paste করুন)</strong>
+          <small>Decoded 100% locally in your browser.</small>
+        </div>
+      </div>
+      <div id="qs-scan-res" class="kps-card" hidden>
+        <h3>Decoded Result</h3>
+        <div id="qs-scan-out" style="word-break:break-all;font-weight:750"></div>
+        <div class="kps-row">
+          <button type="button" id="qs-scan-copy" class="kps-primary">Copy Text</button>
+          <a id="qs-scan-open" class="kps-btn kps-dl" target="_blank" rel="noopener" hidden>Open Link ↗</a>
+        </div>
+      </div>
+    </section>
 
-  <div id="qr-fields-link" class="qr-grid" hidden>
-    <label class="qr-lbl" style="grid-column:1/-1">Website URL or Text<input type="text" id="qr-link-val" value="https://kananpandit.vercel.app" placeholder="https://example.com or any text"></label>
-  </div>
+    <!-- 3. WHATSAPP DIRECT -->
+    <section data-sec="whatsapp" class="kps-panel" hidden>
+      <div class="kps-card">
+        <div class="kps-fields">
+          <label>Country Code<input id="wa-cc" value="91" inputmode="numeric" maxlength="4"></label>
+          <label>Phone Number<input id="wa-num" inputmode="numeric" placeholder="9876543210" maxlength="15"></label>
+        </div>
+        <label>Message (Optional)<textarea id="wa-msg" placeholder="Hello, …"></textarea></label>
+        <div class="kps-chips">
+          <button type="button" class="kps-chip" data-wa-tpl="Hello, I am sharing my documents.">Share docs</button>
+          <button type="button" class="kps-chip" data-wa-tpl="Hi, please confirm the payment details.">Payment</button>
+          <button type="button" class="kps-chip" data-wa-tpl="Hello, is this item available?">Inquiry</button>
+        </div>
+        <small id="wa-preview">Enter a valid phone number</small>
+        <div class="kps-row">
+          <a id="wa-open" class="kps-btn kps-dl" target="_blank" rel="noopener">Open WhatsApp →</a>
+          <button type="button" id="wa-copy" class="kps-chip">Copy Link</button>
+          <button type="button" id="wa-clear" class="kps-chip">✕ Clear</button>
+        </div>
+      </div>
+      <div class="kps-card">
+        <h3>Bulk WhatsApp Queue (একাধিক নম্বর)</h3>
+        <small>Paste numbers (one per line or comma-separated). Official safe 1-click links — tracks who you messaged.</small>
+        <textarea id="wa-bulk-nums" rows="3" placeholder="9876543210&#10;9123456789"></textarea>
+        <div class="kps-row">
+          <button type="button" id="wa-bulk-gen" class="kps-primary">Generate Queue Links</button>
+          <button type="button" id="wa-bulk-clr" class="kps-chip">✕ Clear Queue</button>
+        </div>
+        <div id="wa-bulk-list" class="kps-panel"></div>
+      </div>
+    </section>
 
-  <div id="qr-fields-wifi" class="qr-grid" hidden>
-    <label class="qr-lbl">Wi-Fi Name (SSID)<input type="text" id="qr-wifi-ssid" placeholder="MyHomeWiFi"></label>
-    <label class="qr-lbl">Password<input type="text" id="qr-wifi-pass" placeholder="Password"></label>
-    <label class="qr-lbl">Security<select id="qr-wifi-sec"><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">Open (No Password)</option></select></label>
+    <!-- 4. BULK MAIL COMPOSER -->
+    <section data-sec="mail" class="kps-panel" hidden>
+      <div class="kps-card">
+        <div class="kps-chips">
+          <button type="button" class="kps-chip" data-ml-tpl="job">Job Apply</button>
+          <button type="button" class="kps-chip" data-ml-tpl="pay">Payment Reminder</button>
+          <button type="button" class="kps-chip" data-ml-tpl="update">Customer Update</button>
+          <button type="button" class="kps-chip" data-ml-tpl="invoice">Invoice Share</button>
+        </div>
+        <div class="kps-fields">
+          <label>To (comma or new line)<textarea id="ml-to" rows="2" placeholder="user1@gmail.com, user2@gmail.com"></textarea></label>
+          <label>BCC (recommended for bulk)<textarea id="ml-bcc" rows="2" placeholder="Optional hidden recipients"></textarea></label>
+        </div>
+        <label>Subject<input id="ml-sub" placeholder="Email subject line…"></label>
+        <label>Formatted Message<textarea id="ml-body" rows="7" placeholder="Write your message…"></textarea></label>
+        <div class="kps-row">
+          <a id="ml-mailto" class="kps-btn kps-dl">Open Mail App →</a>
+          <a id="ml-gmail" class="kps-btn kps-primary" target="_blank" rel="noopener">Open in Gmail Web ↗</a>
+          <button type="button" id="ml-copy" class="kps-chip">Copy Message</button>
+          <button type="button" id="ml-clear" class="kps-chip">✕ Clear</button>
+        </div>
+      </div>
+    </section>
   </div>
-
-  <div class="biz-actions qr-actions">
-    <button type="submit" class="biz-btn primary" id="qr-gen">Generate QR Code ⚡</button>
-    <a class="biz-btn" id="qr-dl" download="kp-upi-poster.png">Download PNG Poster ↓</a>
-    <span id="qr-status" role="status" aria-live="polite" style="font-size:.84rem;font-weight:600;color:var(--muted)"></span>
-  </div>
-  </form>
-
-  <div class="qr-stage"><canvas id="qr-canvas" width="380" height="460"></canvas></div>
 </div>
-</section>
 
-<section id="ir-upi-sec" aria-label="Support via UPI">
-<div class="ir-upi">
-  <div>
-    <strong style="font-size:1rem">☕ Saved you time?</strong>
-    <p style="margin:3px 0 0;font-size:.88rem;color:var(--muted)">All tools are 100% free with zero annoying popups. Support any amount you wish via UPI: <code id="ir-upi-code">kananpandit@upi</code></p>
-  </div>
-  <div class="biz-actions" style="margin:0">
-    <a class="biz-btn primary sm" id="ir-upi-pay" href="upi://pay?pa=kananpandit@upi&pn=Kanan%20Pandit&cu=INR&tn=Support%20KP%20Daily%20Tools">Support via UPI (As You Wish) →</a>
-    <button type="button" class="biz-btn sm" id="ir-upi-copy">Copy UPI ID</button>
-    <button type="button" class="biz-btn sm" id="ir-upi-qr-btn" aria-expanded="false">Show UPI QR Code</button>
-  </div>
-</div>
-<div id="ir-upi-qr-box" hidden style="margin-top:12px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-align:center">
-  <div id="ir-upi-qr-img" style="padding:10px;background:#fff;border-radius:12px;display:inline-grid;place-items:center;margin:0 auto 8px"></div>
-  <div style="font-size:.82rem;color:var(--muted)" id="ir-upi-qr-cap">Scan with GPay, PhonePe, Paytm, or any UPI app</div>
-</div>
-</section>
-
-<section aria-labelledby="form-help-title">
-<div class="biz-final" style="text-align:left;display:grid;gap:10px">
-<span class="hub-status open" style="width:fit-content">Customer Assistance Notice</span>
-<h2 id="form-help-title" style="margin:0">Need help with an online form, document prep, or fee payment?</h2>
-<p style="margin:0">If you're applying for exams, admissions, scholarships, or government portals and need help resizing photos/PDFs, filling online forms, or completing steps accurately, you can request direct assistance.</p>
-<div class="biz-actions"><a class="biz-btn primary" href="/contact.html#contact">Request Online Form Help →</a><a class="biz-btn" href="/business.html#enquiry">Enquiry Form →</a></div>
-</div>
-</section>
-
-<section aria-labelledby="faq-title">
-<div class="biz-head"><h2 id="faq-title">Quick FAQ</h2></div>
-<div class="biz-faq">
-<details open><summary>Does this UPI QR work on GPay, PhonePe, and Paytm?</summary><p>Yes! It uses the official NPCI <code>upi://pay</code> standard supported by every Indian UPI app.</p></details>
-<details><summary>Is my UPI ID or Wi-Fi password saved anywhere?</summary><p>No. Everything runs locally inside your browser with zero server storage.</p></details>
-</div>
-</section>
-
-<section aria-labelledby="more-tools-title">
-<div class="biz-head"><h2 id="more-tools-title">More Free Daily Tools</h2></div>
-<div class="biz-grid">
-<a class="biz-card hub-product-card" href="/tools/image-resizer.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">KB</span><span class="hub-status open">Live Now</span></div><h3>Image Compressor &amp; Exact-KB Resizer</h3><p>Resize JPG/PNG to exact KB or cm/mm/px with SSC, UPSC, PAN &amp; Passport presets.</p></a>
-<a class="biz-card hub-product-card" href="/tools/pdf-merge.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">PDF</span><span class="hub-status open">Live Now</span></div><h3>PDF Merge &amp; JPG-to-PDF</h3><p>Merge multiple PDFs, extract pages, or convert photos into a single PDF in-browser.</p></a>
-<a class="biz-card hub-product-card" href="/tools/age-calculator.html" style="text-decoration:none;color:inherit"><div class="hub-product-top"><span class="biz-symbol" aria-hidden="true">AGE</span><span class="hub-status soon">Preview Slot</span></div><h3>Exact Age &amp; Birthday Calculator</h3><p>Find exact age on any cutoff date for exams, jobs, and admissions.</p></a>
-</div>
-</section>
+<section id="ir-upi-sec" aria-label="Support via UPI"><div class="ir-upi"><div><strong style="font-size:1rem">☕ Saved you time?</strong><p style="margin:3px 0 0;font-size:.88rem;color:var(--muted)">Support any amount via UPI: <code id="ir-upi-code">kananpandit@upi</code></p></div><div class="biz-actions" style="margin:0"><a class="biz-btn primary sm" id="ir-upi-pay" href="upi://pay?pa=kananpandit@upi&pn=Kanan%20Pandit&cu=INR&tn=Support%20KP%20Daily%20Tools">Support via UPI →</a><button type="button" class="biz-btn sm" id="ir-upi-copy">Copy UPI ID</button><button type="button" class="biz-btn sm" id="ir-upi-qr-btn" aria-expanded="false">Show UPI QR</button></div></div><div id="ir-upi-qr-box" hidden style="margin-top:12px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-align:center"><div id="ir-upi-qr-img" style="padding:10px;background:#fff;border-radius:12px;display:inline-grid;place-items:center;margin:0 auto 8px"></div><div style="font-size:.82rem;color:var(--muted)" id="ir-upi-qr-cap">Scan with GPay, PhonePe, Paytm</div></div></section>
 </main>
 <div class="wrap"><footer class="footer kp-gw-footer"><div class="footer-main"><a class="footer-brand" href="/index.html#home">KP Verse<span>.</span></a><p class="footer-note">Building intelligent systems, one idea at a time.</p></div><div class="footer-bottom"><span>© <span data-kp-year>2026</span> Kanan Pandit. All rights reserved.</span><a href="/daily-tools.html" class="back-to-top">← Daily Tools</a><a href="#top" class="back-to-top">Top ↑</a></div></footer></div>
 <div id="ai-chatbot-root"></div>
@@ -157,77 +200,9 @@
 <script>function loadAIChatbot(){if(window.__aiChatbotLoaded)return;window.__aiChatbotLoaded=true;const s=document.createElement("script");s.src="/chatbot/chatbot.js?v=release-7";s.async=true;const b=document.querySelector(".ai-chatbot-btn");if(b){b.classList.add("opened");b.setAttribute("aria-busy","true");}s.onload=()=>b?.removeAttribute("aria-busy");s.onerror=()=>{window.__aiChatbotLoaded=false;b?.classList.remove("opened");b?.removeAttribute("aria-busy");s.remove();};document.body.appendChild(s);}</script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".menu-toggle"),m=document.getElementById("primary-navigation");if(!t||!m)return;t.addEventListener("click",()=>{const o=t.getAttribute("aria-expanded")==="true";t.setAttribute("aria-expanded",String(!o));m.classList.toggle("open",!o);t.textContent=o?"☰":"✕";});});</script>
 <script>(()=>{const r=document.documentElement,b=document.querySelector('.kp-theme');if(!b)return;let m='light';try{m=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch{}function a(){r.dataset.kpTheme=m;b.textContent=m==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',String(m==='dark'));}a();b.addEventListener('click',()=>{m=m==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',m)}catch{}a()})})();</script>
-<script>
-(()=>{
- const cv=document.getElementById('qr-canvas'),dl=document.getElementById('qr-dl'),form=document.getElementById('qr-form'),status=document.getElementById('qr-status');
- const fUpi=document.getElementById('qr-fields-upi'),fLink=document.getElementById('qr-fields-link'),fWifi=document.getElementById('qr-fields-wifi');
- let mode='upi';
- function loadQrLib(){
-  if(typeof window.qrcode==='function')return Promise.resolve();
-  return new Promise((res,rej)=>{
-   const s=document.createElement('script');
-   s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
-   s.onload=res;s.onerror=rej;document.head.appendChild(s);
-  });
- }
- async function draw(announce=false){
-  try{
-   await loadQrLib();
-  }catch{
-   if(status)status.textContent='Could not load QR library. Check internet and try again.';
-   return;
-  }
-  let data='',title='QR Code',sub='Scan with any camera';
-  if(mode==='upi'){
-   const id=(document.getElementById('qr-upi-id').value||'yourname@upi').trim();
-   const pn=(document.getElementById('qr-upi-name').value||'Payee').trim();
-   const am=(document.getElementById('qr-upi-amt').value||'').trim();
-   const tn=(document.getElementById('qr-upi-note').value||'').trim();
-   data='upi://pay?pa='+encodeURIComponent(id)+'&pn='+encodeURIComponent(pn)+(am?'&am='+encodeURIComponent(am):'')+'&cu=INR'+(tn?'&tn='+encodeURIComponent(tn):'');
-   title=pn+(am?' · ₹'+am:'');
-   sub='UPI: '+id+' · GPay / PhonePe / Paytm';
-  }else if(mode==='link'){
-   data=(document.getElementById('qr-link-val').value||'https://kananpandit.vercel.app').trim();
-   title='Scan QR Code';sub=data.slice(0,42);
-  }else{
-   const ssid=(document.getElementById('qr-wifi-ssid').value||'WiFi').trim();
-   const pass=(document.getElementById('qr-wifi-pass').value||'').trim();
-   const sec=document.getElementById('qr-wifi-sec').value;
-   data='WIFI:T:'+sec+';S:'+ssid+';P:'+pass+';;';
-   title='Wi-Fi: '+ssid;sub='Scan to connect automatically';
-  }
-  const qr=window.qrcode(0,'M');qr.addData(data);qr.make();
-  const n=qr.getModuleCount(),ctx=cv.getContext('2d');
-  const W=380,H=mode==='upi'?460:420;cv.width=W;cv.height=H;
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
-  const g=ctx.createLinearGradient(0,0,W,64);
-  g.addColorStop(0,'#4c1d95');g.addColorStop(0.5,'#0891b2');g.addColorStop(1,'#059669');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,68);
-  ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='700 20px "Space Grotesk",sans-serif';
-  ctx.fillText(title.slice(0,28),W/2,42);
-  const size=250,cell=size/n,ox=(W-size)/2,oy=94;
-  ctx.fillStyle='#111827';
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(ox+c*cell,oy+r*cell,Math.ceil(cell),Math.ceil(cell));
-  ctx.fillStyle='#374151';ctx.font='600 13px "DM Sans",sans-serif';
-  ctx.fillText(sub,W/2,oy+size+38,W-32);
-  if(mode==='upi'){ctx.fillStyle='#059669';ctx.font='700 12px "DM Sans",sans-serif';ctx.fillText('SCAN & PAY · 100% VERIFIED UPI',W/2,oy+size+64);}
-  dl.href=cv.toDataURL('image/png');
-  dl.download=mode==='upi'?'kp-upi-poster.png':'kp-qr-code.png';
-  if(announce&&status)status.textContent='✓ QR updated — ready to download';
- }
- document.querySelectorAll('#qr-modes .qr-mode').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('#qr-modes .qr-mode').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');mode=b.dataset.qmode;
-  fUpi.hidden=mode!=='upi';fLink.hidden=mode!=='link';fWifi.hidden=mode!=='wifi';
-  if(status)status.textContent='';
-  draw(false);
- }));
- form?.addEventListener('submit',e=>{e.preventDefault();draw(true);});
- draw(false);
-})();
-</script>
-<script src="/tools-upi.js" defer></script>
-<script src="/tools-i18n.js" defer></script>
-<script src="/innovation-hub.js" defer></script>
+<script src="./qr-studio.js" defer></script>
+<script src="../tools-upi.js" defer></script>
+<script src="../tools-i18n.js" defer></script>
+<script src="../innovation-hub.js" defer></script>
 </body>
 </html>
