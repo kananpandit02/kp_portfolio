@@ -491,11 +491,60 @@
     window.dispatchEvent(new CustomEvent('kp:langchange', { detail: { lang } }));
   }
 
+  function enhanceUpiSupport() {
+    const box = document.querySelector('#ir-upi-sec .ir-upi');
+    const pay = document.getElementById('ir-upi-pay');
+    const actions = box?.querySelector('.biz-actions');
+    if (!box || !pay || !actions || box.querySelector('.kp-upi-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'kp-upi-bar';
+    const chips = document.createElement('div');
+    chips.className = 'kp-upi-chips';
+    chips.setAttribute('role', 'group');
+    chips.setAttribute('aria-label', 'Choose support amount');
+
+    const baseHref = pay.getAttribute('href') || 'upi://pay';
+    const presets = [
+      { am: '10', label: '₹10 ☕' },
+      { am: '20', label: '₹20 🥤' },
+      { am: '50', label: '₹50 🍕' },
+      { am: '', label: 'Custom' }
+    ];
+
+    presets.forEach((p, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'kp-upi-chip' + (idx === 0 ? ' active' : '');
+      b.textContent = p.label;
+      b.setAttribute('aria-pressed', String(idx === 0));
+      b.addEventListener('click', () => {
+        chips.querySelectorAll('.kp-upi-chip').forEach(x => {
+          const on = x === b;
+          x.classList.toggle('active', on);
+          x.setAttribute('aria-pressed', String(on));
+        });
+        try {
+          const [scheme, qs = ''] = baseHref.split('?');
+          const sp = new URLSearchParams(qs);
+          if (p.am) sp.set('am', p.am);
+          else sp.delete('am');
+          pay.setAttribute('href', scheme + '?' + sp.toString());
+        } catch {}
+        pay.textContent = p.am ? `Support ₹${p.am} via UPI →` : 'Support via UPI →';
+      });
+      chips.append(b);
+    });
+
+    actions.parentNode.insertBefore(bar, actions);
+    bar.append(chips, actions);
+  }
+
   window.KP_TOOLS_LANG = lang;
   window.KP_SET_TOOLS_LANG = setLang;
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { injectBar(); applyPage(); });
+    document.addEventListener('DOMContentLoaded', () => { injectBar(); applyPage(); enhanceUpiSupport(); });
   } else {
-    injectBar(); applyPage();
+    injectBar(); applyPage(); enhanceUpiSupport();
   }
 })();
