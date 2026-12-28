@@ -48,6 +48,24 @@
       ]
     },
     {
+      "source": "/tools/pdf-merge.html",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "camera=(self), geolocation=(), payment=(), usb=()" }
+      ]
+    },
+    {
+      "source": "/tools/image-resizer.html",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "camera=(self), geolocation=(), payment=(), usb=()" }
+      ]
+    },
+    {
+      "source": "/tools/qr-generator.html",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "camera=(self), geolocation=(), payment=(), usb=()" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "has": [
         { "type": "host", "value": ".*\\.vercel\\.app" }

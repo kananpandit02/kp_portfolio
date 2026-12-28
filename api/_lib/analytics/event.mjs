@@ -4,7 +4,7 @@ import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from 
 
 const pages = [
   'index', 'about', 'education', 'skills', 'projects', 'experience', 'case-studies',
-  'business', 'hub-products', 'hub-clients', 'hub-students', 'hub-research', 'hub-startups', 'contact'
+  'business', 'hub-products', 'hub-clients', 'hub-students', 'hub-research', 'hub-startups', 'contact', 'daily-tools'
 ];
 const kinds = ['page_view', 'resume_click', 'kai_open', 'enquiry_success', 'heartbeat'];
 const devices = ['desktop', 'tablet', 'mobile', 'unknown'];
@@ -37,7 +37,7 @@ export async function POST(request) {
       typeof d.id !== 'string' || !uuid.test(d.id) ||
       !kinds.includes(d.kind) || !pages.includes(d.page) ||
       !devices.includes(d.device) || !sources.includes(d.source) ||
-      (d.kind === 'enquiry_success' && !['business', 'hub-students'].includes(d.page))
+      (d.kind === 'enquiry_success' && !['business', 'hub-students', 'daily-tools'].includes(d.page))
     ) {
       return json(400, { error: 'Invalid analytics event.' });
     }

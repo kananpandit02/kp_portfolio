@@ -4,6 +4,18 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), geolocation=(), payment=()
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+/tools/pdf-merge.html
+  Permissions-Policy: camera=(self), geolocation=(), payment=()
+/tools/pdf-merge
+  Permissions-Policy: camera=(self), geolocation=(), payment=()
+/tools/image-resizer.html
+  Permissions-Policy: camera=(self), geolocation=(), payment=()
+/tools/image-resizer
+  Permissions-Policy: camera=(self), geolocation=(), payment=()
+/tools/qr-generator.html
+  Permissions-Policy: camera=(self), geolocation=(), payment=()
+/tools/qr-generator
+  Permissions-Policy: camera=(self), geolocation=(), payment=()
 /analytics.html
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
