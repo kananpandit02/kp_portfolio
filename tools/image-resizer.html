@@ -245,7 +245,10 @@
           </div>
           <details class="is-adv">
             <summary>Border, 2nd Person &amp; Studio Footer (আরও অপশন)</summary>
-            <label>Border &amp; Cut Marks<select id="is-pp-border-style"><option value="hairline">Hairline Cut Border</option><option value="frame">White Frame + Cut Marks</option><option value="none">No Border</option></select></label>
+            <div class="is-fields">
+              <label>Border &amp; Cut Marks<select id="is-pp-border-style"><option value="hairline">Hairline Cut Border</option><option value="dashed">Dashed Cut Line (- - -)</option><option value="frame">White Frame + Cut Marks</option><option value="cutter">Paper Cutter Grid Guides</option><option value="none">No Border</option></select></label>
+              <label>Line Color<select id="is-pp-border-col"><option value="#94a3b8">Light Grey (Clean)</option><option value="#334155">Dark Charcoal</option><option value="#111111">Black</option></select></label>
+            </div>
             <div class="is-fields">
               <label>2nd Person (4+4 সেভ)<input id="is-pp-p2" type="file" accept="image/jpeg,image/png,image/webp" style="padding:6px;font-size:12px"></label>
               <button type="button" id="is-pp-p2-rm" class="is-chip" hidden style="align-self:end">✕ Remove 2nd</button>
@@ -254,7 +257,6 @@
               <label>Studio / Shop Footer (ঐচ্ছিক)<input id="is-pp-shop" maxlength="40" placeholder="e.g. Maa Kali Photo Studio"></label>
               <label class="is-inline" style="align-self:end;padding-bottom:8px"><input id="is-pp-footer" type="checkbox" checked> Lab footer strip</label>
             </div>
-            <label class="is-inline"><input id="is-pp-border" type="checkbox" checked> Print cut border</label>
           </details>
           <div class="is-row" style="justify-content:space-between;align-items:center">
             <button type="button" id="is-pp-reset" class="is-chip">↺ Reset</button>
@@ -279,12 +281,20 @@
           </div>
           <label>Candidate Name (Optional)<input id="is-join-name" maxlength="40" placeholder="e.g. KANAN PANDIT"></label>
           <label>Date (Optional)<input id="is-join-date" maxlength="20" placeholder="e.g. 28/12/2026"></label>
+          <label class="is-inline"><input id="is-join-clean" type="checkbox" checked> Auto-clean signature to Pure White (সই সাদা করুন)</label>
         </div>
 
         <!-- SIGNATURE CLEANER -->
         <div data-sec="sign" class="is-section" hidden>
           <h3>Signature Background Remover</h3>
-          <label>Threshold (সাদা কাটার মাত্রা)<input id="is-sign-thresh" type="range" min="90" max="240" value="175"></label>
+          <div class="is-row" id="is-sign-presets" style="gap:6px;flex-wrap:wrap">
+            <button type="button" class="is-chip" data-sign-preset="10,#111111,1">PAN (10 KB)</button>
+            <button type="button" class="is-chip" data-sign-preset="18,#0b1f5e,1">SSC / Rail (18 KB)</button>
+            <button type="button" class="is-chip" data-sign-preset="20,#111111,1">IBPS / Bank (20 KB)</button>
+            <button type="button" class="is-chip" data-sign-preset="25,#0b1f5e,0">UPSC (25 KB)</button>
+            <button type="button" class="is-chip" data-sign-preset="30,#0b1f5e,0">NEET (30 KB)</button>
+          </div>
+          <label><span>Threshold (সাদা কাটার মাত্রা) <em id="v-sign-th">175</em></span><input id="is-sign-thresh" type="range" min="90" max="240" value="175"></label>
           <div class="is-fields">
             <label>Ink Color<select id="is-sign-ink"><option value="#0b1f5e">Dark Blue</option><option value="#111111">Black</option><option value="#1d4ed8">Royal Blue</option></select></label>
             <label>Target KB (0 = auto)<input id="is-sign-kb" type="number" min="0" max="2000" value="20"></label>
@@ -317,6 +327,10 @@
           <div class="is-fields">
             <label>Brightness (আলো)<input id="is-id-bri" type="range" min="-40" max="60" step="1" value="0"></label>
             <label>Contrast (স্পষ্টতা)<input id="is-id-con" type="range" min="-30" max="60" step="1" value="0"></label>
+          </div>
+          <div class="is-row" style="gap:6px">
+            <button type="button" id="is-id-enhance" class="is-chip" style="background:var(--hot);color:var(--ink);font-weight:800">🪄 Enhance Card Scan</button>
+            <button type="button" id="is-id-reset" class="is-chip">↺ Reset</button>
           </div>
           <label class="is-inline"><input id="is-id-gray" type="checkbox"> Black &amp; White photocopy style</label>
         </div>

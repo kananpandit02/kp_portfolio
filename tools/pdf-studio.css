@@ -25,6 +25,17 @@
 #studio .ps-inline{display:flex;align-items:center;gap:8px}
 #studio .ps-row,.ps-heading,.ps-top,.ps-private{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
 .ps-heading,.ps-top{justify-content:space-between}
+.ps-steps{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:12px;border:1.5px solid var(--line,#191931);
+  background:linear-gradient(90deg,#efeaff,#e3fcf6);font-size:12.5px;font-weight:700;color:#191931;
+}
+.ps-steps b{
+  display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;
+  background:#191931;color:#fff;font-size:11px;margin-right:4px;
+}
+.ps-steps i{font-style:normal;opacity:.55;font-weight:900}
+:root[data-kp-theme="dark"] .ps-steps{background:linear-gradient(90deg,#252242,#12332c);color:#f1f5f9}
 .ps-private{font-size:13px;color:var(--muted);gap:6px}
 #studio #modes,#studio #more-tools{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:16px 0}
 #studio #modes button,#studio #more-tools button{display:flex;flex-direction:column;gap:3px;padding:12px 3px;font-size:15px;border:2px solid var(--line-ps);border-radius:14px}

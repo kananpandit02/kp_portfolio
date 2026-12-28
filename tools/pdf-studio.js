@@ -52,6 +52,17 @@
   }
  }
  $('cancel').onclick=()=>job?.abort();
+ if($('stamp-self-attest'))$('stamp-self-attest').onclick=()=>{
+  $('text').value='SELF ATTESTED';
+  $('date').checked=true;
+  forget();
+  say('✓ Self Attested + Date ready! Move or draw your signature below.');
+ };
+ window.addEventListener('keydown',e=>{
+  if(!result||$('result').hidden)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();$('print').click();}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('save').click();}
+ });
  function forget(){
   if(result){
    URL.revokeObjectURL(result.url);

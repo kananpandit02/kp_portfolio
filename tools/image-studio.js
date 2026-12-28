@@ -266,20 +266,69 @@
   bctx.drawImage(small,0,0,w,h);
   const bgData=bctx.getImageData(0,0,w,h).data;
 
+  // Step 1: Slightly lower default cutoff so high-res paper grain never triggers ink.
   const id=ctx.getImageData(0,0,w,h),d=id.data;
-  const cutoff=clamp(thresh/255,.35,.95);
+  const cutoff=clamp(0.50+(thresh-90)/150*0.35,0.50,0.86);
+  const inkMask=new Uint8Array(w*h);
+  const inkAlpha=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){
+   for(let x=0;x<w;x++){
+    const idx=y*w+x,i=idx*4;
+    const lum=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+    const localBg=Math.max(60,.299*bgData[i]+.587*bgData[i+1]+.114*bgData[i+2]);
+    const ratio=lum/localBg;
+    if(ratio<cutoff||(lum<45&&ratio<0.90)){
+     inkMask[idx]=1;
+     const strength=clamp((cutoff-ratio)/0.16+0.45,0.45,1);
+     inkAlpha[idx]=clamp(Math.round(strength*255),140,255);
+    }
+   }
+  }
+  // Step 2: Connected-component blob despeckle — wipes EVERY stray dust/pepper cluster!
+  // Keeps real signature letters & dots while erasing tiny paper grain blobs.
+  const totalPx=w*h;
+  const minBlob=Math.max(10,Math.min(140,Math.round(totalPx/24000)));
+  const visited=new Uint8Array(totalPx);
+  const queue=new Int32Array(Math.min(totalPx,65536));
+  const members=[];
+  for(let start=0;start<totalPx;start++){
+   if(!inkMask[start]||visited[start])continue;
+   let qh=0,qt=0;
+   members.length=0;
+   visited[start]=1;
+   queue[qt++]=start;
+   members.push(start);
+   let big=false;
+   while(qh<qt){
+    const cur=queue[qh++];
+    const cx=cur%w,cy=(cur-cx)/w;
+    for(let dy=-1;dy<=1;dy++){
+     const ny=cy+dy;if(ny<0||ny>=h)continue;
+     for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy)continue;
+      const nx=cx+dx;if(nx<0||nx>=w)continue;
+      const nb=ny*w+nx;
+      if(inkMask[nb]&&!visited[nb]){
+       visited[nb]=1;
+       if(qt<queue.length)queue[qt++]=nb;
+       if(!big){
+        members.push(nb);
+        if(members.length>=minBlob)big=true;
+       }
+      }
+     }
+    }
+   }
+   if(!big){
+    for(let k=0;k<members.length;k++)inkMask[members[k]]=0;
+   }
+  }
   let minX=w,minY=h,maxX=0,maxY=0;
   for(let y=0;y<h;y++){
    for(let x=0;x<w;x++){
-    const i=(y*w+x)*4;
-    const lum=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-    const localBg=Math.max(40,.299*bgData[i]+.587*bgData[i+1]+.114*bgData[i+2]);
-    // Normalized brightness relative to surrounding paper (1.0 = paper white)
-    const ratio=lum/localBg;
-    const isInk=ratio<cutoff||(lum<thresh-45);
-    if(isInk){
-     const strength=clamp((cutoff-ratio)/.28+.25,0,1);
-     const alpha=clamp(Math.round(strength*255),110,255);
+    const idx=y*w+x,i=idx*4;
+    if(inkMask[idx]){
+     const alpha=inkAlpha[idx];
      if(transparent){d[i]=rInk;d[i+1]=gInk;d[i+2]=bInk;d[i+3]=alpha;}
      else{
       const f=alpha/255;
@@ -446,7 +495,16 @@
   ctx.moveTo(x+w+2,y+h);ctx.lineTo(x+w+len,y+h);ctx.moveTo(x+w,y+h+2);ctx.lineTo(x+w,y+h+len);
   ctx.stroke();ctx.restore();
  }
- function buildPassportSheet(src){
+ const _sharpCache=new Map();
+ function getCachedSharpened(src,amount,key){
+  if(amount<=0)return src;
+  const hit=_sharpCache.get(key);
+  if(hit&&hit.src===src&&hit.amount===amount)return hit.cv;
+  const cv=sharpenCanvas(src,amount);
+  _sharpCache.set(key,{src,amount,cv});
+  return cv;
+ }
+ function buildPassportSheet(src,isPreview=false){
   saveActivePpProfile();
   const m=getPassportMetrics();
   const {sheetW,sheetH,cellW,cellH,pad,gap,cols,maxFit,total,borderless}=m;
@@ -460,15 +518,20 @@
    if(prevTrans)bgTransparent=true;
   }
   const p1=ppProfiles[1],p2=ppProfiles[2];
-  const src1=p1.sharp>0?sharpenCanvas(photoSrc,p1.sharp):photoSrc;
-  const src2=ppSecondImg?(p2.sharp>0?sharpenCanvas(ppSecondImg.bitmap,p2.sharp):ppSecondImg.bitmap):null;
+  const src1=getCachedSharpened(photoSrc,p1.sharp,'p1');
+  const src2=ppSecondImg?getCachedSharpened(ppSecondImg.bitmap,p2.sharp,'p2'):null;
   const splitAt=src2?Math.ceil(total/2):total;
   const flt1=buildFilterFromProfile(p1),flt2=buildFilterFromProfile(p2);
 
-  const bStyle=chk('is-pp-border')?(val('is-pp-border-style')||'hairline'):'none';
+  const bStyle=val('is-pp-border-style')||'hairline';
+  const bColor=val('is-pp-border-col')||'#94a3b8';
   const framePad=bStyle==='frame'&&!borderless?8:0;
 
-  const out=makeCanvas(sheetW,sheetH),ctx=out.getContext('2d');
+  // Live preview renders at ~1000px (up to 12× fewer pixels on A4!) for buttery 60 FPS sliders.
+  // Final export/download/PDF ALWAYS renders at full 300 DPI.
+  const pScale=isPreview?Math.min(1,1000/Math.max(sheetW,sheetH)):1;
+  const out=makeCanvas(Math.max(1,Math.round(sheetW*pScale)),Math.max(1,Math.round(sheetH*pScale))),ctx=out.getContext('2d');
+  if(pScale!==1)ctx.scale(pScale,pScale);
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,sheetW,sheetH);
   const usedCols=Math.min(cols,total),usedRows=Math.ceil(total/cols);
   const startX=Math.round((sheetW-(usedCols*cellW+(usedCols-1)*gap))/2);
@@ -504,15 +567,44 @@
      ctx.fillText(labelText,ix+iw/2,iy+ih+stripH/2,iw-12);
     }
     if(bStyle==='hairline'){
-     ctx.strokeStyle=borderless?'#94a3b8':'#333333';
-     ctx.lineWidth=borderless?1:2;
+     ctx.strokeStyle=bColor;
+     ctx.lineWidth=borderless?1:1.8;
      ctx.strokeRect(x+(borderless?0.5:0),y+(borderless?0.5:0),cellW-(borderless?1:0),cellH-(borderless?1:0));
+    }else if(bStyle==='dashed'){
+     ctx.save();ctx.strokeStyle=bColor;ctx.lineWidth=borderless?1:1.6;ctx.setLineDash([7,5]);
+     ctx.strokeRect(x+(borderless?0.5:0),y+(borderless?0.5:0),cellW-(borderless?1:0),cellH-(borderless?1:0));
+     ctx.restore();
     }else if(bStyle==='frame'){
-     ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.strokeRect(x,y,cellW,cellH);
+     ctx.strokeStyle=bColor;ctx.lineWidth=1.5;ctx.strokeRect(x,y,cellW,cellH);
      if(!borderless)drawCutMarks(ctx,x,y,cellW,cellH,10);
+    }else if(bStyle==='cutter'){
+     ctx.strokeStyle=bColor;ctx.lineWidth=1;ctx.strokeRect(x,y,cellW,cellH);
     }
     placed++;
    }
+  }
+  // Full-sheet Paper Cutter / Scale trim guides in outer margins (slice a full row/column in 1 stroke!)
+  if(bStyle==='cutter'&&!borderless){
+   ctx.save();ctx.strokeStyle=bColor;ctx.lineWidth=1.2;ctx.setLineDash([6,4]);
+   const botY=startY+usedH;
+   for(let c=0;c<usedCols;c++){
+    const lx=startX+c*(cellW+gap),rx=lx+cellW;
+    ctx.beginPath();ctx.moveTo(lx,6);ctx.lineTo(lx,Math.max(8,startY-6));
+    ctx.moveTo(rx,6);ctx.lineTo(rx,Math.max(8,startY-6));
+    ctx.moveTo(lx,botY+6);ctx.lineTo(lx,Math.min(sheetH-38,botY+28));
+    ctx.moveTo(rx,botY+6);ctx.lineTo(rx,Math.min(sheetH-38,botY+28));
+    ctx.stroke();
+   }
+   for(let r=0;r<usedRows;r++){
+    const ty=startY+r*(cellH+gap),by=ty+cellH;
+    const endX=startX+usedCols*cellW+(usedCols-1)*gap;
+    ctx.beginPath();ctx.moveTo(6,ty);ctx.lineTo(Math.max(8,startX-6),ty);
+    ctx.moveTo(6,by);ctx.lineTo(Math.max(8,startX-6),by);
+    ctx.moveTo(endX+6,ty);ctx.lineTo(Math.min(sheetW-6,endX+32),ty);
+    ctx.moveTo(endX+6,by);ctx.lineTo(Math.min(sheetW-6,endX+32),by);
+    ctx.stroke();
+   }
+   ctx.restore();
   }
   updatePassportInfo();
   // Real Photo-Lab micro footer in the safe bottom margin (never overlaps photos, skipped on borderless)
@@ -547,9 +639,20 @@
   return new Blob([out],{type:'image/jpeg'});
  }
 
+ let _joinSignCache={src:null,cv:null};
  function buildJoinCanvas(photo,sign){
   const layout=val('is-join-dir'),labelText=val('is-join-name').trim(),dateText=val('is-join-date').trim();
   const strip=(labelText||dateText)?74:0;
+  // Auto-clean raw phone signature photo to Pure White #FFFFFF (cached so typing name/date stays 60 FPS!)
+  if(sign&&chk('is-join-clean')){
+   if(_joinSignCache.src!==sign){
+    const prevTrans=$('is-sign-trans').checked,prevTrim=$('is-sign-trim').checked;
+    $('is-sign-trans').checked=false;$('is-sign-trim').checked=true;
+    _joinSignCache={src:sign,cv:buildSignatureCanvas(sign)};
+    $('is-sign-trans').checked=prevTrans;$('is-sign-trim').checked=prevTrim;
+   }
+   sign=_joinSignCache.cv;
+  }
   if(layout==='side'){
    const pw=420,ph=500,sw=340,sh=160;
    const out=makeCanvas(pw+sw+24,ph+strip+16),ctx=out.getContext('2d');
@@ -658,7 +761,7 @@
   }else if(mode==='blur'){
    renderSrc=buildBlurCanvas(mainImg.bitmap);
   }else if(mode==='passport'){
-   renderSrc=buildPassportSheet(mainImg.bitmap);
+   renderSrc=buildPassportSheet(mainImg.bitmap,true);
   }else if(mode==='join'){
    renderSrc=buildJoinCanvas(mainImg.bitmap,secondImg?.bitmap||null);
   }else if(mode==='idcard'){
@@ -666,10 +769,12 @@
   }
 
   const maxD=1000,scale=Math.min(1,maxD/Math.max(renderSrc.width,renderSrc.height));
-  cv.width=Math.max(1,Math.round(renderSrc.width*scale));
-  cv.height=Math.max(1,Math.round(renderSrc.height*scale));
-  ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.drawImage(renderSrc,0,0,cv.width,cv.height);
+  const nw=Math.max(1,Math.round(renderSrc.width*scale));
+  const nh=Math.max(1,Math.round(renderSrc.height*scale));
+  // Only reallocate canvas backing store when dimensions actually change (prevents white/checkerboard flashing!)
+  if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh;}
+  if(mode==='resize'||mode==='crop'||mode==='sign')ctx.clearRect(0,0,nw,nh);
+  ctx.drawImage(renderSrc,0,0,nw,nh);
 
   if(mode==='crop'){
    const x=cropBox.x*cv.width,y=cropBox.y*cv.height,w=cropBox.w*cv.width,h=cropBox.h*cv.height;
@@ -688,10 +793,14 @@
   $('is-count').textContent=`${mainImg.w}×${mainImg.h} · ${fmt(mainImg.size)}`;
  }
 
+ let _previewRaf=0;
  function updatePreview(){
-  if(mode==='batch')return;
-  if(!mainImg)return;
-  drawOverlayStage();
+  if(mode==='batch'||!mainImg)return;
+  if(_previewRaf)return;
+  _previewRaf=requestAnimationFrame(()=>{
+   _previewRaf=0;
+   drawOverlayStage();
+  });
  }
 
  /* ===== Exact-KB Canvas Exporter ===== */
@@ -880,7 +989,7 @@
  function resizeForOutput(src){
   let source=getBgReplacedSource(src);
   const sharp=clamp(Number($('is-pp-sharp')?.value)||0,0,100);
-  if(sharp>0)source=sharpenCanvas(source,sharp);
+  if(sharp>0)source=getCachedSharpened(source,sharp,'resize');
   const unit=val('is-unit');
   const tw=unitToPx(num('is-w')||source.width,unit);
   const th=unitToPx(num('is-h')||source.height,unit);
@@ -1003,9 +1112,10 @@
   if(mode==='crop'&&mainImg){
    const src=applyFilterCanvas(getBgReplacedSource(mainImg.bitmap),editState);
    const scale=Math.min(1,1000/Math.max(src.width,src.height));
-   cv.width=Math.max(1,Math.round(src.width*scale));cv.height=Math.max(1,Math.round(src.height*scale));
-   const snap=makeCanvas(cv.width,cv.height);
-   snap.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
+   const nw=Math.max(1,Math.round(src.width*scale)),nh=Math.max(1,Math.round(src.height*scale));
+   if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh;}
+   const snap=makeCanvas(nw,nh);
+   snap.getContext('2d').drawImage(src,0,0,nw,nh);
    cropFrameCanvas=snap;
    paintCropOverlayOnly();
   }else cropFrameCanvas=null;
@@ -1397,7 +1507,7 @@
  $('is-bg-tol').oninput=()=>{clearResult();updatePreview();};
 
  // Live redraw for Passport / Join / Sign / Blur / ID controls
- for(const id of ['is-pp-paper','is-pp-size','is-pp-count','is-pp-border','is-join-dir','is-join-name','is-join-date','is-sign-thresh','is-sign-ink','is-sign-thick','is-sign-kb','is-sign-trans','is-sign-trim','is-blur-style','is-blur-str','is-id-paper','is-id-layout','is-id-gray']){
+ for(const id of ['is-pp-paper','is-pp-size','is-pp-count','is-pp-border-style','is-pp-border-col','is-join-dir','is-join-name','is-join-date','is-join-clean','is-sign-thresh','is-sign-ink','is-sign-thick','is-sign-kb','is-sign-trans','is-sign-trim','is-blur-style','is-blur-str','is-id-paper','is-id-layout','is-id-gray']){
   $(id).addEventListener('input',()=>{clearResult();updatePreview();});
   $(id).addEventListener('change',()=>{clearResult();updatePreview();});
  }
@@ -1542,6 +1652,21 @@
    $('is-join-dir').value=dir;$('is-join-kb').value=kb;
    clearResult();updatePreview();say(`Preset applied: ${b.textContent}`);
   });
+  $('is-id-enhance').onclick=()=>{
+   $('is-id-bri').value=14;$('is-id-con').value=24;
+   clearResult();updatePreview();say('🪄 Card scan enhanced (Bright +14, Contrast +24)');
+  };
+  $('is-id-reset').onclick=()=>{
+   $('is-id-bri').value=0;$('is-id-con').value=0;$('is-id-gray').checked=false;
+   clearResult();updatePreview();say('ID card adjustments reset');
+  };
+  all('[data-sign-preset]').forEach(b=>b.onclick=()=>{
+   const [kb,ink,thick]=b.dataset.signPreset.split(',');
+   $('is-sign-kb').value=kb;$('is-sign-ink').value=ink;$('is-sign-thick').value=thick;
+   $('is-sign-trans').checked=false;$('is-sign-trim').checked=true;
+   clearResult();updatePreview();say(`✓ Pure White Sign preset: ${b.textContent}`);
+  });
+  $('is-sign-thresh').addEventListener('input',()=>{if($('v-sign-th'))$('v-sign-th').textContent=$('is-sign-thresh').value;});
   window.addEventListener('keydown',e=>{
    if(!result||$('is-result').hidden)return;
    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();$('is-print').click();}
