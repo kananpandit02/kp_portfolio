@@ -152,9 +152,9 @@
       hi:{title:'पीडीएफ स्टूडियो',desc:'PDF जोड़ें, बाँटें, छोटा करें और हस्ताक्षर करें।'}
     },
     kb: {
-      en: { title: 'Image Compressor & Exact-KB Resizer', desc: 'Shrink PNG/JPG to an exact KB target (20 KB, 50 KB, 100 KB, 200 KB) or WebP for exam, passport, and job portals.' },
-      bn: { title: 'ইমেজ কম্প্রেসর ও নির্দিষ্ট-KB রিসাইজার', desc: 'পরীক্ষা, পাসপোর্ট বা চাকরির ফর্মের জন্য JPG/PNG ছবিকে নির্দিষ্ট KB-তে (20 KB, 50 KB, 100 KB) ছোট করুন।' },
-      hi: { title: 'इमेज कंप्रेसर और सटीक-KB रीसाइज़र', desc: 'परीक्षा, पासपोर्ट और नौकरी फ़ॉर्म के लिए JPG/PNG फ़ोटो को सटीक KB (20 KB, 50 KB, 100 KB) में बदलें।' }
+      en: { title: 'Image Studio', desc: 'Exact-KB resize, crop, filters, passport sheet, photo+sign, signature cleaner, privacy blur, ID card sheet and batch ZIP.' },
+      bn: { title: 'ইমেজ স্টুডিও', desc: 'সঠিক KB সাইজ, ক্রপ, ফিল্টার, পাসপোর্ট শিট, ছবি+সই, স্বাক্ষর পরিষ্কার, ব্লার ও আইডি কার্ড শিট।' },
+      hi: { title: 'इमेज स्टूडियो', desc: 'सटीक KB रिसाइज़, क्रॉप, फ़िल्टर, पासपोर्ट शीट, फ़ोटो+साइन, सिग्नेचर क्लीनर, ब्लर और ID कार्ड शीट।' }
     },
     qr: {
       en: { title: 'Instant QR Code Generator', desc: 'Create clean, watermark-free QR codes for links, text, email, or Wi-Fi networks directly in your browser.' },
@@ -381,7 +381,7 @@
     if (back) back.textContent = isHub ? c.backHome : c.backTools;
 
     const toolKey = detectToolKey();
-    if(back && (toolKey==='age'||toolKey==='pdf'))back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
+    if(back && (toolKey==='age'||toolKey==='pdf'||toolKey==='kb'))back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
     if (isHub) {
       const h = HUB[lang] || HUB.en;
       const pill = document.querySelector('.hub-live-pill');

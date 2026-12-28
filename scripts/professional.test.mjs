@@ -34,10 +34,14 @@ test('canonical URLs, social image and shared utility scripts',async()=>{
  }
 });
 test('sitemap exactly covers public pages and excludes analytics and 404',async()=>{
- const toolPaths=['blog.html','daily-tools.html','tools/image-resizer.html','tools/pdf-merge.html','tools/qr-generator.html','tools/age-calculator.html','tools/word-counter.html','tools/percentage-emi.html','tools/passport-sheet.html','tools/signature-cleaner.html','tools/privacy-blur.html','tools/whatsapp-direct.html','tools/ats-checker.html','tools/unit-converter.html','tools/letter-maker.html','tools/id-card-sheet.html','tools/photo-sign-joiner.html','tools/biodata-maker.html','tools/receipt-cash.html','tools/self-attested.html','tools/gst-invoice.html','tools/cheque-helper.html','tools/form-pad.html','tools/investment-calc.html','tools/qr-scanner.html','tools/notice-maker.html','tools/hardware-tester.html'];
+ const toolPaths=['blog.html','daily-tools.html','tools/image-resizer.html','tools/pdf-merge.html','tools/qr-generator.html','tools/age-calculator.html','tools/word-counter.html','tools/percentage-emi.html','tools/whatsapp-direct.html','tools/ats-checker.html','tools/unit-converter.html','tools/letter-maker.html','tools/biodata-maker.html','tools/receipt-cash.html','tools/self-attested.html','tools/gst-invoice.html','tools/cheque-helper.html','tools/form-pad.html','tools/investment-calc.html','tools/qr-scanner.html','tools/notice-maker.html','tools/hardware-tester.html'];
  for(const [slug,tab] of Object.entries({compressor:'compress',organizer:'organize',unlocker:'unlock',nup:'print'})){
   const shortcut=await read('tools/pdf-'+slug+'.html');
   assert.ok(shortcut.includes('href="pdf-merge.html#'+tab+'"'));
+ }
+ for(const [file,tab] of Object.entries({'passport-sheet':'passport','signature-cleaner':'sign','privacy-blur':'blur','id-card-sheet':'idcard','photo-sign-joiner':'join'})){
+  const shortcut=await read('tools/'+file+'.html');
+  assert.ok(shortcut.includes('href="image-resizer.html#'+tab+'"'));
  }
  const expected=[...Object.keys(PAGES).map(n=>HOME+(n==='index'?'':n+'.html')),...toolPaths.map(p=>HOME+p)].sort();
  const sitemap=await read('sitemap.xml'),urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]);assert.deepEqual(urls.sort(),expected);
