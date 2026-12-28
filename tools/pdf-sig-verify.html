@@ -92,6 +92,10 @@
   <div id="psv-out" hidden style="display:grid;gap:12px">
     <div class="psv-banner" id="psv-banner"></div>
     <div class="psv-cards" id="psv-cards"></div>
+    <div class="biz-actions" style="margin:4px 0 0">
+      <button type="button" class="biz-btn primary sm" id="psv-print">🖨️ Print / Save Verification Report (PDF)</button>
+      <button type="button" class="biz-btn sm" id="psv-dl-txt">⬇ Download Report (.TXT)</button>
+    </div>
     <p style="margin:0;font-size:.8rem;color:var(--muted)">Note: Cryptographic math (PKCS#7 RSA + ByteRange digest) is verified locally in your browser via node-forge + WebCrypto. For official CCA India Root CA trust-chain green-tick validation, also open in Adobe Acrobat Reader.</p>
   </div>
 </div>
@@ -140,6 +144,16 @@
   for(let i=0;i<out.length;i++)out[i]=parseInt(clean.slice(i*2,i*2+2),16);
   return out;
  }
+ function trimDerSequence(bytes){
+  if(bytes.length<2||bytes[0]!==0x30)return bytes;
+  const b1=bytes[1];
+  if(b1<0x80)return bytes.subarray(0,Math.min(bytes.length,2+b1));
+  const n=b1&0x7f;
+  if(n===0||n>4||2+n>bytes.length)return bytes;
+  let len=0;
+  for(let i=0;i<n;i++)len=(len<<8)|bytes[2+i];
+  return bytes.subarray(0,Math.min(bytes.length,2+n+len));
+ }
  function ensureForge(){
   if(window.forge)return Promise.resolve(window.forge);
   return new Promise((res,rej)=>{
@@ -153,11 +167,12 @@
  function attrVal(attrs,shortName){
   return attrs?.find(a=>a.shortName===shortName||a.name===shortName)?.value||'';
  }
- async function verifyPkcs7(bytes,b0,l0,b1,l1,derBytes){
+ async function verifyPkcs7(bytes,b0,l0,b1,l1,rawDerBytes){
   const forge=await ensureForge();
+  const derBytes=trimDerSequence(rawDerBytes);
   let binary='';
   for(let i=0;i<derBytes.length;i++)binary+=String.fromCharCode(derBytes[i]);
-  const asn1=forge.asn1.fromDer(binary,{strict:false});
+  const asn1=forge.asn1.fromDer(binary,false);
   const p7=forge.pkcs7.messageFromAsn1(asn1);
   const cert=p7.certificates?.[0];
   const sigInfo=p7.rawCapture;
@@ -253,7 +268,8 @@
     addCard('RSA / Digest Verification',res?(res.mathValid?'✅ Valid ('+res.alg+')':'❌ Failed ('+res.alg+')'):'⚠️ '+err);
     addCard('Encryption / Password',encrypted?'🔒 Password Protected':'Unlocked PDF');
     addCard('Signature Format',subFilter);
-    if(res?.certCn||sigName)addCard('Signer Name (CN)',res?.certCn||sigName);
+    if(res?.certCn)addCard('Signer Name (CN)',res.certCn);
+    else if(sigName&&!/itext/i.test(sigName))addCard('Declared Signer',sigName);
     if(res?.certOrg)addCard('Signer Organization',res.certOrg);
     if(res?.issuerCn||res?.issuerOrg)addCard('Issuing Authority (CA)',[res.issuerCn,res.issuerOrg].filter(Boolean).join(' · '));
     if(res?.notBefore&&res?.notAfter){
@@ -289,6 +305,14 @@
    addCard('Password Check','✅ Verified ('+doc.numPages+' page(s))');
   }catch{addCard('Password Check','❌ Incorrect password');}
   finally{loader.hidden=true;}
+ });
+ document.getElementById('psv-print').addEventListener('click',()=>window.print());
+ document.getElementById('psv-dl-txt').addEventListener('click',()=>{
+  const lines=['KP Verse — PDF Digital Signature Verification Report','Checked At: '+new Date().toLocaleString('en-IN'),banner.textContent,''];
+  cards.querySelectorAll('.psv-card').forEach(c=>lines.push(c.querySelector('span')?.textContent+': '+c.querySelector('strong')?.textContent));
+  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='pdf-signature-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
  });
 })();
 </script>
