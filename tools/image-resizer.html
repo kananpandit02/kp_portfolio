@@ -80,7 +80,9 @@
       <div>
         <div class="is-row" style="justify-content:center">
           <button id="is-choose" class="is-primary" type="button">＋ Choose image (ছবি বাছুন)</button>
+          <button id="is-cam-btn" type="button" aria-haspopup="dialog">Camera (ক্যামেরা)</button>
         </div>
+        <input id="is-cam-fallback" type="file" accept="image/*" capture="environment" hidden>
         <p>Drop image anywhere or press <strong>Ctrl+V</strong> · JPG, PNG, WebP</p>
       </div>
     </div>
@@ -136,21 +138,8 @@
           </div>
           <div class="is-row" style="justify-content:space-between">
             <label class="is-inline"><input id="is-lock" type="checkbox" checked> Lock ratio</label>
-            <label class="is-inline">BG color <input id="is-bg" type="color" value="#ffffff"></label>
-          </div>
-          <div class="is-bg-box">
-            <div class="is-row" style="justify-content:space-between">
-              <label class="is-inline"><input id="is-bg-replace" type="checkbox"> Replace photo background</label>
-              <small id="is-bg-tip" class="is-bg-tip" hidden></small>
-            </div>
-            <div id="is-bg-swatches" class="is-swatches" aria-label="Background color presets">
-              <button type="button" class="is-swatch" data-bg="#ffffff" title="White (Govt / Passport)" style="--sw:#ffffff">White</button>
-              <button type="button" class="is-swatch" data-bg="#dbeafe" title="Light Blue" style="--sw:#dbeafe">Lt Blue</button>
-              <button type="button" class="is-swatch" data-bg="#2563eb" title="Blue" style="--sw:#2563eb;color:#fff">Blue</button>
-              <button type="button" class="is-swatch" data-bg="#f1f5f9" title="Light Grey" style="--sw:#f1f5f9">Grey</button>
-              <button type="button" class="is-swatch" data-bg="#fee2e2" title="Light Red" style="--sw:#fee2e2">Red</button>
-            </div>
-            <label id="is-bg-tol-wrap" hidden>Edge tolerance (সাদা/ব্যাকগ্রাউন্ডের মাত্রা)<input id="is-bg-tol" type="range" min="15" max="110" value="36"></label>
+            <label class="is-inline">Fit <select id="is-fit" style="width:auto;min-height:34px;padding:4px 8px;font-size:13px"><option value="fill">Fill &amp; crop</option><option value="fit">Fit with BG</option></select></label>
+            <label class="is-inline">BG <input id="is-bg" type="color" value="#ffffff"></label>
           </div>
         </div>
 
@@ -160,6 +149,8 @@
           <label>Aspect Ratio<select id="is-crop-ratio"><option value="free">Free</option><option value="1">1:1 (Square)</option><option value="0.777">3.5 × 4.5 (Passport)</option><option value="0.75">3:4 (Portrait)</option><option value="1.333">4:3 (Landscape)</option><option value="1.777">16:9 (Wide)</option></select></label>
           <div class="is-row">
             <button type="button" id="is-apply-crop" class="is-chip" style="background:var(--pop);color:var(--ink)">✓ Apply crop</button>
+            <button type="button" id="is-undo" class="is-chip" disabled>↶ Undo</button>
+            <button type="button" id="is-redo" class="is-chip" disabled>↷ Redo</button>
             <button type="button" id="is-rot-l" class="is-chip">↶ 90°</button>
             <button type="button" id="is-rot-r" class="is-chip">↷ 90°</button>
             <button type="button" id="is-flip-h" class="is-chip">↔ Flip</button>
@@ -170,6 +161,23 @@
           <label>Brightness<input id="is-bri" type="range" min="-60" max="60" value="0"></label>
           <label>Contrast<input id="is-con" type="range" min="-60" max="80" value="0"></label>
           <label>Saturation<input id="is-sat" type="range" min="-100" max="100" value="0"></label>
+        </div>
+
+        <!-- SHARED AI BACKGROUND CHANGER (Resize & Crop) -->
+        <div data-sec="resize crop" class="is-bg-box">
+          <div class="is-row" style="justify-content:space-between">
+            <label class="is-inline"><input id="is-bg-replace" type="checkbox"> Replace photo background (AI)</label>
+            <small id="is-bg-tip" class="is-bg-tip" hidden></small>
+          </div>
+          <div id="is-bg-swatches" class="is-swatches" aria-label="Background color presets">
+            <button type="button" class="is-swatch is-swatch-trans" data-bg="transparent" title="Transparent PNG">Clear PNG</button>
+            <button type="button" class="is-swatch" data-bg="#ffffff" title="White (Govt / Passport)" style="--sw:#ffffff">White</button>
+            <button type="button" class="is-swatch" data-bg="#dbeafe" title="Light Blue" style="--sw:#dbeafe">Lt Blue</button>
+            <button type="button" class="is-swatch" data-bg="#2563eb" title="Blue" style="--sw:#2563eb;color:#fff">Blue</button>
+            <button type="button" class="is-swatch" data-bg="#f1f5f9" title="Light Grey" style="--sw:#f1f5f9">Grey</button>
+            <button type="button" class="is-swatch" data-bg="#fee2e2" title="Light Red" style="--sw:#fee2e2">Red</button>
+          </div>
+          <label id="is-bg-tol-wrap" hidden>Edge softness / tolerance (কিনারার মসৃণতা)<input id="is-bg-tol" type="range" min="15" max="110" value="36"></label>
         </div>
 
         <!-- PASSPORT SHEET -->
@@ -248,12 +256,21 @@
       <h2 id="is-res-title"></h2>
       <p id="is-res-stats"></p>
       <p id="is-limit" hidden></p>
-      <div id="is-compare" class="is-compare" hidden>
-        <figure><img id="is-cmp-orig" alt="Original image"><figcaption>Original (আগে)</figcaption></figure>
-        <figure><img id="is-cmp-out" alt="Output image"><figcaption>Result (পরে)</figcaption></figure>
+      <div id="is-compare" class="is-split-wrap" hidden>
+        <div class="is-split-stage" id="is-split-stage">
+          <img id="is-cmp-out" alt="Result image" class="is-split-out">
+          <div class="is-split-before" id="is-split-before">
+            <img id="is-cmp-orig" alt="Original image">
+          </div>
+          <div class="is-split-line" id="is-split-line" aria-hidden="true"><span>↔</span></div>
+          <span class="is-split-tag is-tag-l">Original</span>
+          <span class="is-split-tag is-tag-r">Result</span>
+        </div>
+        <input type="range" id="is-split-range" min="0" max="100" value="50" aria-label="Before and after comparison slider">
       </div>
       <div class="is-row">
         <a id="is-dl" class="is-dl" download>Download (ডাউনলোড) ↓</a>
+        <button type="button" id="is-copy-img">Copy Image (কপি)</button>
         <button type="button" id="is-share">Share / WhatsApp</button>
         <button type="button" id="is-print">Print (প্রিন্ট)</button>
         <a class="is-btn" href="/tools/pdf-merge.html#convert">Convert to PDF →</a>
@@ -264,6 +281,24 @@
       </div>
     </section>
   </div>
+  <dialog id="is-cam-dlg" aria-labelledby="is-cam-title">
+    <div class="is-row" style="justify-content:space-between">
+      <h2 id="is-cam-title" style="font-size:18px">Camera (ক্যামেরা)</h2>
+      <button type="button" id="is-cam-close" aria-label="Close camera">✕</button>
+    </div>
+    <p id="is-cam-msg" role="status" aria-live="polite" style="margin:8px 0"></p>
+    <div id="is-cam-stage-wrap" hidden>
+      <div class="is-cam-stage"><video id="is-cam-video" autoplay muted playsinline></video></div>
+      <div class="is-row" style="justify-content:center;margin-top:10px">
+        <button type="button" id="is-cam-flip" class="is-chip">↻ Flip Camera (ঘোরান)</button>
+        <select id="is-cam-select" aria-label="Choose camera" hidden style="width:auto"></select>
+        <button type="button" id="is-cam-snap" class="is-primary" disabled>Capture (ছবি তুলুন)</button>
+      </div>
+    </div>
+    <div class="is-row" style="justify-content:center;margin-top:10px">
+      <button type="button" id="is-cam-file" class="is-chip">Use phone camera / file (ছবি বাছুন)</button>
+    </div>
+  </dialog>
 </div>
 
 <section id="ir-upi-sec" aria-label="Support via UPI">

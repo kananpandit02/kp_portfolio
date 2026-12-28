@@ -8,6 +8,10 @@
   Permissions-Policy: camera=(self), geolocation=(), payment=()
 /tools/pdf-merge
   Permissions-Policy: camera=(self), geolocation=(), payment=()
+/tools/image-resizer.html
+  Permissions-Policy: camera=(self), geolocation=(), payment=()
+/tools/image-resizer
+  Permissions-Policy: camera=(self), geolocation=(), payment=()
 /analytics.html
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store

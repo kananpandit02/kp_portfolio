@@ -680,7 +680,7 @@
 </article>
 <div id="dt-tools-empty" class="dt-tools-empty" hidden>
   <p style="margin:0 0 10px">No tools matched your search. Try another keyword or reset filters.</p>
-  <button type="button" id="dt-tools-reset" class="biz-btn sm">Show All 30 Tools</button>
+  <button type="button" id="dt-tools-reset" class="biz-btn sm">Show All 29 Tools</button>
 </div>
 </div>
 <script>
@@ -690,11 +690,11 @@
  const KW={
   'age':'dob date of birth boyos birthday years months days',
   'pdf-merge':'combine join split extract pages sign signature watermark protect photo convert jpg png pdf studio',
-  'image-kb':'resize photo compress kb mb jpg png webp exam form background change bg white blue passport crop blur signature id card batch zip',
+  'image-kb':'image studio resize photo compress kb mb jpg png webp exam form background change bg white blue passport print crop blur signature id card batch zip',
   'qr':'upi link wifi barcode generate',
   'words':'character uppercase lowercase title case text',
   'calc':'discount gst loan emi interest math',
-  'passport-sheet':'photo print 4x6 a4 studio',
+  'passport-sheet':'passport photo print 4x6 a4 sheet studio',
   'signature-cleaner':'sign transparent white background remove',
   'privacy-blur':'aadhaar pan mask hide redact sensitive',
   'whatsapp-direct':'wa.me message chat phone number',
@@ -720,9 +720,9 @@
  };
  const TOP_IDS=new Set(['passport-sheet','image-kb','pdf-merge','pdf-compressor','signature-cleaner','id-card-sheet','letter-maker','pdf-unlocker','age','qr']);
  const UI_CAT={
-  en:{all:'All (30)',top:'⚡ Most Used (10)',photo:'🖼️ Photo & ID (8)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (14)',ph:'Search tools… (Press / or type PDF, Passport, Age, QR)',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
-  bn:{all:'সব (৩০)',top:'⚡ জনপ্রিয় (১০)',photo:'🖼️ ছবি ও আইডি (৮)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৪)',ph:'টুল খুঁজুন… (/ চাপুন অথবা PDF, Passport, Aadhaar লিখুন)',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
-  hi:{all:'सभी (30)',top:'⚡ लोकप्रिय (10)',photo:'🖼️ फ़ोटो और ID (8)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (14)',ph:'टूल खोजें… (/ दबाएं या PDF, Passport, Aadhaar लिखें)',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
+  en:{all:'All (29)',top:'⚡ Most Used (10)',photo:'🖼️ Photo & ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (14)',ph:'Search tools… (Press / or type PDF, Passport, Age, QR)',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
+  bn:{all:'সব (২৯)',top:'⚡ জনপ্রিয় (১০)',photo:'🖼️ ছবি ও আইডি (৭)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৪)',ph:'টুল খুঁজুন… (/ চাপুন অথবা PDF, Passport, Aadhaar লিখুন)',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
+  hi:{all:'सभी (29)',top:'⚡ लोकप्रिय (10)',photo:'🖼️ फ़ोटो और ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (14)',ph:'टूल खोजें… (/ दबाएं या PDF, Passport, Aadhaar लिखें)',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
  };
  const cards=Array.from(grid.querySelectorAll('article[data-tcat]'));
  cards.forEach(c=>{c.dataset.searchHay=(c.textContent+' '+(KW[c.id]||'')).toLowerCase();});
