@@ -344,3 +344,80 @@ main .biz-btn:active {
   background: linear-gradient(90deg, #10b981, #0ea5e9, #f59e0b);
   transition: width 0.2s ease;
 }
+
+/* Match UPI, Assistance Notice, FAQ & More Tools cards on all tool pages to Neo-Pop */
+.ir-upi {
+  border: 2.5px solid #0f172a !important;
+  border-radius: 20px !important;
+  background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%) !important;
+  box-shadow: 5px 5px 0 #0f172a !important;
+}
+[data-kp-theme="dark"] .ir-upi {
+  border-color: #e2e8f0 !important;
+  background: linear-gradient(135deg, #064e3b 0%, #111827 100%) !important;
+  box-shadow: 5px 5px 0 #000000 !important;
+}
+main .biz-final {
+  border: 2.5px solid #0f172a !important;
+  border-radius: 22px !important;
+  background: linear-gradient(135deg, #fefce8 0%, #e0f2fe 100%) !important;
+  box-shadow: 5px 5px 0 #0f172a !important;
+  color: #0f172a !important;
+}
+main .biz-final p {
+  color: #334155 !important;
+}
+[data-kp-theme="dark"] main .biz-final {
+  border-color: #e2e8f0 !important;
+  background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%) !important;
+  box-shadow: 5px 5px 0 #000000 !important;
+  color: #f8fafc !important;
+}
+[data-kp-theme="dark"] main .biz-final p {
+  color: #cbd5e1 !important;
+}
+main .biz-faq details {
+  border: 2px solid #0f172a !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  box-shadow: 4px 4px 0 #0f172a !important;
+}
+[data-kp-theme="dark"] main .biz-faq details {
+  border-color: #94a3b8 !important;
+  background: #111827 !important;
+  box-shadow: 4px 4px 0 #000000 !important;
+}
+main .biz-grid:not(#dt-tools-grid) .hub-product-card {
+  border: 2.5px solid #0f172a !important;
+  border-radius: 20px !important;
+  background: #ffffff !important;
+  box-shadow: 5px 5px 0 #0f172a !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+main .biz-grid:not(#dt-tools-grid) .hub-product-card:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 8px 8px 0 #0f172a !important;
+}
+main .biz-grid:not(#dt-tools-grid) .biz-symbol {
+  border: 2px solid #0f172a !important;
+  background: #fef08a !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+  box-shadow: 2px 2px 0 #0f172a;
+}
+main .biz-grid:not(#dt-tools-grid) .hub-status.open {
+  border: 1.5px solid #0f172a !important;
+  background: #d1fae5 !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+[data-kp-theme="dark"] main .biz-grid:not(#dt-tools-grid) .hub-product-card {
+  border-color: #e2e8f0 !important;
+  background: #111827 !important;
+  box-shadow: 5px 5px 0 #000000 !important;
+}
+@media (max-width: 640px) {
+  .ir-upi, main .biz-final, main .biz-grid:not(#dt-tools-grid) .hub-product-card {
+    box-shadow: 4px 4px 0 #0f172a !important;
+  }
+}
