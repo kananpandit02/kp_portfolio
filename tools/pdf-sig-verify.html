@@ -93,8 +93,9 @@
     <div class="psv-banner" id="psv-banner"></div>
     <div class="psv-cards" id="psv-cards"></div>
     <div class="biz-actions" style="margin:4px 0 0">
-      <button type="button" class="biz-btn primary sm" id="psv-print">🖨️ Print / Save Verification Report (PDF)</button>
-      <button type="button" class="biz-btn sm" id="psv-dl-txt">⬇ Download Report (.TXT)</button>
+      <button type="button" class="biz-btn primary sm" id="psv-dl-pdf" hidden style="background:linear-gradient(120deg,#059669,#0891b2)">⬇ Download Verified PDF</button>
+      <button type="button" class="biz-btn sm" id="psv-print">🖨️ Print Report</button>
+      <button type="button" class="biz-btn sm" id="psv-dl-txt">⬇ Report (.TXT)</button>
     </div>
     <p style="margin:0;font-size:.8rem;color:var(--muted)">Note: Cryptographic math (PKCS#7 RSA + ByteRange digest) is verified locally in your browser via node-forge + WebCrypto. For official CCA India Root CA trust-chain green-tick validation, also open in Adobe Acrobat Reader.</p>
   </div>
@@ -130,7 +131,7 @@
  const fIn=document.getElementById('psv-file'),lbl=document.getElementById('psv-lbl');
  const passWrap=document.getElementById('psv-pass-wrap'),passIn=document.getElementById('psv-pass'),unlockBtn=document.getElementById('psv-unlock-btn');
  const loader=document.getElementById('psv-loader'),out=document.getElementById('psv-out'),banner=document.getElementById('psv-banner'),cards=document.getElementById('psv-cards');
- let currentBuf=null,pdfjsMod=null;
+ let currentBuf=null,pdfjsMod=null,lastFileName='document.pdf',lastSummary=null,verifiedUrl=null;
 
  function addCard(k,v){
   const d=document.createElement('div');d.className='psv-card';
@@ -231,6 +232,8 @@
 
  async function inspectFile(file){
   loader.hidden=false;out.hidden=true;cards.replaceChildren();
+  lastFileName=file.name||'document.pdf';lastSummary=null;
+  const dlPdfBtn=document.getElementById('psv-dl-pdf');dlPdfBtn.hidden=true;
   try{
    currentBuf=await file.arrayBuffer();
    const bytes=new Uint8Array(currentBuf);
@@ -279,6 +282,10 @@
     if(sigReason)addCard('Signing Reason',sigReason);
     addCard('ByteRange Integrity',coversAll?`✅ Full File (${bytes.length} bytes)`:`⚠️ Partial (${b1+l1}/${bytes.length} bytes)`);
     addCard('Document SHA-256',sha256.slice(0,32)+'…');
+    if(res?.mathValid){
+     lastSummary={signer:res.certCn||sigName||'Verified Signer',ca:[res.issuerCn,res.issuerOrg].filter(Boolean).join(' · ')||'Embedded CA',sha:sha256.slice(0,24),alg:res.alg};
+     dlPdfBtn.hidden=false;
+    }
    }else{
     banner.className='psv-banner warn';
     banner.textContent=encrypted
@@ -305,6 +312,58 @@
    addCard('Password Check','✅ Verified ('+doc.numPages+' page(s))');
   }catch{addCard('Password Check','❌ Incorrect password');}
   finally{loader.hidden=true;}
+ });
+ document.getElementById('psv-dl-pdf').addEventListener('click',async()=>{
+  if(!currentBuf||!lastSummary)return;
+  const btn=document.getElementById('psv-dl-pdf');
+  btn.disabled=true;btn.textContent='Generating Verified PDF…';
+  try{
+   if(!window.PDFLib){
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+   }
+   const {PDFDocument,rgb,StandardFonts}=window.PDFLib;
+   let out;
+   if(passWrap.hidden){
+    out=await PDFDocument.load(currentBuf,{ignoreEncryption:true});
+   }else{
+    if(!pdfjsMod){
+     pdfjsMod=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+     pdfjsMod.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+    }
+    const pdoc=await pdfjsMod.getDocument({data:new Uint8Array(currentBuf.slice(0)),password:passIn.value}).promise;
+    out=await PDFDocument.create();
+    const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+    for(let p=1;p<=pdoc.numPages;p++){
+     const pg=await pdoc.getPage(p),vp=pg.getViewport({scale:2});
+     cv.width=vp.width;cv.height=vp.height;ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+     await pg.render({canvasContext:ctx,viewport:vp}).promise;
+     const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));
+     const jpg=await out.embedJpg(new Uint8Array(await b.arrayBuffer()));
+     const ov=pg.getViewport({scale:1});
+     out.addPage([ov.width,ov.height]).drawImage(jpg,{x:0,y:0,width:ov.width,height:ov.height});
+    }
+   }
+   const pg1=out.getPages()[0];
+   const font=await out.embedFont(StandardFonts.HelveticaBold);
+   const reg=await out.embedFont(StandardFonts.Helvetica);
+   const {width}=pg1.getSize();
+   const bw=235,bh=54,bx=Math.max(12,width-bw-16),by=16;
+   pg1.drawRectangle({x:bx,y:by,width:bw,height:bh,color:rgb(0.93,0.99,0.96),borderColor:rgb(0.02,0.59,0.41),borderWidth:1.5});
+   pg1.drawText('DIGITALLY VERIFIED (RSA '+lastSummary.alg+')',{x:bx+8,y:by+bh-13,size:7.5,font,color:rgb(0.02,0.47,0.34)});
+   pg1.drawText('Signer: '+lastSummary.signer.slice(0,36),{x:bx+8,y:by+bh-24,size:6.8,font:reg,color:rgb(0.07,0.1,0.15)});
+   pg1.drawText('CA: '+lastSummary.ca.slice(0,38),{x:bx+8,y:by+bh-34,size:6.5,font:reg,color:rgb(0.25,0.3,0.38)});
+   pg1.drawText('Checked: '+new Date().toLocaleDateString('en-IN')+' · SHA: '+lastSummary.sha.slice(0,12),{x:bx+8,y:by+bh-44,size:6.2,font:reg,color:rgb(0.25,0.3,0.38)});
+
+   const bytes=await out.save();
+   const blob=new Blob([bytes],{type:'application/pdf'});
+   if(verifiedUrl)URL.revokeObjectURL(verifiedUrl);
+   verifiedUrl=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=verifiedUrl;a.download=lastFileName.replace(/\.pdf$/i,'')+'-verified.pdf';a.click();
+  }catch(e){
+   alert('For password-protected PDFs, enter & verify password first, then click Download Verified PDF.');
+  }finally{
+   btn.disabled=false;btn.textContent='⬇ Download Verified PDF';
+  }
  });
  document.getElementById('psv-print').addEventListener('click',()=>window.print());
  document.getElementById('psv-dl-txt').addEventListener('click',()=>{
