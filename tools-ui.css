@@ -368,11 +368,57 @@ main .biz-btn:active {
   border-radius: 20px !important;
   background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%) !important;
   box-shadow: 5px 5px 0 #0f172a !important;
+  padding: 18px 22px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 14px !important;
+  font-family: 'DM Sans', 'Noto Sans Bengali', system-ui, sans-serif !important;
+  color: #0f172a !important;
+}
+.ir-upi strong {
+  font-family: 'Space Grotesk', 'DM Sans', system-ui, sans-serif !important;
+  font-size: 1.08rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  color: #0f172a !important;
+}
+.ir-upi p {
+  margin: 4px 0 0 !important;
+  font-size: 0.9rem !important;
+  line-height: 1.45 !important;
+  color: #334155 !important;
+}
+.ir-upi code {
+  font-family: 'DM Sans', monospace !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  background: #ffffff !important;
+  color: #065f46 !important;
+  border: 1.5px solid #10b981 !important;
+  border-radius: 8px !important;
+  padding: 2px 8px !important;
+}
+.ir-upi .biz-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  align-items: center !important;
+  margin: 0 !important;
 }
 [data-kp-theme="dark"] .ir-upi {
   border-color: #e2e8f0 !important;
   background: linear-gradient(135deg, #064e3b 0%, #111827 100%) !important;
   box-shadow: 5px 5px 0 #000000 !important;
+  color: #f8fafc !important;
+}
+[data-kp-theme="dark"] .ir-upi strong { color: #f8fafc !important; }
+[data-kp-theme="dark"] .ir-upi p { color: #cbd5e1 !important; }
+[data-kp-theme="dark"] .ir-upi code {
+  background: #022c22 !important;
+  color: #a7f3d0 !important;
+  border-color: #10b981 !important;
 }
 main .biz-final {
   border: 2.5px solid #0f172a !important;

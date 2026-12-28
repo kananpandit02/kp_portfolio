@@ -296,7 +296,7 @@
   function detectToolKey() {
     const p = location.pathname.toLowerCase();
     if (p.includes('age-calculator')) return 'age';
-    if (p.includes('pdf-merge')) return 'pdf';
+    if (p.includes('pdf-merge') || p.includes('pdf-editor')) return 'pdf';
     if (p.includes('image-resizer')) return 'kb';
     if (p.includes('qr-generator')) return 'qr';
     if (p.includes('word-counter')) return 'word';

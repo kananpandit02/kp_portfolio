@@ -75,8 +75,9 @@
  }
 
  function openTextModal({title='Edit Text',text='',font='sans',size=20,color='#111827',bg='#ffffff',bold=false,showBg=true}){
+  const dlg=$('pe-edit-dlg');
+  if(dlg.open)return Promise.resolve(null);
   return new Promise(resolve=>{
-   const dlg=$('pe-edit-dlg');
    $('pe-dlg-title').textContent=title;
    $('pe-dlg-text').value=text;
    $('pe-dlg-font').value=font;
@@ -85,11 +86,22 @@
    $('pe-dlg-bg').value=bg;
    $('pe-dlg-bold').checked=bold;
    $('pe-dlg-bg-wrap').hidden=!showBg;
-   dlg.returnValue='';
-   $('pe-dlg-cancel').onclick=()=>{dlg.returnValue='cancel';dlg.close();};
+   dlg.returnValue='cancel';
+   let done=false;
+   const finish=val=>{if(done)return;done=true;resolve(val);};
+   $('pe-dlg-cancel').onclick=()=>{dlg.returnValue='cancel';dlg.close('cancel');};
+   $('pe-dlg-ok').onclick=e=>{
+    e.preventDefault();
+    dlg.returnValue='ok';
+    dlg.close('ok');
+   };
+   $('pe-dlg-text').onkeydown=e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('pe-dlg-ok').click();}
+    else if(e.key==='Escape'){e.preventDefault();$('pe-dlg-cancel').click();}
+   };
    dlg.onclose=()=>{
     if(dlg.returnValue==='ok'){
-     resolve({
+     finish({
       text:$('pe-dlg-text').value,
       font:$('pe-dlg-font').value,
       size:Math.max(8,Math.min(96,Number($('pe-dlg-size').value)||20)),
@@ -97,7 +109,7 @@
       bg:$('pe-dlg-bg').value,
       bold:$('pe-dlg-bold').checked
      });
-    }else resolve(null);
+    }else finish(null);
    };
    dlg.showModal();
    $('pe-dlg-text').focus();
@@ -170,7 +182,13 @@
     const bw=Math.max(0.015,(it.width*targetScale)/vp.width);
     const bh=(fontH*1.2)/vp.height;
     const st=styles[it.fontName]||{};
-    const meta=((st.fontFamily||'')+' '+(it.fontName||'')).trim();
+    let realName='';
+    try{
+     if(page.commonObjs?.has?.(it.fontName)){
+      realName=page.commonObjs.get(it.fontName)?.name||'';
+     }
+    }catch{}
+    const meta=(realName+' '+(st.fontFamily||'')+' '+(it.fontName||'')).trim();
     const fam=guessFont(meta);
     const bold=/bold|black|heavy|demi|semi|700|800|900|-b\b|bd\b/i.test(meta);
     const normSize=Math.max(9,Math.min(90,Math.round(fontH*(900/vp.width))));
@@ -247,6 +265,18 @@
   }
   return null;
  }
+ function measureTextNorm(it){
+  const w=cv.width||900,h=cv.height||1200;
+  const fs=Math.max(9,Math.round((it.size||20)*(w/900)));
+  ctx.save();
+  ctx.font=`${it.type==='stamp'?'800':(it.bold?'700':'500')} ${fs}px ${it.type==='stamp'?'"Space Grotesk",sans-serif':fontStack(it.font)}`;
+  const lines=String(it.text||'').split('\n');
+  let maxW=0;
+  for(const ln of lines)maxW=Math.max(maxW,ctx.measureText(ln).width);
+  ctx.restore();
+  const padX=it.type==='stamp'?fs*1.1:8,padY=it.type==='stamp'?fs*0.64:4;
+  return {w:Math.max(0.04,(maxW+padX)/w),h:Math.max(0.025,(lines.length*fs*1.25+padY)/h)};
+ }
  function hitTest(x,y){
   const list=items();
   for(let i=list.length-1;i>=0;i--){
@@ -254,8 +284,19 @@
    if(it.type==='img'||it.type==='whiteout'||it.type==='blackout'||it.type==='highlight'){
     if(x>=it.x&&x<=it.x+it.w&&y>=it.y&&y<=it.y+it.h)return it;
    }else if(it.type==='text'||it.type==='stamp'){
-    if(x>=it.x-0.02&&x<=it.x+0.30&&y>=it.y-0.01&&y<=it.y+0.07)return it;
+    const m=measureTextNorm(it);
+    if(x>=it.x-0.01&&x<=it.x+m.w+0.01&&y>=it.y-0.01&&y<=it.y+m.h+0.01)return it;
    }
+  }
+  return null;
+ }
+ function findAddedText(x,y){
+  const list=items();
+  for(let i=list.length-1;i>=0;i--){
+   const it=list[i];
+   if(it.type!=='text')continue;
+   const m=measureTextNorm(it);
+   if(x>=it.x-0.01&&x<=it.x+m.w+0.01&&y>=it.y-0.01&&y<=it.y+m.h+0.01)return it;
   }
   return null;
  }
@@ -265,6 +306,24 @@
   const [x,y]=ptNorm(e);
 
   if(tool==='edittext'){
+   // 1) First check if user clicked an ALREADY-added/edited text item → re-edit it in place!
+   const existing=findAddedText(x,y);
+   if(existing){
+    const res=await openTextModal({
+     title:'Edit Text (আবার বদলান)',
+     text:existing.text,font:existing.font||'sans',size:existing.size||20,color:existing.color||'#111827',bg:$('pe-bg').value,bold:!!existing.bold,showBg:false
+    });
+    if(!res)return;
+    snapshot();
+    if(!res.text.trim()){
+     const idx=items().indexOf(existing);if(idx>=0)items().splice(idx,1);
+    }else{
+     existing.text=res.text;existing.font=res.font;existing.size=res.size;existing.color=res.color;existing.bold=res.bold;
+    }
+    paint();toast('✓ Text updated!');
+    return;
+   }
+   // 2) Otherwise check original PDF text box → replace seamlessly!
    const box=findTextBox(x,y);
    if(!box){
     toast('No editable text here (scan PDF? Use Whiteout + Add Text).');
@@ -283,7 +342,7 @@
    if(res.text.trim()){
     items().push({type:'text',x:box.x,y:box.y+0.001,text:res.text,font:res.font,color:res.color,size:res.size,bold:res.bold});
    }
-   hoverBox=null;paint();toast('✓ Text replaced! Use ↖ Move if you want to nudge it.');
+   hoverBox=null;paint();toast('✓ Text replaced! Click again to re-edit or ↖ Move to nudge.');
    return;
   }
   if(tool==='select'){
@@ -296,6 +355,7 @@
    let res;
    if(preset){
     res={text:preset,font:$('pe-font').value,size:Number($('pe-size').value)||20,color:$('pe-color').value,bold:$('pe-bold').checked};
+    $('pe-text-in').value='';
    }else{
     res=await openTextModal({
      title:'Add New Text (নতুন লেখা)',
@@ -305,7 +365,7 @@
    if(!res||!res.text.trim())return;
    snapshot();
    items().push({type:'text',x,y,text:res.text,font:res.font,color:res.color,size:res.size,bold:res.bold});
-   paint();return;
+   paint();toast('✓ Text added! Click again to add more.');return;
   }
   if(tool==='pen'){
    snapshot();
