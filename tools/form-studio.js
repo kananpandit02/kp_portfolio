@@ -353,9 +353,34 @@
 
  /* ===== 2. SELF-ATTEST STAMP ===== */
  $('fs-st-date').value=new Date().toLocaleDateString('en-GB');
+ async function loadPdfFirstPageAsCanvas(file){
+  if(!window.pdfjsLib){
+   await new Promise((res,rej)=>{
+    const s=document.createElement('script');s.src='./pdf-assets/pdf.js';s.onload=res;s.onerror=rej;document.head.append(s);
+   });
+   window.pdfjsLib.GlobalWorkerOptions.workerSrc='./pdf-assets/pdf.worker.js';
+  }
+  const buf=await file.arrayBuffer();
+  const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+  const page=await doc.getPage(1);
+  const vp=page.getViewport({scale:2});
+  const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+  await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+  return c;
+ }
  async function loadStampFile(file){
-  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)&&!/\.(jpe?g|png|webp)$/i.test(file.name)){
-   return toast('Choose JPG, PNG or WebP document copy.');
+  const isPdf=file&&(file.type==='application/pdf'||/\.pdf$/i.test(file.name));
+  const isImg=file&&(/^image\/(jpeg|png|webp)$/.test(file.type)||/\.(jpe?g|png|webp)$/i.test(file.name));
+  if(!isPdf&&!isImg)return toast('Choose JPG, PNG, WebP or PDF file.');
+  if(isPdf){
+   try{
+    toast('Opening PDF page 1…');
+    const c=await loadPdfFirstPageAsCanvas(file);
+    stampImg=c;
+    $('fs-stamp-drop').hidden=true;$('fs-stamp-work').hidden=false;
+    drawStamp();toast('✓ PDF page 1 loaded — drag stamp & download!');
+   }catch{toast('Could not read PDF. Try Visual PDF Editor for multi-page PDFs.');}
+   return;
   }
   const url=URL.createObjectURL(file),img=new Image();
   try{
@@ -370,9 +395,10 @@
  function drawStamp(){
   if(!stampImg)return;
   const cv=$('fs-stamp-cv'),ctx=cv.getContext('2d');
-  const maxW=1400,scale=Math.min(1,maxW/Math.max(stampImg.naturalWidth,stampImg.naturalHeight));
-  cv.width=Math.max(1,Math.round(stampImg.naturalWidth*scale));
-  cv.height=Math.max(1,Math.round(stampImg.naturalHeight*scale));
+  const iw=stampImg.naturalWidth||stampImg.width,ih=stampImg.naturalHeight||stampImg.height;
+  const maxW=1400,scale=Math.min(1,maxW/Math.max(iw,ih));
+  cv.width=Math.max(1,Math.round(iw*scale));
+  cv.height=Math.max(1,Math.round(ih*scale));
   ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
   ctx.drawImage(stampImg,0,0,cv.width,cv.height);
 
@@ -499,11 +525,25 @@
    const bg=bc.getImageData(0,0,w,h).data;
    const id=ctx.getImageData(0,0,w,h),d=id.data;
    const hex=val('fs-st-color'),ri=parseInt(hex.slice(1,3),16),gi=parseInt(hex.slice(3,5),16),bi=parseInt(hex.slice(5,7),16);
-   for(let i=0;i<d.length;i+=4){
+   // Pure adaptive threshold + 3×3 despeckle → zero gray box, zero black dust specks!
+   const mask=new Uint8Array(w*h);
+   for(let idx=0;idx<w*h;idx++){
+    const i=idx*4;
     const lum=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-    const lb=Math.max(40,.299*bg[i]+.587*bg[i+1]+.114*bg[i+2]);
-    if(lum/lb<0.78||lum<120){d[i]=ri;d[i+1]=gi;d[i+2]=bi;d[i+3]=245;}
-    else{d[i]=255;d[i+1]=255;d[i+2]=255;d[i+3]=0;}
+    const lb=Math.max(55,.299*bg[i]+.587*bg[i+1]+.114*bg[i+2]);
+    if(lum/lb<0.74||(lum<45&&lum/lb<0.90))mask[idx]=1;
+   }
+   for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+     const idx=y*w+x,i=idx*4;
+     let keep=mask[idx];
+     if(keep&&x>0&&x<w-1&&y>0&&y<h-1){
+      const nb=mask[idx-1]+mask[idx+1]+mask[idx-w]+mask[idx+w]+mask[idx-w-1]+mask[idx-w+1]+mask[idx+w-1]+mask[idx+w+1];
+      if(nb<=1)keep=0;
+     }
+     if(keep){d[i]=ri;d[i+1]=gi;d[i+2]=bi;d[i+3]=245;}
+     else{d[i]=255;d[i+1]=255;d[i+2]=255;d[i+3]=0;}
+    }
    }
    ctx.putImageData(id,0,0);
    stPen.clearRect(0,0,stPad.width,stPad.height);
@@ -534,6 +574,25 @@
   $('pf-pct').textContent=tot>0&&m>=0?`Auto %: ${(m/tot*100).toFixed(2)}%`:'Auto %: —';
  }
  all('[data-copy-id]').forEach(b=>b.onclick=()=>copyText(val(b.dataset.copyId).trim(),'Copied'));
+ function updateAge(){
+  const el=$('pf-age-out'),v=val('pf-dob');
+  if(!el)return;
+  if(!v){el.textContent='';return;}
+  const dob=new Date(v+'T00:00:00'),now=new Date();
+  if(dob>now){el.textContent='';return;}
+  let y=now.getFullYear()-dob.getFullYear(),m=now.getMonth()-dob.getMonth(),d=now.getDate()-dob.getDate();
+  if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}
+  if(m<0){y--;m+=12;}
+  el.textContent=`(${y}y ${m}m ${d}d)`;
+ }
+ if($('pf-dob'))$('pf-dob').addEventListener('input',updateAge);
+ if($('fs-check-wa'))$('fs-check-wa').onclick=()=>{
+  const title=($('fs-check-title')?.textContent||'Required Documents').trim();
+  const items=Array.from(root.querySelectorAll('#fs-check-list label')).map(l=>'• '+l.textContent.trim()).filter(x=>x.length>2);
+  if(!items.length)return toast('Open a checklist first.');
+  const msg=`*${title}*\n\n${items.join('\n')}\n\n_(Please bring clear originals/copies)_`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+ };
  $('pf-marks').oninput=updatePct;$('pf-total').oninput=updatePct;
  $('pf-save').onclick=()=>{
   try{
@@ -611,15 +670,236 @@
   toast('Cleared formatter.');
  };
 
- /* ===== 5. QUICK LETTERS ===== */
- const lWrap=$('fs-letter-list');
- LETTERS.forEach(item=>{
-  const card=el('div',null,'fs-card');
-  const head=el('div',null,'fs-row');head.style.justifyContent='space-between';
-  head.append(el('h3',item.title),mkBtn('Copy Template',()=>copyText(item.text,item.title),'fs-chip'));
-  const pre=el('textarea');pre.readOnly=true;pre.value=item.text;pre.rows=6;
-  card.append(head,pre);lWrap.append(card);
+ /* ===== 5. SMART FORM-DRIVEN LETTERHEAD BUILDER (Color + B&W + Word .doc) ===== */
+ let ltTheme='#4f46e5';
+ const escHtml=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const ltDateStr=()=>{
+  const v=val('fs-lt-date');
+  if(v){const [y,m,d]=v.split('-');return `${d}/${m}/${y}`;}
+  const d=new Date();return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+ };
+ const ltOr=(id,fb)=>val(id).trim()||fb;
+ function getLetterData(){
+  const t=val('fs-lt-tpl')||'bdo_bn';
+  const isBn=t.endsWith('_bn');
+  const name=ltOr('fs-lt-name',isBn?'[আপনার নাম]':'[Your Name]');
+  const father=ltOr('fs-lt-father',isBn?'[পিতার নাম]':'[Father Name]');
+  const mob=ltOr('fs-lt-mobile',isBn?'[মোবাইল নম্বর]':'[Mobile Number]');
+  const ref=val('fs-lt-ref').trim();
+  const off=ltOr('fs-lt-office',isBn?'[অফিস / ব্যাংক / স্কুলের নাম]':'[Office / Bank / School Name]');
+  const reason=ltOr('fs-lt-reason',isBn?'কলেজ ভর্তি / স্কলারশিপ':'Higher Studies / Official Work');
+  const addrBase=val('fs-lt-addr').trim();
+  const dist=val('fs-lt-dist').trim(),state=val('fs-lt-state').trim(),pin=val('fs-lt-pin').trim();
+  const addrParts=[addrBase,dist,state].filter(Boolean).join(', ');
+  const addrFull=addrParts?(pin?`${addrParts} – ${pin}`:addrParts):(pin?`PIN – ${pin}`:'');
+  const addr=addrFull||(isBn?'[ঠিকানা]':'[Full Address]');
+  const dt=ltDateStr();
+  const map={
+   bdo_bn:{head:'আবেদনপত্র (OFFICIAL APPLICATION)',to:`মাননীয় সমষ্টি উন্নয়ন আধিকারিক (BDO) / প্রধান,\n${off}`,sub:`আয় ও বাসস্থান শংসাপত্রের জন্য আবেদন।`,sal:'মহাশয়,',body:`বিনীত নিবেদন এই যে, আমি ${name}, পিতা: ${father}, ঠিকানা: ${addr}। আমার ${reason}-এর জন্য একটি আয় ও বাসস্থান শংসাপত্রের একান্ত প্রয়োজন। যাচাইয়ের জন্য আধার, ভোটার ও রেশন কার্ডের স্বপ্রত্যয়িত কপি সংযুক্ত করা হলো।\n\nঅতএব মহাশয়ের নিকট বিনীত প্রার্থনা, আমায় উক্ত শংসাপত্র প্রদান করে বাধিত করবেন।`,sign:'বিনীত,',name,mob,addr,ref,dt,isBn},
+   gd_bn:{head:'সাধারণ ডায়েরি আবেদন (GENERAL DIARY)',to:`মাননীয় ভারপ্রাপ্ত আধিকারিক (O.C.),\n${off}`,sub:`গুরুত্বপূর্ণ নথি হারানো সংক্রান্ত সাধারণ ডায়েরি (G.D.)।`,sal:'মহাশয়,',body:`বিনীত নিবেদন, আমি ${name}, পিতা: ${father}, ঠিকানা: ${addr}। গত ${dt} তারিখে আমার ${reason}${ref?` (নম্বর: ${ref})`:''} হারিয়ে গেছে।\n\nঅতএব অনুগ্রহ করে এই বিষয়ে একটি সাধারণ ডায়েরি (G.D.) নথিভুক্ত করে আমাকে একটি কপি প্রদান করে বাধিত করবেন।`,sign:'বিনীত,',name,mob,addr,ref,dt,isBn},
+   ration_bn:{head:'তথ্য সংশোধনের আবেদনপত্র',to:`মাননীয় খাদ্য ও সরবরাহ আধিকারিক / সংশ্লিষ্ট কর্তৃপক্ষ,\n${off}`,sub:`রেশন কার্ড / ভোটার কার্ডের তথ্য সংশোধনের আবেদন।`,sal:'মহাশয়,',body:`বিনীত নিবেদন, আমি ${name}, পিতা: ${father}, ঠিকানা: ${addr}${ref?`, কার্ড নম্বর: ${ref}`:''}। আমার কার্ডে ${reason} সংক্রান্ত তথ্যটি ভুলভাবে মুদ্রিত হয়েছে। সঠিক প্রমাণপত্রের কপি সংযুক্ত করা হলো।\n\nঅতএব অনুগ্রহ করে তথ্যটি সংশোধন করে বাধিত করবেন।`,sign:'বিনীত,',name,mob,addr,ref,dt,isBn},
+   bank_en:{head:'OFFICIAL BANK APPLICATION',to:`The Branch Manager,\n${off}`,sub:'Request for KYC / Mobile Number Update',sal:'Respected Sir/Madam,',body:`I, ${name} (S/O / D/O ${father}), hold a savings account${ref?` (A/C No: ${ref})`:''} at your branch. Kindly update my KYC / registered mobile number to ${mob} for ${reason}.\n\nSelf-attested copies of my Aadhaar and PAN card are attached for verification.`,sign:'Yours faithfully,',name,mob,addr,ref,dt,isBn},
+   bdo_en:{head:'OFFICIAL APPLICATION',to:`The Block Development Officer (BDO) / Pradhan,\n${off}`,sub:'Request for Income & Residence Certificate',sal:'Respected Sir/Madam,',body:`I, ${name}, S/O or D/O ${father}, resident of ${addr}, urgently need an Income & Residence Certificate for ${reason}. Copies of my Aadhaar, Voter ID, and Ration Card are enclosed for verification.\n\nKindly issue the certificate at the earliest.`,sign:'Yours faithfully,',name,mob,addr,ref,dt,isBn},
+   bonafide_en:{head:'STUDENT APPLICATION',to:`The Principal / Headmaster,\n${off}`,sub:'Request for Bonafide / Character Certificate',sal:'Respected Sir/Madam,',body:`I, ${name} (S/O / D/O ${father})${ref?`, Roll/Reg No: ${ref}`:''}, kindly request you to issue a Bonafide / Character Certificate required for ${reason}.\n\nI shall remain grateful for your kind cooperation.`,sign:'Yours obediently,',name,mob,addr,ref,dt,isBn},
+   leave_en:{head:'LEAVE APPLICATION',to:`The Principal / Manager,\n${off}`,sub:'Application for Leave of Absence',sal:'Respected Sir/Madam,',body:`Due to ${reason}, I (${name}${ref?`, Ref/Roll: ${ref}`:''}) am unable to attend from ${dt}. Kindly grant me leave accordingly and oblige.`,sign:'Yours faithfully,',name,mob,addr,ref,dt,isBn},
+   domicile_bn:{head:'বাসস্থান শংসাপত্র আবেদন (DOMICILE)',to:`মাননীয় সমষ্টি উন্নয়ন আধিকারিক (BDO) / মহকুমা শাসক (SDO),\n${off}`,sub:`স্থায়ী বাসিন্দা শংসাপত্রের (Domicile / Residential Certificate) জন্য আবেদন।`,sal:'মহাশয়,',body:`বিনীত নিবেদন এই যে, আমি ${name}, পিতা: ${father}, স্থায়ী ঠিকানা: ${addr}। আমি দীর্ঘদিন ধরে উক্ত ঠিকানায় বসবাস করছি। আমার ${reason}-এর জন্য একটি স্থায়ী বাসিন্দা শংসাপত্রের একান্ত প্রয়োজন।\n\nপ্রমাণপত্র হিসেবে আধার কার্ড, ভোটার কার্ড ও জমির/বাসস্থানের নথির স্বপ্রত্যয়িত কপি সংযুক্ত করা হলো। অতএব অনুগ্রহ করে উক্ত শংসাপত্র প্রদান করে বাধিত করবেন।`,sign:'বিনীত,',name,mob,addr,ref,dt,isBn},
+   cheque_en:{head:'OFFICIAL BANK APPLICATION',to:`The Branch Manager,\n${off}`,sub:'Request for Cheque Book Issue / Account Closure',sal:'Respected Sir/Madam,',body:`I, ${name} (S/O / D/O ${father}), maintain savings account${ref?` (A/C No: ${ref})`:''} at your branch. I kindly request you to process ${reason} for my account at the earliest.\n\nSelf-attested KYC copies and passbook details are enclosed for verification.`,sign:'Yours faithfully,',name,mob,addr,ref,dt,isBn},
+   tc_en:{head:'STUDENT APPLICATION',to:`The Principal / Headmaster,\n${off}`,sub:'Request for Transfer / CLC / Migration Certificate',sal:'Respected Sir/Madam,',body:`I, ${name} (S/O / D/O ${father})${ref?`, Roll/Reg No: ${ref}`:''}, am/was a bonafide student of your institution. I urgently require my Transfer / CLC / Migration Certificate for ${reason}.\n\nAll library and institutional dues have been cleared. Kindly issue the certificate at the earliest.`,sign:'Yours obediently,',name,mob,addr,ref,dt,isBn},
+   fee_en:{head:'SCHOLARSHIP / FEE APPLICATION',to:`The Principal / Competent Authority,\n${off}`,sub:'Request for Tuition Fee Concession / Scholarship Verification',sal:'Respected Sir/Madam,',body:`I, ${name} (S/O / D/O ${father})${ref?`, Roll/App ID: ${ref}`:''}, humbly request fee concession / scholarship verification due to ${reason}. My family income certificate and latest marksheet are enclosed for your kind consideration.`,sign:'Yours obediently,',name,mob,addr,ref,dt,isBn},
+   office_leave_en:{head:'LEAVE APPLICATION',to:`The Manager / HR Department,\n${off}`,sub:'Request for Casual / Medical Leave',sal:'Respected Sir/Madam,',body:`I, ${name}${ref?` (Employee ID: ${ref})`:''}, kindly request leave starting from ${dt} due to ${reason}. Pending tasks will be coordinated smoothly during my absence. Kindly approve my leave.`,sign:'Yours sincerely,',name,mob,addr,ref,dt,isBn},
+   resign_en:{head:'RESIGNATION LETTER',to:`The Manager / HR Department,\n${off}`,sub:'Formal Notice of Resignation',sal:'Respected Sir/Madam,',body:`Please accept this letter as formal notice of my resignation from my position${ref?` (Emp ID: ${ref})`:''}, effective as per notice policy from ${dt}, due to ${reason}.\n\nI sincerely appreciate the opportunities and support provided during my tenure and will ensure a smooth handover.`,sign:'Yours sincerely,',name,mob,addr,ref,dt,isBn},
+   atm_en:{head:'OFFICIAL BANK APPLICATION',to:`The Branch Manager,\n${off}`,sub:'Request for New ATM Debit Card / Passbook',sal:'Respected Sir/Madam,',body:`I, ${name}, hold a savings account${ref?` (A/C No: ${ref})`:''} at your branch. Kindly issue a new ATM Debit Card / updated Passbook for ${reason}.`,sign:'Yours faithfully,',name,mob,addr,ref,dt,isBn}
+  };
+  return map[t]||map.bdo_bn;
+ }
+ function buildFormLetter(){
+  const d=getLetterData();
+  return `${d.isBn?'':'To,\n'}${d.to}\n\n${d.isBn?'বিষয়: ':'Subject: '}${d.sub}\n\n${d.sal}\n${d.body}\n\n${d.sign}\n${d.name}\n${d.isBn?'ঠিকানা':'Address'}: ${d.addr}\n${d.isBn?'মোবাইল':'Mobile'}: ${d.mob}\n${d.isBn?'তারিখ':'Date'}: ${d.dt}`;
+ }
+ function renderLetterHtml(d){
+  const isBW=ltTheme==='#111827';
+  const bandBg=isBW?'#f3f4f6':ltTheme+'14';
+  const borderCol=ltTheme;
+  return `<div style="font-family:'DM Sans','Noto Sans Bengali',Georgia,serif;color:#111827;line-height:1.8;font-size:15px;border:${isBW?'1.5px solid #111827':'1px solid #cbd5e1'};border-top:${isBW?'5px solid #111827':`7px solid ${borderCol}`};padding:26px 28px;border-radius:6px;background:#fff">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:${isBW?'3px double':'2.5px solid'} ${borderCol};padding-bottom:12px;margin-bottom:20px;gap:12px;flex-wrap:wrap">
+      <div>
+        <div style="font-weight:900;font-size:19px;letter-spacing:.04em;color:${borderCol}">${escHtml(d.head)}</div>
+        <div style="font-size:12px;color:#475569;margin-top:2px">${d.ref?`Ref / No: <strong>${escHtml(d.ref)}</strong>`:(d.isBn?'সংশ্লিষ্ট কর্তৃপক্ষের নিকট আবেদন':'Formal Written Request')}</div>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:#1e293b;background:${bandBg};padding:4px 10px;border-radius:6px">${d.isBn?'তারিখ':'Date'}: ${escHtml(d.dt)}</div>
+    </div>
+    <div style="margin-bottom:16px;white-space:pre-line;padding-left:10px;border-left:2px solid #cbd5e1"><strong>${d.isBn?'':'To,'}</strong>${d.isBn?'':'\n'}${escHtml(d.to)}</div>
+    <div style="background:${bandBg};border-left:4px solid ${borderCol};padding:10px 14px;margin:16px 0;font-weight:800;color:#0f172a;border-radius:0 8px 8px 0">
+      ${d.isBn?'বিষয়: ':'Subject: '}${escHtml(d.sub)}
+    </div>
+    <p style="margin:16px 0 8px;font-weight:700">${escHtml(d.sal)}</p>
+    <p style="margin:0 0 26px;white-space:pre-line;text-align:justify">${escHtml(d.body)}</p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:36px;gap:16px;flex-wrap:wrap">
+      <div style="font-size:12px;color:#64748b;border-top:1px dashed #cbd5e1;padding-top:6px">
+        ${d.isBn?'<strong>সংযুক্তি:</strong> স্বপ্রত্যয়িত প্রমাণপত্রের কপি':'<strong>Enclosures:</strong> Self-attested supporting copies'}
+      </div>
+      <div style="min-width:225px;border-top:1.8px solid ${borderCol};padding-top:8px">
+        <div style="font-size:13px;color:#475569">${escHtml(d.sign)}</div>
+        <div style="font-weight:900;font-size:16.5px;color:${borderCol}">${escHtml(d.name)}</div>
+        <div style="font-size:13px;color:#334155">${d.isBn?'মোবাইল':'Mobile'}: ${escHtml(d.mob)}</div>
+        <div style="font-size:12.5px;color:#475569">${escHtml(d.addr)}</div>
+      </div>
+    </div>
+  </div>`;
+ }
+ function updateLetterView(){
+  const d=getLetterData();
+  if($('fs-lt-sheet'))$('fs-lt-sheet').style.borderTopColor=ltTheme;
+  if($('fs-lt-pv'))$('fs-lt-pv').innerHTML=renderLetterHtml(d);
+ }
+ all('[data-lt-theme]').forEach(b=>b.onclick=()=>{
+  ltTheme=b.dataset.ltTheme;
+  all('[data-lt-theme]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ltTheme===ltTheme)));
+  updateLetterView();
  });
+ const ltIds=['fs-lt-tpl','fs-lt-date','fs-lt-name','fs-lt-father','fs-lt-mobile','fs-lt-ref','fs-lt-office','fs-lt-reason','fs-lt-dist','fs-lt-state','fs-lt-addr','fs-lt-pin'];
+ if($('fs-lt-date'))$('fs-lt-date').value=new Date().toISOString().slice(0,10);
+ ltIds.forEach(id=>{if($(id)){$(id).addEventListener('input',updateLetterView);$(id).addEventListener('change',updateLetterView);}});
+ if($('fs-lt-pull'))$('fs-lt-pull').onclick=()=>{
+  if(val('pf-name'))$('fs-lt-name').value=val('pf-name');
+  if(val('pf-father'))$('fs-lt-father').value=val('pf-father');
+  if(val('pf-mobile'))$('fs-lt-mobile').value=val('pf-mobile');
+  if(val('pf-addr'))$('fs-lt-addr').value=val('pf-addr');
+  if(val('pf-pin')&&$('fs-lt-pin'))$('fs-lt-pin').value=val('pf-pin');
+  if(val('pf-roll'))$('fs-lt-ref').value=val('pf-roll');
+  updateLetterView();toast('✓ Auto-filled from Scratchpad!');
+ };
+ async function buildLetterPdfBlob(){
+  if(!window.PDFLib){
+   await new Promise((res,rej)=>{
+    const s=document.createElement('script');s.src='./pdf-assets/write.js';s.onload=res;s.onerror=rej;document.head.append(s);
+   });
+  }
+  const d=getLetterData();
+  const isBW=ltTheme==='#111827';
+  const W=1240,H=1754,M=96,CW=W-M*2;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+  // Top accent bar
+  ctx.fillStyle=ltTheme;ctx.fillRect(0,0,W,isBW?10:18);
+  const ff='"DM Sans","Noto Sans Bengali",Georgia,sans-serif';
+  let y=92;
+  // Header
+  ctx.fillStyle=ltTheme;ctx.font=`800 32px ${ff}`;ctx.textBaseline='top';
+  ctx.fillText(d.head,M,y,CW-240);
+  ctx.fillStyle='#334155';ctx.font=`700 22px ${ff}`;ctx.textAlign='right';
+  ctx.fillText(`${d.isBn?'তারিখ':'Date'}: ${d.dt}`,W-M,y+8);
+  ctx.textAlign='left';y+=46;
+  ctx.fillStyle='#475569';ctx.font=`600 20px ${ff}`;
+  ctx.fillText(d.ref?`Ref / No: ${d.ref}`:(d.isBn?'সংশ্লিষ্ট কর্তৃপক্ষের নিকট আবেদন':'Formal Written Request'),M,y);
+  y+=42;
+  ctx.strokeStyle=ltTheme;ctx.lineWidth=isBW?3:4;
+  ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();
+  if(isBW){ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(M,y+7);ctx.lineTo(W-M,y+7);ctx.stroke();y+=10;}
+  y+=40;
+  // Helper for crisp word wrapping (supports Bengali & English!)
+  const wrap=(text,font,maxW)=>{
+   ctx.font=font;const out=[];
+   for(const para of String(text||'').split('\n')){
+    if(!para.trim()){out.push('');continue;}
+    let line='';
+    for(const word of para.split(' ')){
+     const test=line?line+' '+word:word;
+     if(ctx.measureText(test).width>maxW&&line){out.push(line);line=word;}
+     else line=test;
+    }
+    if(line)out.push(line);
+   }
+   return out;
+  };
+  // To block
+  ctx.fillStyle='#111827';
+  const toTxt=(d.isBn?'':'To,\n')+d.to;
+  for(const ln of wrap(toTxt,`700 25px ${ff}`,CW)){ctx.fillText(ln,M,y);y+=36;}
+  y+=26;
+  // Subject highlight band
+  const subLines=wrap(`${d.isBn?'বিষয়: ':'Subject: '}${d.sub}`,`800 24px ${ff}`,CW-44);
+  const subH=subLines.length*36+28;
+  ctx.fillStyle=isBW?'#f3f4f6':ltTheme+'18';ctx.fillRect(M,y,CW,subH);
+  ctx.fillStyle=ltTheme;ctx.fillRect(M,y,8,subH);
+  ctx.fillStyle='#0f172a';let sy=y+16;
+  for(const ln of subLines){ctx.fillText(ln,M+26,sy);sy+=36;}
+  y+=subH+40;
+  // Salutation
+  ctx.fillStyle='#111827';ctx.font=`700 25px ${ff}`;ctx.fillText(d.sal,M,y);y+=48;
+  // Body
+  ctx.fillStyle='#1f2937';ctx.font=`500 25px ${ff}`;
+  for(const ln of wrap(d.body,`500 25px ${ff}`,CW)){
+   if(!ln){y+=22;continue;}
+   ctx.fillText(ln,M,y);y+=42;
+  }
+  // Signature + Enclosures block
+  y=Math.max(y+90,H-360);
+  const sx=W-M-380;
+  ctx.fillStyle='#64748b';ctx.font=`600 19px ${ff}`;
+  ctx.fillText(d.isBn?'সংযুক্তি: স্বপ্রত্যয়িত প্রমাণপত্রের কপি':'Enclosures: Self-attested copies',M,y+18);
+  ctx.strokeStyle=ltTheme;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(W-M,y);ctx.stroke();
+  y+=16;
+  ctx.fillStyle='#475569';ctx.font=`600 22px ${ff}`;ctx.fillText(d.sign,sx,y);y+=34;
+  ctx.fillStyle=ltTheme;ctx.font=`800 26px ${ff}`;ctx.fillText(d.name,sx,y,380);y+=36;
+  ctx.fillStyle='#334155';ctx.font=`600 21px ${ff}`;ctx.fillText(`${d.isBn?'মোবাইল':'Mobile'}: ${d.mob}`,sx,y,380);y+=32;
+  ctx.fillStyle='#475569';ctx.font=`500 20px ${ff}`;
+  for(const ln of wrap(d.addr,`500 20px ${ff}`,380)){ctx.fillText(ln,sx,y);y+=28;}
+
+  const jpg=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.93));
+  const pdfDoc=await window.PDFLib.PDFDocument.create();
+  const img=await pdfDoc.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+  const page=pdfDoc.addPage([595.28,841.89]); // A4 exact pt
+  page.drawImage(img,{x:0,y:0,width:595.28,height:841.89});
+  const bytes=await pdfDoc.save();
+  return new Blob([bytes],{type:'application/pdf'});
+ }
+ if($('fs-lt-pdf'))$('fs-lt-pdf').onclick=async()=>{
+  const btn=$('fs-lt-pdf'),orig=btn.textContent;
+  btn.disabled=true;btn.textContent='Building PDF…';
+  try{
+   const blob=await buildLetterPdfBlob();
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);
+   a.download=`${(val('fs-lt-name')||'application').replace(/[^a-zA-Z0-9_-]/g,'_')}-${val('fs-lt-tpl')}.pdf`;
+   document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+   toast('✓ A4 Letter PDF downloaded!');
+  }catch{toast('Could not generate PDF — try Print or Word (.doc).');}
+  finally{btn.disabled=false;btn.textContent=orig;}
+ };
+ if($('fs-lt-view'))$('fs-lt-view').onclick=()=>{
+  const inner=renderLetterHtml(getLetterData());
+  $('fs-lt-dlg-body').innerHTML=inner;
+  $('fs-lt-dlg').showModal();
+ };
+ if($('fs-lt-dlg-close'))$('fs-lt-dlg-close').onclick=()=>$('fs-lt-dlg').close();
+ if($('fs-lt-dlg-print'))$('fs-lt-dlg-print').onclick=()=>$('fs-lt-print').click();
+ if($('fs-lt-copy'))$('fs-lt-copy').onclick=()=>copyText(buildFormLetter(),'Letter copied');
+ if($('fs-lt-wa'))$('fs-lt-wa').onclick=()=>window.open(`https://wa.me/?text=${encodeURIComponent(buildFormLetter())}`,'_blank','noopener');
+ if($('fs-lt-print'))$('fs-lt-print').onclick=()=>{
+  const inner=renderLetterHtml(getLetterData());
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Official Application</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{margin:0;background:#fff}</style></head><body onload="setTimeout(()=>{window.focus();window.print();},150)">${inner}</body></html>`;
+  const tab=window.open('','_blank');
+  if(!tab)return toast('Popup blocked — copy or download Word (.doc).');
+  tab.opener=null;tab.document.open();tab.document.write(html);tab.document.close();
+ };
+ if($('fs-lt-doc'))$('fs-lt-doc').onclick=()=>{
+  const inner=renderLetterHtml(getLetterData());
+  const wordHtml=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>Application</title></head><body style="padding:20px">${inner}</body></html>`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff',wordHtml],{type:'application/msword'}));
+  a.download=`${(val('fs-lt-name')||'application').replace(/[^a-zA-Z0-9_-]/g,'_')}-${val('fs-lt-tpl')}.doc`;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('✓ Word (.doc) file downloaded!');
+ };
+ if($('fs-lt-clear'))$('fs-lt-clear').onclick=()=>{
+  ['fs-lt-name','fs-lt-father','fs-lt-mobile','fs-lt-ref','fs-lt-office','fs-lt-reason','fs-lt-dist','fs-lt-addr','fs-lt-pin'].forEach(id=>{if($(id))$(id).value='';});
+  updateLetterView();toast('Cleared letter form.');
+ };
+ updateLetterView();
 
  window.addEventListener('hashchange',openMode);
  openMode();

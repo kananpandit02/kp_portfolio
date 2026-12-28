@@ -8,14 +8,15 @@
 
  let pdfDoc=null,sourceName='edited-document',pageCount=1,curPage=0,zoom=1;
  let tool='edittext',baseFrames=[],textBoxes=[],pageItems=[],past=[],future=[];
- let drag=null,hoverBox=null,toastTimer=0;
+ let drag=null,hoverBox=null,selectedItem=null,toastTimer=0;
  const toast=m=>{$('pe-toast').textContent=m||'';clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('pe-toast').textContent='';},3200);};
  const todayStr=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;};
  const fontStack=k=>k==='serif'?'Georgia,"Times New Roman",Times,serif':k==='mono'?'"Courier New",Courier,monospace':'"DM Sans","Noto Sans Bengali",Arial,sans-serif';
  const guessFont=name=>{
-  const n=String(name||'').toLowerCase();
-  if(/times|serif|georgia|garamond|cambria|palatino|baskerville|book|century|minion|roman|tmr|tiro/.test(n))return 'serif';
+  const n=String(name||'').toLowerCase().replace(/sans[-\s]?serif/g,'sansonly');
   if(/courier|mono|consolas|menlo|code|lucide|fixed|inconsolata|dejavusansmono/.test(n))return 'mono';
+  if(/helvetica|arial|calibri|roboto|inter|verdana|tahoma|segoe|opensans|open sans|lato|poppins|noto sans|sansonly/.test(n))return 'sans';
+  if(/times|serif|georgia|garamond|cambria|palatino|baskerville|book|century|minion|roman|tmr|tiro/.test(n))return 'serif';
   return 'sans';
  };
  const toHex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
@@ -118,7 +119,7 @@
  }
 
  function setTool(t){
-  tool=t;hoverBox=null;
+  tool=t;hoverBox=null;if(t!=='select')selectedItem=null;
   all('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));
   cv.style.cursor=t==='select'?'grab':t==='text'||t==='edittext'?'text':'crosshair';
   paint();
@@ -243,6 +244,14 @@
   ctx.drawImage(frame.canvas,0,0,dw,dh);
   for(const it of items())drawItem(ctx,it,dw,dh);
   if(drag&&drag.preview)drawItem(ctx,drag.preview,dw,dh);
+  if(tool==='select'&&selectedItem){
+   const box=selectedItem.type==='text'||selectedItem.type==='stamp'?{x:selectedItem.x,y:selectedItem.y,...measureTextNorm(selectedItem)}:selectedItem;
+   if(box.w&&box.h){
+    ctx.save();ctx.strokeStyle='#4f46e5';ctx.lineWidth=2;ctx.setLineDash([5,4]);
+    ctx.strokeRect(box.x*dw-3,box.y*dh-3,box.w*dw+6,box.h*dh+6);
+    ctx.restore();
+   }
+  }
   if(tool==='edittext'&&hoverBox){
    ctx.save();
    ctx.strokeStyle='#6d28d9';ctx.lineWidth=1.8;ctx.setLineDash([4,3]);
@@ -347,7 +356,9 @@
   }
   if(tool==='select'){
    const hit=hitTest(x,y);
-   if(hit){snapshot();drag={kind:'move',item:hit,ox:x-hit.x,oy:y-hit.y};cv.setPointerCapture(e.pointerId);}
+   selectedItem=hit||null;
+   if(hit){snapshot();drag={kind:'move',item:hit,ox:x-hit.x,oy:y-hit.y};cv.setPointerCapture(e.pointerId);toast('Selected — drag to move or press Delete to remove.');}
+   paint();
    return;
   }
   if(tool==='text'){
@@ -500,5 +511,10 @@
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('pe-undo').click();}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();$('pe-redo').click();}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('pe-export').click();}
+  else if((e.key==='Delete'||e.key==='Backspace')&&selectedItem){
+   e.preventDefault();
+   const idx=items().indexOf(selectedItem);
+   if(idx>=0){snapshot();items().splice(idx,1);selectedItem=null;paint();toast('Item deleted (Ctrl+Z to undo)');}
+  }else if(e.key==='Escape'&&selectedItem){selectedItem=null;paint();}
  });
 })();

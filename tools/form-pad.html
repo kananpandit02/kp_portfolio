@@ -74,6 +74,7 @@
           <strong id="fs-check-prog">0 / 0 ready (0%)</strong>
           <div class="fs-row">
             <button type="button" id="fs-check-reset" class="fs-chip">Reset</button>
+            <button type="button" id="fs-check-wa" class="fs-chip" style="background:#d1fae5;border-color:#059669;color:#065f46">WhatsApp Checklist →</button>
             <button type="button" id="fs-check-print" class="fs-chip">Print Checklist</button>
           </div>
         </div>
@@ -123,10 +124,10 @@
 
     <!-- 2. SELF-ATTEST STAMP -->
     <section data-sec="stamp" class="fs-panel" hidden>
-      <input id="fs-stamp-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <input id="fs-stamp-file" type="file" accept=".pdf,image/jpeg,image/png,image/webp" hidden>
       <div id="fs-stamp-drop" class="fs-drop">
-        <strong>＋ Upload Aadhaar, PAN or Marksheet Copy (ছবি বাছুন)</strong>
-        <small>Drag &amp; drop here or press <strong>Ctrl+V</strong> · JPG, PNG, WebP</small>
+        <strong>＋ Upload Aadhaar, PAN, Marksheet or PDF (ছবি বা PDF বাছুন)</strong>
+        <small>Drag &amp; drop here or press <strong>Ctrl+V</strong> · PDF, JPG, PNG, WebP</small>
       </div>
       <div id="fs-stamp-work" class="fs-stamp-grid" hidden>
         <div class="fs-canvas-wrap">
@@ -188,7 +189,7 @@
           <div class="fs-copy-row"><label>Full Name<input id="pf-name" placeholder="Applicant Name"></label><button type="button" data-copy-id="pf-name" class="fs-chip">Copy</button></div>
           <div class="fs-copy-row"><label>Father's Name<input id="pf-father" placeholder="Father's Name"></label><button type="button" data-copy-id="pf-father" class="fs-chip">Copy</button></div>
           <div class="fs-copy-row"><label>Mother's Name<input id="pf-mother" placeholder="Mother's Name"></label><button type="button" data-copy-id="pf-mother" class="fs-chip">Copy</button></div>
-          <div class="fs-copy-row"><label>Date of Birth<input id="pf-dob" type="date"></label><button type="button" data-copy-id="pf-dob" class="fs-chip">Copy</button></div>
+          <div class="fs-copy-row"><label>Date of Birth <small id="pf-age-out" style="color:#5b21b6;font-weight:800"></small><input id="pf-dob" type="date"></label><button type="button" data-copy-id="pf-dob" class="fs-chip">Copy</button></div>
           <div class="fs-copy-row"><label>Category<input id="pf-cat" placeholder="GEN / OBC / SC / ST / EWS"></label><button type="button" data-copy-id="pf-cat" class="fs-chip">Copy</button></div>
           <div class="fs-copy-row"><label>Mobile Number<input id="pf-mobile" inputmode="numeric" maxlength="10" placeholder="10-digit Mobile"></label><button type="button" data-copy-id="pf-mobile" class="fs-chip">Copy</button></div>
           <div class="fs-copy-row"><label>Email ID<input id="pf-email" type="email" placeholder="name@example.com"></label><button type="button" data-copy-id="pf-email" class="fs-chip">Copy</button></div>
@@ -257,11 +258,166 @@
 
     <!-- 5. LETTERS -->
     <section data-sec="letter" class="fs-panel" hidden>
-      <div class="fs-row" style="justify-content:space-between">
-        <p>Copy a quick template below, or open the full bilingual Letter Maker:</p>
-        <a class="fs-btn fs-primary" href="/tools/biodata-maker.html#letter">Open Full Letter Maker →</a>
+      <div class="fs-row" style="justify-content:space-between;align-items:center">
+        <div>
+          <h3 style="margin:0">Smart Official Letter Builder (স্মার্ট আবেদনপত্র)</h3>
+          <small>Choose a format, fill the boxes → complete printable letter builds live!</small>
+        </div>
+        <div class="fs-row" style="gap:6px">
+          <button type="button" id="fs-lt-pull" class="fs-chip">↻ Auto-fill from Scratchpad</button>
+          <a class="fs-btn" href="/tools/biodata-maker.html#letter">Career Letter Maker →</a>
+        </div>
       </div>
-      <div id="fs-letter-list" class="fs-panel"></div>
+      <div class="fs-card">
+        <div class="fs-fields">
+          <label>Letter Format (ধরন — ১৪টি রেডি ফরম্যাট)
+            <select id="fs-lt-tpl">
+              <optgroup label="সরকারি ও থানা (Govt / Block / Police)">
+                <option value="bdo_bn">BDO / Pradhan আয় ও বাসস্থান (বাংলা)</option>
+                <option value="domicile_bn">স্থায়ী বাসিন্দা শংসাপত্র (বাংলা)</option>
+                <option value="gd_bn">Police GD — হারানো নথি (বাংলা)</option>
+                <option value="ration_bn">Ration / Voter তথ্য সংশোধন (বাংলা)</option>
+                <option value="bdo_en">BDO / Pradhan Income &amp; Residence (EN)</option>
+              </optgroup>
+              <optgroup label="ব্যাংক ও ফিন্যান্স (Bank)">
+                <option value="bank_en">Bank KYC / Mobile Update (EN)</option>
+                <option value="atm_en">New ATM Card / Passbook (EN)</option>
+                <option value="cheque_en">Cheque Book / Account Close (EN)</option>
+              </optgroup>
+              <optgroup label="স্কুল / কলেজ (Education)">
+                <option value="bonafide_en">Bonafide / Character Cert (EN)</option>
+                <option value="tc_en">Transfer / CLC / Migration Cert (EN)</option>
+                <option value="fee_en">Fee Waiver / Scholarship (EN)</option>
+                <option value="leave_en">School / College Leave (EN)</option>
+              </optgroup>
+              <optgroup label="চাকরি ও অফিস (Office / Job)">
+                <option value="office_leave_en">Office / Medical Leave (EN)</option>
+                <option value="resign_en">Formal Resignation Letter (EN)</option>
+              </optgroup>
+            </select>
+          </label>
+          <label>Date (তারিখ)<input id="fs-lt-date" type="date"></label>
+        </div>
+        <div class="fs-fields">
+          <label>Your Name (আপনার নাম)<input id="fs-lt-name" placeholder="e.g. Kanan Pandit"></label>
+          <label>Father's Name (পিতার নাম)<input id="fs-lt-father" placeholder="e.g. Mr. ..."></label>
+        </div>
+        <div class="fs-fields">
+          <label>Mobile (মোবাইল)<input id="fs-lt-mobile" placeholder="+91 9876543210"></label>
+          <label>A/C / Card / Roll / Reg No (ঐচ্ছিক)<input id="fs-lt-ref" placeholder="Optional reference number"></label>
+        </div>
+        <div class="fs-fields">
+          <label>To Bank / Block / Thana / School (বাছুন বা লিখুন)<input id="fs-lt-office" list="fs-lt-office-list" placeholder="Pick or type SBI, BDO, Thana…"></label>
+          <label>Reason / Purpose (বাছুন বা লিখুন)<input id="fs-lt-reason" list="fs-lt-reason-list" placeholder="Pick or type Scholarship, KYC…"></label>
+        </div>
+        <datalist id="fs-lt-office-list">
+          <option value="State Bank of India (SBI)">
+          <option value="Punjab National Bank (PNB)">
+          <option value="Bank of Baroda (BOB)">
+          <option value="Union Bank of India">
+          <option value="Indian Bank">
+          <option value="Canara Bank">
+          <option value="HDFC Bank">
+          <option value="Axis Bank">
+          <option value="ICICI Bank">
+          <option value="Block Development Office (BDO)">
+          <option value="Gram Panchayat (Pradhan) Office">
+          <option value="Sub-Divisional Office (SDO)">
+          <option value="Local Police Station (O.C.)">
+          <option value="Block Food &amp; Supply Office">
+          <option value="Municipality Office">
+          <option value="Head Post Office">
+        </datalist>
+        <datalist id="fs-lt-reason-list">
+          <option value="College Admission (কলেজ ভর্তি)">
+          <option value="Scholarship (Swami Vivekananda / Aikyashree / NSP)">
+          <option value="Govt Job / Exam (SSC / WBPSC / Rail)">
+          <option value="Passport Application">
+          <option value="KYC &amp; Mobile Number Update">
+          <option value="Lost Aadhaar / Voter / PAN / Marksheet">
+          <option value="Name / Date of Birth / Address Correction">
+          <option value="Medical / Health Issue">
+          <option value="Personal / Family Reason">
+          <option value="Higher Studies">
+        </datalist>
+        <div class="fs-fields">
+          <label>District (জেলা — বাছুন বা লিখুন)<input id="fs-lt-dist" list="fs-lt-dist-list" placeholder="e.g. Bankura, Kolkata…"></label>
+          <label>State (রাজ্য)<input id="fs-lt-state" list="fs-lt-state-list" placeholder="West Bengal" value="West Bengal"></label>
+        </div>
+        <div class="fs-fields" style="grid-template-columns:1fr 140px">
+          <label>Full Address / Vill &amp; PO (ঠিকানা)<input id="fs-lt-addr" placeholder="Village / Street, Post Office, PS"></label>
+          <label>PIN Code<input id="fs-lt-pin" maxlength="6" inputmode="numeric" placeholder="722101"></label>
+        </div>
+        <datalist id="fs-lt-dist-list">
+          <option value="Bankura">
+          <option value="Kolkata">
+          <option value="Howrah">
+          <option value="Hooghly">
+          <option value="Purba Bardhaman">
+          <option value="Paschim Bardhaman">
+          <option value="North 24 Parganas">
+          <option value="South 24 Parganas">
+          <option value="Purba Medinipur">
+          <option value="Paschim Medinipur">
+          <option value="Jhargram">
+          <option value="Purulia">
+          <option value="Birbhum">
+          <option value="Murshidabad">
+          <option value="Nadia">
+          <option value="Malda">
+          <option value="Darjeeling">
+          <option value="Jalpaiguri">
+          <option value="Cooch Behar">
+          <option value="Alipurduar">
+          <option value="Uttar Dinajpur">
+          <option value="Dakshin Dinajpur">
+          <option value="Kalimpong">
+        </datalist>
+        <datalist id="fs-lt-state-list">
+          <option value="West Bengal">
+          <option value="Jharkhand">
+          <option value="Odisha">
+          <option value="Bihar">
+          <option value="Assam">
+          <option value="Delhi">
+          <option value="Maharashtra">
+          <option value="Karnataka">
+          <option value="Tamil Nadu">
+          <option value="Gujarat">
+          <option value="Uttar Pradesh">
+        </datalist>
+        <div class="fs-row" style="gap:6px;align-items:center">
+          <small style="font-weight:800">Print Style:</small>
+          <button type="button" class="fs-chip" data-lt-theme="#111827" aria-pressed="false" style="border-color:#111827">◐ Classic B&amp;W</button>
+          <button type="button" class="fs-chip" data-lt-theme="#4f46e5" aria-pressed="true" style="border-color:#4f46e5">● Indigo</button>
+          <button type="button" class="fs-chip" data-lt-theme="#059669" aria-pressed="false" style="border-color:#059669">● Emerald</button>
+          <button type="button" class="fs-chip" data-lt-theme="#b91c1c" aria-pressed="false" style="border-color:#b91c1c">● Crimson</button>
+          <button type="button" class="fs-chip" data-lt-theme="#0284c7" aria-pressed="false" style="border-color:#0284c7">● Ocean</button>
+        </div>
+        <div class="fs-row">
+          <button type="button" id="fs-lt-view" class="fs-chip" style="background:#ffda70;border-color:#191931;color:#191931">👁 View (দেখুন)</button>
+          <button type="button" id="fs-lt-pdf" class="fs-btn fs-primary">Download PDF ↓</button>
+          <button type="button" id="fs-lt-print" class="fs-chip">Print (প্রিন্ট)</button>
+          <button type="button" id="fs-lt-doc" class="fs-chip" style="background:#dbeafe;border-color:#1d4ed8;color:#1e3a8a">Download Word (.doc)</button>
+          <button type="button" id="fs-lt-copy" class="fs-chip">Copy Letter</button>
+          <button type="button" id="fs-lt-wa" class="fs-chip">WhatsApp →</button>
+          <button type="button" id="fs-lt-clear" class="fs-chip">✕ Clear</button>
+        </div>
+      </div>
+      <dialog id="fs-lt-dlg" aria-label="Letter preview" style="margin:auto;width:min(96vw,780px);max-height:92dvh;border:2px solid #0f172a;border-radius:16px;padding:18px;background:#f8fafc;box-shadow:6px 6px 0 #0f172a">
+        <div class="fs-row" style="justify-content:space-between;margin-bottom:10px">
+          <strong style="color:#0f172a">A4 Letter Preview</strong>
+          <div class="fs-row" style="gap:6px">
+            <button type="button" id="fs-lt-dlg-print" class="fs-btn fs-primary">Print / Save PDF ↓</button>
+            <button type="button" id="fs-lt-dlg-close" class="fs-chip">✕ Close</button>
+          </div>
+        </div>
+        <div id="fs-lt-dlg-body" style="background:#fff;padding:28px;border-radius:10px;border:1.5px solid #cbd5e1;max-height:74dvh;overflow:auto"></div>
+      </dialog>
+      <div class="fs-card" id="fs-lt-sheet" style="background:#fff;color:#111827;border:2px solid #0f172a;border-top:8px solid #4f46e5;padding:28px;border-radius:12px">
+        <div id="fs-lt-pv"></div>
+      </div>
+      <div id="fs-letter-list" hidden></div>
     </section>
 
     <!-- 6. FILE PREP HUB -->
@@ -277,6 +433,7 @@
         <a class="fs-hub-card" href="/tools/pdf-merge.html#compress"><span class="fs-badge" style="background:var(--hot)">PDF Studio</span><strong>PDF Compressor (Exact KB)</strong><span>Shrink marksheets &amp; certificates to 100–500 KB.</span></a>
         <a class="fs-hub-card" href="/tools/pdf-merge.html#merge"><span class="fs-badge" style="background:var(--hot)">PDF Studio</span><strong>Merge &amp; Doc Scanner</strong><span>Scan multiple pages &amp; combine into 1 PDF.</span></a>
         <a class="fs-hub-card" href="/tools/pdf-merge.html#unlock"><span class="fs-badge" style="background:var(--hot)">PDF Studio</span><strong>Unlock e-Aadhaar / Bank PDF</strong><span>Save print-ready unlocked copy with password.</span></a>
+        <a class="fs-hub-card" href="/tools/pdf-editor.html"><span class="fs-badge" style="background:#ffda70">PDF Editor</span><strong>Pro Visual PDF Editor</strong><span>Click-to-replace text, whiteout, redact, highlight &amp; sign PDFs.</span></a>
         <a class="fs-hub-card" href="/tools/age-calculator.html"><span class="fs-badge" style="background:var(--pink)">Calculator</span><strong>Exact Age Cutoff Calculator</strong><span>Check exam age eligibility on any cutoff date.</span></a>
       </div>
     </section>
