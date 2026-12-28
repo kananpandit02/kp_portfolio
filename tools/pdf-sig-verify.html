@@ -283,7 +283,9 @@
     addCard('ByteRange Integrity',coversAll?`✅ Full File (${bytes.length} bytes)`:`⚠️ Partial (${b1+l1}/${bytes.length} bytes)`);
     addCard('Document SHA-256',sha256.slice(0,32)+'…');
     if(res?.mathValid){
-     lastSummary={signer:res.certCn||sigName||'Verified Signer',ca:[res.issuerCn,res.issuerOrg].filter(Boolean).join(' · ')||'Embedded CA',sha:sha256.slice(0,24),alg:res.alg};
+     const rectM=text.match(/\/FT\s*\/Sig[\s\S]{0,500}?\/Rect\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/)||text.match(/\/Rect\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\][\s\S]{0,500}?\/FT\s*\/Sig/);
+     const sigRect=rectM?[+rectM[1],+rectM[2],+rectM[3],+rectM[4]]:null;
+     lastSummary={signer:res.certCn||sigName||'Verified Signer',ca:[res.issuerCn,res.issuerOrg].filter(Boolean).join(' · ')||'Embedded CA',sha:sha256.slice(0,24),alg:res.alg,sigRect};
      dlPdfBtn.hidden=false;
     }
    }else{
@@ -343,6 +345,15 @@
      const ov=pg.getViewport({scale:1});
      out.addPage([ov.width,ov.height]).drawImage(jpg,{x:0,y:0,width:ov.width,height:ov.height});
     }
+   }
+   if(lastSummary.sigRect&&out.getPageCount()>0){
+    const pg1=out.getPages()[0];
+    const [rx1,ry1,rx2,ry2]=lastSummary.sigRect;
+    const cx=rx2-Math.min(26,(rx2-rx1)*0.2),cy=(ry1+ry2)/2,r=Math.min(16,Math.max(10,(ry2-ry1)*0.32));
+    pg1.drawCircle({x:cx,y:cy,size:r+2,color:rgb(1,1,1)});
+    pg1.drawCircle({x:cx,y:cy,size:r,color:rgb(0.06,0.68,0.38)});
+    pg1.drawLine({start:{x:cx-r*0.42,y:cy-r*0.05},end:{x:cx-r*0.1,y:cy-r*0.38},thickness:2.6,color:rgb(1,1,1)});
+    pg1.drawLine({start:{x:cx-r*0.1,y:cy-r*0.38},end:{x:cx+r*0.45,y:cy+r*0.35},thickness:2.6,color:rgb(1,1,1)});
    }
    const certPg=out.addPage([595.28,841.89]);
    const font=await out.embedFont(StandardFonts.HelveticaBold);
