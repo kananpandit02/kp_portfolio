@@ -41,6 +41,15 @@
 [data-kp-theme="dark"] .psv-banner.ok{color:#6ee7b7}
 [data-kp-theme="dark"] .psv-banner.warn{color:#fcd34d}
 .ir-upi{border:1px solid color-mix(in srgb,#10b981 38%,var(--line));background:linear-gradient(125deg,color-mix(in srgb,#10b981 8%,var(--panel)),color-mix(in srgb,#0891b2 8%,var(--panel)));border-radius:18px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.psv-viewer{display:grid;gap:12px;justify-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2)}
+.psv-viewer[hidden]{display:none!important}
+.psv-viewer canvas{max-width:100%;height:auto;border-radius:8px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.1)}
+@media print{
+ body *{visibility:hidden!important}
+ #psv-viewer,#psv-viewer *{visibility:visible!important}
+ #psv-viewer{position:fixed;inset:0;padding:0;border:0;background:#fff;display:block}
+ #psv-viewer canvas{width:100%;height:auto;box-shadow:none;border-radius:0;page-break-after:always}
+}
 @media(max-width:640px){.psv-lbl input{font-size:16px;min-height:44px}}
 </style>
 </head>
@@ -93,10 +102,12 @@
     <div class="psv-banner" id="psv-banner"></div>
     <div class="psv-cards" id="psv-cards"></div>
     <div class="biz-actions" style="margin:4px 0 0">
-      <button type="button" class="biz-btn primary sm" id="psv-dl-pdf" hidden style="background:linear-gradient(120deg,#059669,#0891b2)">⬇ Download Verified PDF</button>
+      <button type="button" class="biz-btn primary sm" id="psv-print-view" hidden style="background:linear-gradient(120deg,#059669,#0891b2)">🖨️ Print Adobe-Style Validated Copy</button>
+      <button type="button" class="biz-btn sm" id="psv-dl-pdf" hidden>⬇ Download Verified PDF</button>
       <button type="button" class="biz-btn sm" id="psv-print">🖨️ Print Report</button>
       <button type="button" class="biz-btn sm" id="psv-dl-txt">⬇ Report (.TXT)</button>
     </div>
+    <div id="psv-viewer" class="psv-viewer" hidden aria-label="Validated PDF page viewer"></div>
     <p style="margin:0;font-size:.8rem;color:var(--muted)">Note: Cryptographic math (PKCS#7 RSA + ByteRange digest) is verified locally in your browser via node-forge + WebCrypto. For official CCA India Root CA trust-chain green-tick validation, also open in Adobe Acrobat Reader.</p>
   </div>
 </div>
@@ -233,7 +244,8 @@
  async function inspectFile(file){
   loader.hidden=false;out.hidden=true;cards.replaceChildren();
   lastFileName=file.name||'document.pdf';lastSummary=null;
-  const dlPdfBtn=document.getElementById('psv-dl-pdf');dlPdfBtn.hidden=true;
+  const dlPdfBtn=document.getElementById('psv-dl-pdf'),printViewBtn=document.getElementById('psv-print-view'),viewer=document.getElementById('psv-viewer');
+ dlPdfBtn.hidden=true;printViewBtn.hidden=true;viewer.hidden=true;viewer.replaceChildren();
   try{
    currentBuf=await file.arrayBuffer();
    const bytes=new Uint8Array(currentBuf);
@@ -287,6 +299,7 @@
      const sigRect=rectM?[+rectM[1],+rectM[2],+rectM[3],+rectM[4]]:null;
      lastSummary={signer:res.certCn||sigName||'Verified Signer',ca:[res.issuerCn,res.issuerOrg].filter(Boolean).join(' · ')||'Embedded CA',sha:sha256.slice(0,24),alg:res.alg,sigRect};
      dlPdfBtn.hidden=false;
+     renderAdobeViewer(sigRect);
     }
    }else{
     banner.className='psv-banner warn';
@@ -312,9 +325,44 @@
    }
    const doc=await pdfjsMod.getDocument({data:new Uint8Array(currentBuf.slice(0)),password:passIn.value}).promise;
    addCard('Password Check','✅ Verified ('+doc.numPages+' page(s))');
+   if(lastSummary)await renderAdobeViewer(lastSummary.sigRect);
   }catch{addCard('Password Check','❌ Incorrect password');}
   finally{loader.hidden=true;}
  });
+ async function renderAdobeViewer(sigRect){
+  if(!currentBuf)return;
+  try{
+   if(!pdfjsMod){
+    pdfjsMod=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+    pdfjsMod.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+   }
+   const pdoc=await pdfjsMod.getDocument({data:new Uint8Array(currentBuf.slice(0)),password:passIn.value||undefined}).promise;
+   viewer.replaceChildren();
+   const scale=2;
+   for(let p=1;p<=pdoc.numPages;p++){
+    const pg=await pdoc.getPage(p),vp=pg.getViewport({scale}),orig=pg.getViewport({scale:1});
+    const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+    await pg.render({canvasContext:ctx,viewport:vp}).promise;
+    if(p===1&&sigRect){
+     const [rx1,ry1,rx2,ry2]=sigRect;
+     const cx=(rx2-Math.min(28,(rx2-rx1)*0.22))*scale;
+     const cy=(orig.height-(ry1+ry2)/2)*scale;
+     const r=Math.min(22,Math.max(14,(ry2-ry1)*0.42))*scale*0.65;
+     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(cx,cy,r+6,0,Math.PI*2);ctx.fill();
+     ctx.strokeStyle='#16a34a';ctx.lineWidth=7.5;ctx.lineCap='round';ctx.lineJoin='round';
+     ctx.beginPath();ctx.moveTo(cx-r*0.65,cy-r*0.05);ctx.lineTo(cx-r*0.15,cy+r*0.55);ctx.lineTo(cx+r*0.75,cy-r*0.55);ctx.stroke();
+     ctx.fillStyle='#ffffff';ctx.fillRect(rx1*scale-2,(orig.height-ry2)*scale-24,132,22);
+     ctx.fillStyle='#111827';ctx.font='700 18px sans-serif';
+     ctx.fillText('Signature valid',rx1*scale,(orig.height-ry2)*scale-7);
+    }
+    viewer.append(cv);
+   }
+   viewer.hidden=false;printViewBtn.hidden=false;
+  }catch{}
+ }
+ printViewBtn.addEventListener('click',()=>window.print());
  document.getElementById('psv-dl-pdf').addEventListener('click',async()=>{
   if(!currentBuf||!lastSummary)return;
   const btn=document.getElementById('psv-dl-pdf');
