@@ -474,7 +474,44 @@
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     });
+    updateToolFeedbackBar();
     updateLinks();
+  }
+
+  function updateToolFeedbackBar() {
+    const bar = document.getElementById('kp-tool-fb-bar');
+    if (!bar) return;
+    const FB_UI = {
+      en: { msg: '💬 Got feedback, a bug, or a new tool idea? Help us make ToolVerse better!', btn: '💬 Share Feedback / Request Tool →' },
+      bn: { msg: '💬 কোনো মতামত, সমস্যা বা নতুন টুলের আইডিয়া আছে? আমাদের জানান!', btn: '💬 ফিডব্যাক / নতুন টুল চান →' },
+      hi: { msg: '💬 कोई सुझाव, समस्या या नया टूल आइडिया है? हमें बताएं!', btn: '💬 फीडबैक दें / टूल सुझाएं →' }
+    };
+    const u = FB_UI[lang] || FB_UI.en;
+    const msgEl = bar.querySelector('.kp-tool-fb-msg');
+    const btnEl = bar.querySelector('.kp-tool-fb-btn');
+    if (msgEl) msgEl.textContent = u.msg;
+    if (btnEl) btnEl.textContent = u.btn;
+  }
+
+  function injectToolFeedbackBar() {
+    const k = detectToolKey();
+    const main = document.querySelector('main');
+    if (!k || !main || document.getElementById('kp-tool-fb-bar')) return;
+    const toolName = (TOOLS[k]?.en?.title || document.getElementById('tool-title')?.textContent || '').trim();
+    const sec = document.createElement('section');
+    sec.setAttribute('aria-label', 'Tool feedback');
+    const bar = document.createElement('div');
+    bar.id = 'kp-tool-fb-bar';
+    bar.className = 'kp-tool-fb-bar';
+    const msg = document.createElement('div');
+    msg.className = 'kp-tool-fb-msg';
+    const btn = document.createElement('a');
+    btn.className = 'kp-tool-fb-btn';
+    btn.href = '/daily-tools.html' + (toolName ? '?tool=' + encodeURIComponent(toolName) : '') + '#tool-feedback';
+    bar.append(msg, btn);
+    sec.append(bar);
+    main.append(sec);
+    updateToolFeedbackBar();
   }
 
   function setLang(next) {
@@ -543,8 +580,8 @@
   window.KP_TOOLS_LANG = lang;
   window.KP_SET_TOOLS_LANG = setLang;
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { injectBar(); applyPage(); enhanceUpiSupport(); });
+    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); });
   } else {
-    injectBar(); applyPage(); enhanceUpiSupport();
+    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport();
   }
 })();

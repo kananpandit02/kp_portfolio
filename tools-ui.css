@@ -348,83 +348,14 @@ main .biz-btn:active {
 /* Match UPI, Assistance Notice, FAQ & More Tools cards on all tool pages to Neo-Pop */
 .ir-upi {
   border: 2.5px solid #0f172a !important;
-  border-radius: 22px !important;
-  padding: 20px 22px !important;
-  background: linear-gradient(135deg, #fce7f3 0%, #fef08a 52%, #bbf7d0 100%) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%) !important;
   box-shadow: 5px 5px 0 #0f172a !important;
-  display: grid !important;
-  gap: 14px !important;
-  color: #0f172a !important;
-}
-.ir-upi p {
-  color: #334155 !important;
-}
-.ir-upi code {
-  background: #ffffff;
-  color: #0f172a;
-  border: 1.5px solid #0f172a;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-weight: 800;
-}
-.kp-upi-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.kp-upi-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.kp-upi-chip {
-  border: 2px solid #0f172a;
-  background: #ffffff;
-  color: #0f172a;
-  border-radius: 999px;
-  padding: 6px 13px;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 2px 2px 0 #0f172a;
-  transition: transform 0.12s ease, background 0.12s ease;
-}
-.kp-upi-chip:hover,
-.kp-upi-chip.active {
-  background: #fef08a;
-  transform: translate(-1px, -1px);
-}
-#ir-upi-pay {
-  background: linear-gradient(120deg, #ec4899, #8b5cf6) !important;
-  color: #ffffff !important;
 }
 [data-kp-theme="dark"] .ir-upi {
   border-color: #e2e8f0 !important;
-  background: linear-gradient(135deg, #3b0764 0%, #1e1b4b 52%, #064e3b 100%) !important;
+  background: linear-gradient(135deg, #064e3b 0%, #111827 100%) !important;
   box-shadow: 5px 5px 0 #000000 !important;
-  color: #f8fafc !important;
-}
-[data-kp-theme="dark"] .ir-upi p {
-  color: #cbd5e1 !important;
-}
-[data-kp-theme="dark"] .ir-upi code {
-  background: #1e293b;
-  color: #f8fafc;
-  border-color: #94a3b8;
-}
-[data-kp-theme="dark"] .kp-upi-chip {
-  background: #1e293b;
-  color: #f8fafc;
-  border-color: #94a3b8;
-  box-shadow: 2px 2px 0 #000000;
-}
-[data-kp-theme="dark"] .kp-upi-chip.active {
-  background: #fbbf24;
-  color: #0f172a;
-  border-color: #f8fafc;
 }
 main .biz-final {
   border: 2.5px solid #0f172a !important;
@@ -486,7 +417,54 @@ main .biz-grid:not(#dt-tools-grid) .hub-status.open {
   box-shadow: 5px 5px 0 #000000 !important;
 }
 @media (max-width: 640px) {
-  .ir-upi, main .biz-final, main .biz-grid:not(#dt-tools-grid) .hub-product-card {
+  .ir-upi, main .biz-final, main .biz-grid:not(#dt-tools-grid) .hub-product-card, .kp-tool-fb-bar {
     box-shadow: 4px 4px 0 #0f172a !important;
   }
+}
+
+.kp-tool-fb-bar {
+  border: 2.5px solid #0f172a;
+  border-radius: 18px;
+  padding: 15px 20px;
+  background: linear-gradient(120deg, #e0f2fe 0%, #fce7f3 100%);
+  box-shadow: 4px 4px 0 #0f172a;
+  color: #0f172a;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+[data-kp-theme="dark"] .kp-tool-fb-bar {
+  border-color: #e2e8f0;
+  background: linear-gradient(120deg, #1e1b4b 0%, #3b0764 100%);
+  box-shadow: 4px 4px 0 #000000;
+  color: #f8fafc;
+}
+.kp-tool-fb-msg {
+  font-size: 0.94rem;
+  font-weight: 750;
+}
+.kp-tool-fb-btn {
+  border: 2px solid #0f172a;
+  border-radius: 12px;
+  padding: 9px 16px;
+  background: #fef08a;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 #0f172a;
+  text-decoration: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.kp-tool-fb-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #0f172a;
+}
+[data-kp-theme="dark"] .kp-tool-fb-btn {
+  background: #fbbf24;
+  color: #0f172a;
+  border-color: #f8fafc;
+  box-shadow: 3px 3px 0 #000000;
 }

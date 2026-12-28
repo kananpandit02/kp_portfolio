@@ -1082,6 +1082,11 @@
   document.querySelectorAll('#dt-tools-grid article h3').forEach(h=>{
    const opt=document.createElement('option');opt.value=h.textContent.trim();opt.textContent='🛠️ '+opt.value;toolSel.append(opt);
   });
+  const preTool=new URLSearchParams(location.search).get('tool');
+  if(preTool){
+   const match=Array.from(toolSel.options).find(o=>o.value.toLowerCase()===preTool.toLowerCase());
+   if(match)toolSel.value=match.value;
+  }
  }
  let mood='😍 Love these tools';
  moods?.querySelectorAll('.dt-fb-mood').forEach(b=>b.addEventListener('click',()=>{
