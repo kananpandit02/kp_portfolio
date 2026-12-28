@@ -262,9 +262,9 @@
       hi: { title: 'बैंक चेक और चालान हेल्पर', desc: 'लाख और करोड़ में रुपये को सही अंग्रेज़ी शब्दों में बदलें और चेक भरने की गाइड देखें।' }
     },
     formPad: {
-      en: { title: 'Cyber Café Form-Fill Scratchpad', desc: 'Type customer details once while filling slow govt portals — 1-click Copy per field, auto CAPS & Marks %.' },
-      bn: { title: 'সাইবার ক্যাফে ফর্ম-ফিলাপ স্ক্র্যাচপ্যাড', desc: 'ধীরগতির সরকারি পোর্টালে ফর্ম ভরার সময় তথ্য একবার লিখে ১-ক্লিকে কপি ও পেস্ট করুন।' },
-      hi: { title: 'साइबर कैफ़े फ़ॉर्म-फ़िल स्क्रैचपैड', desc: 'सरकारी पोर्टल पर फ़ॉर्म भरते समय ग्राहक की जानकारी एक बार लिखें और 1-क्लिक कॉपी करें।' }
+      en: { title: 'Form Studio', desc: 'Govt, exam & college form helper: document checklists, self-attested stamper, scratchpad, formatters, letters & quick file prep.' },
+      bn: { title: 'ফর্ম স্টুডিও', desc: 'সরকারি, পরীক্ষা ও কলেজ ফর্মের চেকলিস্ট, সেলফ অ্যাটেস্টেড স্ট্যাম্প, স্ক্র্যাচপ্যাড, ফরম্যাটার ও আবেদনপত্র।' },
+      hi: { title: 'फ़ॉर्म स्टूडियो', desc: 'सरकारी, परीक्षा और कॉलेज फ़ॉर्म चेकलिस्ट, सेल्फ़ अटेस्टेड स्टैम्प, स्क्रैचपैड, फ़ॉर्मैटर और आवेदन।' }
     },
     pdfUnlock: {
       en: { title: 'e-Aadhaar & Bank PDF Unlocker', desc: 'Enter your known PDF password once to save an unlocked, print-ready copy for e-Aadhaar, e-PAN, or Bank PDFs.' },
@@ -381,7 +381,7 @@
     if (back) back.textContent = isHub ? c.backHome : c.backTools;
 
     const toolKey = detectToolKey();
-    if(back && (toolKey==='age'||toolKey==='pdf'||toolKey==='kb'))back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
+    if(back && (toolKey==='age'||toolKey==='pdf'||toolKey==='kb'||toolKey==='formPad'))back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
     if (isHub) {
       const h = HUB[lang] || HUB.en;
       const pill = document.querySelector('.hub-live-pill');

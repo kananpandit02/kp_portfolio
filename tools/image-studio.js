@@ -1187,4 +1187,17 @@
  window.addEventListener('hashchange',openMode);
  window.addEventListener('pagehide',e=>{stopCam();if(!e.persisted)clearResult();});
  openMode();
+ // Auto-apply ?preset=<index>&kb=<target> when launched from Form Studio
+ try{
+  const sp=new URLSearchParams(location.search);
+  const pIdx=sp.get('preset'),kbVal=sp.get('kb');
+  if(pIdx!=null&&PRESETS[Number(pIdx)]){
+   const btn=root.querySelector(`[data-preset="${Number(pIdx)}"]`);
+   if(btn)btn.click();
+  }
+  if(kbVal&&Number(kbVal)>0){
+   $('is-kb').value=Number(kbVal);
+   if($('is-sign-kb'))$('is-sign-kb').value=Number(kbVal);
+  }
+ }catch{}
 })();

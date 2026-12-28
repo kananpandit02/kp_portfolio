@@ -536,4 +536,9 @@
  };
  window.addEventListener('pagehide',e=>{if(!e.persisted)forget();});
  openMode();render();
+ // Auto-apply ?kb=<limit> when launched from Form Studio
+ try{
+  const kb=Number(new URLSearchParams(location.search).get('kb'));
+  if(kb>=1&&kb<=500000){$('target').value=kb;markSize();}
+ }catch{}
 })();

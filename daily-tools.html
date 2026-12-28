@@ -275,7 +275,7 @@
 <div class="dt-catalog-bar">
   <div class="hub-filter-bar" id="dt-tool-filter" role="group" aria-label="Filter tools by category">
     <button type="button" class="active" data-tfilter="all" aria-pressed="true">All (30)</button>
-    <button type="button" data-tfilter="top" aria-pressed="false">⚡ Most Used (10)</button>
+    <button type="button" data-tfilter="top" aria-pressed="false">⚡ Most Used (11)</button>
     <button type="button" data-tfilter="photo" aria-pressed="false">🖼️ Photo &amp; ID (8)</button>
     <button type="button" data-tfilter="pdf" aria-pressed="false">📄 PDF (5)</button>
     <button type="button" data-tfilter="qr" aria-pressed="false">📱 QR &amp; Chat (3)</button>
@@ -290,7 +290,7 @@
   <span class="dt-search-chips-lbl">Quick find:</span>
   <button type="button" class="dt-chip" data-q="aadhaar">Aadhaar / ID</button>
   <button type="button" class="dt-chip" data-q="passport">Passport 4×6</button>
-  <button type="button" class="dt-chip" data-q="pdf">PDF Tools</button>
+  <button type="button" class="dt-chip" data-q="pdf">PDF Tools</button><button type="button" class="dt-chip" data-q="form studio">Form Studio</button>
   <button type="button" class="dt-chip" data-q="bdo">BDO / Pradhan Letter</button>
   <button type="button" class="dt-chip" data-q="gst">GST / Bill</button>
   <button type="button" class="dt-chip" data-q="unlock">PDF Unlock</button>
@@ -337,6 +337,19 @@
 <div class="dt-mini-viz"><span>2.4 MB Photo</span><span>→</span><b>45 KB · cm/px ↓</b></div>
 <div class="hub-tags"><span>Images</span><span>Exact KB</span><span>WebP</span></div>
 <div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/image-resizer.html">Use Tool Free →</a></div>
+</div>
+</article>
+
+<article id="form-pad" data-tcat="calc" class="biz-card hub-product-card" style="--lane:var(--biz-ac)">
+<div class="dt-card-banner">
+<div class="hub-product-top"><span class="biz-symbol dt-tool-icon" aria-hidden="true">🗒️</span><span class="hub-status open">Live Now</span></div>
+<h3>Form Studio</h3>
+</div>
+<div class="dt-card-body">
+<p>Checklists, Self-Attest stamp, Scratchpad, Name/Address/CGPA Formatter &amp; Quick Prep Hub.</p>
+<div class="dt-mini-viz"><span>PAN · Voter · SSC</span><span>→</span><b>Ready to Fill ✓</b></div>
+<div class="hub-tags"><span>Cyber Café</span><span>Forms</span><span>Fast</span></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/form-pad.html">Use Tool Free →</a></div>
 </div>
 </article>
 
@@ -558,7 +571,7 @@
 <p>Stamp “SELF ATTESTED”, “FOR BANK KYC ONLY”, or custom watermark + date onto any ID copy or certificate.</p>
 <div class="dt-mini-viz"><span>ID Copy</span><span>→</span><b>Stamped Safe JPG ↓</b></div>
 <div class="hub-tags"><span>KYC</span><span>Stamp</span><span>Safe</span></div>
-<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/self-attested.html">Use Tool Free →</a></div>
+<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/form-pad.html#stamp">Use Tool Free →</a></div>
 </div>
 </article>
 
@@ -601,18 +614,6 @@
 </div>
 </article>
 
-<article id="form-pad" data-tcat="calc" class="biz-card hub-product-card" style="--lane:var(--biz-ac)">
-<div class="dt-card-banner">
-<div class="hub-product-top"><span class="biz-symbol dt-tool-icon" aria-hidden="true">🗒️</span><span class="hub-status open">Live Now</span></div>
-<h3>Cyber Café Form-Fill Scratchpad</h3>
-</div>
-<div class="dt-card-body">
-<p>Type customer details once while filling slow govt portals — 1-click Copy (📋) per field, auto CAPS &amp; Marks %.</p>
-<div class="dt-mini-viz"><span>Type Once</span><span>→</span><b>1-Click Copy 📋</b></div>
-<div class="hub-tags"><span>Cyber Café</span><span>Forms</span><span>Fast</span></div>
-<div class="biz-actions"><a class="biz-btn primary sm dt-use-btn" href="/tools/form-pad.html">Use Tool Free →</a></div>
-</div>
-</article>
 
 <article id="pdf-unlocker" data-tcat="pdf" class="biz-card hub-product-card" style="--lane:var(--biz-blue)">
 <div class="dt-card-banner">
@@ -711,18 +712,18 @@
   'pdf-nup':'2 in 1 4 in 1 paper saver print notes',
   'gst-invoice':'tax bill quotation shop a4 cgst sgst',
   'cheque-helper':'bank challan rupees words lakh crore',
-  'form-pad':'cyber cafe copy paste customer details marks',
+  'form-pad':'form studio govt pan voter aadhaar passport ssc upsc railway college scholarship checklist self attested stamp scratchpad cyber cafe cgpa formatter address name',
   'pdf-unlocker':'aadhaar pan bank password remove unlock print',
   'investment-calc':'fd rd sip ppf post office bank maturity',
   'qr-scanner':'read decode webcam screenshot',
   'notice-maker':'to-let tolet room rent tuition bengali flyer poster',
   'hardware-tester':'keyboard mic webcam screen pixel test pc'
  };
- const TOP_IDS=new Set(['passport-sheet','image-kb','pdf-merge','pdf-compressor','signature-cleaner','id-card-sheet','letter-maker','pdf-unlocker','age','qr']);
+ const TOP_IDS=new Set(['form-pad','passport-sheet','image-kb','pdf-merge','pdf-compressor','signature-cleaner','id-card-sheet','letter-maker','pdf-unlocker','age','qr']);
  const UI_CAT={
-  en:{all:'All (29)',top:'⚡ Most Used (10)',photo:'🖼️ Photo & ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (14)',ph:'Search tools… (Press / or type PDF, Passport, Age, QR)',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
-  bn:{all:'সব (২৯)',top:'⚡ জনপ্রিয় (১০)',photo:'🖼️ ছবি ও আইডি (৭)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৪)',ph:'টুল খুঁজুন… (/ চাপুন অথবা PDF, Passport, Aadhaar লিখুন)',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
-  hi:{all:'सभी (29)',top:'⚡ लोकप्रिय (10)',photo:'🖼️ फ़ोटो और ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (14)',ph:'टूल खोजें… (/ दबाएं या PDF, Passport, Aadhaar लिखें)',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
+  en:{all:'All (29)',top:'⚡ Most Used (11)',photo:'🖼️ Photo & ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (14)',ph:'Search tools… (Press / or type PDF, Passport, Age, QR)',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
+  bn:{all:'সব (২৯)',top:'⚡ জনপ্রিয় (১১)',photo:'🖼️ ছবি ও আইডি (৭)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৪)',ph:'টুল খুঁজুন… (/ চাপুন অথবা PDF, Passport, Aadhaar লিখুন)',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
+  hi:{all:'सभी (29)',top:'⚡ लोकप्रिय (11)',photo:'🖼️ फ़ोटो और ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (14)',ph:'टूल खोजें… (/ दबाएं या PDF, Passport, Aadhaar लिखें)',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
  };
  const cards=Array.from(grid.querySelectorAll('article[data-tcat]'));
  cards.forEach(c=>{c.dataset.searchHay=(c.textContent+' '+(KW[c.id]||'')).toLowerCase();});
