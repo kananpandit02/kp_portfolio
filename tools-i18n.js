@@ -142,9 +142,9 @@
 
   const TOOLS = {
     age: {
-      en: { title: 'Exact Age & Birthday Calculator', desc: 'Find your exact age in years, months, and days on any target date — ideal for government, exam, and admission forms.' },
-      bn: { title: 'সঠিক বয়স ও জন্মদিন ক্যালকুলেটর', desc: 'যেকোনো তারিখের সাপেক্ষে বছর, মাস ও দিন অনুযায়ী সঠিক বয়স হিসাব করুন — পরীক্ষা ও ভর্তির ফর্মের জন্য দারুণ উপযোগী।' },
-      hi: { title: 'सटीक उम्र और जन्मदिन कैलकुलेटर', desc: 'किसी भी तारीख़ के अनुसार साल, महीने और दिन में सही उम्र निकालें — परीक्षा और एडमिशन फ़ॉर्म के लिए बेहद उपयोगी।' }
+      en: {title:'Age & Rashi Calculator',desc:'Check your exact age, next birthday, Moon sign, Nakshatra and numerology.'},
+      bn: {title:'বয়স ও জন্মরাশি ক্যালকুলেটর',desc:'সঠিক বয়স, পরের জন্মদিন, জন্মরাশি, নক্ষত্র ও মূলাঙ্ক দেখুন।'},
+      hi: {title:'आयु और जन्म राशि कैलकुलेटर',desc:'आयु, अगला जन्मदिन, चंद्र राशि, नक्षत्र और मूलांक जानें।'}
     },
     pdf: {
       en: { title: 'PDF Merge & Page Extractor', desc: 'Combine multiple PDF files, reorder ↑ / ↓, or extract specific pages directly inside your browser without uploading.' },
@@ -363,8 +363,16 @@
     });
   }
 
+  function pageLabels(dict) {
+    if (lang !== 'en' || !document.getElementById('age-calc')) return dict[lang] || dict.en;
+    return Object.fromEntries(Object.entries(dict.en).map(([key,value]) => {
+      const bn = dict.bn?.[key];
+      return [key, typeof bn === 'string' && bn !== value ? value + ' (' + bn + ')' : value];
+    }));
+  }
+
   function applyPage() {
-    const c = COMMON[lang] || COMMON.en;
+    const c = pageLabels(COMMON);
     document.documentElement.lang = lang === 'bn' ? 'bn' : lang === 'hi' ? 'hi' : 'en';
     const main = document.querySelector('main');
     if (main) main.style.fontFamily = "'DM Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', system-ui, sans-serif";
@@ -374,6 +382,7 @@
     if (back) back.textContent = isHub ? c.backHome : c.backTools;
 
     const toolKey = detectToolKey();
+    if(back && toolKey==='age')back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
     if (isHub) {
       const h = HUB[lang] || HUB.en;
       const pill = document.querySelector('.hub-live-pill');
@@ -425,7 +434,7 @@
         if (sBtns?.[1]) sBtns[1].textContent = c.backHome;
       }
     } else if (toolKey && TOOLS[toolKey]) {
-      const t = TOOLS[toolKey][lang] || TOOLS[toolKey].en;
+      const t = pageLabels(TOOLS[toolKey]);
       const h1 = document.getElementById('tool-title');
       if (h1) h1.textContent = t.title;
       const hp = document.querySelector('.hub-hero-copy p');
@@ -458,11 +467,13 @@
         ['gst-invoice', 'gstInv'], ['cheque-helper', 'cheque'], ['form-pad', 'formPad'], ['pdf-unlocker', 'pdfUnlock'],
         ['investment-calc', 'invest'], ['qr-scanner', 'qrScan'], ['notice-maker', 'notice'], ['hardware-tester', 'hwTest']
       ];
-      document.querySelectorAll('#more-tools-title ~ .biz-grid a, main section:last-of-type .biz-grid a').forEach(card => {
+      document.querySelectorAll(toolKey === 'age'
+        ? 'section[aria-labelledby="more-tools-title"] .biz-grid a'
+        : '#more-tools-title ~ .biz-grid a, main section:last-of-type .biz-grid a').forEach(card => {
         const hr = card.getAttribute('href') || '';
         const match = hrefToKey.find(([slug]) => hr.includes(slug));
         if (!match) return;
-        const item = TOOLS[match[1]][lang] || TOOLS[match[1]].en;
+        const item = pageLabels(TOOLS[match[1]]);
         const st = card.querySelector('.hub-status'); if (st) st.textContent = c.previewSlot;
         const h3 = card.querySelector('h3'); if (h3) h3.textContent = item.title;
         const p = card.querySelector('p'); if (p) p.textContent = item.desc;
@@ -486,7 +497,7 @@
       bn: { msg: '💬 কোনো মতামত, সমস্যা বা নতুন টুলের আইডিয়া আছে? আমাদের জানান!', btn: '💬 ফিডব্যাক / নতুন টুল চান →' },
       hi: { msg: '💬 कोई सुझाव, समस्या या नया टूल आइडिया है? हमें बताएं!', btn: '💬 फीडबैक दें / टूल सुझाएं →' }
     };
-    const u = FB_UI[lang] || FB_UI.en;
+    const u = pageLabels(FB_UI);
     const msgEl = bar.querySelector('.kp-tool-fb-msg');
     const btnEl = bar.querySelector('.kp-tool-fb-btn');
     if (msgEl) msgEl.textContent = u.msg;
