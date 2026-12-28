@@ -91,7 +91,7 @@
       pill: 'KP Daily Tools Studio · 100% Free & Private',
       h1: 'Everyday tools built for instant use.',
       heroP: 'Fast, clean, ad-free utilities for normal daily tasks — Age Calculator, PDF Merge, Image Exact-KB Resizer, QR Code, Word Counter, and Quick Math. Everything runs inside your browser; your files never leave your device.',
-      btnBrowse: 'Browse 22 Live Tools ↓',
+      btnBrowse: 'Browse 31 Live Tools ↓',
       btnSuggest: 'Suggest a Daily Tool →',
       dropTitle: 'Choose a tool above or below to open its dedicated page',
       dropSub: 'Each tool has its own clean URL (e.g. /tools/pdf-merge.html) for fast access and Google search indexing.',
@@ -106,7 +106,7 @@
       pill: 'KP দৈনিক টুলস স্টুডিও · ১০০% ফ্রি ও নিরাপদ',
       h1: 'দৈনন্দিন কাজের জন্য দ্রুত ও সহজ ফ্রি টুলস।',
       heroP: 'বয়স হিসাব, PDF মার্জ, ছবির নির্দিষ্ট KB সাইজ, QR কোড, ওয়ার্ড কাউন্টার ও সহজ হিসাব — বিজ্ঞাপন ছাড়াই সম্পূর্ণ আপনার ব্রাউজারে চলে, কোনো ফাইল সার্ভারে যায় না।',
-      btnBrowse: '২২টি লাইভ টুল দেখুন ↓',
+      btnBrowse: '৩১টি লাইভ টুল দেখুন ↓',
       btnSuggest: 'নতুন টুল সাজেস্ট করুন →',
       dropTitle: 'উপরে বা নিচে থেকে যেকোনো টুল বেছে নিয়ে তার পেজ খুলুন',
       dropSub: 'প্রতিটি টুলের নিজস্ব URL রয়েছে (যেমন /tools/pdf-merge.html) যাতে সহজে শেয়ার ও সার্চ করা যায়।',
@@ -121,7 +121,7 @@
       pill: 'KP दैनिक टूल्स स्टूडियो · 100% फ्री और सुरक्षित',
       h1: 'रोज़मर्रा के कामों के लिए तेज़ और आसान फ्री टूल्स।',
       heroP: 'उम्र कैलकुलेटर, PDF मर्ज, इमेज KB रीसाइज़र, QR कोड, वर्ड काउंटर और आसान गणित — बिना विज्ञापन के सीधे आपके ब्राउज़र में चलते हैं, कोई फ़ाइल बाहर नहीं जाती।',
-      btnBrowse: '22 लाइव टूल्स देखें ↓',
+      btnBrowse: '31 लाइव टूल्स देखें ↓',
       btnSuggest: 'नया टूल सुझाएं →',
       dropTitle: 'ऊपर या नीचे से कोई भी टूल चुनें और उसका पेज खोलें',
       dropSub: 'हर टूल का अपना अलग URL है (जैसे /tools/pdf-merge.html) ताकि आसानी से खोला और खोजा जा सके।',
@@ -244,6 +244,51 @@
       en: { title: '2-in-1 & 4-in-1 PDF Paper-Saver', desc: 'Place 2 or 4 PDF pages onto 1 A4 sheet to save 50%–75% paper and ink when printing notes.' },
       bn: { title: '২-ইন-১ ও ৪-ইন-১ PDF পেপার সেভার', desc: 'নোটস প্রিন্টের খরচ কমাতে ১টি A4 কাগজে ২টি বা ৪টি PDF পেজ একসাথে সাজান।' },
       hi: { title: '2-इन-1 और 4-इन-1 PDF पेपर सेवर', desc: 'नोट्स प्रिंट का खर्च बचाने के लिए 1 A4 शीट पर 2 या 4 PDF पेज सेट करें।' }
+    },
+    gstInv: {
+      en: { title: 'A4 GST Tax Invoice & Quotation Maker', desc: 'Save shop info once, tap 1-click service chips, auto CGST/SGST & Amount in Words, and print A4 bills.' },
+      bn: { title: 'A4 GST ট্যাক্স ইনভয়েস ও কোটেশন মেকার', desc: 'দোকানের তথ্য সেভ করে রাখুন এবং ১-ক্লিকে A4 GST বিল বা কোটেশন প্রিন্ট করুন।' },
+      hi: { title: 'A4 GST टैक्स इनवॉइस और कोटेशन मेकर', desc: 'दुकान की जानकारी एक बार सेव करें और 1-क्लिक में A4 GST बिल या कोटेशन प्रिंट करें।' }
+    },
+    cheque: {
+      en: { title: 'Bank Cheque & Challan Helper', desc: 'Convert Rupees to exact English words (Lakhs & Crores) with a live visual cheque placement guide.' },
+      bn: { title: 'ব্যাংক চেক ও চালান হেল্পার', desc: 'লক্ষ ও কোটি অনুযায়ী টাকার অঙ্ক সঠিক ইংরেজি কথায় দেখুন ও চেক লেখার গাইড পান।' },
+      hi: { title: 'बैंक चेक और चालान हेल्पर', desc: 'लाख और करोड़ में रुपये को सही अंग्रेज़ी शब्दों में बदलें और चेक भरने की गाइड देखें।' }
+    },
+    formPad: {
+      en: { title: 'Cyber Café Form-Fill Scratchpad', desc: 'Type customer details once while filling slow govt portals — 1-click Copy per field, auto CAPS & Marks %.' },
+      bn: { title: 'সাইবার ক্যাফে ফর্ম-ফিলাপ স্ক্র্যাচপ্যাড', desc: 'ধীরগতির সরকারি পোর্টালে ফর্ম ভরার সময় তথ্য একবার লিখে ১-ক্লিকে কপি ও পেস্ট করুন।' },
+      hi: { title: 'साइबर कैफ़े फ़ॉर्म-फ़िल स्क्रैचपैड', desc: 'सरकारी पोर्टल पर फ़ॉर्म भरते समय ग्राहक की जानकारी एक बार लिखें और 1-क्लिक कॉपी करें।' }
+    },
+    pdfUnlock: {
+      en: { title: 'e-Aadhaar & Bank PDF Unlocker', desc: 'Enter your known PDF password once to save an unlocked, print-ready copy for e-Aadhaar, e-PAN, or Bank PDFs.' },
+      bn: { title: 'ই-আধার ও ব্যাংক PDF আনলকার', desc: 'আপনার জানা পাসওয়ার্ড দিয়ে ই-আধার বা ব্যাংক PDF-এর লক সরিয়ে প্রিন্ট-রেডি PDF ডাউনলোড করুন।' },
+      hi: { title: 'ई-आधार और बैंक PDF अनलॉकर', desc: 'अपना पासवर्ड डालकर ई-आधार, ई-पैन या बैंक PDF को प्रिंट और मर्ज के लिए अनलॉक करें।' }
+    },
+    invest: {
+      en: { title: 'FD, RD, SIP & PPF Calculator', desc: 'Compare Bank Fixed Deposit, Post Office RD, PPF, and Monthly SIP — see exact invested amount vs maturity value.' },
+      bn: { title: 'FD, RD, SIP ও PPF ক্যালকুলেটর', desc: 'ব্যাংক FD, পোস্ট অফিস RD, PPF এবং মাসিক SIP-এর মেয়াদ শেষে প্রাপ্ত টাকার হিসাব করুন।' },
+      hi: { title: 'FD, RD, SIP और PPF कैलकुलेटर', desc: 'बैंक FD, पोस्ट ऑफिस RD, PPF और मासिक SIP का मैच्योरिटी अमाउंट तुरंत निकालें।' }
+    },
+    qrScan: {
+      en: { title: 'QR Code Reader (Image / Webcam)', desc: 'Decode any QR code from a WhatsApp screenshot, photo, or PC webcam right on your monitor — no phone needed.' },
+      bn: { title: 'QR কোড স্ক্যানার (ছবি / ওয়েবক্যাম)', desc: 'হোয়াটসঅ্যাপ স্ক্রিনশট বা ওয়েবক্যাম থেকে সরাসরি কম্পিউটারেই যেকোনো QR কোড পড়ুন।' },
+      hi: { title: 'QR कोड स्कैनर (इमेज / वेबकैम)', desc: 'व्हाट्सएप स्क्रीनशॉट या वेबकैम से सीधे कंप्यूटर पर कोई भी QR कोड पढ़ें।' }
+    },
+    notice: {
+      en: { title: 'TO-LET & Notice Poster Maker', desc: 'Create bold Bengali & English A4 flyers for Room Rent (ঘর ভাড়া), Tuition Batches, or Shop Notices in 20 seconds.' },
+      bn: { title: 'ঘর ভাড়া (TO-LET) ও নোটিশ পোস্টার মেকার', desc: 'ঘর ভাড়া, টিউশন ব্যাচ বা দোকানের জরুরি বিজ্ঞপ্তির জন্য বাংলা ও ইংরেজি A4 পোস্টার বানান।' },
+      hi: { title: 'TO-LET और नोटिस पोस्टर मेकर', desc: 'किराए के कमरे (TO-LET), ट्यूशन या दुकान के नोटिस के लिए A4 पोस्टर 20 सेकंड में बनाएं।' }
+    },
+    hwTest: {
+      en: { title: 'PC Keyboard, Mic, Cam & Screen Test', desc: '5-second browser diagnostic for stuck keys, microphone audio level, webcam feed, and dead screen pixels.' },
+      bn: { title: 'পিসি কিবোর্ড, মাইক, ক্যামেরা ও স্ক্রিন টেস্ট', desc: 'কিবোর্ড বাটন, মাইক্রোফোন, ওয়েবক্যাম এবং মনিটরের ডেড পিক্সেল ৫ সেকেন্ডে পরীক্ষা করুন।' },
+      hi: { title: 'PC कीबोर्ड, माइक, कैमरा और स्क्रीन टेस्ट', desc: 'कीबोर्ड बटन, माइक आवाज, वेबकैम और स्क्रीन डेड पिक्सल 5 सेकंड में जांचें।' }
+    },
+    sigVerify: {
+      en: { title: 'PDF Digital Signature Inspector', desc: 'Inspect WB e-District, e-Aadhaar, or GST PDFs for embedded PKCS#7 signatures, signer/CA details, ByteRange integrity & password lock.' },
+      bn: { title: 'PDF ডিজিটাল সিগনেচার ইন্সপেক্টর', desc: 'ই-ডিস্ট্রিক্ট বা ই-আধার PDF-এ ডিজিটাল সিগনেচার, স্বাক্ষরকারী ও পাসওয়ার্ড লক যাচাই করুন।' },
+      hi: { title: 'PDF डिजिटल सिग्नेचर इंस्पेक्टर', desc: 'ई-डिस्ट्रिक्ट, ई-आधार या GST PDF में डिजिटल सिग्नेचर, साइनर और पासवर्ड लॉक जांचें।' }
     }
   };
 
@@ -271,6 +316,15 @@
     if (p.includes('pdf-organizer')) return 'pdfOrg';
     if (p.includes('self-attested')) return 'stamp';
     if (p.includes('pdf-nup')) return 'pdfNup';
+    if (p.includes('gst-invoice')) return 'gstInv';
+    if (p.includes('cheque-helper')) return 'cheque';
+    if (p.includes('form-pad')) return 'formPad';
+    if (p.includes('pdf-unlocker')) return 'pdfUnlock';
+    if (p.includes('investment-calc')) return 'invest';
+    if (p.includes('qr-scanner')) return 'qrScan';
+    if (p.includes('notice-maker')) return 'notice';
+    if (p.includes('hardware-tester')) return 'hwTest';
+    if (p.includes('pdf-sig-verify')) return 'sigVerify';
     return null;
   }
 
@@ -353,7 +407,7 @@
       const catP = catT?.nextElementSibling;
       if (catP) catP.textContent = h.catSub;
 
-      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi', 'passport-sheet': 'sheet', 'signature-cleaner': 'sign', 'privacy-blur': 'blur', 'whatsapp-direct': 'wa', 'pdf-compressor': 'pdfCompress', 'ats-checker': 'ats', 'unit-converter': 'unit', 'letter-maker': 'letter', 'id-card-sheet': 'idCard', 'photo-sign-joiner': 'photoSign', 'scan-enhancer': 'scanFix', 'biodata-maker': 'biodata', 'receipt-cash': 'receipt', 'pdf-organizer': 'pdfOrg', 'self-attested': 'stamp', 'pdf-nup': 'pdfNup' };
+      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi', 'passport-sheet': 'sheet', 'signature-cleaner': 'sign', 'privacy-blur': 'blur', 'whatsapp-direct': 'wa', 'pdf-compressor': 'pdfCompress', 'ats-checker': 'ats', 'unit-converter': 'unit', 'letter-maker': 'letter', 'id-card-sheet': 'idCard', 'photo-sign-joiner': 'photoSign', 'scan-enhancer': 'scanFix', 'biodata-maker': 'biodata', 'receipt-cash': 'receipt', 'pdf-organizer': 'pdfOrg', 'self-attested': 'stamp', 'pdf-nup': 'pdfNup', 'gst-invoice': 'gstInv', 'cheque-helper': 'cheque', 'form-pad': 'formPad', 'pdf-unlocker': 'pdfUnlock', 'investment-calc': 'invest', 'qr-scanner': 'qrScan', 'notice-maker': 'notice', 'hardware-tester': 'hwTest', 'pdf-sig-verify': 'sigVerify' };
       Object.entries(mapIds).forEach(([id, k]) => {
         const card = document.getElementById(id);
         if (!card || !TOOLS[k]) return;
@@ -401,7 +455,9 @@
         ['qr-generator', 'qr'], ['word-counter', 'word'], ['percentage-emi', 'emi'],
         ['pdf-compressor', 'pdfCompress'], ['ats-checker', 'ats'], ['unit-converter', 'unit'],
         ['letter-maker', 'letter'], ['id-card-sheet', 'idCard'], ['photo-sign-joiner', 'photoSign'], ['scan-enhancer', 'scanFix'],
-        ['biodata-maker', 'biodata'], ['receipt-cash', 'receipt'], ['pdf-organizer', 'pdfOrg'], ['self-attested', 'stamp'], ['pdf-nup', 'pdfNup']
+        ['biodata-maker', 'biodata'], ['receipt-cash', 'receipt'], ['pdf-organizer', 'pdfOrg'], ['self-attested', 'stamp'], ['pdf-nup', 'pdfNup'],
+        ['gst-invoice', 'gstInv'], ['cheque-helper', 'cheque'], ['form-pad', 'formPad'], ['pdf-unlocker', 'pdfUnlock'],
+        ['investment-calc', 'invest'], ['qr-scanner', 'qrScan'], ['notice-maker', 'notice'], ['hardware-tester', 'hwTest'], ['pdf-sig-verify', 'sigVerify']
       ];
       document.querySelectorAll('#more-tools-title ~ .biz-grid a, main section:last-of-type .biz-grid a').forEach(card => {
         const hr = card.getAttribute('href') || '';
