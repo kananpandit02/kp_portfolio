@@ -97,8 +97,9 @@
   const fg=val('qr-fg')||'#6d28d9',fg2=val('qr-fg2')||fg,bg=val('qr-bg')||'#ffffff';
   const style=val('qr-style')||'round';
   const isUpi=val('qr-type')==='upi';
-  const title=isUpi?(val('upi-name')||'Scan & Pay via UPI'):'';
-  const sub=isUpi?`${val('upi-id')}${val('upi-amt')?' · ₹'+val('upi-amt'):''}`:'';
+  const customTitle=val('qr-title-in');
+  const title=customTitle||(isUpi?(val('upi-name')||'Scan & Pay via UPI'):'');
+  const sub=isUpi?`${val('upi-id')}${val('upi-amt')?' · ₹'+val('upi-amt'):''}`:(val('qr-type')==='wifi'&&val('wifi-ssid')?`Wi-Fi: ${val('wifi-ssid')}`:val('qr-type')==='vcard'&&val('vc-name')?val('vc-name'):'');
   const pad=30,header=title?66:0,footer=sub?48:0;
   cv.width=size+pad*2;cv.height=size+pad*2+header+footer;
   ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);
@@ -151,9 +152,16 @@
   $('qr-fg').value=c1;$('qr-fg2').value=c2;$('qr-bg').value=bg;
   renderQR();
  });
- for(const id of ['qr-text','qr-size','qr-fg','qr-fg2','qr-bg','qr-style','upi-id','upi-name','upi-amt','upi-note','wifi-ssid','wifi-pass','wifi-sec','vc-name','vc-phone','vc-email']){
+ for(const id of ['qr-text','qr-title-in','qr-size','qr-fg','qr-fg2','qr-bg','qr-style','upi-id','upi-name','upi-amt','upi-note','wifi-ssid','wifi-pass','wifi-sec','vc-name','vc-phone','vc-email']){
   $(id).addEventListener('input',renderQR);
  }
+ if($('qr-auto-cap'))$('qr-auto-cap').onclick=()=>{
+  const t=val('qr-type');
+  const cap=t==='upi'?(val('upi-name')?`Scan & Pay · ${val('upi-name')}`:'Scan & Pay via GPay / PhonePe / Paytm'):t==='wifi'?(val('wifi-ssid')?`Join Free Wi-Fi: ${val('wifi-ssid')}`:'Scan to Connect Wi-Fi'):t==='vcard'?(val('vc-name')?`Save Contact · ${val('vc-name')}`:'Scan to Save Contact'):'Scan to Open Link';
+  $('qr-title-in').value=cap;
+  renderQR();
+  toast('✨ Smart poster caption added!');
+ };
  $('qr-logo-btn').onclick=()=>$('qr-logo-in').click();
  $('qr-logo-in').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;

@@ -552,4 +552,49 @@
   const kb=Number(new URLSearchParams(location.search).get('kb'));
   if(kb>=1&&kb<=500000){$('target').value=kb;markSize();}
  }catch{}
+
+ // Smart PDF Extractor (100% local, zero API, instant)
+ let lastExtText='';
+ if($('ps-ext-btn'))$('ps-ext-btn').onclick=()=>$('ps-ext-in')?.click();
+ if($('ps-ext-in'))$('ps-ext-in').onchange=async e=>{
+  const f=e.target.files?.[0];e.target.value='';if(!f)return;
+  const out=$('ps-ext-out'),pbtn=$('ps-ext-prompt');
+  try{
+   if(!window.pdfjsLib){
+    await new Promise((res,rej)=>{
+     const s=document.createElement('script');s.src='./pdf-assets/pdf.js';s.onload=res;s.onerror=rej;document.head.append(s);
+    });
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc='./pdf-assets/pdf.worker.js';
+   }
+   const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+   let full='';
+   for(let i=1;i<=doc.numPages;i++){
+    const page=await doc.getPage(i);
+    const tc=await page.getTextContent();
+    full+=tc.items.map(it=>it.str||'').join(' ')+'\n';
+   }
+   full=full.trim();lastExtText=full;
+   const words=(full.match(/\S+/g)||[]).length;
+   const emails=[...new Set(full.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)||[])];
+   const phones=[...new Set(full.match(/(?:\+91[\s-]?)?[6-9]\d{9}\b/g)||[])];
+   const dates=[...new Set(full.match(/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/g)||[])];
+   const amts=[...new Set(full.match(/(?:₹|Rs\.?|INR)\s*[\d,]+(?:\.\d{1,2})?/gi)||[])];
+   out.textContent=[
+    `File: ${f.name} (${doc.numPages} page${doc.numPages>1?'s':''}, ${words} words)`,
+    emails.length?`Emails: ${emails.slice(0,8).join(', ')}`:'Emails: none found',
+    phones.length?`Phones: ${phones.slice(0,8).join(', ')}`:'Phones: none found',
+    dates.length?`Dates: ${dates.slice(0,8).join(', ')}`:'Dates: none found',
+    amts.length?`Amounts: ${amts.slice(0,8).join(', ')}`:'Amounts: none found'
+   ].join('\n');
+   out.hidden=false;pbtn.hidden=!full;
+   say('✓ PDF scanned locally!');
+  }catch{
+   out.textContent='Could not read text (scanned image PDF?).';out.hidden=false;pbtn.hidden=true;
+  }
+ };
+ if($('ps-ext-prompt'))$('ps-ext-prompt').onclick=async()=>{
+  if(!lastExtText)return;
+  const prompt=`Summarize this document clearly in 5 bullet points, highlight key dates, amounts, names, and any action items:\n\n${lastExtText.slice(0,12000)}`;
+  try{await navigator.clipboard.writeText(prompt);say('✓ Summary prompt copied! Paste in Gemini or ChatGPT free.');}catch{}
+ };
 })();

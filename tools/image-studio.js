@@ -26,7 +26,11 @@
   {label:'PAN Sign (10 KB)',w:400,h:200,kb:10,bg:'#ffffff',bgTip:'✓ Recommended: Pure White BG for PAN signature.'},
   {label:'Passport (180 KB)',w:600,h:600,kb:180,bg:'#ffffff',bgTip:'✓ Recommended: Plain White / Off-White BG for Passport.'},
   {label:'College (50 KB)',w:300,h:360,kb:50,bg:'#ffffff',bgTip:'✓ Recommended: Light / White BG for college admissions.'},
-  {label:'NEET / JEE (100 KB)',w:413,h:531,kb:100,bg:'#ffffff',bgTip:'✓ Recommended: Plain White BG with clear face for NEET/JEE.'}
+  {label:'NEET / JEE (100 KB)',w:413,h:531,kb:100,bg:'#ffffff',bgTip:'✓ Recommended: Plain White BG with clear face for NEET/JEE.'},
+  {label:'WBCS / PSC (50 KB)',w:413,h:531,kb:50,bg:'#ffffff',bgTip:'✓ Recommended: Plain White BG for WBPSC / WBCS forms.'},
+  {label:'IBPS / Bank (40 KB)',w:200,h:230,kb:40,bg:'#ffffff',bgTip:'✓ Recommended: Light / White BG for IBPS / SBI / Bank exams.'},
+  {label:'Railway RRB (50 KB)',w:350,h:450,kb:50,bg:'#ffffff',bgTip:'✓ Recommended: Plain White BG for RRB NTPC / Group D.'},
+  {label:'Aadhaar Photo (100 KB)',w:413,h:531,kb:100,bg:'#ffffff',bgTip:'✓ Recommended: Clean White BG, front-facing photo.'}
  ];
 
  let mode='resize';

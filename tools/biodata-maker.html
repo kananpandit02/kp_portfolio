@@ -43,7 +43,7 @@
 <nav class="hub-sibling-links" aria-label="Daily tools"><a href="/tools/pdf-merge.html">PDF</a><a href="/tools/image-resizer.html">IMG</a><a href="/tools/form-pad.html">FORM</a><a href="/tools/qr-generator.html">QR</a><a href="/tools/gst-invoice.html">BILL</a><a href="/tools/biodata-maker.html" aria-current="page">CAREER</a></nav>
 </div>
 
-<div id="career-studio" class="kps" style="--cols:3">
+<div id="career-studio" class="kps" style="--cols:2">
   <header class="kps-heading">
     <h1>Career &amp; Docs Studio <span>(বায়োডাটা, CV ও আবেদনপত্র)</span></h1>
     <span class="kps-private">100% Free &amp; Private · Runs in browser</span>
@@ -55,72 +55,323 @@
       <div class="kps-chips" id="cs-themes" aria-label="Color theme">
         <button type="button" class="kps-chip" data-cs-theme="#4f46e5" aria-pressed="true" style="border-color:#4f46e5">● Indigo</button>
         <button type="button" class="kps-chip" data-cs-theme="#059669" aria-pressed="false" style="border-color:#059669">● Emerald</button>
+        <button type="button" class="kps-chip" data-cs-theme="#1e3a8a" aria-pressed="false" style="border-color:#1e3a8a">● Navy</button>
+        <button type="button" class="kps-chip" data-cs-theme="#0f766e" aria-pressed="false" style="border-color:#0f766e">● Teal</button>
+        <button type="button" class="kps-chip" data-cs-theme="#881337" aria-pressed="false" style="border-color:#881337">● Wine</button>
         <button type="button" class="kps-chip" data-cs-theme="#ea580c" aria-pressed="false" style="border-color:#ea580c">● Sunset</button>
         <button type="button" class="kps-chip" data-cs-theme="#0284c7" aria-pressed="false" style="border-color:#0284c7">● Ocean</button>
         <button type="button" class="kps-chip" data-cs-theme="#111827" aria-pressed="false" style="border-color:#111827">● Classic</button>
+        <label class="kps-chip" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer" title="Pick any custom color">
+          <input id="cs-theme-custom" type="color" value="#4f46e5" style="width:18px;height:18px;border:0;padding:0;background:transparent;cursor:pointer">Custom
+        </label>
       </div>
     </div>
     <div id="cs-toast" class="kps-toast" role="status" aria-live="polite"></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line,#191931);background:linear-gradient(90deg,#efeaff,#e3fcf6);font-size:12.5px;font-weight:700;color:#191931">
+      <span><b style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:#191931;color:#fff;font-size:11px;margin-right:4px">①</b> ফরম্যাট ও ডিজাইন বাছুন</span>
+      <i style="font-style:normal;opacity:.55;font-weight:900">→</i>
+      <span><b style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:#191931;color:#fff;font-size:11px;margin-right:4px">②</b> তথ্য লিখুন (ছবি/সই ঐচ্ছিক)</span>
+      <i style="font-style:normal;opacity:.55;font-weight:900">→</i>
+      <span><b style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:#191931;color:#fff;font-size:11px;margin-right:4px">③</b> View / PDF / Word</span>
+    </div>
 
     <!-- 1. BIODATA / CV -->
     <section data-sec="biodata" class="kps-panel">
       <div class="kps-split">
         <div class="kps-card kps-no-print">
           <div class="kps-fields">
-            <label>Format (ধরন)<select id="bio-type"><option value="cv">Job Resume / CV (চাকরি)</option><option value="marriage">Marriage Biodata (বিয়ে)</option></select></label>
-            <label>Full Name (পুরো নাম)<input id="bio-name" placeholder="Kanan Pandit"></label>
+            <label>Format (ধরন)
+              <select id="bio-type">
+                <option value="cv">Job Resume / CV (চাকরি)</option>
+                <option value="fresher">Fresher Biodata (স্টুডেন্ট)</option>
+                <option value="marriage">Marriage Biodata (বিয়ে)</option>
+              </select>
+            </label>
+            <label>Template Style (১০টি ফ্রি প্রো ডিজাইন)
+              <select id="bio-tpl">
+                <option value="modern">Modern Executive</option>
+                <option value="banner">Hero Banner Header</option>
+                <option value="sidebar">Two-Column Sidebar</option>
+                <option value="creative">Creative Dark Header</option>
+                <option value="split">Accent Split Header</option>
+                <option value="timeline">Executive Timeline</option>
+                <option value="minimal">Swiss Minimalist</option>
+                <option value="compact">Compact 1-Page Pro</option>
+                <option value="classic">Classic B&amp;W (Govt / Formal)</option>
+                <option value="royal">Royal Marriage Frame</option>
+              </select>
+            </label>
           </div>
           <div class="kps-fields">
-            <label id="lbl-bio-role">Target Role / Title (পদবি)<input id="bio-role" placeholder="e.g. Data Analyst / Teacher"></label>
-            <label>Date of Birth (জন্ম তারিখ)<input id="bio-dob" type="date"></label>
+            <label>Font Style (ফন্ট)
+              <select id="bio-font">
+                <option value="sans">Modern Sans (DM Sans)</option>
+                <option value="geo">Clean Geometric (Space Grotesk)</option>
+                <option value="serif">Executive Serif (Georgia)</option>
+                <option value="times">Classic Govt (Times)</option>
+              </select>
+            </label>
+            <label>Photo Shape (ছবির শেপ)
+              <select id="bio-photo-shape">
+                <option value="rounded">Rounded Box</option>
+                <option value="circle">Circle (গোল)</option>
+                <option value="square">Sharp Square</option>
+                <option value="arch">Royal Arch</option>
+              </select>
+            </label>
           </div>
+          <div class="kps-fields">
+            <label>Full Name (পুরো নাম)<input id="bio-name" placeholder="Kanan Pandit"></label>
+            <label>Quick Role Picker (সব পদবি বাছুন)
+              <select id="bio-role-preset">
+                <option value="">— Pick a Role (or type custom) —</option>
+                <option value="__custom__">✎ Custom Role (নিজের মতো লিখুন)</option>
+                <optgroup label="Software, IT &amp; AI">
+                  <option value="Software / Web Developer">Software / Web Developer</option>
+                  <option value="Frontend / React Developer">Frontend / React Developer</option>
+                  <option value="Backend / Node.js Developer">Backend / Node.js Developer</option>
+                  <option value="Full Stack Developer">Full Stack Developer</option>
+                  <option value="Python / AI / ML Engineer">Python / AI / ML Engineer</option>
+                  <option value="Data Analyst / Power BI">Data Analyst / Power BI</option>
+                  <option value="UI/UX Designer">UI/UX Designer</option>
+                  <option value="IT Support / Network Engineer">IT Support / Network Engineer</option>
+                  <option value="Digital Marketing Executive">Digital Marketing Executive</option>
+                  <option value="QA / Software Tester">QA / Software Tester</option>
+                </optgroup>
+                <optgroup label="Finance, Accounts &amp; Banking">
+                  <option value="Accountant / Tally Operator">Accountant / Tally Operator</option>
+                  <option value="Senior Accountant / GST Specialist">Senior Accountant / GST Specialist</option>
+                  <option value="Bank / Finance Executive">Bank / Finance Executive</option>
+                  <option value="Cashier / Billing Executive">Cashier / Billing Executive</option>
+                  <option value="Audit Assistant / CA Article">Audit Assistant / CA Article</option>
+                  <option value="Loan / Insurance Advisor">Loan / Insurance Advisor</option>
+                </optgroup>
+                <optgroup label="Office, Admin &amp; Govt">
+                  <option value="Office Assistant / Clerk">Office Assistant / Clerk</option>
+                  <option value="Data Entry Operator (DEO)">Data Entry Operator (DEO)</option>
+                  <option value="Computer Operator / Back Office">Computer Operator / Back Office</option>
+                  <option value="Receptionist / Front Desk">Receptionist / Front Desk</option>
+                  <option value="HR Executive / Recruiter">HR Executive / Recruiter</option>
+                  <option value="Store Keeper / Warehouse Manager">Store Keeper / Warehouse Manager</option>
+                  <option value="Cyber Cafe / CSC Operator">Cyber Cafe / CSC Operator</option>
+                </optgroup>
+                <optgroup label="Education &amp; Healthcare">
+                  <option value="Teacher / Tutor">Teacher / Tutor</option>
+                  <option value="Assistant Professor / Lecturer">Assistant Professor / Lecturer</option>
+                  <option value="Staff Nurse / ANM / GNM">Staff Nurse / ANM / GNM</option>
+                  <option value="Pharmacist / Medical Rep">Pharmacist / Medical Rep</option>
+                  <option value="Lab Technician / Healthcare Worker">Lab Technician / Healthcare Worker</option>
+                </optgroup>
+                <optgroup label="Sales, Operations &amp; Media">
+                  <option value="Sales &amp; Marketing Executive">Sales &amp; Marketing Executive</option>
+                  <option value="Customer Support / BPO Executive">Customer Support / BPO Executive</option>
+                  <option value="Field Sales / Delivery Executive">Field Sales / Delivery Executive</option>
+                  <option value="Graphic Designer / Video Editor">Graphic Designer / Video Editor</option>
+                  <option value="Content Writer / Social Media Manager">Content Writer / Social Media Manager</option>
+                  <option value="Hotel / Hospitality Staff">Hotel / Hospitality Staff</option>
+                  <option value="Security Guard / Supervisor">Security Guard / Supervisor</option>
+                </optgroup>
+                <optgroup label="Engineering &amp; Skilled Trades">
+                  <option value="Civil / Site Engineer">Civil / Site Engineer</option>
+                  <option value="Electrical / Mechanical Engineer">Electrical / Mechanical Engineer</option>
+                  <option value="Electrician / ITI Technician">Electrician / ITI Technician</option>
+                  <option value="Auto / AC / Mobile Technician">Auto / AC / Mobile Technician</option>
+                  <option value="Driver (Commercial / Private)">Driver (Commercial / Private)</option>
+                </optgroup>
+                <optgroup label="Student &amp; Marriage Biodata">
+                  <option value="Fresher Graduate">Fresher Graduate</option>
+                  <option value="Student / Intern">Student / Intern</option>
+                  <option value="Government Job Holder">Government Job Holder</option>
+                  <option value="Business Owner / Entrepreneur">Business Owner / Entrepreneur</option>
+                  <option value="Homemaker / Family Oriented">Homemaker / Family Oriented</option>
+                </optgroup>
+              </select>
+            </label>
+          </div>
+          <label id="lbl-bio-role">Target Role / Custom Title (পদবি — লিস্টে না থাকলে এখানে লিখুন)<input id="bio-role" list="bio-role-list" placeholder="Pick above or type ANY custom role name…"></label>
+          <datalist id="bio-role-list">
+            <option value="Software / Web Developer">
+            <option value="Data Analyst / AI / ML Engineer">
+            <option value="Accountant / Tally Operator">
+            <option value="Office Assistant / Clerk">
+            <option value="Data Entry Operator (DEO)">
+            <option value="Teacher / Tutor">
+            <option value="Sales &amp; Marketing Executive">
+            <option value="Bank / Finance Executive">
+            <option value="Staff Nurse / ANM / GNM">
+            <option value="Electrician / ITI Technician">
+            <option value="Civil / Site Engineer">
+            <option value="Graphic Designer / Video Editor">
+            <option value="HR Executive / Recruiter">
+            <option value="Cyber Cafe / CSC Operator">
+            <option value="Fresher Graduate">
+          </datalist>
+          <div class="kps-fields">
+            <label>Date of Birth (জন্ম তারিখ)<input id="bio-dob" type="date"></label>
+            <label>Gender / Marital / Gotra<input id="bio-status" list="bio-status-list" placeholder="e.g. Male, Unmarried"></label>
+          </div>
+          <datalist id="bio-status-list">
+            <option value="Male · Unmarried">
+            <option value="Female · Unmarried">
+            <option value="Male · Married">
+            <option value="Female · Married">
+          </datalist>
           <div class="kps-fields">
             <label>Phone (মোবাইল)<input id="bio-phone" placeholder="+91 9876543210"></label>
             <label>Email (ইমেইল)<input id="bio-email" placeholder="name@example.com"></label>
           </div>
           <div class="kps-fields">
-            <label id="lbl-bio-extra">Languages / Extra (অতিরিক্ত)<input id="bio-extra" placeholder="Bengali, English, Hindi"></label>
-            <label>Passport Photo (ছবি)<input id="bio-photo-file" type="file" accept="image/*" style="padding:7px"></label>
+            <label id="lbl-bio-extra">Languages / Height / Caste<input id="bio-extra" list="bio-lang-list" placeholder="Bengali, English, Hindi"></label>
+            <label>District / Place (জেলা)<input id="bio-place" list="bio-dist-list" placeholder="e.g. Bankura, Kolkata"></label>
           </div>
-          <label>Address (ঠিকানা)<input id="bio-addr" placeholder="Village / City, District, State, PIN"></label>
-          <label id="lbl-bio-s1">Summary / Objective (সংক্ষিপ্ত পরিচয়)<textarea id="bio-s1" rows="3"></textarea></label>
-          <label id="lbl-bio-s2">Education (শিক্ষাগত যোগ্যতা)<textarea id="bio-s2" rows="3"></textarea></label>
-          <label id="lbl-bio-s3">Skills &amp; Experience (দক্ষতা ও অভিজ্ঞতা)<textarea id="bio-s3" rows="3"></textarea></label>
+          <datalist id="bio-lang-list">
+            <option value="Bengali, English, Hindi">
+            <option value="Bengali, English">
+            <option value="English, Hindi">
+            <option value="Height: 5'8&quot; · Hindu, General">
+            <option value="Height: 5'3&quot; · Hindu, General">
+          </datalist>
+          <datalist id="bio-dist-list">
+            <option value="Bankura, West Bengal">
+            <option value="Kolkata, West Bengal">
+            <option value="Howrah, West Bengal">
+            <option value="Hooghly, West Bengal">
+            <option value="Purba Bardhaman, West Bengal">
+            <option value="Paschim Bardhaman, West Bengal">
+            <option value="North 24 Parganas, West Bengal">
+            <option value="South 24 Parganas, West Bengal">
+            <option value="Purba Medinipur, West Bengal">
+            <option value="Paschim Medinipur, West Bengal">
+            <option value="Birbhum, West Bengal">
+            <option value="Murshidabad, West Bengal">
+            <option value="Nadia, West Bengal">
+            <option value="Purulia, West Bengal">
+            <option value="Siliguri / Darjeeling, West Bengal">
+          </datalist>
+          <label>Full Address (ঠিকানা)<input id="bio-addr" placeholder="Village / Street, Post, District, PIN"></label>
+          <label>LinkedIn / Portfolio / Link (ঐচ্ছিক)<input id="bio-link" placeholder="e.g. linkedin.com/in/yourname"></label>
+          <label id="lbl-bio-s1">Summary / Family Details<textarea id="bio-s1" rows="3"></textarea></label>
+          <label id="lbl-bio-s2">Education / Occupation<textarea id="bio-s2" rows="3"></textarea></label>
+          <label id="lbl-bio-s3">Skills &amp; Experience / Expectations<textarea id="bio-s3" rows="3"></textarea></label>
+          <label id="lbl-bio-s4">Projects / Hobbies / Achievements (ঐচ্ছিক)<textarea id="bio-s4" rows="2"></textarea></label>
+          <div class="kps-fields">
+            <label>Photo (ঐচ্ছিক — না দিলে দেখাবে না)<input id="bio-photo-file" type="file" accept="image/*" style="padding:6px;font-size:12px"></label>
+            <label>Signature (ঐচ্ছিক — না দিলে দেখাবে না)<input id="bio-sign-file" type="file" accept="image/*" style="padding:6px;font-size:12px"></label>
+          </div>
+          <label class="kps-inline"><input id="bio-decl" type="checkbox"> Include Declaration &amp; Signature block (ঐচ্ছিক ঘোষণা)</label>
+          <div class="kps-row" style="padding:8px 10px;border-radius:10px;background:#f5f3ff;border:1.5px solid #c4b5fd;gap:6px">
+            <button type="button" id="bio-autowrite" class="kps-chip" style="background:#ede9fe;border-color:#6d28d9;color:#3b0764">✨ Auto-Write for Role</button>
+            <button type="button" id="bio-polish" class="kps-chip" style="background:#e0f2fe;border-color:#0369a1;color:#0c4a6e">⚡ Polish Text</button>
+            <button type="button" id="bio-copy-ai" class="kps-chip" style="background:#fef3c7;border-color:#b45309;color:#78350f">✨ Copy AI Prompt</button>
+            <button type="button" id="bio-check-ats" class="kps-chip" style="background:#dcfce7;border-color:#15803d;color:#14532d">↻ Check ATS Score</button>
+          </div>
           <div class="kps-row">
-            <button type="button" id="bio-print" class="kps-dl">Print / Save PDF ↓</button>
+            <button type="button" id="bio-view" class="kps-chip" style="background:#ffda70;border-color:#191931;color:#191931">👁 View (দেখুন)</button>
+            <button type="button" id="bio-pdf" class="kps-dl">Download PDF ↓</button>
+            <button type="button" id="bio-print" class="kps-chip">Print (প্রিন্ট)</button>
+            <button type="button" id="bio-doc" class="kps-chip" style="background:#dbeafe;border-color:#1d4ed8;color:#1e3a8a">Word (.doc)</button>
             <button type="button" id="bio-wa" class="kps-primary">WhatsApp →</button>
             <button type="button" id="bio-demo" class="kps-chip">✨ Demo</button>
-            <button type="button" id="bio-photo-rm" class="kps-chip" hidden>Remove Photo</button>
+            <button type="button" id="bio-save" class="kps-chip">Save Draft</button>
+            <button type="button" id="bio-load" class="kps-chip">Load Draft</button>
+            <button type="button" id="bio-photo-rm" class="kps-chip" hidden>✕ Photo</button>
+            <button type="button" id="bio-sign-rm" class="kps-chip" hidden>✕ Sign</button>
             <button type="button" id="bio-clear" class="kps-chip">✕ Clear</button>
           </div>
         </div>
-        <div class="kps-sheet" id="pv-bio-sheet" style="border-top:6px solid #4f46e5;padding:24px;background:#fff">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px">
-            <div style="flex:1;min-width:0">
-              <small id="pv-bio-tag" style="font-weight:800;letter-spacing:.12em;color:#4f46e5">CURRICULUM VITAE</small>
-              <h2 id="pv-bio-name" style="font-size:28px;margin:4px 0 2px;line-height:1.15">Your Full Name</h2>
-              <div id="pv-bio-role" style="font-weight:700;color:#475569;margin-bottom:6px"></div>
-              <small id="pv-bio-contact" style="display:block;color:#334155">Phone · Email · Address</small>
-              <small id="pv-bio-meta" style="display:block;color:#475569;margin-top:2px"></small>
-            </div>
-            <img id="pv-bio-photo" alt="Passport photo" hidden style="width:92px;height:112px;object-fit:cover;border-radius:8px;border:2px solid #cbd5e1;flex-shrink:0">
-          </div>
-          <hr id="pv-bio-hr" style="border:none;border-top:2px solid #4f46e5;margin:14px 0;opacity:.35">
-          <div style="display:grid;gap:12px">
-            <div><strong id="pv-bio-s1-lbl" style="color:#4f46e5;font-size:13px;letter-spacing:.06em;text-transform:uppercase">Summary / Objective</strong><p id="pv-bio-s1" style="white-space:pre-line;color:#1f2937;margin:4px 0 0;line-height:1.55">—</p></div>
-            <div><strong id="pv-bio-s2-lbl" style="color:#4f46e5;font-size:13px;letter-spacing:.06em;text-transform:uppercase">Education</strong><p id="pv-bio-s2" style="white-space:pre-line;color:#1f2937;margin:4px 0 0;line-height:1.55">—</p></div>
-            <div><strong id="pv-bio-s3-lbl" style="color:#4f46e5;font-size:13px;letter-spacing:.06em;text-transform:uppercase">Skills &amp; Experience</strong><p id="pv-bio-s3" style="white-space:pre-line;color:#1f2937;margin:4px 0 0;line-height:1.55">—</p></div>
+        <div id="pv-bio-sheet" style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 4px 20px #0f172a18"></div>
+      </div>
+      <dialog id="bio-view-dlg" aria-label="Resume preview" style="margin:auto;width:min(96vw,840px);max-height:94dvh;border:2px solid #0f172a;border-radius:16px;padding:18px;background:#f8fafc;box-shadow:6px 6px 0 #0f172a">
+        <div class="kps-row" style="justify-content:space-between;margin-bottom:10px">
+          <strong style="color:#0f172a">A4 Resume / Biodata Preview</strong>
+          <div class="kps-row" style="gap:6px">
+            <button type="button" id="bio-dlg-print" class="kps-dl">Print / Save PDF ↓</button>
+            <button type="button" id="bio-dlg-close" class="kps-chip">✕ Close</button>
           </div>
         </div>
-      </div>
+        <div id="bio-dlg-body" style="background:#fff;border-radius:10px;border:1.5px solid #cbd5e1;max-height:76dvh;overflow:auto"></div>
+      </dialog>
     </section>
 
     <!-- 2. ATS CHECKER -->
     <section data-sec="ats" class="kps-panel" hidden>
       <div class="kps-card">
+        <div class="kps-fields" style="align-items:end">
+          <label>Upload Resume PDF / TXT (সরাসরি PDF দিন)
+            <input id="ats-pdf-in" type="file" accept=".pdf,.txt" style="padding:7px">
+          </label>
+          <label>Experience Level (অভিজ্ঞতার স্তর)
+            <select id="ats-level">
+              <option value="fresher">Fresher / Entry (0–1 yr)</option>
+              <option value="mid" selected>Mid-Level (2–5 yrs)</option>
+              <option value="senior">Senior / Lead (5+ yrs)</option>
+            </select>
+          </label>
+        </div>
+        <label>Standard Job Role Preset (সব চাকরির ধরন — বা Custom JD পেস্ট করুন)
+          <select id="ats-role-preset">
+            <option value="">✎ Custom — Enter / Paste Specific Job Description below</option>
+            <optgroup label="Software, IT &amp; AI">
+              <option value="dev">Software / Web Developer</option>
+              <option value="frontend">Frontend / React Developer</option>
+              <option value="backend">Backend / Node.js Developer</option>
+              <option value="fullstack">Full Stack Developer</option>
+              <option value="data">Data Analyst / Power BI</option>
+              <option value="aiml">Python / AI / ML Engineer</option>
+              <option value="qa">QA / Software Tester</option>
+              <option value="devops">DevOps / Cloud Engineer</option>
+              <option value="itsupport">IT Support / Network Engineer</option>
+              <option value="cyber">Cybersecurity Analyst</option>
+            </optgroup>
+            <optgroup label="Finance, Accounts &amp; Banking">
+              <option value="accountant">Accountant / Tally / GST</option>
+              <option value="sr_accountant">Senior Accountant / CA / Audit</option>
+              <option value="bank">Bank / Finance Executive</option>
+              <option value="cashier">Cashier / Billing Executive</option>
+              <option value="insurance">Loan / Insurance / Mutual Fund Advisor</option>
+            </optgroup>
+            <optgroup label="Office, Admin &amp; Govt">
+              <option value="office">Office Assistant / Clerk / DEO</option>
+              <option value="backoffice">Computer Operator / Back Office</option>
+              <option value="csc">Cyber Cafe / CSC Operator</option>
+              <option value="receptionist">Receptionist / Front Desk</option>
+              <option value="hr">HR / Recruiter / Admin</option>
+              <option value="store">Store Keeper / Warehouse / Logistics</option>
+              <option value="legal">Legal Assistant / Paralegal</option>
+            </optgroup>
+            <optgroup label="Education &amp; Healthcare">
+              <option value="teacher">Teacher / Tutor</option>
+              <option value="professor">Assistant Professor / Lecturer</option>
+              <option value="nurse">Staff Nurse / ANM / GNM</option>
+              <option value="pharma">Pharmacist / Medical Rep</option>
+              <option value="labtech">Lab Technician / Healthcare Worker</option>
+            </optgroup>
+            <optgroup label="Sales, Marketing &amp; Creative">
+              <option value="sales">Sales &amp; Marketing Executive</option>
+              <option value="digital">Digital Marketing / SEO / Ads</option>
+              <option value="bpo">Customer Support / BPO Executive</option>
+              <option value="field_sales">Field Sales / Business Development</option>
+              <option value="design">UI/UX Designer</option>
+              <option value="graphic">Graphic Designer / Video Editor</option>
+              <option value="content">Content Writer / Social Media Manager</option>
+            </optgroup>
+            <optgroup label="Engineering, Operations &amp; Skilled Trades">
+              <option value="civil">Civil / Site Engineer</option>
+              <option value="electrical">Electrical Engineer</option>
+              <option value="mechanical">Mechanical / Production Engineer</option>
+              <option value="technician">Electrician / ITI / HVAC Technician</option>
+              <option value="hospitality">Hotel / Hospitality / Retail Staff</option>
+              <option value="fresher_gen">Fresher Graduate (General)</option>
+            </optgroup>
+          </select>
+        </label>
+        <div class="kps-row" style="gap:6px">
+          <button type="button" id="ats-pull-bio" class="fs-chip kps-chip" style="background:#ede9fe;border-color:#6d28d9;color:#3b0764">↻ Use My Built CV</button>
+          <small id="ats-file-info" style="font-weight:700;color:#065f46"></small>
+        </div>
         <div class="kps-fields">
-          <label>Paste Resume Text (বায়োডাটা)<textarea id="ats-resume" rows="7" placeholder="Paste your resume text here…"></textarea></label>
-          <label>Paste Job Description (চাকরির বিবরণ)<textarea id="ats-jd" rows="7" placeholder="Paste the job description here…"></textarea></label>
+          <label>Resume Text (বায়োডাটা — PDF দিলে অটো ভরবে)<textarea id="ats-resume" rows="7" placeholder="Upload a PDF above, use your built CV, or paste resume text here…"></textarea></label>
+          <label>Job Description (চাকরির বিবরণ — Preset বাছুন বা পেস্ট করুন)<textarea id="ats-jd" rows="7" placeholder="Pick a standard job role above or paste the Job Description here…"></textarea></label>
         </div>
         <div class="kps-row">
           <button type="button" id="ats-run" class="kps-primary">Check ATS Match Score</button>
@@ -129,43 +380,32 @@
         </div>
       </div>
       <div id="ats-out" class="kps-card" hidden>
-        <div style="display:grid;gap:6px">
+        <div style="display:grid;gap:8px">
           <div class="kps-stat"><span id="ats-score">ATS Match Score: 0%</span></div>
-          <div style="height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden"><div id="ats-bar" style="height:100%;width:0%;background:#4f46e5;transition:width .3s"></div></div>
+          <div style="height:12px;border-radius:999px;background:#e2e8f0;overflow:hidden"><div id="ats-bar" style="height:100%;width:0%;background:#4f46e5;transition:width .35s"></div></div>
+          <div id="ats-breakdown" class="kps-chips" style="margin-top:2px"></div>
+        </div>
+        <div id="ats-tips-wrap" hidden style="padding:10px 14px;border-radius:12px;background:#fefce8;border:1.5px solid #f59e0b;font-size:13px;color:#78350f">
+          <strong style="display:block;margin-bottom:4px">Smart Improvement Tips (উন্নতির পরামর্শ)</strong>
+          <ul id="ats-tips" style="margin:0;padding-left:18px;display:grid;gap:3px"></ul>
+        </div>
+        <div>
+          <h3>Pro ATS Essentials Audit (রিজিউমে যা থাকা জরুরি)</h3>
+          <div id="ats-audit" class="kps-chips" style="margin-top:6px"></div>
         </div>
         <div><h3>Matched Keywords (মিলেছে)</h3><div id="ats-hit" class="kps-chips" style="margin-top:6px"></div></div>
         <div>
           <div class="kps-row" style="justify-content:space-between;align-items:center">
             <h3>Missing Keywords (এগুলো যোগ করুন)</h3>
-            <button type="button" id="ats-copy-miss" class="kps-chip">Copy Missing</button>
+            <div class="kps-row" style="gap:6px">
+              <button type="button" id="ats-copy-ai" class="kps-primary" style="font-size:12.5px;padding:7px 12px">✨ Copy AI Prompt (Gemini/ChatGPT Free)</button>
+              <button type="button" id="ats-copy-report" class="kps-chip">Copy Full Report</button>
+              <button type="button" id="ats-copy-miss" class="kps-chip">Copy Missing</button>
+            </div>
           </div>
           <div id="ats-miss" class="kps-chips" style="margin-top:6px"></div>
         </div>
       </div>
-    </section>
-
-    <!-- 3. LETTER MAKER -->
-    <section data-sec="letter" class="kps-panel" hidden>
-      <div class="kps-card kps-no-print">
-        <div class="kps-chips">
-          <button type="button" class="kps-chip" data-lt-tpl="bdo_bn">BDO / Pradhan (বাংলা)</button>
-          <button type="button" class="kps-chip" data-lt-tpl="gd_bn">Police GD (বাংলা)</button>
-          <button type="button" class="kps-chip" data-lt-tpl="ration_bn">Ration / Voter Fix (বাংলা)</button>
-          <button type="button" class="kps-chip" data-lt-tpl="bank_en">Bank KYC (EN)</button>
-          <button type="button" class="kps-chip" data-lt-tpl="atm_en">ATM / Passbook (EN)</button>
-          <button type="button" class="kps-chip" data-lt-tpl="leave_en">School / College Leave (EN)</button>
-          <button type="button" class="kps-chip" data-lt-tpl="office_en">Office Leave (EN)</button>
-          <button type="button" class="kps-chip" data-lt-tpl="cert_en">Character Cert (EN)</button>
-        </div>
-        <textarea id="lt-body" rows="10"></textarea>
-        <div class="kps-row">
-          <button type="button" id="lt-print" class="kps-dl">Print / Save PDF ↓</button>
-          <button type="button" id="lt-copy" class="kps-primary">Copy Letter</button>
-          <button type="button" id="lt-wa" class="kps-chip">WhatsApp →</button>
-          <button type="button" id="lt-clear" class="kps-chip">✕ Clear</button>
-        </div>
-      </div>
-      <div class="kps-sheet" id="lt-sheet" style="border-top:6px solid #4f46e5;padding:26px;background:#fff;white-space:pre-line;line-height:1.75;font-size:15px" ></div>
     </section>
   </div>
 </div>

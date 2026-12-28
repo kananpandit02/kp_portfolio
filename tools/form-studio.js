@@ -671,7 +671,7 @@
  };
 
  /* ===== 5. SMART FORM-DRIVEN LETTERHEAD BUILDER (Color + B&W + Word .doc) ===== */
- let ltTheme='#4f46e5';
+ let ltTheme='#4f46e5',ltLang='auto';
  const escHtml=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const ltDateStr=()=>{
   const v=val('fs-lt-date');
@@ -679,7 +679,50 @@
   const d=new Date();return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
  };
  const ltOr=(id,fb)=>val(id).trim()||fb;
- function getLetterData(){
+ function convertLetterLang(d,lang){
+  const name=ltOr('fs-lt-name',lang==='bn'?'[আপনার নাম]':lang==='hi'?'[आपका नाम]':'[Your Name]');
+  const father=ltOr('fs-lt-father',lang==='bn'?'[পিতার নাম]':lang==='hi'?'[पिता का नाम]':'[Father Name]');
+  const mob=ltOr('fs-lt-mobile',lang==='bn'?'[মোবাইল নম্বর]':lang==='hi'?'[मोबाइल नंबर]':'[Mobile Number]');
+  const ref=val('fs-lt-ref').trim();
+  const off=ltOr('fs-lt-office',lang==='bn'?'[অফিস / ব্যাংক / স্কুলের নাম]':lang==='hi'?'[कार्यालय / बैंक / स्कूल का नाम]':'[Office / Bank / School Name]');
+  const reason=ltOr('fs-lt-reason',lang==='bn'?'প্রয়োজনীয় কাজ':lang==='hi'?'आवश्यक कार्य':'Official Work');
+  const addrBase=val('fs-lt-addr').trim(),dist=val('fs-lt-dist').trim(),state=val('fs-lt-state').trim(),pin=val('fs-lt-pin').trim();
+  const addrParts=[addrBase,dist,state].filter(Boolean).join(', ');
+  const addr=addrParts?(pin?`${addrParts} – ${pin}`:addrParts):(lang==='bn'?'[ঠিকানা]':lang==='hi'?'[पूरा पता]':'[Full Address]');
+  const dt=ltDateStr();
+  if(lang==='hi'){
+   return {
+    head:'आवेदन पत्र (OFFICIAL APPLICATION)',
+    to:`सेवा में,\nसक्षम प्राधिकारी / प्रबंधक,\n${off}`,
+    sub:d.sub,
+    sal:'महोदय / महोदया,',
+    body:`सविनय निवेदन है कि मैं ${name}, पिता: ${father}, निवासी: ${addr}${ref?` (संदर्भ / खाता सं.: ${ref})`:''}। मुझे ${reason} के लिए उपरोक्त विषय के संबंध में सहायता की आवश्यकता है।\n\nअतः आपसे विनम्र अनुरोध है कि आवश्यक कार्यवाही कर मुझे अनुगृहीत करें। सत्यापन हेतु संबंधित दस्तावेज़ों की स्व-प्रमाणित प्रतियाँ संलग्न हैं।`,
+    sign:'भवदीय / प्रार्थी,',
+    name,mob,addr,ref,dt,isBn:false,isHi:true
+   };
+  }
+  if(lang==='bn'){
+   return {
+    head:'আবেদনপত্র (OFFICIAL APPLICATION)',
+    to:`মাননীয় সংশ্লিষ্ট আধিকারিক / ম্যানেজার,\n${off}`,
+    sub:d.sub,
+    sal:'মহাশয় / মহাশয়া,',
+    body:`বিনীত নিবেদন এই যে, আমি ${name}, পিতা: ${father}, ঠিকানা: ${addr}${ref?` (নম্বর / অ্যাকাউন্ট: ${ref})`:''}। আমার ${reason}-এর জন্য উক্ত বিষয়ে প্রয়োজনীয় ব্যবস্থা গ্রহণের একান্ত প্রয়োজন।\n\nঅতএব মহাশয়ের নিকট বিনীত প্রার্থনা, অনুগ্রহ করে প্রয়োজনীয় পদক্ষেপ গ্রহণ করে বাধিত করবেন। যাচাইয়ের জন্য প্রমাণপত্রের স্বপ্রত্যয়িত কপি সংযুক্ত করা হলো।`,
+    sign:'বিনীত,',
+    name,mob,addr,ref,dt,isBn:true,isHi:false
+   };
+  }
+  return {
+   head:'OFFICIAL APPLICATION',
+   to:`The Concerned Authority / Manager,\n${off}`,
+   sub:d.sub,
+   sal:'Respected Sir/Madam,',
+   body:`I, ${name} (S/O / D/O ${father}), residing at ${addr}${ref?` (Ref / A/C No: ${ref})`:''}, kindly request your support regarding the above subject for ${reason}.\n\nSelf-attested copies of the required supporting documents are enclosed for verification. I shall be grateful for your prompt action.`,
+   sign:'Yours faithfully,',
+   name,mob,addr,ref,dt,isBn:false,isHi:false
+  };
+ }
+ function getLetterDataRaw(){
   const t=val('fs-lt-tpl')||'bdo_bn';
   const isBn=t.endsWith('_bn');
   const name=ltOr('fs-lt-name',isBn?'[আপনার নাম]':'[Your Name]');
@@ -711,6 +754,13 @@
    atm_en:{head:'OFFICIAL BANK APPLICATION',to:`The Branch Manager,\n${off}`,sub:'Request for New ATM Debit Card / Passbook',sal:'Respected Sir/Madam,',body:`I, ${name}, hold a savings account${ref?` (A/C No: ${ref})`:''} at your branch. Kindly issue a new ATM Debit Card / updated Passbook for ${reason}.`,sign:'Yours faithfully,',name,mob,addr,ref,dt,isBn}
   };
   return map[t]||map.bdo_bn;
+ }
+ function getLetterData(){
+  const base=getLetterDataRaw();
+  if(ltLang==='auto')return base;
+  if(ltLang==='bn'&&base.isBn)return base;
+  if(ltLang==='en'&&!base.isBn&&!base.isHi)return base;
+  return convertLetterLang(base,ltLang);
  }
  function buildFormLetter(){
   const d=getLetterData();
@@ -757,6 +807,11 @@
   all('[data-lt-theme]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ltTheme===ltTheme)));
   updateLetterView();
  });
+ all('[data-lt-lang]').forEach(b=>b.onclick=()=>{
+  ltLang=b.dataset.ltLang;
+  all('[data-lt-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ltLang===ltLang)));
+  updateLetterView();
+ });
  const ltIds=['fs-lt-tpl','fs-lt-date','fs-lt-name','fs-lt-father','fs-lt-mobile','fs-lt-ref','fs-lt-office','fs-lt-reason','fs-lt-dist','fs-lt-state','fs-lt-addr','fs-lt-pin'];
  if($('fs-lt-date'))$('fs-lt-date').value=new Date().toISOString().slice(0,10);
  ltIds.forEach(id=>{if($(id)){$(id).addEventListener('input',updateLetterView);$(id).addEventListener('change',updateLetterView);}});
@@ -777,28 +832,38 @@
   }
   const d=getLetterData();
   const isBW=ltTheme==='#111827';
-  const W=1240,H=1754,M=96,CW=W-M*2;
+  const lblDate=d.isBn?'তারিখ':d.isHi?'दिनांक':'Date';
+  const lblSub=d.isBn?'বিষয়: ':d.isHi?'विषय: ':'Subject: ';
+  const lblMob=d.isBn?'মোবাইল':d.isHi?'मोबाइल':'Mobile';
+  const lblEnc=d.isBn?'সংযুক্তি: স্বপ্রত্যয়িত প্রমাণপত্রের কপি':d.isHi?'संलग्नक: स्व-प्रमाणित दस्तावेज़ की प्रतियाँ':'Enclosures: Self-attested supporting copies';
+  const lblRefSub=d.isBn?'সংশ্লিষ্ট কর্তৃপক্ষের নিকট আবেদন':d.isHi?'सक्षम प्राधिकारी के समक्ष आवेदन':'Formal Written Request';
+  const W=1240,H=1754,M=92,CW=W-M*2;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const ctx=cv.getContext('2d');
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
-  // Top accent bar
-  ctx.fillStyle=ltTheme;ctx.fillRect(0,0,W,isBW?10:18);
-  const ff='"DM Sans","Noto Sans Bengali",Georgia,sans-serif';
-  let y=92;
+  // Subtle executive A4 border + top accent bar
+  ctx.strokeStyle=isBW?'#111827':'#cbd5e1';ctx.lineWidth=isBW?2.5:1.5;ctx.strokeRect(40,40,W-80,H-80);
+  ctx.fillStyle=ltTheme;ctx.fillRect(40,40,W-80,isBW?10:16);
+  const ff='"DM Sans","Noto Sans Bengali","Noto Sans Devanagari",Georgia,sans-serif';
+  let y=96;
   // Header
-  ctx.fillStyle=ltTheme;ctx.font=`800 32px ${ff}`;ctx.textBaseline='top';
-  ctx.fillText(d.head,M,y,CW-240);
-  ctx.fillStyle='#334155';ctx.font=`700 22px ${ff}`;ctx.textAlign='right';
-  ctx.fillText(`${d.isBn?'তারিখ':'Date'}: ${d.dt}`,W-M,y+8);
+  ctx.fillStyle=ltTheme;ctx.font=`800 31px ${ff}`;ctx.textBaseline='top';
+  ctx.fillText(d.head,M,y,CW-260);
+  const dtTxt=`${lblDate}: ${d.dt}`;
+  ctx.font=`700 21px ${ff}`;
+  const dtW=ctx.measureText(dtTxt).width+28;
+  ctx.fillStyle=isBW?'#f3f4f6':ltTheme+'16';ctx.fillRect(W-M-dtW,y-2,dtW,38);
+  ctx.fillStyle='#1e293b';ctx.textAlign='center';
+  ctx.fillText(dtTxt,W-M-dtW/2,y+7);
   ctx.textAlign='left';y+=46;
-  ctx.fillStyle='#475569';ctx.font=`600 20px ${ff}`;
-  ctx.fillText(d.ref?`Ref / No: ${d.ref}`:(d.isBn?'সংশ্লিষ্ট কর্তৃপক্ষের নিকট আবেদন':'Formal Written Request'),M,y);
-  y+=42;
-  ctx.strokeStyle=ltTheme;ctx.lineWidth=isBW?3:4;
+  ctx.fillStyle='#475569';ctx.font=`600 19px ${ff}`;
+  ctx.fillText(d.ref?`Ref / No: ${d.ref}`:lblRefSub,M,y);
+  y+=38;
+  ctx.strokeStyle=ltTheme;ctx.lineWidth=isBW?3:3.5;
   ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();
-  if(isBW){ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(M,y+7);ctx.lineTo(W-M,y+7);ctx.stroke();y+=10;}
-  y+=40;
-  // Helper for crisp word wrapping (supports Bengali & English!)
+  if(isBW){ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(M,y+7);ctx.lineTo(W-M,y+7);ctx.stroke();y+=8;}
+  y+=44;
+  // Helper for crisp word wrapping (supports Bengali, Hindi & English!)
   const wrap=(text,font,maxW)=>{
    ctx.font=font;const out=[];
    for(const para of String(text||'').split('\n')){
@@ -813,39 +878,42 @@
    }
    return out;
   };
-  // To block
+  // To block with subtle left accent rule
+  const toStartY=y;
   ctx.fillStyle='#111827';
-  const toTxt=(d.isBn?'':'To,\n')+d.to;
-  for(const ln of wrap(toTxt,`700 25px ${ff}`,CW)){ctx.fillText(ln,M,y);y+=36;}
-  y+=26;
+  const toTxt=(d.isBn||d.isHi?'':'To,\n')+d.to;
+  for(const ln of wrap(toTxt,`700 24px ${ff}`,CW-24)){ctx.fillText(ln,M+18,y);y+=36;}
+  ctx.fillStyle='#cbd5e1';ctx.fillRect(M,toStartY+2,4,Math.max(24,y-toStartY-8));
+  y+=32;
   // Subject highlight band
-  const subLines=wrap(`${d.isBn?'বিষয়: ':'Subject: '}${d.sub}`,`800 24px ${ff}`,CW-44);
-  const subH=subLines.length*36+28;
-  ctx.fillStyle=isBW?'#f3f4f6':ltTheme+'18';ctx.fillRect(M,y,CW,subH);
+  const subLines=wrap(`${lblSub}${d.sub}`,`800 24px ${ff}`,CW-48);
+  const subH=subLines.length*36+26;
+  ctx.fillStyle=isBW?'#f3f4f6':ltTheme+'16';ctx.fillRect(M,y,CW,subH);
   ctx.fillStyle=ltTheme;ctx.fillRect(M,y,8,subH);
-  ctx.fillStyle='#0f172a';let sy=y+16;
+  ctx.fillStyle='#0f172a';let sy=y+14;
   for(const ln of subLines){ctx.fillText(ln,M+26,sy);sy+=36;}
-  y+=subH+40;
+  y+=subH+42;
   // Salutation
-  ctx.fillStyle='#111827';ctx.font=`700 25px ${ff}`;ctx.fillText(d.sal,M,y);y+=48;
-  // Body
-  ctx.fillStyle='#1f2937';ctx.font=`500 25px ${ff}`;
-  for(const ln of wrap(d.body,`500 25px ${ff}`,CW)){
-   if(!ln){y+=22;continue;}
-   ctx.fillText(ln,M,y);y+=42;
+  ctx.fillStyle='#111827';ctx.font=`700 24px ${ff}`;ctx.fillText(d.sal,M,y);y+=44;
+  // Body (balanced, tight line-height — zero awkward voids!)
+  ctx.fillStyle='#1f2937';ctx.font=`500 24px ${ff}`;
+  for(const ln of wrap(d.body,`500 24px ${ff}`,CW)){
+   if(!ln){y+=18;continue;}
+   ctx.fillText(ln,M,y);y+=40;
   }
-  // Signature + Enclosures block
-  y=Math.max(y+90,H-360);
-  const sx=W-M-380;
+  // Natural Signature + Enclosures block right below the body (NO huge empty bottom gap!)
+  y+=92;
+  const sx=W-M-390;
   ctx.fillStyle='#64748b';ctx.font=`600 19px ${ff}`;
-  ctx.fillText(d.isBn?'সংযুক্তি: স্বপ্রত্যয়িত প্রমাণপত্রের কপি':'Enclosures: Self-attested copies',M,y+18);
+  ctx.fillText(lblEnc,M,y+24,CW-420);
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(M,y+10);ctx.lineTo(M+380,y+10);ctx.stroke();
   ctx.strokeStyle=ltTheme;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(W-M,y);ctx.stroke();
   y+=16;
-  ctx.fillStyle='#475569';ctx.font=`600 22px ${ff}`;ctx.fillText(d.sign,sx,y);y+=34;
-  ctx.fillStyle=ltTheme;ctx.font=`800 26px ${ff}`;ctx.fillText(d.name,sx,y,380);y+=36;
-  ctx.fillStyle='#334155';ctx.font=`600 21px ${ff}`;ctx.fillText(`${d.isBn?'মোবাইল':'Mobile'}: ${d.mob}`,sx,y,380);y+=32;
-  ctx.fillStyle='#475569';ctx.font=`500 20px ${ff}`;
-  for(const ln of wrap(d.addr,`500 20px ${ff}`,380)){ctx.fillText(ln,sx,y);y+=28;}
+  ctx.fillStyle='#475569';ctx.font=`600 21px ${ff}`;ctx.fillText(d.sign,sx,y);y+=34;
+  ctx.fillStyle=ltTheme;ctx.font=`800 26px ${ff}`;ctx.fillText(d.name,sx,y,390);y+=36;
+  ctx.fillStyle='#334155';ctx.font=`600 20px ${ff}`;ctx.fillText(`${lblMob}: ${d.mob}`,sx,y,390);y+=30;
+  ctx.fillStyle='#475569';ctx.font=`500 19px ${ff}`;
+  for(const ln of wrap(d.addr,`500 19px ${ff}`,390)){ctx.fillText(ln,sx,y);y+=27;}
 
   const jpg=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.93));
   const pdfDoc=await window.PDFLib.PDFDocument.create();
@@ -894,6 +962,30 @@
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast('✓ Word (.doc) file downloaded!');
+ };
+ if($('fs-lt-polish'))$('fs-lt-polish').onclick=()=>{
+  const el=$('fs-lt-reason');
+  if(!el||!el.value.trim())return toast('Write a brief reason/message first.');
+  let s=el.value.trim().replace(/\s{2,}/g,' ').replace(/\s+([,.;:?!])/g,'$1');
+  s=s.replace(/\bpls\b|\bplz\b/gi,'please').replace(/\bthx\b|\bty\b/gi,'thank you').replace(/\bi\b/g,'I').replace(/\bamt\b/gi,'amount').replace(/\bac\b|\ba\/c\b/gi,'account').replace(/\bno\b(?=\s*\d)/gi,'No.');
+  if(!/[.।?!]$/.test(s))s+=/[\u0980-\u09ff\u0900-\u097f]/.test(s)?'।':'.';
+  el.value=s.charAt(0).toUpperCase()+s.slice(1);
+  updateLetterView();toast('⚡ Letter tone cleaned & polished!');
+ };
+ if($('fs-lt-copy-ai'))$('fs-lt-copy-ai').onclick=async()=>{
+  const d=getLetterData();
+  const langName=d.lang==='bn'?'Bengali (বাংলা)':d.lang==='hi'?'Hindi (हिन्दी)':'English';
+  const prompt=[
+   `You are an expert official letter writer in India. Write a crisp, polite, ready-to-print ${langName} formal application.`,
+   `To / Office: ${d.office||'[Office / Bank / BDO / School]'}`,
+   `Subject / Purpose: ${d.reason||'[Purpose]'}`,
+   `Applicant Name: ${d.name||'[Name]'}`,
+   d.addr?`Address: ${d.addr}`:'',
+   d.mobile?`Mobile: ${d.mobile}`:'',
+   '',
+   'Keep it concise (1 A4 page), respectful, grammatically spotless, and include a clear Request & Enclosures line.'
+  ].filter(Boolean).join('\n');
+  try{await navigator.clipboard.writeText(prompt);toast('✓ AI Prompt copied! Paste in Gemini or ChatGPT free.');}catch{toast('Copy failed — try again.');}
  };
  if($('fs-lt-clear'))$('fs-lt-clear').onclick=()=>{
   ['fs-lt-name','fs-lt-father','fs-lt-mobile','fs-lt-ref','fs-lt-office','fs-lt-reason','fs-lt-dist','fs-lt-addr','fs-lt-pin'].forEach(id=>{if($(id))$(id).value='';});

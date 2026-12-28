@@ -347,6 +347,18 @@
  $('rc-view').onclick=()=>openView(drawReceiptCanvas,'Payment Receipt Preview (প্রিভিউ)');
  $('inv-pdf').onclick=async()=>{await exportPdf(drawInvoiceCanvas,`${(val('inv-no')||'invoice').replace(/[^a-z0-9_-]/gi,'-')}.pdf`,invSummary(),false);bumpSeq('inv');};
  $('inv-wa').onclick=async()=>{await exportPdf(drawInvoiceCanvas,`${(val('inv-no')||'invoice').replace(/[^a-z0-9_-]/gi,'-')}.pdf`,invSummary(),true);bumpSeq('inv');};
+ if($('inv-remind'))$('inv-remind').onclick=()=>{
+  const biz=val('inv-biz')||'Our Shop',cust=val('inv-client')||'Sir/Madam',no=val('inv-no')||'INV-001',tot=$('pv-total').textContent||'₹0.00',upi=val('inv-upi');
+  const msg=[
+   `Hello ${cust},`,
+   `Gentle reminder from *${biz}* regarding Bill *${no}* (${val('inv-date')}).`,
+   `Pending Amount: *${tot}*`,
+   upi?`You can pay via UPI: *${upi}*`:'',
+   `Kindly share the screenshot once paid. Thank you! 🙏`
+  ].filter(Boolean).join('\n');
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+  toast('💬 Payment reminder ready in WhatsApp!');
+ };
  $('inv-copy').onclick=async()=>{try{await navigator.clipboard.writeText(invSummary());toast('✓ Bill summary copied!');}catch{}};
  $('inv-clear').onclick=()=>{items=[{desc:'Service / Product',qty:1,rate:0,gst:18}];loadCurrentSeq();renderItems();renderInvoice();toast('Ready for next invoice!');};
 

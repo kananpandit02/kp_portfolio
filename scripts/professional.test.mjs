@@ -44,7 +44,7 @@ test('sitemap exactly covers public pages and excludes analytics and 404',async(
   assert.ok(shortcut.includes('href="image-resizer.html#'+tab+'"'));
  }
  assert.ok((await read('tools/self-attested.html')).includes('href="form-pad.html#stamp"'));
- for(const [file,target] of Object.entries({'qr-scanner':'qr-generator.html#scan','whatsapp-direct':'qr-generator.html#whatsapp','receipt-cash':'gst-invoice.html#receipt','cheque-helper':'gst-invoice.html#cheque','notice-maker':'gst-invoice.html#notice','ats-checker':'biodata-maker.html#ats','letter-maker':'biodata-maker.html#letter'})){
+ for(const [file,target] of Object.entries({'qr-scanner':'qr-generator.html#scan','whatsapp-direct':'qr-generator.html#whatsapp','receipt-cash':'gst-invoice.html#receipt','cheque-helper':'gst-invoice.html#cheque','notice-maker':'gst-invoice.html#notice','ats-checker':'biodata-maker.html#ats','letter-maker':'form-pad.html#letter'})){
   const shortcut=await read('tools/'+file+'.html');
   assert.ok(shortcut.includes('href="'+target+'"'));
  }

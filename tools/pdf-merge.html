@@ -172,6 +172,16 @@
             <label>Fit<select id="fit"><option>Fit</option><option>Fill & crop</option></select></label>
           </div>
         </details>
+        <details id="smart-extract">
+          <summary>✨ Smart PDF Extractor (Free)</summary>
+          <p style="font-size:12.5px;margin:6px 0">Extract Phone, Email, Dates, Amount (₹) &amp; Word Count locally, or copy a summary prompt for Gemini/ChatGPT.</p>
+          <div class="ps-row" style="gap:6px;flex-wrap:wrap">
+            <input type="file" id="ps-ext-in" accept=".pdf,application/pdf" hidden>
+            <button type="button" id="ps-ext-btn" class="ps-primary" style="min-height:36px;font-size:12.5px;padding:6px 12px">Scan PDF Text &amp; Info</button>
+            <button type="button" id="ps-ext-prompt" hidden style="min-height:36px;font-size:12.5px;padding:6px 12px;background:#fef3c7;border-color:#b45309;color:#78350f">✨ Copy Summary Prompt</button>
+          </div>
+          <div id="ps-ext-out" hidden style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1.5px solid #cbd5e1;font-size:12px;line-height:1.5;white-space:pre-wrap;max-height:180px;overflow:auto"></div>
+        </details>
         <div id="output-controls" hidden>
           <label>File name (ফাইলের নাম)<input id="filename" maxlength="100" value="My Document" list="names"></label>
           <datalist id="names"><option>Resume</option><option>Marksheet</option><option>Certificate</option><option>Application_Documents</option></datalist>
