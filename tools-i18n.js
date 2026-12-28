@@ -311,7 +311,6 @@
     if (p.includes('letter-maker')) return 'letter';
     if (p.includes('id-card-sheet')) return 'idCard';
     if (p.includes('photo-sign-joiner')) return 'photoSign';
-    if (p.includes('scan-enhancer')) return 'scanFix';
     if (p.includes('biodata-maker')) return 'biodata';
     if (p.includes('receipt-cash')) return 'receipt';
     if (p.includes('pdf-organizer')) return 'pdfOrg';
@@ -415,7 +414,7 @@
       const catP = catT?.nextElementSibling;
       if (catP) catP.textContent = h.catSub;
 
-      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi', 'passport-sheet': 'sheet', 'signature-cleaner': 'sign', 'privacy-blur': 'blur', 'whatsapp-direct': 'wa', 'pdf-compressor': 'pdfCompress', 'ats-checker': 'ats', 'unit-converter': 'unit', 'letter-maker': 'letter', 'id-card-sheet': 'idCard', 'photo-sign-joiner': 'photoSign', 'scan-enhancer': 'scanFix', 'biodata-maker': 'biodata', 'receipt-cash': 'receipt', 'pdf-organizer': 'pdfOrg', 'self-attested': 'stamp', 'pdf-nup': 'pdfNup', 'gst-invoice': 'gstInv', 'cheque-helper': 'cheque', 'form-pad': 'formPad', 'pdf-unlocker': 'pdfUnlock', 'investment-calc': 'invest', 'qr-scanner': 'qrScan', 'notice-maker': 'notice', 'hardware-tester': 'hwTest' };
+      const mapIds = { age: 'age', 'pdf-merge': 'pdf', 'image-kb': 'kb', qr: 'qr', words: 'word', calc: 'emi', 'passport-sheet': 'sheet', 'signature-cleaner': 'sign', 'privacy-blur': 'blur', 'whatsapp-direct': 'wa', 'pdf-compressor': 'pdfCompress', 'ats-checker': 'ats', 'unit-converter': 'unit', 'letter-maker': 'letter', 'id-card-sheet': 'idCard', 'photo-sign-joiner': 'photoSign', 'biodata-maker': 'biodata', 'receipt-cash': 'receipt', 'pdf-organizer': 'pdfOrg', 'self-attested': 'stamp', 'pdf-nup': 'pdfNup', 'gst-invoice': 'gstInv', 'cheque-helper': 'cheque', 'form-pad': 'formPad', 'pdf-unlocker': 'pdfUnlock', 'investment-calc': 'invest', 'qr-scanner': 'qrScan', 'notice-maker': 'notice', 'hardware-tester': 'hwTest' };
       Object.entries(mapIds).forEach(([id, k]) => {
         const card = document.getElementById(id);
         if (!card || !TOOLS[k]) return;
@@ -462,7 +461,7 @@
         ['age-calculator', 'age'], ['pdf-merge', 'pdf'], ['image-resizer', 'kb'],
         ['qr-generator', 'qr'], ['word-counter', 'word'], ['percentage-emi', 'emi'],
         ['pdf-compressor', 'pdfCompress'], ['ats-checker', 'ats'], ['unit-converter', 'unit'],
-        ['letter-maker', 'letter'], ['id-card-sheet', 'idCard'], ['photo-sign-joiner', 'photoSign'], ['scan-enhancer', 'scanFix'],
+        ['letter-maker', 'letter'], ['id-card-sheet', 'idCard'], ['photo-sign-joiner', 'photoSign'],
         ['biodata-maker', 'biodata'], ['receipt-cash', 'receipt'], ['pdf-organizer', 'pdfOrg'], ['self-attested', 'stamp'], ['pdf-nup', 'pdfNup'],
         ['gst-invoice', 'gstInv'], ['cheque-helper', 'cheque'], ['form-pad', 'formPad'], ['pdf-unlocker', 'pdfUnlock'],
         ['investment-calc', 'invest'], ['qr-scanner', 'qrScan'], ['notice-maker', 'notice'], ['hardware-tester', 'hwTest']
