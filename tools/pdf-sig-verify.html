@@ -58,7 +58,7 @@
 <div class="hub-hero-copy">
 <span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>SIG VERIFY · 100% Free &amp; Private · Runs In-Browser</span>
 <h1 id="tool-title">PDF Digital Signature Inspector</h1>
-<p>Inspect WB e-District certificates, e-Aadhaar, BanglarBhumi, or GST PDFs for embedded PKCS#7 digital signatures, signer/CA details, ByteRange integrity, and password encryption.</p>
+<p>Inspect WB e-District certificates, e-Aadhaar, BanglarBhumi, or GST PDFs with <strong>real PKCS#7 RSA cryptographic verification</strong> — detects even 1-byte tampering, extracts X.509 signer/CA certificates, and supports password-protected PDFs.</p>
 </div>
 </section>
 
@@ -92,7 +92,7 @@
   <div id="psv-out" hidden style="display:grid;gap:12px">
     <div class="psv-banner" id="psv-banner"></div>
     <div class="psv-cards" id="psv-cards"></div>
-    <p style="margin:0;font-size:.8rem;color:var(--muted)">Note: This tool inspects embedded cryptographic signature blocks, signer/CA strings, and ByteRange coverage locally. For official CCA India Root CA trust validation, also open the PDF in Adobe Acrobat Reader.</p>
+    <p style="margin:0;font-size:.8rem;color:var(--muted)">Note: Cryptographic math (PKCS#7 RSA + ByteRange digest) is verified locally in your browser via node-forge + WebCrypto. For official CCA India Root CA trust-chain green-tick validation, also open in Adobe Acrobat Reader.</p>
   </div>
 </div>
 </section>
@@ -134,16 +134,84 @@
   const st=document.createElement('strong');st.textContent=v;
   d.append(sp,st);cards.append(d);
  }
- function extractAsciiStrings(hex){
-  const bytes=[];
-  for(let i=0;i+1<hex.length;i+=2)bytes.push(parseInt(hex.slice(i,i+2),16));
-  let cur='',found=[];
-  for(const b of bytes){
-   if(b>=32&&b<=126)cur+=String.fromCharCode(b);
-   else{if(cur.length>=4)found.push(cur);cur='';}
+ function hexToBytes(hex){
+  const clean=hex.replace(/\s+/g,'');
+  const out=new Uint8Array(Math.floor(clean.length/2));
+  for(let i=0;i<out.length;i++)out[i]=parseInt(clean.slice(i*2,i*2+2),16);
+  return out;
+ }
+ function ensureForge(){
+  if(window.forge)return Promise.resolve(window.forge);
+  return new Promise((res,rej)=>{
+   const s=document.createElement('script');
+   s.src='https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js';
+   s.onload=()=>res(window.forge);
+   s.onerror=()=>rej(new Error('Failed to load crypto verifier'));
+   document.head.appendChild(s);
+  });
+ }
+ function attrVal(attrs,shortName){
+  return attrs?.find(a=>a.shortName===shortName||a.name===shortName)?.value||'';
+ }
+ async function verifyPkcs7(bytes,b0,l0,b1,l1,derBytes){
+  const forge=await ensureForge();
+  let binary='';
+  for(let i=0;i<derBytes.length;i++)binary+=String.fromCharCode(derBytes[i]);
+  const asn1=forge.asn1.fromDer(binary,{strict:false});
+  const p7=forge.pkcs7.messageFromAsn1(asn1);
+  const cert=p7.certificates?.[0];
+  const sigInfo=p7.rawCapture;
+
+  const signedSlice=new Uint8Array(l0+l1);
+  signedSlice.set(bytes.subarray(b0,b0+l0),0);
+  signedSlice.set(bytes.subarray(b1,b1+l1),l0);
+
+  const digOid=sigInfo?.digestAlgorithm?forge.asn1.derToOid(sigInfo.digestAlgorithm):'2.16.840.1.101.3.4.2.1';
+  const algMap={
+   '1.3.14.3.2.26':['SHA-1','sha1'],
+   '2.16.840.1.101.3.4.2.1':['SHA-256','sha256'],
+   '2.16.840.1.101.3.4.2.2':['SHA-384','sha384'],
+   '2.16.840.1.101.3.4.2.3':['SHA-512','sha512']
+  };
+  const [webAlg,forgeAlg]=algMap[digOid]||['SHA-256','sha256'];
+  const actualDigest=new Uint8Array(await crypto.subtle.digest(webAlg,signedSlice));
+
+  let digestOk=false,rsaOk=false;
+  const authAttrs=sigInfo?.authenticatedAttributes;
+  if(Array.isArray(authAttrs)&&authAttrs.length&&cert?.publicKey&&sigInfo?.signature){
+   const mdAttr=authAttrs.find(a=>{
+    const oid=a.value?.[0]?.value?forge.asn1.derToOid(a.value[0].value):'';
+    return oid==='1.2.840.113549.1.9.4';
+   });
+   const embeddedDigestStr=mdAttr?.value?.[1]?.value?.[0]?.value||'';
+   let actualBin='';
+   for(let i=0;i<actualDigest.length;i++)actualBin+=String.fromCharCode(actualDigest[i]);
+   digestOk=embeddedDigestStr===actualBin;
+
+   const setAsn1=forge.asn1.create(forge.asn1.Class.UNIVERSAL,forge.asn1.Type.SET,true,authAttrs);
+   const setDer=forge.asn1.toDer(setAsn1).getBytes();
+   const md=forge.md[forgeAlg].create();
+   md.update(setDer);
+   try{rsaOk=cert.publicKey.verify(md.digest().getBytes(),sigInfo.signature);}catch{rsaOk=false;}
+  }else if(cert?.publicKey&&sigInfo?.signature){
+   let actualBin='';
+   for(let i=0;i<actualDigest.length;i++)actualBin+=String.fromCharCode(actualDigest[i]);
+   digestOk=true;
+   try{rsaOk=cert.publicKey.verify(actualBin,sigInfo.signature);}catch{rsaOk=false;}
   }
-  if(cur.length>=4)found.push(cur);
-  return found;
+
+  return {
+   mathValid:digestOk&&rsaOk,
+   digestOk,
+   rsaOk,
+   alg:webAlg,
+   certCn:attrVal(cert?.subject?.attributes,'CN'),
+   certOrg:attrVal(cert?.subject?.attributes,'O'),
+   issuerCn:attrVal(cert?.issuer?.attributes,'CN'),
+   issuerOrg:attrVal(cert?.issuer?.attributes,'O'),
+   notBefore:cert?.validity?.notBefore,
+   notAfter:cert?.validity?.notAfter
+  };
  }
 
  async function inspectFile(file){
@@ -166,21 +234,34 @@
    if(brMatch&&contentsMatch){
     const b0=+brMatch[1],l0=+brMatch[2],b1=+brMatch[3],l1=+brMatch[4];
     const coversAll=(b0===0)&&(b1+l1===bytes.length);
-    const hex=contentsMatch[1].replace(/\s+/g,'');
-    const strs=extractAsciiStrings(hex);
-    const printable=strs.filter(s=>/[A-Za-z]{3}/.test(s)).slice(0,8).join(' · ')||'Embedded X.509 Certificate';
+    const derBytes=hexToBytes(contentsMatch[1]);
+    let res=null,err='';
+    try{res=await verifyPkcs7(bytes,b0,l0,b1,l1,derBytes);}
+    catch(e){err=e?.message||'Unsupported signature encoding';}
 
-    banner.className='psv-banner ok';
-    banner.textContent=coversAll
-     ?'✅ Embedded Digital Signature Found — ByteRange covers 100% of file (no post-sign edits).'
-     :'⚠️ Digital Signature Found — ByteRange does not cover the full file tail (check for incremental updates).';
+    if(res?.mathValid&&coversAll){
+     banner.className='psv-banner ok';
+     banner.textContent='✅ Cryptographic Signature Valid — RSA math verified & 0 bytes tampered after signing!';
+    }else if(res&&!res.mathValid){
+     banner.className='psv-banner warn';
+     banner.textContent='❌ INVALID SIGNATURE — Document bytes were modified or tampered after signing!';
+    }else{
+     banner.className='psv-banner warn';
+     banner.textContent='⚠️ Signature Block Found — '+(err||'Check ByteRange / Adobe Reader for full validation.');
+    }
 
+    addCard('RSA / Digest Verification',res?(res.mathValid?'✅ Valid ('+res.alg+')':'❌ Failed ('+res.alg+')'):'⚠️ '+err);
     addCard('Encryption / Password',encrypted?'🔒 Password Protected':'Unlocked PDF');
     addCard('Signature Format',subFilter);
-    if(sigName)addCard('Declared Signer',sigName);
-    if(sigReason)addCard('Reason',sigReason);
-    addCard('Certificate / CA Strings',printable);
-    addCard('ByteRange Integrity',`${b0}..${b0+l0} & ${b1}..${b1+l1} / ${bytes.length} bytes`);
+    if(res?.certCn||sigName)addCard('Signer Name (CN)',res?.certCn||sigName);
+    if(res?.certOrg)addCard('Signer Organization',res.certOrg);
+    if(res?.issuerCn||res?.issuerOrg)addCard('Issuing Authority (CA)',[res.issuerCn,res.issuerOrg].filter(Boolean).join(' · '));
+    if(res?.notBefore&&res?.notAfter){
+     const now=new Date(),active=now>=res.notBefore&&now<=res.notAfter;
+     addCard('Certificate Validity',`${res.notBefore.toLocaleDateString('en-IN')} → ${res.notAfter.toLocaleDateString('en-IN')} (${active?'Active':'Expired'})`);
+    }
+    if(sigReason)addCard('Signing Reason',sigReason);
+    addCard('ByteRange Integrity',coversAll?`✅ Full File (${bytes.length} bytes)`:`⚠️ Partial (${b1+l1}/${bytes.length} bytes)`);
     addCard('Document SHA-256',sha256.slice(0,32)+'…');
    }else{
     banner.className='psv-banner warn';
