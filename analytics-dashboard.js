@@ -379,18 +379,99 @@
       requestAnimationFrame(tick);
     };
 
-    // Populate live GitHub Release APK download count on the APK KPI card
-    setTimeout(() => {
-      const apkCard = Array.from(document.querySelectorAll('.ka-metric')).find(c => /APK downloads/i.test(c.textContent || ''));
-      const valNode = apkCard?.querySelector('.ka-metric-val, strong');
-      if (!valNode) return;
-      fetch('https://api.github.com/repos/kananpandit02/kp_portfolio/releases/latest', { cache: 'no-store' })
+    // Populate live GitHub Release APK download count on the APK KPI card + releases panel
+    const loadApkReleases = () => {
+      const box = $('ka-apk-releases');
+      fetch('https://api.github.com/repos/kananpandit02/kp_portfolio/releases', { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null)
-        .then(rel => {
-          const total = (rel?.assets || []).filter(a => /\.apk$/i.test(a.name || '')).reduce((s, a) => s + (Number(a.download_count) || 0), 0);
-          valNode.textContent = fmt(total);
-        }).catch(() => {});
-    }, 50);
+        .then(list => {
+          if (!Array.isArray(list)) return;
+          let grand = 0;
+          const rows = [];
+          list.forEach(rel => {
+            (rel.assets || []).filter(a => /\.apk$/i.test(a.name || '')).forEach(a => {
+              const cnt = Number(a.download_count) || 0;
+              grand += cnt;
+              rows.push({ tag: rel.tag_name || rel.name || 'Release', name: a.name, count: cnt, sizeMb: ((Number(a.size) || 0) / 1048576).toFixed(1), url: a.browser_download_url });
+            });
+          });
+          const apkCard = Array.from(document.querySelectorAll('.ka-metric')).find(c => /APK downloads/i.test(c.textContent || ''));
+          const valNode = apkCard?.querySelector('.ka-metric-val, strong');
+          if (valNode) valNode.textContent = fmt(grand);
+          if (!box) return;
+          box.replaceChildren();
+          if (!rows.length) {
+            box.append(el('p', 'No APK releases found yet.', 'ka-empty'));
+            return;
+          }
+          const maxC = Math.max(1, ...rows.map(r => r.count));
+          rows.forEach(r => {
+            const row = el('div', '', 'ka-bar-row');
+            row.style.cssText = 'display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--ka-line, rgba(148,163,184,.2))';
+            const top = el('div');
+            top.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.88rem';
+            const link = el('a', `${r.tag} · ${r.name} (${r.sizeMb} MB)`);
+            link.href = r.url; link.target = '_blank'; link.rel = 'noopener';
+            link.style.cssText = 'font-weight:700;color:inherit;text-decoration:none';
+            const num = el('strong', `${fmt(r.count)} DLs`);
+            top.append(link, num);
+            const track = el('div');
+            track.style.cssText = 'height:8px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden';
+            const fill = el('div');
+            fill.style.cssText = `height:100%;width:${Math.max(4, Math.round((r.count / maxC) * 100))}%;background:linear-gradient(90deg,#10b981,#06b6d4);border-radius:999px`;
+            track.append(fill);
+            row.append(top, track);
+            box.append(row);
+          });
+          const tot = el('p', `Total APK downloads across ${rows.length} release(s): ${fmt(grand)}`);
+          tot.style.cssText = 'margin:10px 0 0;font-size:.82rem;font-weight:700;opacity:.8';
+          box.append(tot);
+        }).catch(() => {
+          if (box) box.replaceChildren(el('p', 'Unable to reach GitHub Releases API right now.', 'ka-empty'));
+        });
+    };
+
+    const runHealthCheck = () => {
+      const box = $('ka-health-strip');
+      if (!box) return;
+      const targets = [
+        { label: 'ToolVerse Hub', url: '/daily-tools.html' },
+        { label: 'Analytics Summary API', url: '/api/analytics?action=summary' },
+        { label: 'Android Asset Links', url: '/.well-known/assetlinks.json' },
+        { label: 'GitHub APK Releases', url: 'https://api.github.com/repos/kananpandit02/kp_portfolio/releases/latest' }
+      ];
+      box.replaceChildren();
+      targets.forEach(t => {
+        const row = el('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ka-line, rgba(148,163,184,.2));font-size:.88rem';
+        const left = el('span', t.label);
+        left.style.fontWeight = '700';
+        const badge = el('span', 'Checking…');
+        badge.style.cssText = 'font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px;background:rgba(148,163,184,.18)';
+        row.append(left, badge);
+        box.append(row);
+        const t0 = performance.now();
+        fetch(t.url, { cache: 'no-store' })
+          .then(res => {
+            const ms = Math.round(performance.now() - t0);
+            badge.textContent = res.ok ? `● OK · ${ms}ms` : `● HTTP ${res.status}`;
+            badge.style.background = res.ok ? 'rgba(16,185,129,.18)' : 'rgba(239,68,68,.18)';
+            badge.style.color = res.ok ? '#059669' : '#dc2626';
+          })
+          .catch(() => {
+            badge.textContent = '● Offline';
+            badge.style.background = 'rgba(239,68,68,.18)';
+            badge.style.color = '#dc2626';
+          });
+      });
+    };
+
+    setTimeout(() => { loadApkReleases(); runHealthCheck(); }, 50);
+    const hcBtn = $('ka-health-recheck');
+    if (hcBtn && !hcBtn.dataset.bound) {
+      hcBtn.dataset.bound = '1';
+      hcBtn.addEventListener('click', runHealthCheck);
+    }
 
     const grid = document.querySelector('.ka-metrics');
     grid.replaceChildren();
