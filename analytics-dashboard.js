@@ -357,7 +357,8 @@
       { label: 'KAI opens', value: fmt(data.totals.kai), icon: '∑', color: '#9333ea', sub: 'Assistant sessions' },
       { label: 'Confirmed enquiries', value: fmt(data.totals.enquiries), icon: '✓', color: '#0891b2', sub: `${fmt(os.new_enquiries || 0)} unread` },
       { label: 'KAI satisfaction', value: kaiSat, icon: '👍', color: '#10b981', sub: `${fmt(up)} up · ${fmt(down)} down` },
-      { label: 'Waitlist signups', value: fmt(os.waitlist_count || 0), icon: '★', color: '#d97706', sub: `${fmt(os.new_messages || 0)} unread messages` }
+      { label: 'Waitlist signups', value: fmt(os.waitlist_count || 0), icon: '★', color: '#d97706', sub: `${fmt(os.new_messages || 0)} unread messages` },
+      { label: 'APK downloads', value: '—', icon: '🤖', color: '#059669', sub: 'KP ToolVerse Android v1.0.0' }
     ];
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -377,6 +378,19 @@
       };
       requestAnimationFrame(tick);
     };
+
+    // Populate live GitHub Release APK download count on the APK KPI card
+    setTimeout(() => {
+      const apkCard = Array.from(document.querySelectorAll('.ka-metric')).find(c => /APK downloads/i.test(c.textContent || ''));
+      const valNode = apkCard?.querySelector('.ka-metric-val, strong');
+      if (!valNode) return;
+      fetch('https://api.github.com/repos/kananpandit02/kp_portfolio/releases/latest', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(rel => {
+          const total = (rel?.assets || []).filter(a => /\.apk$/i.test(a.name || '')).reduce((s, a) => s + (Number(a.download_count) || 0), 0);
+          valNode.textContent = fmt(total);
+        }).catch(() => {});
+    }, 50);
 
     const grid = document.querySelector('.ka-metrics');
     grid.replaceChildren();

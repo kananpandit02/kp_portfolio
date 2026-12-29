@@ -664,6 +664,33 @@
     apkHint.style.cssText = 'font:700 10.5px/1.2 inherit;color:#475569;letter-spacing:.01em;white-space:nowrap';
     apkHint.hidden = IS_PWA || isIOS;
 
+    // Fetch live GitHub Release APK download count (cached 10 min in sessionStorage)
+    if (!IS_PWA && !isIOS) {
+      const CKEY = 'tv_apk_dl_count';
+      const applyCount = (n) => {
+        if (!Number.isFinite(n) || n < 1) return;
+        apkBtn.textContent = isAndroid
+          ? `🤖 Download Android App (3.4 MB · ${n.toLocaleString('en-IN')} DLs)`
+          : `🤖 Android APK (3.4 MB · ${n.toLocaleString('en-IN')} DLs)`;
+      };
+      try {
+        const hit = JSON.parse(sessionStorage.getItem(CKEY) || 'null');
+        if (hit && Date.now() - hit.t < 600000) applyCount(hit.n);
+        else {
+          fetch('https://api.github.com/repos/kananpandit02/kp_portfolio/releases/latest')
+            .then(r => r.ok ? r.json() : null)
+            .then(rel => {
+              const asset = (rel?.assets || []).find(a => /\.apk$/i.test(a.name || ''));
+              const n = Number(asset?.download_count);
+              if (Number.isFinite(n) && n >= 0) {
+                try { sessionStorage.setItem(CKEY, JSON.stringify({ n, t: Date.now() })); } catch {}
+                applyCount(n);
+              }
+            }).catch(() => {});
+        }
+      } catch {}
+    }
+
     const instBtn = document.createElement('button');
     instBtn.type = 'button'; instBtn.id = 'tv-pwa-btn';
     instBtn.textContent = isIOS ? '📲 Install on iPhone (ফোনে রাখুন)' : '💻 Install App (ফোনে/PC-তে রাখুন)';
