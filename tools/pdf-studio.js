@@ -13,7 +13,7 @@
   print:['Print','প্রিন্ট','Print layout (প্রিন্টের মাপ)','Fit several pages on one sheet. (এক পাতায় একাধিক পৃষ্ঠা রাখুন।)','Create print PDF (প্রিন্টের PDF)','M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 12h1']
  };
  const keys=Object.keys(modes);
- let pages=[],past=[],future=[],mode='',job,result,insertAt,drag,inked=false,version=0;
+ let pages=[],past=[],future=[],mode='',job,result,insertAt,drag,inked=false,version=0,openReaderAfterAdd=false;
  const inputs=new Set(),chosen=()=>pages.filter(p=>p.selected);
  const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
  const button=(name,fn,title)=>{const b=el('button',name);b.type='button';b.onclick=fn;if(title){b.title=title;b.setAttribute('aria-label',title);}return b;};
@@ -174,7 +174,13 @@
  }
  function choose(at){insertAt=at;$('pm-files').click();}
  $('choose').onclick=()=>choose(null);
- $('pm-files').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files);};
+ $('pm-files').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  const autoRead=openReaderAfterAdd;openReaderAfterAdd=false;
+  const before=pages.length;
+  await addFiles(files);
+  if(autoRead&&pages.length>before)openContinuousReader();
+ };
  if(!window.setupPdfCamera){
   $('camera').onclick=()=>{insertAt=null;$('photo').click();};
   $('photo').onchange=$('pm-files').onchange;
@@ -558,7 +564,7 @@
   const list=custom?.doc
    ?Array.from({length:custom.count||custom.doc.numPages},(_,index)=>({src:{doc:custom.doc},index,turn:0}))
    :pages;
-  if(!list.length)return $('pm-files').click();
+  if(!list.length){openReaderAfterAdd=true;$('pm-files').click();return;}
   const seq=++viewRevision;
   const total=list.length;
   const dlg=$('viewer');
@@ -823,7 +829,7 @@
   pageEls.slice(0,2).forEach(paintPage);
   pageEls.forEach(pg=>{io.observe(pg);liveIo.observe(pg);});
  }
- if($('ps-read-btn'))$('ps-read-btn').onclick=()=>openContinuousReader();
+ if($('ps-read-btn'))$('ps-read-btn').onclick=e=>{e.stopPropagation();openContinuousReader();};
  // Support OS "Open with KP ToolVerse" for .pdf files via PWA File Handling API
  if('launchQueue' in window && typeof window.launchQueue?.setConsumer === 'function'){
   window.launchQueue.setConsumer(async params=>{

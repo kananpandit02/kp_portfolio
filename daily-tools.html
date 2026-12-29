@@ -314,7 +314,7 @@
     <button type="button" data-tfilter="calc" aria-pressed="false">🧮 Calc &amp; Text (15)</button>
   </div>
   <div class="dt-tool-search-wrap">
-    <input type="search" id="dt-tool-search" class="dt-tool-search" placeholder="Search tools… (Press / or type PDF, Passport, Age, QR)" aria-label="Search tools">
+    <input type="search" id="dt-tool-search" class="dt-tool-search" placeholder="Search PDF, Photo, Age, QR…" aria-label="Search tools">
     <span id="dt-tool-count" class="dt-tool-count">30 / 30</span>
   </div>
 </div>
@@ -767,9 +767,9 @@
  };
  const TOP_IDS=new Set(['form-pad','passport-sheet','image-kb','pdf-merge','pdf-compressor','signature-cleaner','id-card-sheet','letter-maker','pdf-unlocker','age','qr']);
  const UI_CAT={
-  en:{all:'All (30)',top:'⚡ Most Used (11)',photo:'🖼️ Photo & ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (15)',ph:'Search tools… (Press / or type PDF, Passport, Age, QR)',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
-  bn:{all:'সব (৩০)',top:'⚡ জনপ্রিয় (১১)',photo:'🖼️ ছবি ও আইডি (৭)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৫)',ph:'টুল খুঁজুন… (/ চাপুন অথবা PDF, Passport, Aadhaar লিখুন)',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
-  hi:{all:'सभी (30)',top:'⚡ लोकप्रिय (11)',photo:'🖼️ फ़ोटो और ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (15)',ph:'टूल खोजें… (/ दबाएं या PDF, Passport, Aadhaar लिखें)',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
+  en:{all:'All (30)',top:'⚡ Most Used (11)',photo:'🖼️ Photo & ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (15)',ph:'Search PDF, Photo, Age, QR…',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
+  bn:{all:'সব (৩০)',top:'⚡ জনপ্রিয় (১১)',photo:'🖼️ ছবি ও আইডি (৭)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৫)',ph:'খুঁজুন: PDF, ছবি, বয়স, QR…',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
+  hi:{all:'सभी (30)',top:'⚡ लोकप्रिय (11)',photo:'🖼️ फ़ोटो और ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (15)',ph:'खोजें: PDF, फ़ोटो, आयु, QR…',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
  };
  const cards=Array.from(grid.querySelectorAll('article[data-tcat]'));
  cards.forEach(c=>{c.dataset.searchHay=(c.textContent+' '+(KW[c.id]||'')).toLowerCase();});
