@@ -654,8 +654,15 @@
     apkBtn.href = 'https://github.com/kananpandit02/kp_portfolio/releases/download/v1.0.0/KP.ToolVerse.apk';
     apkBtn.setAttribute('download', 'KP.ToolVerse.apk');
     apkBtn.setAttribute('rel', 'noopener');
+    apkBtn.setAttribute('title', '100% safe & zero ads — if Chrome shows the standard APK warning, tap Download anyway.');
     apkBtn.textContent = isAndroid ? '🤖 Download Android App (3.4 MB)' : '🤖 Android APK (3.4 MB)';
     apkBtn.style.cssText = 'display:inline-flex;align-items:center;cursor:pointer;min-height:36px;padding:7px 14px;border-radius:999px;border:2px solid #191931;background:linear-gradient(120deg,#059669,#0d9488);color:#fff;font:800 12.5px/1.2 inherit;box-shadow:2px 3px 0 #191931;text-decoration:none;letter-spacing:.01em;touch-action:manipulation';
+
+    const apkHint = document.createElement('span');
+    apkHint.id = 'tv-apk-hint';
+    apkHint.textContent = '100% safe · Tap "Download anyway" if Chrome asks';
+    apkHint.style.cssText = 'font:700 10.5px/1.2 inherit;color:#475569;letter-spacing:.01em;white-space:nowrap';
+    apkHint.hidden = IS_PWA || isIOS;
 
     const instBtn = document.createElement('button');
     instBtn.type = 'button'; instBtn.id = 'tv-pwa-btn';
@@ -673,7 +680,7 @@
       apkBtn.hidden = true;
     }
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
-    window.addEventListener('appinstalled', () => { instBtn.hidden = true; apkBtn.hidden = true; });
+    window.addEventListener('appinstalled', () => { instBtn.hidden = true; apkBtn.hidden = true; apkHint.hidden = true; });
     instBtn.onclick = async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
@@ -691,7 +698,7 @@
     if (nav) {
       const wrap = document.createElement('div');
       wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap';
-      wrap.append(qkBtn, apkBtn, instBtn);
+      wrap.append(qkBtn, apkBtn, instBtn, apkHint);
       nav.append(wrap);
     }
 
