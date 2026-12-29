@@ -35,7 +35,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261229b';
+    ui.href = '/tools-ui.css?v=20261229c';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -1015,6 +1015,9 @@
           slot.replaceChildren();
         }
       });
+      if (new URLSearchParams(location.search).get('guide') === '1') {
+        setTimeout(() => { try { gBtn.click(); } catch {} }, 260);
+      }
 
       shBtn.onclick = async () => {
         const url = location.href;
@@ -1322,11 +1325,231 @@
     }
   }
 
+  // Native App Shell: Logo Slide-In Drawer (Login-ready) + Top-Right ⋮ 3-Dot Menu (Mobile & Installed App)
+  function injectAppShell() {
+    const nav = document.querySelector('.topbar .nav');
+    if (!nav || document.getElementById('kp-app-drawer')) return;
+
+    const isMobileOrPwa = () =>
+      document.documentElement.classList.contains('kp-pwa-app') ||
+      (window.matchMedia && window.matchMedia('(max-width: 680px)').matches);
+
+    const notify = msg => {
+      if (typeof window.kpToast === 'function') return window.kpToast(msg);
+      let t = document.getElementById('kp-ui-toast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'kp-ui-toast';
+        t.setAttribute('role', 'status');
+        t.setAttribute('aria-live', 'polite');
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.classList.add('is-show');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove('is-show'), 2600);
+    };
+
+    const doShare = async () => {
+      const shareData = {
+        title: 'KP ToolVerse — Free Daily Tools Studio',
+        text: 'Use 30+ free & 100% private daily tools (PDF Reader, Smart Scan, Passport Photo, Calc & more).',
+        url: 'https://kananpandit.vercel.app/daily-tools.html'
+      };
+      if (navigator.share) {
+        try { await navigator.share(shareData); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      try {
+        await navigator.clipboard.writeText(shareData.url);
+        notify('Link copied! Share anywhere ↗');
+      } catch {
+        notify(shareData.url);
+      }
+    };
+
+    // === 1. Left Slide-In Drawer ===
+    const bg = document.createElement('div');
+    bg.className = 'kp-drawer-bg';
+    bg.hidden = true;
+
+    const drawer = document.createElement('aside');
+    drawer.id = 'kp-app-drawer';
+    drawer.className = 'kp-drawer';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-label', 'KP ToolVerse menu');
+    drawer.setAttribute('aria-hidden', 'true');
+
+    const p = location.pathname;
+    const studios = [
+      ['🏠', 'All Tools (Home)', '/daily-tools.html', /\/daily-tools(\.html)?\/?$/i.test(p)],
+      ['📄', 'PDF Studio', '/tools/pdf-merge.html', p.includes('pdf-merge') || p.includes('pdf-editor')],
+      ['🖼️', 'Image Studio', '/tools/image-resizer.html', p.includes('image-resizer')],
+      ['📷', 'KP Smart Scan', '/tools/image-resizer.html#scan', false],
+      ['🧮', 'Calc Studio', '/tools/age-calculator.html', p.includes('age-calculator')],
+      ['∫', 'Math Studio', '/tools/math-studio.html', p.includes('math-studio')],
+      ['📋', 'Form Studio', '/tools/form-pad.html', p.includes('form-pad')],
+      ['📱', 'QR & Chat Studio', '/tools/qr-generator.html', p.includes('qr-generator')],
+      ['💼', 'Business & Bill Studio', '/tools/gst-invoice.html', p.includes('gst-invoice')],
+      ['🎓', 'Career & Docs Studio', '/tools/ats-checker.html', p.includes('career-studio')]
+    ];
+
+    drawer.innerHTML = `
+      <div class="kp-dr-head">
+        <div class="kp-dr-brand">
+          <img src="/kp-toolverse-192.png" alt="" width="34" height="34">
+          <div><b>KP ToolVerse</b><span>Free &amp; Private Studio</span></div>
+        </div>
+        <button type="button" class="kp-dr-close" aria-label="Close menu">✕</button>
+      </div>
+      <button type="button" class="kp-dr-account" id="kp-dr-login-btn">
+        <span class="kp-dr-avatar" aria-hidden="true">👤</span>
+        <span class="kp-dr-acc-copy"><strong>Guest User</strong><small>Sign in / Register · Cloud Sync</small></span>
+        <span class="kp-dr-soon">SOON</span>
+      </button>
+      <div class="kp-dr-scroll">
+        <div class="kp-dr-sec">Studios</div>
+        ${studios.map(([ico, lbl, href, act]) =>
+          `<a class="kp-dr-link${act ? ' is-active' : ''}" href="${href}"${act ? ' aria-current="page"' : ''}><span class="kp-dr-ico" aria-hidden="true">${ico}</span><span>${lbl}</span></a>`
+        ).join('')}
+        <div class="kp-dr-sec">Quick Actions</div>
+        <button type="button" class="kp-dr-link" data-dr-act="guide"><span class="kp-dr-ico" aria-hidden="true">▶</span><span>How to Use</span></button>
+        <a class="kp-dr-link" href="/daily-tools.html#tool-feedback"><span class="kp-dr-ico" aria-hidden="true">💬</span><span>Send Feedback</span></a>
+        <button type="button" class="kp-dr-link" data-dr-act="share"><span class="kp-dr-ico" aria-hidden="true">↗</span><span>Share App</span></button>
+        <button type="button" class="kp-dr-link" data-dr-act="update"><span class="kp-dr-ico" aria-hidden="true">⟳</span><span>Check for Update</span></button>
+        <button type="button" class="kp-dr-link" data-dr-act="privacy"><span class="kp-dr-ico" aria-hidden="true">🔒</span><span>100% Local Privacy</span></button>
+        <div class="kp-dr-sec">Developer</div>
+        <a class="kp-dr-link" href="/index.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">👨‍💻</span><span>Kanan Pandit ↗</span></a>
+        <a class="kp-dr-link" href="/business.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">🚀</span><span>Projects &amp; Innovation ↗</span></a>
+        <a class="kp-dr-link" href="/contact.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">✉</span><span>Contact / Business ↗</span></a>
+      </div>
+      <div class="kp-dr-foot">100% Free &amp; Local · KP ToolVerse v1.0</div>
+    `;
+
+    document.body.append(bg, drawer);
+
+    const openDrawer = () => {
+      bg.hidden = false;
+      requestAnimationFrame(() => {
+        bg.classList.add('is-open');
+        drawer.classList.add('is-open');
+      });
+      drawer.setAttribute('aria-hidden', 'false');
+      document.documentElement.classList.add('kp-dr-lock');
+    };
+    const closeDrawer = () => {
+      bg.classList.remove('is-open');
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.documentElement.classList.remove('kp-dr-lock');
+      setTimeout(() => { if (!drawer.classList.contains('is-open')) bg.hidden = true; }, 220);
+    };
+
+    bg.addEventListener('click', closeDrawer);
+    drawer.querySelector('.kp-dr-close').addEventListener('click', closeDrawer);
+    drawer.querySelector('#kp-dr-login-btn').addEventListener('click', () => {
+      notify('Accounts & Cloud Sync coming soon! ✨');
+    });
+    drawer.querySelectorAll('[data-dr-act="share"]').forEach(b => b.addEventListener('click', () => { closeDrawer(); doShare(); }));
+
+    const checkUpdate = async () => {
+      try {
+        if (!('serviceWorker' in navigator)) return notify('✓ You are on the latest version!');
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) return notify('✓ You are on the latest version!');
+        await reg.update();
+        if (reg.waiting || reg.installing) notify('⟳ Downloading update — reopen app shortly!');
+        else notify('✓ You are on the latest version!');
+      } catch {
+        notify('Could not check updates right now.');
+      }
+    };
+    drawer.querySelectorAll('[data-dr-act="guide"]').forEach(b => b.addEventListener('click', () => {
+      closeDrawer();
+      const gb = document.getElementById('tv-guide-btn');
+      if (gb) { gb.click(); return; }
+      openAllGuidesModal();
+    }));
+
+    // Universal Interactive "How to Use" Modal covering every Studio
+    function openAllGuidesModal() {
+      let dlg = document.getElementById('kp-all-guides-dlg');
+      if (!dlg) {
+        const GUIDE_LIST = [
+          ['📄', 'PDF Studio & Reader', '/tools/pdf-merge.html', ['Tap "Read PDF" to open any local PDF in Google Drive-style reader', 'Pinch or double-tap to zoom, use thumbnails (⊞) to jump pages', 'Or merge, split, compress, lock/unlock & sign PDFs — 100% private']],
+          ['🖼️', 'Image Studio', '/tools/image-resizer.html', ['Upload any photo or signature from phone/PC', 'Choose exact KB target (e.g. 20 KB / 50 KB) or Passport 4×6 sheet', 'Use HD Restore / Crop & tap Download']],
+          ['📷', 'KP Smart Scan', '/tools/image-resizer.html#scan', ['Tap Camera to open full-screen scanner with corner guides', 'Use Light (torch) & Doc Clean / B&W mode for crisp text', 'Save straight as clean PDF or JPG']],
+          ['🧮', 'Calc Studio', '/tools/age-calculator.html', ['Enter Date of Birth & cutoff date for exact exam/job age', 'Check Rashi, Numerology, Land Area (Bigha/Katha/Sqft) & EMI/FD', 'Tap Copy to share calculated results']],
+          ['∫', 'Math Studio', '/tools/math-studio.html', ['Type equations (e.g. sin(x), x^2) to plot interactive 3-curve graphs', 'Switch tabs for Scientific Calculator, Matrix & Unit Converter', 'Zoom & inspect roots / shaded integrals live']],
+          ['📋', 'Form Studio', '/tools/form-pad.html', ['Pick ready templates: BDO / Pradhan Letter, To-Let, Self-Attested', 'Fill simple form fields — preview updates live', 'Print or Download clean PDF in 1 tap']],
+          ['📱', 'QR & Chat Studio', '/tools/qr-generator.html', ['Create colorful custom QR codes (UPI, WhatsApp, Wi-Fi, Links)', 'Send direct WhatsApp messages without saving phone numbers', 'Scan QR codes directly via camera or uploaded image']],
+          ['💼', 'Business & Bill Studio', '/tools/gst-invoice.html', ['Add shop/client name, items, qty & GST %', 'Auto-calculates subtotal, tax & grand total', 'Download/Print clean invoice or cash receipt']],
+          ['🎓', 'Career & Docs Studio', '/tools/ats-checker.html', ['Paste resume & job description for offline ATS keyword match', 'See missing skills & instant score improvement tips', 'Everything stays 100% private in your browser']]
+        ];
+        dlg = document.createElement('dialog');
+        dlg.id = 'kp-all-guides-dlg';
+        dlg.className = 'kp-help-dlg';
+        dlg.innerHTML = `
+          <div class="kp-hlp-head">
+            <div><b>▶ How to Use KP ToolVerse</b><small>Tap any studio for quick 3-step guide</small></div>
+            <button type="button" class="kp-dr-close" aria-label="Close guides">✕</button>
+          </div>
+          <div class="kp-hlp-list">
+            ${GUIDE_LIST.map(([ico, title, href, steps], i) => `
+              <details class="kp-hlp-item"${i === 0 ? ' open' : ''}>
+                <summary><span class="kp-dr-ico kp-c-${i}" aria-hidden="true">${ico}</span><strong>${title}</strong><i aria-hidden="true">▾</i></summary>
+                <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+                <a class="kp-hlp-open" href="${href.includes('#') ? href.replace('#', '?guide=1#') : href + '?guide=1'}">▶ Open &amp; Watch Guide →</a>
+              </details>
+            `).join('')}
+          </div>
+        `;
+        document.body.appendChild(dlg);
+        dlg.querySelector('.kp-dr-close').onclick = () => dlg.close();
+        dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+      }
+      if (!dlg.open) dlg.showModal();
+    }
+    drawer.querySelectorAll('[data-dr-act="privacy"]').forEach(b => b.addEventListener('click', () => {
+      closeDrawer();
+      notify('All files stay 100% on your device — zero upload 🔒');
+    }));
+    drawer.querySelectorAll('[data-dr-act="update"]').forEach(b => b.addEventListener('click', () => { closeDrawer(); checkUpdate(); }));
+    drawer.querySelectorAll('a.kp-dr-link').forEach(a => a.addEventListener('click', closeDrawer));
+
+    // Brand logo acts as drawer trigger on Mobile / Installed App (desktop keeps normal link)
+    const brand = nav.querySelector('.brand');
+    if (brand) {
+      brand.addEventListener('click', e => {
+        if (!isMobileOrPwa()) return;
+        e.preventDefault();
+        openDrawer();
+      });
+    }
+
+    // === 2. Top-Right ⋮ Button opens the unified Left Slide-In Drawer ===
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.id = 'kp-more-btn';
+    moreBtn.className = 'kp-more-btn';
+    moreBtn.setAttribute('aria-label', 'Open menu drawer');
+    moreBtn.setAttribute('aria-controls', 'kp-app-drawer');
+    moreBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+    nav.appendChild(moreBtn);
+    moreBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (drawer.classList.contains('is-open')) closeDrawer(); else openDrawer();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+    });
+  }
+
   window.KP_TOOLS_LANG = lang;
   window.KP_SET_TOOLS_LANG = setLang;
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); });
+    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); injectAppShell(); });
   } else {
-    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell();
+    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); injectAppShell();
   }
 })();
