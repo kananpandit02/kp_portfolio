@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.kananpandit.toolverse",
+        "sha256_cert_fingerprints": ["BF:84:29:98:B7:63:FC:29:51:D3:F2:EE:28:E2:31:50:B1:70:81:36:8F:47:B1:CE:63:1F:D0:BC:36:34:24:78"]
+      }
+    }]
