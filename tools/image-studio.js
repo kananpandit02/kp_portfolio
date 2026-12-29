@@ -34,8 +34,13 @@
  ];
 
  let mode='resize';
- let mainImg=null;      // {file, bitmap, origBitmap, name, w, h}
- let secondImg=null;    // used for Photo+Sign (signature) & ID Card (back)
+ let mainImg=null;      // shared photo for resize, crop, passport, join (photo), blur
+ let signImg=null;      // separate slot strictly for Signature mode
+ let idFrontImg=null;   // separate slot strictly for ID Card front
+ let idBackImg=null;    // separate slot strictly for ID Card back
+ let secondImg=null;    // used for Photo+Sign (signature)
+ const activeMain=()=>mode==='sign'?signImg:mode==='idcard'?idFrontImg:mainImg;
+ const activeSecond=()=>mode==='idcard'?idBackImg:secondImg;
  let batchItems=[];     // [{file, bitmap, url, name}]
  let result=null;       // {blob, file, url, w, h, origBytes, ext}
  let cropBox={x:.08,y:.08,w:.84,h:.84};
@@ -124,11 +129,16 @@
   $('is-hint').textContent=MODES[mode][3];
   $('is-build').textContent=MODES[mode][4];
 
+  if(mode!=='crop'){
+   if($('is-apply-to-rs'))$('is-apply-to-rs').hidden=true;
+   if($('is-apply-to-pp'))$('is-apply-to-pp').hidden=true;
+  }
   const dual=mode==='join'||mode==='idcard';
   $('is-drop-single').hidden=dual;
   $('is-drop-dual').hidden=!dual;
+  const cur=activeMain();
   $('is-batch-box').hidden=mode!=='batch'||!batchItems.length;
-  $('is-stage-box').hidden=mode==='batch'||!mainImg;
+  $('is-stage-box').hidden=mode==='batch'||!cur;
   if(mode==='join'){
    $('is-slot1-title').textContent='① Passport Photo (ছবি)';
    $('is-slot2-title').textContent='② Signature Image (স্বাক্ষর)';
@@ -136,7 +146,7 @@
    $('is-slot1-title').textContent='① Card Front (সামনের দিক)';
    $('is-slot2-title').textContent='② Card Back (পেছনের দিক)';
   }
-  const hasContent=mode==='batch'?batchItems.length>0:!!mainImg;
+  const hasContent=mode==='batch'?batchItems.length>0:!!cur;
   $('is-desk').classList.toggle('active',hasContent);
   $('is-options').hidden=!hasContent;
   $('is-drop-single').classList.toggle('compact',hasContent);
@@ -177,7 +187,14 @@
     return;
    }
    const loaded=await loadImage(files[0]);
-   if(activeSlot==='second'){
+   if(mode==='sign'){
+    signImg=loaded;
+    $('is-filename').value=(loaded.name.replace(/\.[^.]+$/,'')||'sign')+'-clean';
+   }else if(mode==='idcard'){
+    if(activeSlot==='second')idBackImg=loaded;
+    else{idFrontImg=loaded;$('is-filename').value=(loaded.name.replace(/\.[^.]+$/,'')||'id-card')+'-sheet';}
+    renderDualThumbs();
+   }else if(activeSlot==='second'){
     secondImg=loaded;
     renderDualThumbs();
    }else{
@@ -190,7 +207,7 @@
     $('is-h').value=loaded.h;
     $('is-unit').value='px';
     $('is-filename').value=(loaded.name.replace(/\.[^.]+$/,'')||'image')+'-studio';
-    if(mode==='join'||mode==='idcard')renderDualThumbs();
+    if(mode==='join')renderDualThumbs();
    }
    activeSlot='main';
    openMode();
@@ -199,8 +216,9 @@
 
  function renderDualThumbs(){
   const s1=$('is-slot1-prev'),s2=$('is-slot2-prev');
-  if(mainImg){s1.src=mainImg.bitmap.toDataURL('image/jpeg',.7);s1.hidden=false;}else s1.hidden=true;
-  if(secondImg){s2.src=secondImg.bitmap.toDataURL('image/jpeg',.7);s2.hidden=false;}else s2.hidden=true;
+  const m=activeMain(),sec=activeSecond();
+  if(m){s1.src=m.bitmap.toDataURL('image/jpeg',.7);s1.hidden=false;}else s1.hidden=true;
+  if(sec){s2.src=sec.bitmap.toDataURL('image/jpeg',.7);s2.hidden=false;}else s2.hidden=true;
  }
 
  function renderBatch(){
@@ -750,26 +768,65 @@
   return out;
  }
 
+ function runOfficialPhotoCheck(src){
+  const box=$('is-photo-check');if(!box)return;
+  if(!src||!(mode==='resize'||mode==='crop'||mode==='passport')){box.hidden=true;box.replaceChildren();return;}
+  const sw=src.width,sh=src.height;
+  // Fast 64×64 sample (<2ms) for face lighting & plain white BG check
+  const c=makeCanvas(64,64),cx=c.getContext('2d');
+  cx.drawImage(src,0,0,64,64);
+  const d=cx.getImageData(0,0,64,64).data;
+  let fSum=0,fCnt=0;
+  for(let y=12;y<46;y++){
+   for(let x=16;x<48;x++){
+    const p=(y*64+x)*4;fSum+=0.299*d[p]+0.587*d[p+1]+0.114*d[p+2];fCnt++;
+   }
+  }
+  const faceLum=fCnt?fSum/fCnt:128;
+  const lightOk=faceLum>=90&&faceLum<=218;
+  const lightTxt=faceLum<90?'! Dark face (tap HD Restore)':faceLum>218?'! Too bright':'✓ Good light';
+  const resOk=Math.min(sw,sh)>=240;
+  const resTxt=resOk?`✓ Clear (${sw}×${sh})`:`! Low-res (${sw}×${sh})`;
+  const corners=[[2,2],[61,2],[2,61],[61,61]];
+  const whiteCorners=corners.filter(([x,y])=>{const p=(y*64+x)*4;return d[p]>222&&d[p+1]>222&&d[p+2]>222;}).length;
+  const bgOk=(chk('is-bg-replace')&&val('is-bg').toLowerCase()==='#ffffff'&&!bgTransparent)||whiteCorners>=3;
+  const bgTxt=bgOk?'✓ White BG':'! Turn on White BG';
+  const targetRatio=mode==='passport'?(val('is-pp-size')==='us'?1:35/45):(num('is-h')>0?num('is-w')/num('is-h'):sw/sh);
+  const curRatio=sw/sh;
+  const ratioDiff=Math.abs(curRatio-targetRatio)/(targetRatio||1);
+  const ratioOk=ratioDiff<=0.26;
+  const ratioTxt=ratioOk?'✓ Ratio OK':'! Tap Crop & Frame';
+  box.replaceChildren();
+  [[lightTxt,lightOk],[resTxt,resOk],[bgTxt,bgOk],[ratioTxt,ratioOk]].forEach(([t,ok])=>{
+   const sp=document.createElement('span');
+   sp.textContent=t;
+   sp.style.cssText=`font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;border:1.5px solid ${ok?'#16a34a':'#d97706'};background:${ok?'#dcfce7':'#fef3c7'};color:${ok?'#14532d':'#78350f'}`;
+   box.append(sp);
+  });
+  box.hidden=false;
+ }
+
  function drawOverlayStage(){
   const cv=$('is-canvas'),ctx=cv.getContext('2d');
   const stageInfo=$('is-stage-info');
-  if(!mainImg||mode==='batch'){cv.width=1;cv.height=1;cv.classList.remove('interactive');return;}
+  const cur=activeMain();
+  if(!cur||mode==='batch'){cv.width=1;cv.height=1;cv.classList.remove('interactive');if($('is-photo-check'))$('is-photo-check').hidden=true;return;}
 
-  let renderSrc=mainImg.bitmap;
+  let renderSrc=cur.bitmap;
   if(mode==='resize'){
-   renderSrc=resizeForOutput(mainImg.bitmap);
+   renderSrc=resizeForOutput(cur.bitmap);
   }else if(mode==='crop'){
-   renderSrc=applyFilterCanvas(getBgReplacedSource(mainImg.bitmap),editState);
+   renderSrc=applyFilterCanvas(getBgReplacedSource(cur.bitmap),editState);
   }else if(mode==='sign'){
-   renderSrc=buildSignatureCanvas(mainImg.bitmap);
+   renderSrc=buildSignatureCanvas(cur.bitmap);
   }else if(mode==='blur'){
-   renderSrc=buildBlurCanvas(mainImg.bitmap);
+   renderSrc=buildBlurCanvas(cur.bitmap);
   }else if(mode==='passport'){
-   renderSrc=buildPassportSheet(mainImg.bitmap,true);
+   renderSrc=buildPassportSheet(cur.bitmap,true);
   }else if(mode==='join'){
-   renderSrc=buildJoinCanvas(mainImg.bitmap,secondImg?.bitmap||null);
+   renderSrc=buildJoinCanvas(cur.bitmap,secondImg?.bitmap||null);
   }else if(mode==='idcard'){
-   renderSrc=buildIdSheet(mainImg.bitmap,secondImg?.bitmap||null);
+   renderSrc=buildIdSheet(cur.bitmap,idBackImg?.bitmap||null);
   }
 
   const maxD=1000,scale=Math.min(1,maxD/Math.max(renderSrc.width,renderSrc.height));
@@ -779,6 +836,7 @@
   if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh;}
   if(mode==='resize'||mode==='crop'||mode==='sign')ctx.clearRect(0,0,nw,nh);
   ctx.drawImage(renderSrc,0,0,nw,nh);
+  runOfficialPhotoCheck(cur.bitmap);
 
   if(mode==='crop'){
    const x=cropBox.x*cv.width,y=cropBox.y*cv.height,w=cropBox.w*cv.width,h=cropBox.h*cv.height;
@@ -904,17 +962,67 @@
   return maskCanvas;
  }
 
+ function cleanAiMask(maskCanvas,tolerance){
+  const mw=maskCanvas.width,mh=maskCanvas.height;
+  const maxS=280,sc=Math.min(1,maxS/Math.max(mw,mh));
+  const cw=Math.max(1,Math.round(mw*sc)),ch=Math.max(1,Math.round(mh*sc));
+  const mc=makeCanvas(cw,ch),mx=mc.getContext('2d');
+  mx.drawImage(maskCanvas,0,0,cw,ch);
+  const img=mx.getImageData(0,0,cw,ch),d=img.data;
+  const total=cw*ch;
+  // Slightly tighten threshold as tolerance increases to kill faint corner/halo spots
+  const thresh=clamp(120+(tolerance-30)*0.85,95,185);
+  const bin=new Uint8Array(total);
+  for(let i=0;i<total;i++){if(d[i*4+3]>=thresh)bin[i]=1;}
+  // Connected-component labeling: keep only the main person (drop stray corner islands)
+  const label=new Int32Array(total);
+  const sizes=[0];
+  let cur=0;
+  const stack=new Int32Array(total);
+  for(let i=0;i<total;i++){
+   if(!bin[i]||label[i])continue;
+   cur++;let sp=0,cnt=0;
+   label[i]=cur;stack[sp++]=i;
+   while(sp>0){
+    const idx=stack[--sp];cnt++;
+    const x=idx%cw,y=(idx-x)/cw;
+    if(x>0&&bin[idx-1]&&!label[idx-1]){label[idx-1]=cur;stack[sp++]=idx-1;}
+    if(x<cw-1&&bin[idx+1]&&!label[idx+1]){label[idx+1]=cur;stack[sp++]=idx+1;}
+    if(y>0&&bin[idx-cw]&&!label[idx-cw]){label[idx-cw]=cur;stack[sp++]=idx-cw;}
+    if(y<ch-1&&bin[idx+cw]&&!label[idx+cw]){label[idx+cw]=cur;stack[sp++]=idx+cw;}
+   }
+   sizes.push(cnt);
+  }
+  let maxSize=0;
+  for(let k=1;k<sizes.length;k++)if(sizes[k]>maxSize)maxSize=sizes[k];
+  // Safety: if segmentation mask is nearly empty, fall back to original mask instead of blanking the whole photo to white
+  if(maxSize<total*0.01)return maskCanvas;
+  const minKeep=Math.max(8,maxSize*0.14);
+  for(let i=0;i<total;i++){
+   const p=i*4;
+   if(label[i]&&sizes[label[i]]>=minKeep){
+    // Keep foreground alpha smoothly
+    d[p+3]=d[p+3]>=thresh?255:0;
+   }else{
+    d[p+3]=0;
+   }
+  }
+  mx.putImageData(img,0,0);
+  return mc;
+ }
+
  function compositeAiBackground(src,maskCanvas,hex,tolerance,transparent=false){
   const w=src.width,h=src.height;
   const out=makeCanvas(w,h),ctx=out.getContext('2d');
   // 1. Solid target background (skip when transparent PNG is chosen)
   if(!transparent){ctx.fillStyle=hex;ctx.fillRect(0,0,w,h);}
-  // 2. Crisp feathered foreground mask (tolerance controls edge tightness)
+  // 2. Smart spot-free foreground mask (drops stray corner/rooftop islands)
+  const cleanMask=cleanAiMask(maskCanvas,tolerance);
   const fg=makeCanvas(w,h),fctx=fg.getContext('2d');
   fctx.drawImage(src,0,0,w,h);
   const mctx=makeCanvas(w,h).getContext('2d');
-  mctx.filter=`blur(${clamp((tolerance-15)/45,0,2.2).toFixed(1)}px)`;
-  mctx.drawImage(maskCanvas,0,0,w,h);
+  mctx.filter=`blur(${clamp((tolerance-15)/45,0,2.0).toFixed(1)}px)`;
+  mctx.drawImage(cleanMask,0,0,w,h);
   fctx.globalCompositeOperation='destination-in';
   fctx.drawImage(mctx.canvas,0,0,w,h);
   // 3. Draw person cleanly over the new background
@@ -959,7 +1067,7 @@
    const idx=y*w+x;if(visited[idx])return;
    const p=idx*4;if(d[p+3]<25||distToBg(d[p],d[p+1],d[p+2])<=soft){visited[idx]=1;stack[sp++]=idx;}
   };
-  for(let x=0;x<w;x++)push(x,0);
+  for(let x=0;x<w;x++){push(x,0);push(x,h-1);}
   for(let y=0;y<h;y++){push(0,y);push(w-1,y);}
   while(sp>0){
    const idx=stack[--sp],x=idx%w,y=(idx-x)/w,p=idx*4;
@@ -1260,14 +1368,14 @@
    mime='image/jpeg';
    targetBytes=num('is-join-kb')*1000;
   }else if(mode==='sign'){
-   outCanvas=buildSignatureCanvas(mainImg.bitmap);
+   outCanvas=buildSignatureCanvas(signImg.bitmap);
    mime=chk('is-sign-trans')?'image/png':'image/jpeg';
    targetBytes=(num('is-sign-kb')||0)*1000;
   }else if(mode==='blur'){
    outCanvas=buildBlurCanvas(mainImg.bitmap);
    mime='image/jpeg';
   }else if(mode==='idcard'){
-   outCanvas=buildIdSheet(mainImg.bitmap,secondImg?.bitmap||null);
+   outCanvas=buildIdSheet(idFrontImg.bitmap,idBackImg?.bitmap||null);
    mime='image/jpeg';
   }
 
@@ -1378,7 +1486,7 @@
   tab.opener=null;tab.document.open();tab.document.write(html);tab.document.close();
  };
  $('is-fresh').onclick=()=>{
-  mainImg=null;secondImg=null;aiMaskCache=null;bgTransparent=false;histPast=[];histFuture=[];updateUndoUI();
+  mainImg=null;signImg=null;idFrontImg=null;idBackImg=null;secondImg=null;aiMaskCache=null;bgTransparent=false;histPast=[];histFuture=[];updateUndoUI();
   batchItems.forEach(x=>URL.revokeObjectURL(x.url));batchItems=[];blurRects=[];
   $('is-bg-replace').checked=false;$('is-bg-tol-wrap').hidden=true;$('is-bg-tol').value=36;$('is-bg').value='#ffffff';$('is-bg-tip').hidden=true;markSwatch('#ffffff');
   clearResult();renderBatch();openMode();
@@ -1392,35 +1500,89 @@
  function updateUndoUI(){
   $('is-undo').disabled=!histPast.length;
   $('is-redo').disabled=!histFuture.length;
+  if($('is-rs-undo'))$('is-rs-undo').disabled=!histPast.length;
  }
  function pushHistory(){
   if(!mainImg)return;
-  histPast.push({bitmap:mainImg.bitmap,w:mainImg.w,h:mainImg.h});
+  histPast.push({bitmap:mainImg.bitmap,w:mainImg.w,h:mainImg.h,mask:aiMaskCache?.src===mainImg.bitmap?aiMaskCache.mask:null});
   if(histPast.length>15)histPast.shift();
   histFuture=[];
   updateUndoUI();
  }
  $('is-undo').onclick=()=>{
   if(!histPast.length||!mainImg)return;
-  histFuture.push({bitmap:mainImg.bitmap,w:mainImg.w,h:mainImg.h});
+  histFuture.push({bitmap:mainImg.bitmap,w:mainImg.w,h:mainImg.h,mask:aiMaskCache?.src===mainImg.bitmap?aiMaskCache.mask:null});
   const prev=histPast.pop();
-  mainImg={...mainImg,...prev};aiMaskCache=null;
+  mainImg={...mainImg,bitmap:prev.bitmap,w:prev.w,h:prev.h};
+  aiMaskCache=prev.mask?{src:prev.bitmap,mask:prev.mask}:null;
   $('is-w').value=prev.w;$('is-h').value=prev.h;
   updateUndoUI();clearResult();drawOverlayStage();
+  if(chk('is-bg-replace')&&!aiMaskCache&&!aiFailed)ensureAiMaskAndRedraw();
  };
  $('is-redo').onclick=()=>{
   if(!histFuture.length||!mainImg)return;
-  histPast.push({bitmap:mainImg.bitmap,w:mainImg.w,h:mainImg.h});
+  histPast.push({bitmap:mainImg.bitmap,w:mainImg.w,h:mainImg.h,mask:aiMaskCache?.src===mainImg.bitmap?aiMaskCache.mask:null});
   const next=histFuture.pop();
-  mainImg={...mainImg,...next};aiMaskCache=null;
+  mainImg={...mainImg,bitmap:next.bitmap,w:next.w,h:next.h};
+  aiMaskCache=next.mask?{src:next.bitmap,mask:next.mask}:null;
   $('is-w').value=next.w;$('is-h').value=next.h;
   updateUndoUI();clearResult();drawOverlayStage();
+  if(chk('is-bg-replace')&&!aiMaskCache&&!aiFailed)ensureAiMaskAndRedraw();
  };
+
+ function transformBitmap(src,deg,flipH){
+  const rot=((deg%360)+360)%360;
+  const swap=rot===90||rot===270;
+  const out=makeCanvas(swap?src.height:src.width,swap?src.width:src.height);
+  const ctx=out.getContext('2d');
+  ctx.translate(out.width/2,out.height/2);
+  ctx.rotate(rot*Math.PI/180);
+  ctx.scale(flipH,1);
+  ctx.drawImage(src,-src.width/2,-src.height/2);
+  return out;
+ }
+ // Quick Edit toolbar right inside Resize & KB (1-stop full editor!)
+ if($('is-rs-crop'))$('is-rs-crop').onclick=()=>{
+  if(!mainImg)return say('Upload a photo first.');
+  if($('is-apply-to-rs'))$('is-apply-to-rs').hidden=false;
+  if($('is-apply-to-pp'))$('is-apply-to-pp').hidden=true;
+  if(location.hash!=='#crop')history.pushState(null,'','#crop');
+  openMode();
+ };
+ if($('is-apply-to-rs'))$('is-apply-to-rs').onclick=async()=>{
+  await $('is-apply-crop').onclick();
+  $('is-apply-to-rs').hidden=true;
+  if(location.hash!=='#resize')history.pushState(null,'','#resize');
+  openMode();
+  say('✓ Cropped! Ready to adjust BG, tone & exact KB.');
+ };
+ if($('is-rs-rotl'))$('is-rs-rotl').onclick=()=>{
+  if(!mainImg)return;pushHistory();
+  const out=transformBitmap(mainImg.bitmap,-90,1);
+  mainImg={...mainImg,bitmap:out,w:out.width,h:out.height};aiMaskCache=null;
+  $('is-w').value=out.width;$('is-h').value=out.height;
+  clearResult();drawOverlayStage();say('↶ Rotated 90° left');
+ };
+ if($('is-rs-rotr'))$('is-rs-rotr').onclick=()=>{
+  if(!mainImg)return;pushHistory();
+  const out=transformBitmap(mainImg.bitmap,90,1);
+  mainImg={...mainImg,bitmap:out,w:out.width,h:out.height};aiMaskCache=null;
+  $('is-w').value=out.width;$('is-h').value=out.height;
+  clearResult();drawOverlayStage();say('↷ Rotated 90° right');
+ };
+ if($('is-rs-fliph'))$('is-rs-fliph').onclick=()=>{
+  if(!mainImg)return;pushHistory();
+  const out=transformBitmap(mainImg.bitmap,0,-1);
+  mainImg={...mainImg,bitmap:out,w:out.width,h:out.height};aiMaskCache=null;
+  clearResult();drawOverlayStage();say('↔ Flipped horizontally');
+ };
+ if($('is-rs-undo'))$('is-rs-undo').onclick=()=>$('is-undo').click();
 
  // Crop & Edit controls
  $('is-apply-crop').onclick=async()=>{
   if(!mainImg)return;
-  if(chk('is-bg-replace')&&aiMaskCache?.src!==mainImg.bitmap&&!aiFailed){
+  const hadBgReplace=chk('is-bg-replace');
+  if(hadBgReplace&&aiMaskCache?.src!==mainImg.bitmap&&!aiFailed){
    try{await computeAiMask(mainImg.bitmap);}catch{}
   }
   pushHistory();
@@ -1431,6 +1593,11 @@
   out.getContext('2d').drawImage(filtered,sx,sy,sw,sh,0,0,sw,sh);
   mainImg={...mainImg,bitmap:out,w:sw,h:sh};
   aiMaskCache=null;
+  // Prevent double BG-removal flood-fill from wiping the cropped photo white after baking the BG
+  if(hadBgReplace){
+   $('is-bg-replace').checked=false;
+   if($('is-bg-tol-wrap'))$('is-bg-tol-wrap').hidden=true;
+  }
   editState={rot:0,flipH:1,flipV:1,filter:'original',bri:0,con:0,sat:0};
   cropBox={x:.05,y:.05,w:.9,h:.9};
   $('is-bri').value=$('is-con').value=$('is-sat').value=0;$('is-filter').value='original';
@@ -1703,6 +1870,96 @@
    const cur=$('is-pp-label').value.trim();
    $('is-pp-label').value=cur?(cur.includes(dt)?cur:`${cur} · ${dt}`):dt;
    clearResult();updatePreview();
+  };
+  if($('is-hd-restore'))$('is-hd-restore').onclick=()=>{
+   if(!mainImg)return say('Upload a photo first (আগে ছবি বাছুন)');
+   const btn=$('is-hd-restore'),orig=btn.textContent;
+   btn.disabled=true;btn.textContent='Restoring…';
+   requestAnimationFrame(()=>{
+    try{
+     pushHistory();
+     const src=mainImg.bitmap;
+     const sw=src.width,sh=src.height,maxSide=Math.max(sw,sh);
+     // 1. Smart 2x upscale for low-res webcam / WhatsApp photos (cap at 1600px)
+     const upScale=maxSide<900?Math.min(2,1600/maxSide):Math.min(1,1600/maxSide);
+     const w=Math.max(1,Math.round(sw*upScale)),h=Math.max(1,Math.round(sh*upScale));
+     const work=makeCanvas(w,h),wx=work.getContext('2d');
+     wx.imageSmoothingEnabled=true;wx.imageSmoothingQuality='high';
+     wx.drawImage(src,0,0,w,h);
+     const img=wx.getImageData(0,0,w,h),d=img.data;
+     // 2. Measure center-weighted (face region) luminance & RGB means for auto white-balance + shadow lift
+     let sum=0,rSum=0,gSum=0,bSum=0,cnt=0;
+     const x0=Math.round(w*0.24),x1=Math.round(w*0.76),y0=Math.round(h*0.16),y1=Math.round(h*0.74);
+     const step=Math.max(1,Math.floor(Math.max(w,h)/200));
+     for(let y=y0;y<y1;y+=step){
+      for(let x=x0;x<x1;x+=step){
+       const p=(y*w+x)*4;
+       rSum+=d[p];gSum+=d[p+1];bSum+=d[p+2];
+       sum+=0.299*d[p]+0.587*d[p+1]+0.114*d[p+2];cnt++;
+      }
+     }
+     const faceLum=cnt?sum/cnt:128;
+     const rAvg=cnt?rSum/cnt:128,gAvg=cnt?gSum/cnt:128,bAvg=cnt?bSum/cnt:128;
+     const grayAvg=(rAvg+gAvg+bAvg)/3||128;
+     // Gentle clamped auto white-balance removes yellow/green/blue webcam color casts
+     const rGain=clamp(grayAvg/(rAvg||1),0.90,1.12);
+     const gGain=clamp(grayAvg/(gAvg||1),0.90,1.10);
+     const bGain=clamp(grayAvg/(bAvg||1),0.90,1.12);
+     // Adaptive gamma lifts dark faces strongly while highlight roll-off protects bright white BG
+     const gamma=faceLum<82?0.58:faceLum<112?0.70:faceLum<142?0.83:faceLum>202?1.08:0.92;
+     const lut=new Uint8Array(256);
+     for(let i=0;i<256;i++){
+      let v=Math.pow(i/255,gamma);
+      // Crisp portrait S-curve micro-contrast
+      v=v+(0.11*(v-0.5)*(1-Math.abs(v-0.5)*2));
+      lut[i]=clamp(Math.round(v*255),0,255);
+     }
+     // 3. Apply tone LUT + clamped auto white-balance + subtle vibrance lift
+     for(let i=0;i<d.length;i+=4){
+      let r=lut[d[i]]*rGain,g=lut[d[i+1]]*gGain,b=lut[d[i+2]]*bGain;
+      const lum=0.299*r+0.587*g+0.114*b;
+      const vib=1.10;
+      r=lum+(r-lum)*vib;g=lum+(g-lum)*vib;b=lum+(b-lum)*vib;
+      d[i]=clamp(Math.round(r),0,255);
+      d[i+1]=clamp(Math.round(g),0,255);
+      d[i+2]=clamp(Math.round(b),0,255);
+     }
+     // 4. 8-neighbor edge-preserving bilateral-style denoise (smooths skin & JPEG grain, keeps eyes/hair crisp)
+     const copy=new Uint8ClampedArray(d);
+     const tol=32*3;
+     for(let y=1;y<h-1;y++){
+      for(let x=1;x<w-1;x++){
+       const p=(y*w+x)*4;
+       const cr=copy[p],cg=copy[p+1],cb=copy[p+2];
+       let sr=cr*3,sg=cg*3,sb=cb*3,wt=3;
+       const o=w*4;
+       const nbs=[p-4,p+4,p-o,p+o,p-o-4,p-o+4,p+o-4,p+o+4];
+       for(let k=0;k<8;k++){
+        const q=nbs[k];
+        const diff=Math.abs(copy[q]-cr)+Math.abs(copy[q+1]-cg)+Math.abs(copy[q+2]-cb);
+        if(diff<tol){const kw=k<4?1.0:0.65;sr+=copy[q]*kw;sg+=copy[q+1]*kw;sb+=copy[q+2]*kw;wt+=kw;}
+       }
+       d[p]=sr/wt;d[p+1]=sg/wt;d[p+2]=sb/wt;
+      }
+     }
+     wx.putImageData(img,0,0);
+     // 5. Crisp studio unsharp clarity pass (makes eyes, eyebrows, hair & beard pop)
+     const prevMask=aiMaskCache?.src===mainImg.bitmap?aiMaskCache.mask:null;
+     const sharpOut=sharpenCanvas(work,75);
+     mainImg={...mainImg,bitmap:sharpOut,w:sharpOut.width,h:sharpOut.height};
+     // Keep exact same AI mask (framing is unchanged!) so BG Replace never wipes the photo white
+     aiMaskCache=prevMask?{src:sharpOut,mask:prevMask}:null;
+     $('is-w').value=sharpOut.width;$('is-h').value=sharpOut.height;
+     $('is-pp-bri').value=0;$('is-pp-con').value=5;$('is-pp-warm').value=4;$('is-pp-sat').value=6;$('is-pp-sharp').value=15;
+     updateSliderBadges();clearResult();drawOverlayStage();
+     if(chk('is-bg-replace')&&!aiMaskCache&&!aiFailed)ensureAiMaskAndRedraw();
+     say(`✨ Studio HD Restore done (${sw}×${sh} → ${sharpOut.width}×${sharpOut.height}px: WB, face lift, smooth skin & HD sharp)! Tap ↶ Undo to compare.`);
+    }catch(e){
+     say('HD Restore failed — try 🪄 Auto Enhance.');
+    }finally{
+     btn.disabled=false;btn.textContent=orig;
+    }
+   });
   };
   $('is-smart-enhance').onclick=()=>{
    if(!mainImg)return say('Upload a photo first (আগে ছবি বাছুন)');

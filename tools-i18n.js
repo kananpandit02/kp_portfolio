@@ -142,9 +142,14 @@
 
   const TOOLS = {
     age: {
-      en: {title:'Age & Rashi Calculator',desc:'Check your exact age, next birthday, Moon sign, Nakshatra and numerology.'},
-      bn: {title:'বয়স ও জন্মরাশি ক্যালকুলেটর',desc:'সঠিক বয়স, পরের জন্মদিন, জন্মরাশি, নক্ষত্র ও মূলাঙ্ক দেখুন।'},
-      hi: {title:'आयु और जन्म राशि कैलकुलेटर',desc:'आयु, अगला जन्मदिन, चंद्र राशि, नक्षत्र और मूलांक जानें।'}
+      en: {title:'Calculator Studio — Age, Rashi, Area & Daily',desc:'Exact age, Moon sign, numerology, state-wise land area, tile/paint, date diff, BMI & fuel cost.'},
+      bn: {title:'ক্যালকুলেটর স্টুডিও — বয়স, রাশি, জমি ও দৈনন্দিন',desc:'সঠিক বয়স, জন্মরাশি, মূলাঙ্ক, রাজ্যভিত্তিক জমির মাপ, টাইলস/রঙ, BMI ও পেট্রোল খরচ।'},
+      hi: {title:'कैलकुलेटर स्टूडियो — आयु, राशि, क्षेत्रफल और दैनिक',desc:'सही आयु, चंद्र राशि, मूलांक, राज्यवार ज़मीन, टाइल्स/पेंट, BMI और ईंधन खर्च।'}
+    },
+    math: {
+      en: {title:'Math Studio',desc:'3-curve Graph Plotter, Scientific Calculator, Equation Solver, 2×2 Matrix, Stats & Unit Converter.'},
+      bn: {title:'ম্যাথ স্টুডিও',desc:'গ্রাফ প্লটার, সায়েন্টিফিক ক্যালকুলেটর, সমীকরণ সমাধান, ম্যাট্রিক্স, পরিসংখ্যান ও একক রূপান্তর।'},
+      hi: {title:'मैथ स्टूडियो',desc:'ग्राफ प्लॉटर, साइंटिफिक कैलकुलेटर, समीकरण सॉल्वर, मैट्रिक्स, सांख्यिकी और यूनिट कन्वर्टर।'}
     },
     pdf: {
       en:{title:'PDF Studio',desc:'Merge, split, compress, convert, organize, sign and print PDFs in one place.'},
@@ -296,6 +301,7 @@
   function detectToolKey() {
     const p = location.pathname.toLowerCase();
     if (p.includes('age-calculator')) return 'age';
+    if (p.includes('math-studio')) return 'math';
     if (p.includes('pdf-merge') || p.includes('pdf-editor')) return 'pdf';
     if (p.includes('image-resizer')) return 'kb';
     if (p.includes('qr-generator')) return 'qr';

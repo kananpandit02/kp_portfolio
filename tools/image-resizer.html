@@ -90,7 +90,7 @@
           <button id="is-cam-btn" type="button" aria-haspopup="dialog">Camera (ক্যামেরা)</button>
         </div>
         <input id="is-cam-fallback" type="file" accept="image/*" capture="environment" hidden>
-        <p>Drop image anywhere or press <strong>Ctrl+V</strong> · JPG, PNG, WebP</p>
+        <p>Drop image anywhere or press <strong>Ctrl+V</strong> · JPG, PNG, WebP · <strong>Best up to 25 MB</strong> (no server upload)</p>
       </div>
     </div>
 
@@ -118,6 +118,7 @@
           <div class="is-stage-bar" style="margin-top:8px">
             <strong id="is-stage-info">Upload an image to preview</strong>
           </div>
+          <div id="is-photo-check" hidden style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px" aria-live="polite"></div>
         </div>
 
         <div id="is-batch-box" hidden>
@@ -132,6 +133,16 @@
       <aside id="is-options" hidden>
         <!-- RESIZE & KB -->
         <div data-sec="resize" class="is-section">
+          <div class="is-row" style="justify-content:space-between;align-items:center;margin-bottom:6px;padding:7px 9px;border-radius:10px;background:#f5f3ff;border:1.5px solid #c4b5fd;gap:6px">
+            <strong style="font-size:12.5px;color:#3b0764">Quick Edit (সব একসাথে)</strong>
+            <div class="is-row" style="gap:5px">
+              <button type="button" id="is-rs-crop" class="is-chip" style="background:#ffda70;border-color:#191931;color:#191931;font-weight:800">✂ Crop &amp; Frame</button>
+              <button type="button" id="is-rs-rotl" class="is-chip" title="Rotate left 90°">↶ 90°</button>
+              <button type="button" id="is-rs-rotr" class="is-chip" title="Rotate right 90°">↷ 90°</button>
+              <button type="button" id="is-rs-fliph" class="is-chip" title="Flip horizontal">↔ Flip</button>
+              <button type="button" id="is-rs-undo" class="is-chip" title="Undo last edit" disabled>↶ Undo</button>
+            </div>
+          </div>
           <h3>Portal Presets (১-ক্লিক সাইজ)</h3>
           <div id="is-presets" class="is-chips"></div>
           <div class="is-fields">
@@ -156,6 +167,7 @@
           <label>Aspect Ratio<select id="is-crop-ratio"><option value="free">Free</option><option value="1">1:1 (Square)</option><option value="0.777">3.5 × 4.5 (Passport)</option><option value="0.75">3:4 (Portrait)</option><option value="1.333">4:3 (Landscape)</option><option value="1.777">16:9 (Wide)</option></select></label>
           <div class="is-row">
             <button type="button" id="is-apply-crop" class="is-chip" style="background:var(--pop);color:var(--ink)">✓ Apply crop</button>
+            <button type="button" id="is-apply-to-rs" class="is-chip" hidden style="background:#059669;color:#fff;font-weight:700">✓ Apply &amp; Back to Resize →</button>
             <button type="button" id="is-apply-to-pp" class="is-chip" hidden style="background:#4f46e5;color:#fff;font-weight:700">✓ Apply &amp; Print Passport →</button>
             <button type="button" id="is-undo" class="is-chip" disabled>↶ Undo</button>
             <button type="button" id="is-redo" class="is-chip" disabled>↷ Redo</button>
@@ -185,14 +197,15 @@
             <button type="button" class="is-swatch" data-bg="#f1f5f9" title="Light Grey" style="--sw:#f1f5f9">Grey</button>
             <button type="button" class="is-swatch" data-bg="#fee2e2" title="Light Red" style="--sw:#fee2e2">Red</button>
           </div>
-          <label id="is-bg-tol-wrap" hidden>Edge softness / tolerance (কিনারার মসৃণতা)<input id="is-bg-tol" type="range" min="15" max="110" value="36"></label>
+          <label id="is-bg-tol-wrap" hidden>Hair &amp; Edge Smoothness (চুলের ধার ও ব্যাকগ্রাউন্ড)<input id="is-bg-tol" type="range" min="15" max="110" value="36"></label>
         </div>
 
-        <!-- SHARED STUDIO TONE, SHARPNESS & NAME/DATE (Resize & Passport) -->
-        <div data-sec="resize passport" class="is-bg-box">
+        <!-- SHARED STUDIO TONE, SHARPNESS & NAME/DATE (Resize, Crop & Passport) -->
+        <div data-sec="resize crop passport" class="is-bg-box">
           <div class="is-row" style="justify-content:space-between;align-items:center">
-            <label>Studio Look (প্রো টোন)</label>
+            <label>Studio Look (ফেস, চোখ ও প্রো টোন)</label>
             <div class="is-row" style="gap:6px">
+              <button type="button" id="is-hd-restore" class="is-chip" style="background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;border-color:#191931;font-weight:800" title="Upscale, brighten dark face, denoise &amp; sharpen (Undo supported)">✨ HD Restore</button>
               <button type="button" id="is-smart-enhance" class="is-chip" style="background:var(--hot);color:var(--ink);font-weight:800">🪄 Auto Enhance</button>
               <button type="button" id="is-tone-reset" class="is-chip">↺ Reset</button>
             </div>
@@ -207,17 +220,17 @@
             <button type="button" class="is-chip" data-pp-look="cool">Cool Crisp</button>
             <button type="button" class="is-chip" data-pp-look="bw">Sharp B&amp;W</button>
           </div>
-          <details class="is-adv">
-            <summary>More Tone &amp; Sharpness (সূক্ষ্ম রঙ ও ঝকঝকে)</summary>
+          <details class="is-adv" open>
+            <summary>Face Tone, Eye Clarity &amp; Hair Margin (ফেস টোন, চোখ ও চুল)</summary>
             <div class="is-fields">
-              <label><span>Brightness <em id="v-bri">0</em></span><input id="is-pp-bri" type="range" min="-40" max="50" step="1" value="0"></label>
+              <label><span>Face Light / Brightness <em id="v-bri">0</em></span><input id="is-pp-bri" type="range" min="-40" max="50" step="1" value="0"></label>
               <label><span>Contrast <em id="v-con">0</em></span><input id="is-pp-con" type="range" min="-30" max="60" step="1" value="0"></label>
             </div>
             <div class="is-fields">
-              <label><span>Cool ↔ Warm <em id="v-warm">0</em></span><input id="is-pp-warm" type="range" min="-20" max="35" step="1" value="0"></label>
-              <label><span>Vibrance <em id="v-sat">0</em></span><input id="is-pp-sat" type="range" min="-40" max="50" step="1" value="0"></label>
+              <label><span>Face Tone: Cool ↔ Warm <em id="v-warm">0</em></span><input id="is-pp-warm" type="range" min="-20" max="35" step="1" value="0"></label>
+              <label><span>Skin Vibrance <em id="v-sat">0</em></span><input id="is-pp-sat" type="range" min="-40" max="50" step="1" value="0"></label>
             </div>
-            <label><span>Sharpness (ঝকঝকে) <em id="v-sharp">0%</em></span><input id="is-pp-sharp" type="range" min="0" max="100" step="5" value="0"></label>
+            <label><span>Eye &amp; Face Clarity / Sharpness (চোখ ও মুখ স্পষ্টতা) <em id="v-sharp">0%</em></span><input id="is-pp-sharp" type="range" min="0" max="100" step="5" value="0"></label>
             <div class="is-fields" style="grid-template-columns:1fr auto;align-items:end">
               <label>Name &amp; Date on Photo (ঐচ্ছিক)<input id="is-pp-label" maxlength="44" placeholder="e.g. RAHUL DAS · 28/12/2026"></label>
               <button type="button" id="is-add-today" class="is-chip" style="min-height:42px">+ Today</button>
@@ -241,7 +254,7 @@
           <label><span>Face Zoom (জুম) <em id="v-zoom">1.0×</em></span><input id="is-pp-zoom" type="range" min="1" max="2" step="0.05" value="1"></label>
           <div class="is-fields">
             <label>Left / Right (ডানে/বামে)<input id="is-pp-pos-x" type="range" min="0" max="100" step="1" value="50"></label>
-            <label>Up / Down (উপরে/নিচে)<input id="is-pp-pos" type="range" min="0" max="100" step="1" value="25"></label>
+            <label>Head / Hair Space (মাথা ও চুল উপরে/নিচে)<input id="is-pp-pos" type="range" min="0" max="100" step="1" value="25"></label>
           </div>
           <details class="is-adv">
             <summary>Border, 2nd Person &amp; Studio Footer (আরও অপশন)</summary>
