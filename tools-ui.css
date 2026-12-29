@@ -1071,16 +1071,36 @@ dialog#scan #scan-shutter {
   .dt-bottom-nav .dt-bn-ico {
     display: inline-grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 24px;
+    border-radius: 9px;
     line-height: 1;
+    transition: background 0.16s ease, color 0.16s ease;
   }
   .dt-bottom-nav svg {
-    width: 20px;
-    height: 20px;
+    width: 17px;
+    height: 17px;
     display: block;
     stroke: currentColor;
     fill: none;
+  }
+  /* Per-tab vibrant ToolVerse colors (Light mode) */
+  .dt-bottom-nav > :nth-child(1) .dt-bn-ico { color: #059669; background: #d1fae5; }
+  .dt-bottom-nav > :nth-child(2) .dt-bn-ico { color: #dc2626; background: #fee2e2; }
+  .dt-bottom-nav > :nth-child(3) .dt-bn-ico { color: #7c3aed; background: #ede9fe; }
+  .dt-bottom-nav > :nth-child(4) .dt-bn-ico { color: #0284c7; background: #e0f2fe; }
+  .dt-bottom-nav > :nth-child(5) .dt-bn-ico { color: #d97706; background: #fef3c7; }
+  /* Per-tab vibrant ToolVerse colors (Dark mode) */
+  [data-kp-theme="dark"] .dt-bottom-nav > :nth-child(1) .dt-bn-ico { color: #34d399; background: rgba(16, 185, 129, 0.2); }
+  [data-kp-theme="dark"] .dt-bottom-nav > :nth-child(2) .dt-bn-ico { color: #f87171; background: rgba(239, 68, 68, 0.22); }
+  [data-kp-theme="dark"] .dt-bottom-nav > :nth-child(3) .dt-bn-ico { color: #c4b5fd; background: rgba(139, 92, 246, 0.24); }
+  [data-kp-theme="dark"] .dt-bottom-nav > :nth-child(4) .dt-bn-ico { color: #38bdf8; background: rgba(14, 165, 233, 0.22); }
+  [data-kp-theme="dark"] .dt-bottom-nav > :nth-child(5) .dt-bn-ico { color: #fbbf24; background: rgba(245, 158, 11, 0.22); }
+  /* Active tab keeps crisp dark ink + subtle white/glow badge */
+  .dt-bottom-nav a.is-active .dt-bn-ico,
+  [data-kp-theme="dark"] .dt-bottom-nav a.is-active .dt-bn-ico {
+    background: rgba(255, 255, 255, 0.72);
+    color: #0f172a;
   }
   .dt-bottom-nav b {
     font-size: 0.64rem;
@@ -1088,6 +1108,9 @@ dialog#scan #scan-shutter {
     line-height: 1.1;
     letter-spacing: 0.005em;
     white-space: nowrap;
+  }
+  .tv-qk-hint {
+    display: none !important;
   }
   /* Compact jewel-like KAI floating button above bottom nav on mobile */
   body:has(.dt-bottom-nav) .ai-chatbot-btn {
@@ -2611,4 +2634,36 @@ dialog#viewer.drive-reader > :not(.drv-shell) {
     -webkit-overflow-scrolling: touch;
   }
   .dt-fav-lbl { flex: none; }
+}
+
+/* === Global Zero-Lag Smooth Tap & Native 60fps Feel (Web + Installed App) === */
+html, body {
+  -webkit-tap-highlight-color: transparent;
+}
+a, button, summary, label, input, select, textarea,
+.dt-tab, .dt-chip, .dt-card, .dt-ql-tile, .biz-btn, .hub-back-link {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  a.dt-card, .dt-ql-tile, .dt-tab, .dt-chip, .biz-btn,
+  .hub-back-link, #tv-qk-btn, #tv-guide-btn, #tv-share-btn,
+  #tv-apk-btn, #tv-pwa-btn, #kp-to-top {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
+  }
+  a.dt-card:active, .dt-ql-tile:active, .dt-tab:active, .dt-chip:active,
+  .biz-btn:active, .hub-back-link:active, #tv-qk-btn:active,
+  #tv-guide-btn:active, #tv-share-btn:active, #tv-apk-btn:active,
+  #tv-pwa-btn:active, #kp-to-top:active {
+    transform: scale(0.96);
+  }
+  /* Lighter blur on narrow mobile devices to keep 60fps scrolling */
+  @media (max-width: 680px) {
+    .dt-bottom-nav,
+    .drv-bar,
+    .drv-pill-top {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
 }

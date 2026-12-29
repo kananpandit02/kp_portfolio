@@ -657,7 +657,7 @@
     const nav = document.querySelector('.hub-back-nav');
     const qkBtn = document.createElement('button');
     qkBtn.type = 'button'; qkBtn.id = 'tv-qk-btn';
-    qkBtn.textContent = (window.matchMedia && window.matchMedia('(max-width: 540px)').matches) ? '⌕ Search' : '⌕ Quick Search (Ctrl+K)';
+    qkBtn.innerHTML = '⌕ Search<span class="tv-qk-hint"> (Ctrl+K)</span>';
     qkBtn.style.cssText = 'cursor:pointer;padding:6px 11px;border-radius:999px;border:1.8px solid #191931;background:#ffda70;color:#191931;font:800 12px/1.2 inherit;box-shadow:2px 2px 0 #191931';
 
     // Device-aware smart App Download / Install buttons (zero user confusion)
