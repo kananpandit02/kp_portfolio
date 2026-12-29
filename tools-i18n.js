@@ -643,14 +643,37 @@
     qkBtn.textContent = '⌕ Quick Search (Ctrl+K)';
     qkBtn.style.cssText = 'cursor:pointer;padding:6px 11px;border-radius:999px;border:1.8px solid #191931;background:#ffda70;color:#191931;font:800 12px/1.2 inherit;box-shadow:2px 2px 0 #191931';
 
+    // Device-aware smart App Download / Install buttons (zero user confusion)
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
     let deferredPrompt = null;
+    const apkBtn = document.createElement('a');
+    apkBtn.id = 'tv-apk-btn';
+    apkBtn.href = 'https://github.com/kananpandit02/kp_portfolio/releases/download/v1.0.0/KP.ToolVerse.apk';
+    apkBtn.setAttribute('download', 'KP.ToolVerse.apk');
+    apkBtn.setAttribute('rel', 'noopener');
+    apkBtn.textContent = isAndroid ? '🤖 Download Android App (3.4 MB)' : '🤖 Android APK (3.4 MB)';
+    apkBtn.style.cssText = 'display:inline-flex;align-items:center;cursor:pointer;min-height:36px;padding:7px 14px;border-radius:999px;border:2px solid #191931;background:linear-gradient(120deg,#059669,#0d9488);color:#fff;font:800 12.5px/1.2 inherit;box-shadow:2px 3px 0 #191931;text-decoration:none;letter-spacing:.01em;touch-action:manipulation';
+
     const instBtn = document.createElement('button');
     instBtn.type = 'button'; instBtn.id = 'tv-pwa-btn';
-    instBtn.textContent = '📲 Install App (ফোনে রাখুন)';
+    instBtn.textContent = isIOS ? '📲 Install on iPhone (ফোনে রাখুন)' : '💻 Install App (ফোনে/PC-তে রাখুন)';
     instBtn.style.cssText = 'cursor:pointer;min-height:36px;padding:7px 14px;border-radius:999px;border:2px solid #191931;background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;font:800 12.5px/1.2 inherit;box-shadow:2px 3px 0 #191931;letter-spacing:.01em;touch-action:manipulation';
-    if (IS_PWA) instBtn.hidden = true;
+
+    if (IS_PWA) {
+      apkBtn.hidden = true;
+      instBtn.hidden = true;
+    } else if (isAndroid) {
+      // Android: highlight only the 1-tap APK download (zero confusion!)
+      instBtn.hidden = true;
+    } else if (isIOS) {
+      // iOS: hide useless Android APK button, show iPhone Safari guide
+      apkBtn.hidden = true;
+    }
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
-    window.addEventListener('appinstalled', () => { instBtn.hidden = true; });
+    window.addEventListener('appinstalled', () => { instBtn.hidden = true; apkBtn.hidden = true; });
     instBtn.onclick = async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
@@ -658,13 +681,17 @@
         deferredPrompt = null; instBtn.hidden = true;
         return;
       }
-      alert('Install ToolVerse App:\n• Chrome / Edge (PC): Click ⊕ in address bar or ⋮ → Install ToolVerse\n• Android Chrome: ⋮ → Add to Home screen / Install app\n• iPhone Safari: Share → Add to Home Screen');
+      if (isIOS) {
+        alert('Install KP ToolVerse on iPhone / iPad:\n1. Tap the Share button (↑) at the bottom of Safari\n2. Scroll down & tap "Add to Home Screen"\n3. Tap "Add" — done! Full-screen app icon ready.');
+        return;
+      }
+      alert('Install KP ToolVerse App:\n• Chrome / Edge (PC): Click ⊕ in address bar or ⋮ → Install KP ToolVerse\n• Android Phone: Use the "Android APK (3.4 MB)" button to install directly!');
     };
 
     if (nav) {
       const wrap = document.createElement('div');
       wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap';
-      wrap.append(qkBtn, instBtn);
+      wrap.append(qkBtn, apkBtn, instBtn);
       nav.append(wrap);
     }
 

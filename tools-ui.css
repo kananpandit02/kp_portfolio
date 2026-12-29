@@ -534,6 +534,7 @@ main .biz-grid:not(#dt-tools-grid) .hub-status.open {
 
 /* Pure KP ToolVerse App Shell (only active inside installed standalone PWA / APK) */
 html.kp-pwa-app #tv-pwa-btn,
+html.kp-pwa-app #tv-apk-btn,
 html.kp-pwa-app .topbar .menu-toggle,
 html.kp-pwa-app .topbar .pill[href*="Resume"],
 html.kp-pwa-app .topbar .navlinks > a:not(.kp-pwa-home-pill),
