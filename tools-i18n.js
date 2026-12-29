@@ -35,7 +35,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261229d';
+    ui.href = '/tools-ui.css?v=20261229e';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -668,11 +668,11 @@
     let deferredPrompt = null;
     const apkBtn = document.createElement('a');
     apkBtn.id = 'tv-apk-btn';
-    apkBtn.href = 'https://github.com/kananpandit02/kp_portfolio/releases/download/v1.0.0/KP.ToolVerse.apk';
-    apkBtn.setAttribute('download', 'KP.ToolVerse.apk');
+    apkBtn.href = 'https://github.com/kananpandit02/kp_portfolio/releases/download/v2.0.0/KP-ToolVerse-v2.0.0.apk';
+    apkBtn.setAttribute('download', 'KP-ToolVerse-v2.0.0.apk');
     apkBtn.setAttribute('rel', 'noopener');
     apkBtn.setAttribute('title', '100% safe & zero ads — if Chrome shows the standard APK warning, tap Download anyway.');
-    apkBtn.textContent = isAndroid ? '🤖 Download Android App (3.4 MB)' : '🤖 Android APK (3.4 MB)';
+    apkBtn.textContent = isAndroid ? '🤖 Download Android App v2.0 (5 MB)' : '🤖 Android APK v2.0 (5 MB)';
     apkBtn.style.cssText = 'display:inline-flex;align-items:center;cursor:pointer;min-height:36px;padding:7px 14px;border-radius:999px;border:2px solid #191931;background:linear-gradient(120deg,#059669,#0d9488);color:#fff;font:800 12.5px/1.2 inherit;box-shadow:2px 3px 0 #191931;text-decoration:none;letter-spacing:.01em;touch-action:manipulation';
 
     const apkHint = document.createElement('span');
@@ -687,8 +687,8 @@
       const applyCount = (n) => {
         if (!Number.isFinite(n) || n < 1) return;
         apkBtn.textContent = isAndroid
-          ? `🤖 Download Android App (3.4 MB · ${n.toLocaleString('en-IN')} DLs)`
-          : `🤖 Android APK (3.4 MB · ${n.toLocaleString('en-IN')} DLs)`;
+          ? `🤖 Download Android App v2.0 (5 MB · ${n.toLocaleString('en-IN')} DLs)`
+          : `🤖 Android APK v2.0 (5 MB · ${n.toLocaleString('en-IN')} DLs)`;
       };
       try {
         const hit = JSON.parse(sessionStorage.getItem(CKEY) || 'null');
@@ -1423,7 +1423,7 @@
         <a class="kp-dr-link" href="/business.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">🚀</span><span>Projects &amp; Innovation ↗</span></a>
         <a class="kp-dr-link" href="/contact.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">✉</span><span>Contact / Business ↗</span></a>
       </div>
-      <div class="kp-dr-foot">🔒 Free · Safe · Fast · Reliable · v1.0</div>
+      <div class="kp-dr-foot">🔒 Free · Safe · Fast · Reliable · v2.0</div>
     `;
 
     document.body.append(bg, drawer);

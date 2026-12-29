@@ -1,7 +1,7 @@
 /* KP ToolVerse Service Worker — Hybrid: Stale-While-Revalidate for instant CSS/JS/icon load + Network-First (3.5s timeout fallback) for HTML pages. */
 'use strict';
 
-const CACHE = 'kp-toolverse-v10';
+const CACHE = 'kp-toolverse-v11';
 const CORE = [
   '/daily-tools.html',
   '/manifest.json',
