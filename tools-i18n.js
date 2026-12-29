@@ -593,11 +593,142 @@
     bar.append(chips, actions);
   }
 
+  function injectQuickSearch() {
+    if (document.getElementById('tv-qk-dlg')) return;
+    const CATALOG = [
+      {t:'Image Studio — Resize & Exact KB',k:'image resize kb pan ssc wbcs ibps rrb neet upsc aadhaar hd restore face crop bg white',u:'/tools/image-resizer.html'},
+      {t:'Passport Photo Sheet (300 DPI)',k:'passport photo 4x6 a4 print sheet 35x45 cut hairline',u:'/tools/image-resizer.html#passport'},
+      {t:'Signature Cleaner (Pure White)',k:'signature sign clean white despeckle pan ssc ibps',u:'/tools/image-resizer.html#sign'},
+      {t:'ID / PVC Card Sheet (Front & Back)',k:'id card pvc aadhaar pan voter front back print',u:'/tools/image-resizer.html#idcard'},
+      {t:'Photo + Signature Joiner',k:'photo sign join merge exam combined',u:'/tools/image-resizer.html#join'},
+      {t:'Aadhaar Privacy Blur',k:'blur hide privacy aadhaar redact',u:'/tools/image-resizer.html#blur'},
+      {t:'Batch Image Resize & ZIP',k:'batch zip multiple bulk resize convert',u:'/tools/image-resizer.html#batch'},
+      {t:'Pro Visual PDF Editor',k:'pdf edit text replace whiteout redact highlight sign',u:'/tools/pdf-editor.html'},
+      {t:'PDF Studio — Merge, Split & Compress',k:'pdf merge split compress extract unlock protect convert jpg',u:'/tools/pdf-merge.html'},
+      {t:'Form Studio — Letters & Self-Attest',k:'form letter bdo bank police gd leave hindi bengali english self attest pdf',u:'/tools/form-pad.html'},
+      {t:'Career Studio — Resume & Biodata (10 Templates)',k:'cv resume biodata marriage biye fresher pdf word template',u:'/tools/biodata-maker.html'},
+      {t:'Smart NLP ATS Resume Checker',k:'ats resume checker score keyword pdf match job',u:'/tools/biodata-maker.html#ats'},
+      {t:'Business Studio — GST Invoice & Receipt',k:'gst invoice bill receipt upi qr cash note reminder notice poster',u:'/tools/gst-invoice.html'},
+      {t:'QR Studio — UPI Poster, Scanner & WhatsApp',k:'qr code upi wifi vcard scan whatsapp bulk mail',u:'/tools/qr-generator.html'},
+      {t:'Math Studio — Graph Plotter (3 Curves)',k:'math graph plot integral area roots sin cos tan zoom png',u:'/tools/math-studio.html#graph'},
+      {t:'Math Studio — Scientific Calculator',k:'scientific calculator sin cos tan log ln sqrt factorial deg rad',u:'/tools/math-studio.html#sci'},
+      {t:'Math Studio — Equation Solver',k:'equation solver quadratic linear roots discriminant',u:'/tools/math-studio.html#solver'},
+      {t:'Math Studio — 2×2 Matrix Calculator',k:'matrix determinant inverse transpose multiply',u:'/tools/math-studio.html#matrix'},
+      {t:'Math Studio — Statistics & Chart',k:'stats mean median mode variance std dev chart',u:'/tools/math-studio.html#stats'},
+      {t:'Calculator Studio — Age & Rashi',k:'age rashi kundli nakshatra numerology birthday',u:'/tools/age-calculator.html'},
+      {t:'Land Area Converter (WB / State-Wise)',k:'area land katha bigha decimal shotok acre sqft tile paint',u:'/tools/age-calculator.html#area-calc'},
+      {t:'Daily Life — Date Diff, BMI & Fuel Cost',k:'daily date diff bmi weight height fuel petrol trip split',u:'/tools/age-calculator.html#daily-calc'},
+      {t:'Percentage, GST & EMI Calculator',k:'percentage marks discount gst loan emi',u:'/tools/percentage-emi.html'},
+      {t:'SIP, FD & Compound Interest',k:'sip fd rd investment compound interest',u:'/tools/investment-calc.html'},
+      {t:'Word Counter & Text Tools',k:'word counter character text essay',u:'/tools/word-counter.html'},
+      {t:'Unit Converter',k:'unit converter length weight temp speed data',u:'/tools/unit-converter.html'},
+      {t:'Hardware Tester',k:'hardware test mic camera keyboard speaker screen',u:'/tools/hardware-tester.html'}
+    ];
+
+    // Save current tool into Recent Tools history (max 6)
+    const RKEY = 'tv_recent_tools';
+    let recent = [];
+    try { recent = JSON.parse(localStorage.getItem(RKEY) || '[]'); if (!Array.isArray(recent)) recent = []; } catch { recent = []; }
+    const curPath = location.pathname;
+    const matched = CATALOG.find(x => x.u.split('#')[0] === curPath);
+    if (matched) {
+      recent = [{t: matched.t, u: matched.u}, ...recent.filter(r => r.u !== matched.u)].slice(0, 6);
+      try { localStorage.setItem(RKEY, JSON.stringify(recent)); } catch {}
+    }
+
+    // Inject compact Search + optional PWA Install buttons in .hub-back-nav
+    const nav = document.querySelector('.hub-back-nav');
+    const qkBtn = document.createElement('button');
+    qkBtn.type = 'button'; qkBtn.id = 'tv-qk-btn';
+    qkBtn.textContent = '⌕ Quick Search (Ctrl+K)';
+    qkBtn.style.cssText = 'cursor:pointer;padding:6px 11px;border-radius:999px;border:1.8px solid #191931;background:#ffda70;color:#191931;font:800 12px/1.2 inherit;box-shadow:2px 2px 0 #191931';
+
+    let deferredPrompt = null;
+    const instBtn = document.createElement('button');
+    instBtn.type = 'button'; instBtn.id = 'tv-pwa-btn';
+    instBtn.textContent = '📲 Install App (ফোনে রাখুন)';
+    instBtn.style.cssText = 'cursor:pointer;min-height:36px;padding:7px 14px;border-radius:999px;border:2px solid #191931;background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;font:800 12.5px/1.2 inherit;box-shadow:2px 3px 0 #191931;letter-spacing:.01em;touch-action:manipulation';
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+    window.addEventListener('appinstalled', () => { instBtn.hidden = true; });
+    instBtn.onclick = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        try { await deferredPrompt.userChoice; } catch {}
+        deferredPrompt = null; instBtn.hidden = true;
+        return;
+      }
+      alert('Install ToolVerse App:\n• Chrome / Edge (PC): Click ⊕ in address bar or ⋮ → Install ToolVerse\n• Android Chrome: ⋮ → Add to Home screen / Install app\n• iPhone Safari: Share → Add to Home Screen');
+    };
+
+    if (nav) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap';
+      wrap.append(qkBtn, instBtn);
+      nav.append(wrap);
+    }
+
+    // Quick Search Dialog
+    const dlg = document.createElement('dialog');
+    dlg.id = 'tv-qk-dlg';
+    dlg.style.cssText = 'margin:8vh auto auto;width:min(94vw,520px);border:2.5px solid #191931;border-radius:18px;padding:14px;background:#fff;color:#0f172a;box-shadow:6px 6px 0 #191931';
+    dlg.innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input id="tv-qk-in" type="search" placeholder="Search tools: PAN, Graph, CV, Bigha, PDF…" style="flex:1;padding:10px 12px;border:2px solid #191931;border-radius:11px;font:700 14px/1.2 inherit;outline:none"><button type="button" id="tv-qk-x" style="padding:8px 12px;border:2px solid #191931;border-radius:11px;background:#f1f5f9;font-weight:800;cursor:pointer">✕</button></div><div id="tv-qk-lbl" style="font:800 11px/1.2 inherit;letter-spacing:.08em;color:#64748b;margin:0 0 6px;text-transform:uppercase"></div><div id="tv-qk-list" style="display:grid;gap:5px;max-height:56vh;overflow:auto"></div>`;
+    document.body.append(dlg);
+    const inp = dlg.querySelector('#tv-qk-in'), list = dlg.querySelector('#tv-qk-list'), lbl = dlg.querySelector('#tv-qk-lbl');
+    let selIdx = -1;
+
+    function renderList() {
+      const q = inp.value.trim().toLowerCase();
+      list.replaceChildren(); selIdx = -1;
+      const items = q
+        ? CATALOG.filter(x => (x.t + ' ' + x.k).toLowerCase().includes(q))
+        : (recent.length ? recent : CATALOG.slice(0, 8));
+      lbl.textContent = q ? `${items.length} result(s)` : (recent.length ? 'Recent Tools (সাম্প্রতিক)' : 'Popular Tools');
+      if (!items.length) {
+        const p = document.createElement('p'); p.textContent = 'No matching tool found.'; p.style.cssText = 'margin:10px 4px;font-weight:700;color:#64748b';
+        list.append(p); return;
+      }
+      items.forEach((it, i) => {
+        const a = document.createElement('a');
+        a.href = it.u; a.textContent = it.t;
+        a.style.cssText = 'display:block;padding:10px 12px;border-radius:10px;border:1.5px solid #e2e8f0;text-decoration:none;color:#0f172a;font:700 13.5px/1.3 inherit;background:#f8fafc';
+        a.onmouseenter = () => { selIdx = i; highlight(); };
+        list.append(a);
+      });
+    }
+    function highlight() {
+      Array.from(list.querySelectorAll('a')).forEach((a, i) => {
+        a.style.background = i === selIdx ? '#ede9fe' : '#f8fafc';
+        a.style.borderColor = i === selIdx ? '#6d28d9' : '#e2e8f0';
+      });
+    }
+    function openDlg() {
+      if (dlg.open) return;
+      inp.value = ''; renderList(); dlg.showModal(); inp.focus();
+    }
+    qkBtn.onclick = openDlg;
+    dlg.querySelector('#tv-qk-x').onclick = () => dlg.close();
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    inp.addEventListener('input', renderList);
+    inp.addEventListener('keydown', e => {
+      const links = list.querySelectorAll('a');
+      if (e.key === 'ArrowDown' && links.length) { e.preventDefault(); selIdx = (selIdx + 1) % links.length; highlight(); links[selIdx].scrollIntoView({block:'nearest'}); }
+      else if (e.key === 'ArrowUp' && links.length) { e.preventDefault(); selIdx = selIdx <= 0 ? links.length - 1 : selIdx - 1; highlight(); links[selIdx].scrollIntoView({block:'nearest'}); }
+      else if (e.key === 'Enter' && links.length) { e.preventDefault(); links[Math.max(0, selIdx)].click(); }
+    });
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (document.querySelector('dialog[open]:not(#tv-qk-dlg)')) return;
+        e.preventDefault();
+        dlg.open ? dlg.close() : openDlg();
+      }
+    });
+  }
+
   window.KP_TOOLS_LANG = lang;
   window.KP_SET_TOOLS_LANG = setLang;
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); });
+    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); });
   } else {
-    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport();
+    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch();
   }
 })();

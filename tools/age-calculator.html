@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10162d">
+<link rel="manifest" href="/manifest.json">
 <meta name="robots" content="index,follow">
 <meta name="description" content="Calculate your exact age and next birthday, find your Janma Rashi, Nakshatra and Pada, or check Moolank and Bhagyank. Free in English and Bengali.">
 <meta name="keywords" content="exact age calculator, birthday calculator, rashi calculator by date of birth, bengali rashi finder, moolank bhagyank numerology, zodiac sign calculator">
@@ -275,7 +276,8 @@
   <div class="area-grid" id="ar-results" aria-live="polite"></div>
   <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
    <button type="button" class="biz-btn sm" id="ar-copy">📋 Copy All Units</button>
-   <button type="button" class="biz-btn primary sm" id="ar-wa-card">💬 Share Colorful Card (WhatsApp / PNG)</button>
+   <button type="button" class="biz-btn sm" id="ar-dl-card">↓ PNG (সেভ করুন)</button>
+   <button type="button" class="biz-btn primary sm" id="ar-wa-card">💬 WhatsApp (শেয়ার করুন)</button>
   </div>
   <hr style="border:0;border-top:1.5px dashed var(--line);margin:4px 0">
   <h3 style="margin:0;font-size:1.05rem">Quick Shape Area (আকৃতি থেকে মাপ)</h3>
@@ -342,7 +344,8 @@
   </div>
   <div class="area-grid" id="fl-out" aria-live="polite"></div>
   <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
-   <button type="button" class="biz-btn primary sm" id="dl-wa-share">💬 Share Daily Summary (WhatsApp)</button>
+   <button type="button" class="biz-btn sm" id="dl-dl-card">↓ PNG (সেভ করুন)</button>
+   <button type="button" class="biz-btn primary sm" id="dl-wa-share">💬 WhatsApp (শেয়ার করুন)</button>
   </div>
  </div>
 </section>
@@ -1218,59 +1221,103 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  ['fl-km','fl-mil','fl-pr','fl-p'].forEach(id=>document.getElementById(id)?.addEventListener('input',updateFuel));
  updateFuel();
 
- // ===== Colorful Shareable PNG Card for Area & WhatsApp Share for Daily =====
- document.getElementById('ar-wa-card')?.addEventListener('click',()=>{
+ // ===== Unified ToolVerse Share Card Template (1080×1350 PNG) =====
+ function buildShareCard(eyebrow, headline, bodyFn, filename, shareText, downloadOnly=false){
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
+  const ctx=cv.getContext('2d');
+  // Unified signature ToolVerse gradient
+  const bg=ctx.createLinearGradient(0,0,1080,1350);
+  bg.addColorStop(0,'#4f46e5');bg.addColorStop(0.55,'#0891b2');bg.addColorStop(1,'#10b981');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+  // White Neo-Pop frame
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath();ctx.roundRect(56,56,968,1238,38);ctx.fill();
+  ctx.strokeStyle='#0f172a';ctx.lineWidth=6;ctx.stroke();
+  // Unified dark header
+  const hdr=ctx.createLinearGradient(56,56,1024,296);
+  hdr.addColorStop(0,'#0f172a');hdr.addColorStop(1,'#312e81');
+  ctx.fillStyle=hdr;ctx.beginPath();ctx.roundRect(56,56,968,240,[34,34,0,0]);ctx.fill();
+  // Brand pill
+  ctx.fillStyle='#a3f5d1';ctx.beginPath();ctx.roundRect(355,94,370,48,24);ctx.fill();
+  ctx.textAlign='center';ctx.fillStyle='#0f172a';ctx.font='800 22px sans-serif';
+  ctx.fillText(eyebrow,540,126);
+  // Hero headline
+  ctx.fillStyle='#ffffff';ctx.font='900 58px sans-serif';
+  ctx.fillText(headline,540,228,880);
+  // Tab-specific inner content
+  bodyFn(ctx);
+  // Unified footer
+  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(106,1184);ctx.lineTo(974,1184);ctx.stroke();
+  ctx.textAlign='center';ctx.fillStyle='#0f172a';ctx.font='800 26px sans-serif';
+  ctx.fillText('ToolVerse · Calculator Studio',540,1228);
+  ctx.fillStyle='#64748b';ctx.font='600 21px sans-serif';
+  ctx.fillText('100% Free & Private  ·  kananpandit.vercel.app',540,1262);
+  cv.toBlob(async b=>{
+   if(!b)return;
+   if(!downloadOnly){
+    const file=new File([b],filename,{type:'image/png'});
+    if(navigator.share&&navigator.canShare?.({files:[file]})){
+     try{await navigator.share({title:eyebrow,text:shareText,files:[file]});return;}catch{}
+    }
+   }
+   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+   if(!downloadOnly)window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener');
+  },'image/png');
+ }
+ const runAreaCard=dlOnly=>{
   const cfg=getStateLand();
   const val=document.getElementById('ar-val')?.value||'0';
   const unitSel=document.getElementById('ar-unit');
   const unitTxt=unitSel?.selectedOptions?.[0]?.text?.split('(')[0]?.trim()||'Decimal';
   const rows=Array.from(document.querySelectorAll('#ar-results .ag-stat')).map(c=>[c.querySelector('span')?.textContent||'',c.querySelector('strong')?.textContent||'']);
-  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
-  const ctx=cv.getContext('2d');
-  const bg=ctx.createLinearGradient(0,0,1080,1350);
-  bg.addColorStop(0,'#4f46e5');bg.addColorStop(0.5,'#0284c7');bg.addColorStop(1,'#059669');
-  ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath();ctx.roundRect(64,64,952,1222,36);ctx.fill();
-  const hdr=ctx.createLinearGradient(64,64,1016,290);
-  hdr.addColorStop(0,'#0f172a');hdr.addColorStop(1,'#312e81');
-  ctx.fillStyle=hdr;ctx.beginPath();ctx.roundRect(64,64,952,250,[36,36,0,0]);ctx.fill();
-  ctx.fillStyle='#a3f5d1';ctx.font='800 30px sans-serif';ctx.textAlign='center';
-  ctx.fillText(`LAND AREA REPORT · ${cfg.name}`,540,145);
-  ctx.fillStyle='#ffffff';ctx.font='900 78px sans-serif';
-  ctx.fillText(`${val} ${unitTxt}`,540,248);
+  const text='*Land Area Report ('+cfg.name+'): '+val+' '+unitTxt+'*\n'+rows.map(([l,v])=>'• '+l+': '+v).join('\n');
   const cols=['#eef2ff','#ecfdf5','#eff6ff','#fdf2f8','#fff7ed','#f0fdfa','#faf5ff','#fefce8'];
-  rows.forEach(([lbl,v],i)=>{
-   const col=i%2,row=Math.floor(i/2);
-   const x=106+col*446,y=360+row*195,w=422,h=168;
-   ctx.fillStyle=cols[i%cols.length];ctx.beginPath();ctx.roundRect(x,y,w,h,22);ctx.fill();
-   ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.stroke();
-   ctx.fillStyle='#475569';ctx.font='700 24px sans-serif';ctx.fillText(lbl,x+w/2,y+58);
-   ctx.fillStyle='#0f172a';ctx.font='900 44px sans-serif';ctx.fillText(v,x+w/2,y+122);
-  });
-  ctx.fillStyle='#64748b';ctx.font='700 24px sans-serif';
-  ctx.fillText('ToolVerse · kananpandit.vercel.app',540,1222);
-  const text=`*Land Area Report (${cfg.name}): ${val} ${unitTxt}*\n${rows.map(([l,v])=>`• ${l}: ${v}`).join('\n')}`;
-  cv.toBlob(async b=>{
-   if(!b)return;
-   const file=new File([b],'ToolVerse-Land-Area.png',{type:'image/png'});
-   if(navigator.share&&navigator.canShare?.({files:[file]})){
-    try{await navigator.share({title:'Land Area Report',text,files:[file]});return;}catch{}
-   }
-   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ToolVerse-Land-Area.png';a.click();
-   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
-   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');
-  },'image/png');
- });
- document.getElementById('dl-wa-share')?.addEventListener('click',()=>{
-  const txt=[
-   '*ToolVerse · Daily Life Summary*',
-   `📅 Date Diff: ${document.getElementById('dd-out')?.textContent||'—'}`,
-   `⚖ BMI: ${document.getElementById('bmi-out')?.textContent||'—'}`,
-   `⛽ Trip: ${Array.from(document.querySelectorAll('#fl-out .ag-stat')).map(c=>`${c.querySelector('span')?.textContent} ${c.querySelector('strong')?.textContent}`).join(' · ')}`
-  ].join('\n');
-  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,'_blank','noopener');
- });
+  buildShareCard('LAND AREA · '+cfg.name, val+' '+unitTxt, ctx=>{
+   ctx.textAlign='center';
+   rows.forEach(([lbl,v],i)=>{
+    const col=i%2,row=Math.floor(i/2),x=106+col*446,y=346+row*200,w=422,h=174;
+    ctx.fillStyle=cols[i%cols.length];ctx.beginPath();ctx.roundRect(x,y,w,h,22);ctx.fill();
+    ctx.strokeStyle='#0f172a22';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#475569';ctx.font='700 23px sans-serif';ctx.fillText(lbl,x+w/2,y+60,w-32);
+    ctx.fillStyle='#0f172a';ctx.font='900 44px sans-serif';ctx.fillText(v,x+w/2,y+126,w-32);
+   });
+  }, 'ToolVerse-Land-Area.png', text, dlOnly);
+ };
+ document.getElementById('ar-wa-card')?.addEventListener('click',()=>runAreaCard(false));
+ document.getElementById('ar-dl-card')?.addEventListener('click',()=>runAreaCard(true));
+ const runDailyCard=dlOnly=>{
+  const dd=document.getElementById('dd-out')?.textContent||'—';
+  const bmi=document.getElementById('bmi-out')?.textContent||'—';
+  const fuelRows=Array.from(document.querySelectorAll('#fl-out .ag-stat')).map(c=>[c.querySelector('span')?.textContent||'',c.querySelector('strong')?.textContent||'']);
+  const txt=['*ToolVerse · Daily Life Summary*','Date Diff: '+dd,'BMI: '+bmi,'Trip: '+fuelRows.map(([l,v])=>l+' '+v).join(' · ')].join('\n');
+  buildShareCard('DAILY LIFE SUMMARY', 'Date · BMI · Trip Cost', ctx=>{
+   const drawBox=(y,h,fill,stroke,title,line)=>{
+    ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(106,y,868,h,22);ctx.fill();
+    ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke();
+    ctx.textAlign='left';ctx.fillStyle=stroke;ctx.font='800 26px sans-serif';ctx.fillText(title,144,y+54);
+    ctx.fillStyle='#0f172a';ctx.font='800 30px sans-serif';
+    const words=String(line||'').split(' ');let ln='',ly=y+108;
+    for(const w of words){const t=(ln+' '+w).trim();if(ctx.measureText(t).width>790&&ln){ctx.fillText(ln,144,ly);ln=w;ly+=40;}else ln=t;}
+    if(ln)ctx.fillText(ln,144,ly);
+   };
+   drawBox(336,192,'#eef2ff','#4f46e5','DATE DIFFERENCE',dd);
+   drawBox(554,192,'#ecfdf5','#059669','BMI & IDEAL WEIGHT',bmi);
+   ctx.fillStyle='#eff6ff';ctx.beginPath();ctx.roundRect(106,772,868,368,22);ctx.fill();
+   ctx.strokeStyle='#0284c7';ctx.lineWidth=3;ctx.stroke();
+   ctx.textAlign='left';ctx.fillStyle='#0284c7';ctx.font='800 26px sans-serif';ctx.fillText('FUEL & TRIP COST',144,826);
+   fuelRows.forEach(([l,v],i)=>{
+    const c=i%2,r=Math.floor(i/2),x=144+c*410,y=864+r*126;
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(x,y,380,104,16);ctx.fill();
+    ctx.strokeStyle='#bae6fd';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#475569';ctx.font='700 22px sans-serif';ctx.fillText(l,x+22,y+38);
+    ctx.fillStyle='#0f172a';ctx.font='900 36px sans-serif';ctx.fillText(v,x+22,y+84);
+   });
+  }, 'ToolVerse-Daily-Summary.png', txt, dlOnly);
+ };
+ document.getElementById('dl-wa-share')?.addEventListener('click',()=>runDailyCard(false));
+ document.getElementById('dl-dl-card')?.addEventListener('click',()=>runDailyCard(true));
 
 })();
 </script>
