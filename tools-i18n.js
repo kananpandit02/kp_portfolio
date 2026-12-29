@@ -35,7 +35,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261229';
+    ui.href = '/tools-ui.css?v=20261229b';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -1265,8 +1265,9 @@
       brand.setAttribute('aria-label', 'KP ToolVerse — All Daily Tools');
       brand.innerHTML = '<img src="/kp-toolverse-192.png" alt="" width="28" height="28" style="border-radius:8px;vertical-align:middle;margin-right:8px;box-shadow:0 2px 6px rgba(8,15,33,.25)">KP <span>ToolVerse</span>';
     }
+    const isHubPage = /\/daily-tools(\.html)?\/?$/i.test(location.pathname);
     const navWrap = document.querySelector('.topbar .navlinks');
-    if (navWrap && location.pathname !== '/daily-tools.html' && !navWrap.querySelector('.kp-pwa-home-pill')) {
+    if (navWrap && !isHubPage && !navWrap.querySelector('.kp-pwa-home-pill')) {
       const a = document.createElement('a');
       a.className = 'kp-pwa-home-pill';
       a.href = '/daily-tools.html';
