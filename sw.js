@@ -9,7 +9,8 @@ const CORE = [
   '/tools-i18n.js',
   '/tools-upi.js',
   '/tools/kp-studio.css',
-  '/favicon-192x192.png'
+  '/kp-toolverse-192.png',
+  '/kp-toolverse-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -39,7 +40,7 @@ self.addEventListener('fetch', event => {
     url.pathname === '/manifest.json' ||
     url.pathname.startsWith('/tools/') ||
     /^\/tools-(ui\.css|i18n\.js|upi\.js)$/i.test(url.pathname) ||
-    url.pathname === '/favicon-192x192.png';
+    /^\/kp-toolverse-(192|512)\.png$/i.test(url.pathname);
   if (!isToolAsset) return;
 
   // Network-First: users always see latest live Vercel deploy immediately; falls back to cache offline
