@@ -1125,7 +1125,8 @@
     show(true,'✅ Thank you! Feedback received'+(data.reference?' (Ref: '+data.reference+')':'')+'.');
     form.reset();
     try{
-     const c=localStorage.getItem('kp_analytics_consent')==='granted',v=localStorage.getItem('kp_visitor_id')||'';
+     const c=localStorage.getItem('kp-analytics-consent')!=='denied'&&navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl;
+     const v=localStorage.getItem('kp_visitor_id')||'';
      if(c&&v&&crypto?.randomUUID){
       fetch('/api/analytics?action=event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true,visitor:v,id:crypto.randomUUID(),kind:'enquiry_success',page:'daily-tools',device:innerWidth<640?'mobile':innerWidth<1024?'tablet':'desktop',source:'internal'})}).catch(()=>{});
      }

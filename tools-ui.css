@@ -664,3 +664,180 @@ html.kp-pwa-app .dt-tab {
     font-size: 11.5px !important;
   }
 }
+
+/* CamScanner-style Mobile Camera UI (Image Studio & PDF Studio) */
+dialog.kp-cam-dlg,
+dialog#scan {
+  background: #080f21 !important;
+  color: #f8fafc !important;
+  border: 2px solid #334155 !important;
+  border-radius: 22px !important;
+  padding: 14px !important;
+  width: min(96vw, 480px) !important;
+  max-height: 94dvh !important;
+  overflow: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+}
+dialog.kp-cam-dlg::backdrop,
+dialog#scan::backdrop {
+  background: rgba(2, 6, 23, 0.86) !important;
+}
+.kp-cam-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.kp-cam-head h2, dialog#scan #scan-title {
+  margin: 0;
+  font-size: 17px !important;
+  font-weight: 800;
+  color: #f8fafc !important;
+}
+.kp-cam-x, dialog#scan #scan-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px !important;
+  border: 1.5px solid #475569 !important;
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  font-size: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.kp-cam-msg, dialog#scan #scan-msg {
+  margin: 6px 0 8px !important;
+  font-size: 12.5px !important;
+  color: #93c5fd !important;
+  text-align: center;
+  font-weight: 700;
+}
+.kp-cam-stage, dialog#scan .scan-stage {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #020617;
+  border: 1.5px solid #334155;
+}
+.kp-cam-stage video, dialog#scan .scan-stage video {
+  width: 100%;
+  max-height: 54dvh;
+  object-fit: cover;
+  display: block;
+}
+.kp-cam-corners i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 3.5px solid #22d3ee;
+  pointer-events: none;
+}
+.kp-cam-corners i:nth-child(1) { top: 14px; left: 14px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+.kp-cam-corners i:nth-child(2) { top: 14px; right: 14px; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; }
+.kp-cam-corners i:nth-child(3) { bottom: 14px; left: 14px; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
+.kp-cam-corners i:nth-child(4) { bottom: 14px; right: 14px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+.kp-cam-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+.kp-cam-flash.pop {
+  animation: kpFlash 0.24s ease-out;
+}
+@keyframes kpFlash {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+.kp-cam-modes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.kp-cam-mode {
+  padding: 7px 13px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #475569 !important;
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+}
+.kp-cam-mode[aria-pressed="true"] {
+  background: #22d3ee !important;
+  color: #080f21 !important;
+  border-color: #22d3ee !important;
+}
+.kp-cam-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 6px 0;
+}
+.kp-cam-act, dialog#scan #scan-torch {
+  min-width: 78px;
+  min-height: 44px;
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #475569 !important;
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+}
+.kp-cam-act[aria-pressed="true"], dialog#scan #scan-torch[aria-pressed="true"] {
+  background: #fbbf24 !important;
+  color: #0f172a !important;
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+}
+.kp-cam-shutter {
+  width: 68px !important;
+  height: 68px !important;
+  min-width: 68px !important;
+  border-radius: 999px !important;
+  border: 4px solid #ffffff !important;
+  background: radial-gradient(circle, #22d3ee 0%, #0284c7 100%) !important;
+  box-shadow: 0 0 0 3px #0f172a, 0 0 22px rgba(34, 211, 238, 0.55) !important;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.kp-cam-shutter:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.kp-cam-shutter:disabled {
+  opacity: 0.4;
+}
+dialog#scan #scan-shutter {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 10px;
+  border-radius: 999px !important;
+  font-size: 15px !important;
+  font-weight: 850 !important;
+  background: linear-gradient(120deg, #06b6d4, #10b981) !important;
+  color: #080f21 !important;
+  border: 0 !important;
+  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.4);
+}
+@media (max-width: 540px) {
+  dialog.kp-cam-dlg,
+  dialog#scan {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: auto 0 0 0 !important;
+    border-radius: 22px 22px 0 0 !important;
+    border-bottom: 0 !important;
+    padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  }
+}

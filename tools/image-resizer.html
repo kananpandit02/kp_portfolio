@@ -408,22 +408,32 @@
       <img id="is-view-img" alt="Full size output preview" style="max-width:100%;max-height:72dvh;height:auto;border-radius:6px;background:#fff;box-shadow:0 8px 28px #19193138">
     </div>
   </dialog>
-  <dialog id="is-cam-dlg" aria-labelledby="is-cam-title">
-    <div class="is-row" style="justify-content:space-between">
-      <h2 id="is-cam-title" style="font-size:18px">Camera (ক্যামেরা)</h2>
-      <button type="button" id="is-cam-close" aria-label="Close camera">✕</button>
+  <dialog id="is-cam-dlg" class="kp-cam-dlg" aria-labelledby="is-cam-title">
+    <div class="kp-cam-head">
+      <h2 id="is-cam-title">📷 Cam Scanner</h2>
+      <button type="button" id="is-cam-close" class="kp-cam-x" aria-label="Close camera">✕</button>
     </div>
-    <p id="is-cam-msg" role="status" aria-live="polite" style="margin:8px 0"></p>
+    <p id="is-cam-msg" class="kp-cam-msg" role="status" aria-live="polite"></p>
     <div id="is-cam-stage-wrap" hidden>
-      <div class="is-cam-stage"><video id="is-cam-video" autoplay muted playsinline></video></div>
-      <div class="is-row" style="justify-content:center;margin-top:10px">
-        <button type="button" id="is-cam-flip" class="is-chip">↻ Flip Camera (ঘোরান)</button>
-        <select id="is-cam-select" aria-label="Choose camera" hidden style="width:auto"></select>
-        <button type="button" id="is-cam-snap" class="is-primary" disabled>Capture (ছবি তুলুন)</button>
+      <div class="is-cam-stage kp-cam-stage">
+        <video id="is-cam-video" autoplay muted playsinline></video>
+        <div class="kp-cam-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div id="is-cam-flash" class="kp-cam-flash" aria-hidden="true"></div>
       </div>
+      <div class="kp-cam-modes" role="group" aria-label="Scan mode">
+        <button type="button" class="kp-cam-mode" data-cmode="photo" aria-pressed="true">📷 Photo</button>
+        <button type="button" class="kp-cam-mode" data-cmode="doc" aria-pressed="false">✨ Doc Clean</button>
+        <button type="button" class="kp-cam-mode" data-cmode="bw" aria-pressed="false">⬛ B&amp;W Scan</button>
+      </div>
+      <div class="kp-cam-bar">
+        <button type="button" id="is-cam-flip" class="kp-cam-act" title="Flip camera">↻ Flip</button>
+        <button type="button" id="is-cam-snap" class="kp-cam-shutter" aria-label="Capture photo" disabled></button>
+        <button type="button" id="is-cam-torch" class="kp-cam-act" aria-pressed="false" hidden>🔦 Light</button>
+      </div>
+      <select id="is-cam-select" aria-label="Choose camera" hidden style="width:100%;margin-top:8px"></select>
     </div>
     <div class="is-row" style="justify-content:center;margin-top:10px">
-      <button type="button" id="is-cam-file" class="is-chip">Use phone camera / file (ছবি বাছুন)</button>
+      <button type="button" id="is-cam-file" class="is-chip">📁 Use phone camera / gallery (ছবি বাছুন)</button>
     </div>
   </dialog>
 </div>

@@ -22,6 +22,46 @@
  get('kp-clock-switch').addEventListener('click',()=>{local=!local;get('kp-clock-zone').textContent=local?'Local':'IST';get('kp-clock-switch').textContent=local?'IST':'Local';clock();});
  clock();setInterval(clock,1000);
 
+ // Privacy-respecting analytics event sender (honors DNT/GPC and opt-out toggle)
+ const analyticsBlocked=()=>{
+  try{
+   if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl)return true;
+   return localStorage.getItem('kp-analytics-consent')==='denied';
+  }catch{return true;}
+ };
+ const getVisitorId=()=>{
+  try{
+   let v=localStorage.getItem('kp_visitor_id')||'';
+   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v)){
+    v=crypto.randomUUID();
+    localStorage.setItem('kp_visitor_id',v);
+   }
+   return v;
+  }catch{return '';}
+ };
+ const getSource=()=>{
+  try{
+   if(!document.referrer)return 'direct';
+   const r=new URL(document.referrer);
+   if(r.origin===location.origin)return 'internal';
+   if(/google\.|bing\.|duckduckgo\.|yahoo\./i.test(r.hostname))return 'search';
+   if(/facebook\.|instagram\.|linkedin\.|twitter\.|x\.com|t\.co|whatsapp\.|youtube\./i.test(r.hostname))return 'social';
+   return 'external';
+  }catch{return 'direct';}
+ };
+ const getDevice=()=>innerWidth<640?'mobile':innerWidth<1024?'tablet':'desktop';
+ function sendAnalytics(kind){
+  if(analyticsBlocked()||!crypto?.randomUUID)return Promise.resolve();
+  const visitor=getVisitorId();
+  if(!visitor)return Promise.resolve();
+  return fetch('/api/analytics?action=event',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({consent:true,visitor,id:crypto.randomUUID(),kind,page,device:getDevice(),source:getSource()}),
+   keepalive:true
+  }).catch(()=>{});
+ }
+
  // Read-only public visitor count (shows ONLY real backend data; hidden if backend is unconfigured)
  let fetching=false;
  async function loadCount(){
@@ -39,6 +79,6 @@
    get('kp-public-visitors').hidden=true;
   }finally{clearTimeout(timer);fetching=false;}
  }
- loadCount();
- setInterval(loadCount,60000);
+ sendAnalytics('page_view').then(()=>loadCount());
+ setInterval(()=>{if(!document.hidden){sendAnalytics('heartbeat');loadCount();}},60000);
 })();

@@ -770,6 +770,38 @@
     document.referrer.startsWith('android-app://');
   if (IS_PWA) document.documentElement.classList.add('kp-pwa-app');
 
+  // Track /tools/* studio visits under 'daily-tools' (honors DNT/GPC & opt-out)
+  if (location.pathname.startsWith('/tools/') && typeof crypto !== 'undefined' && crypto.randomUUID) {
+    window.addEventListener('load', () => {
+      try {
+        if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+        if (localStorage.getItem('kp-analytics-consent') === 'denied') return;
+        let v = localStorage.getItem('kp_visitor_id') || '';
+        if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v)) {
+          v = crypto.randomUUID();
+          localStorage.setItem('kp_visitor_id', v);
+        }
+        const dev = innerWidth < 640 ? 'mobile' : innerWidth < 1024 ? 'tablet' : 'desktop';
+        let src = 'direct';
+        if (document.referrer) {
+          try {
+            const u = new URL(document.referrer);
+            src = u.origin === location.origin ? 'internal'
+              : /google\.|bing\.|duckduckgo\.|yahoo\./i.test(u.hostname) ? 'search'
+              : /facebook\.|instagram\.|linkedin\.|twitter\.|x\.com|t\.co|whatsapp\.|youtube\./i.test(u.hostname) ? 'social'
+              : 'external';
+          } catch {}
+        }
+        fetch('/api/analytics?action=event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ consent: true, visitor: v, id: crypto.randomUUID(), kind: 'page_view', page: 'daily-tools', device: dev, source: src }),
+          keepalive: true
+        }).catch(() => {});
+      } catch {}
+    });
+  }
+
   // Register KP ToolVerse Service Worker for native 1-click PWA Install & offline fallback
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {

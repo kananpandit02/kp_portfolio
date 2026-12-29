@@ -1708,18 +1708,25 @@
   if(files.length){e.preventDefault();handleFiles(files);}
  });
 
- // Camera dialog (supports laptop webcam + mobile front/back camera flip)
- let camStream=null,camFacing='environment',camDeviceId='';
- const camDlg=$('is-cam-dlg'),camVid=$('is-cam-video'),camMsg=t=>{$('is-cam-msg').textContent=t||'';};
+ // CamScanner-style camera dialog (front/back flip, flashlight/torch, fast scan modes & flash feedback)
+ let camStream=null,camFacing='environment',camDeviceId='',camScanMode='photo';
+ const camDlg=$('is-cam-dlg'),camVid=$('is-cam-video'),camTorch=$('is-cam-torch'),camMsg=t=>{$('is-cam-msg').textContent=t||'';};
  function stopCam(){
   if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
   camVid.srcObject=null;$('is-cam-snap').disabled=true;
+  if(camTorch){camTorch.hidden=true;camTorch.setAttribute('aria-pressed','false');}
  }
+ camDlg.querySelectorAll('[data-cmode]').forEach(btn=>{
+  btn.onclick=()=>{
+   camScanMode=btn.dataset.cmode||'photo';
+   camDlg.querySelectorAll('[data-cmode]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  };
+ });
  async function startCam(opts={}){
   stopCam();$('is-cam-stage-wrap').hidden=true;
   const media=navigator.mediaDevices;
   if(!window.isSecureContext||!media?.getUserMedia){
-   camMsg('Camera needs HTTPS or localhost. Use file picker below. (নিরাপদ সংযোগে খুলুন বা ছবি বাছুন)');
+   camMsg('Camera needs HTTPS or localhost. Use gallery button below. (নিরাপদ সংযোগে খুলুন বা ছবি বাছুন)');
    return;
   }
   camMsg('Opening camera (ক্যামেরা খুলছে)…');
@@ -1729,8 +1736,13 @@
    if(!camDlg.open){s.getTracks().forEach(t=>t.stop());return;}
    camStream=s;camVid.srcObject=s;await camVid.play();
    $('is-cam-stage-wrap').hidden=false;$('is-cam-snap').disabled=false;
-   camMsg('Ready — tap Capture (ছবি তুলুন)');
+   camMsg('Keep document inside corners · Tap Shutter (ছবি তুলুন)');
    const track=s.getVideoTracks()[0];
+   if(camTorch){
+    const caps=track.getCapabilities?track.getCapabilities():{};
+    camTorch.hidden=!caps.torch;
+    camTorch.setAttribute('aria-pressed','false');
+   }
    camDeviceId=track.getSettings?.().deviceId||opts.deviceId||'';
    if(media.enumerateDevices){
     const cams=(await media.enumerateDevices().catch(()=>[])).filter(c=>c.kind==='videoinput'&&c.deviceId);
@@ -1742,6 +1754,21 @@
   }catch{
    camMsg('Camera unavailable or permission denied. Allow access or pick a photo below.');
   }
+ }
+ if(camTorch){
+  camTorch.onclick=async()=>{
+   const track=camStream?.getVideoTracks?.()[0];
+   if(!track)return;
+   const on=camTorch.getAttribute('aria-pressed')!=='true';
+   try{
+    await track.applyConstraints({advanced:[{torch:on}]});
+    camTorch.setAttribute('aria-pressed',String(on));
+    camMsg(on?'🔦 Flashlight ON':'Flashlight OFF');
+   }catch{
+    camTorch.hidden=true;
+    camMsg('Flashlight unavailable on this camera.');
+   }
+  };
  }
  $('is-cam-btn').onclick=()=>{activeSlot='main';camDlg.showModal();startCam();};
  $('is-cam-close').onclick=()=>camDlg.close();
@@ -1757,13 +1784,33 @@
   }
  };
  $('is-cam-select').onchange=e=>startCam({deviceId:e.target.value});
+ function applyScanModeFilter(cvs,mode){
+  if(mode==='photo')return;
+  const ctx=cvs.getContext('2d'),im=ctx.getImageData(0,0,cvs.width,cvs.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){
+   if(mode==='doc'){
+    const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    const b=v=>Math.max(0,Math.min(255,(v-118)*1.34+142+(v-lum)*0.16));
+    d[i]=b(d[i]);d[i+1]=b(d[i+1]);d[i+2]=b(d[i+2]);
+   }else if(mode==='bw'){
+    const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    const v=g>152?255:g<105?0:(g-105)*255/47;
+    d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,v));
+   }
+  }
+  ctx.putImageData(im,0,0);
+ }
  $('is-cam-snap').onclick=()=>{
   if(!camVid.videoWidth)return;
+  try{navigator.vibrate?.(30);}catch{}
+  const fl=$('is-cam-flash');
+  if(fl){fl.classList.remove('pop');void fl.offsetWidth;fl.classList.add('pop');}
   const snap=makeCanvas(camVid.videoWidth,camVid.videoHeight);
   snap.getContext('2d').drawImage(camVid,0,0);
+  applyScanModeFilter(snap,camScanMode);
   snap.toBlob(async blob=>{
    if(!blob)return;
-   const file=new File([blob],'camera-photo.jpg',{type:'image/jpeg'});
+   const file=new File([blob],'scan-'+camScanMode+'.jpg',{type:'image/jpeg'});
    camDlg.close();
    await handleFiles([file]);
   },'image/jpeg',.95);
