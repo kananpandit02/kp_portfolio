@@ -438,12 +438,39 @@
   if(kind!=='output')setCrop(index);
   $('canvases').textContent='Loading…';$('viewer').showModal();display();
  }
- $('viewer').onclose=()=>{$('drag-tip').hidden=true;$('close').textContent='Close ✕';viewRevision++;viewing=null;$('canvases').replaceChildren();};
+ $('viewer').onclose=()=>{
+  $('drag-tip').hidden=true;$('close').textContent='Close ✕';
+  viewRevision++;viewing=null;
+  $('viewer').classList.remove('drive-reader');
+  $('viewer').querySelectorAll('.drv-shell').forEach(n=>n.remove());
+  $('canvases').style.cssText='';$('canvases').replaceChildren();
+  if(window.__kpDrvKey){window.removeEventListener('keydown',window.__kpDrvKey);window.__kpDrvKey=null;}
+  if(window.__kpDrvClean){window.__kpDrvClean();window.__kpDrvClean=null;}
+ };
  $('close').onclick=()=>$('viewer').close();
  for(const [id,n] of [['prev',-1],['next-page',1]])$(id).onclick=()=>{
+  if(viewing?.kind==='read'){
+   const next=Math.max(0,Math.min(pages.length-1,viewing.index+n));
+   viewing.index=next;
+   const target=$('canvases').querySelector('figure[data-pidx="'+next+'"]');
+   if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+   return;
+  }
   viewing.index+=n;if(viewing.kind!=='output')setCrop(viewing.index);display();
  };
- for(const [id,n] of [['zoom-in',.5],['zoom-out',-.5]])$(id).onclick=()=>{viewing.zoom=Math.max(.5,Math.min(5,viewing.zoom+n));display();};
+ for(const [id,n] of [['zoom-in',.5],['zoom-out',-.5]])$(id).onclick=()=>{
+  viewing.zoom=Math.max(.5,Math.min(5,viewing.zoom+n));
+  if(viewing.kind==='read'){
+   const pct=Math.round(viewing.zoom*100);
+   const mw=Math.round(860*viewing.zoom);
+   $('canvases').querySelectorAll('figure[data-pidx]').forEach(f=>{
+    f.style.width=pct+'%';
+    f.style.maxWidth=mw+'px';
+   });
+   return;
+  }
+  display();
+ };
  for(const id of cropIds)$(id).onchange=display;
  $('apply-crop').onclick=()=>{
   const i=viewing.index;change(pages.map((p,j)=>i===j?{...p,crop:cropIds.map(num)}:p));$('viewer').close();
@@ -527,10 +554,276 @@
    $('result').hidden=false;
   });
  };
- if($('ps-read-btn'))$('ps-read-btn').onclick=()=>{
-  if(pages.length)view('source',0);
-  else $('pm-files').click();
- };
+ async function openContinuousReader(custom){
+  const list=custom?.doc
+   ?Array.from({length:custom.count||custom.doc.numPages},(_,index)=>({src:{doc:custom.doc},index,turn:0}))
+   :pages;
+  if(!list.length)return $('pm-files').click();
+  const seq=++viewRevision;
+  const total=list.length;
+  const dlg=$('viewer');
+  dlg.querySelectorAll('.drv-shell').forEach(n=>n.remove());
+  dlg.classList.add('drive-reader');
+  viewing={kind:'read',index:0,zoom:1,rot:0};
+
+  const docName=custom?.name||pages[0]?.src?.name||pages[0]?.src?.file?.name||'Document.pdf';
+  const shell=el('div',null,'drv-shell');
+
+  // Top Google Drive app bar
+  const top=el('header',null,'drv-top');
+  const backBtn=button('←',()=>dlg.close(),'Close PDF Reader');
+  backBtn.className='drv-btn';
+  const titleWrap=el('div',null,'drv-title-wrap');
+  const badge=el('span','PDF','drv-pdf-badge');
+  const title=el('span',docName,'drv-title');
+  const sub=el('span',total+' page'+(total===1?'':'s'),'drv-sub');
+  titleWrap.append(badge,title,sub);
+
+  const actions=el('div',null,'drv-actions');
+  const thBtn=button('⊞',null,'Toggle page thumbnails');
+  thBtn.className='drv-btn';thBtn.setAttribute('aria-pressed','false');
+  const rotBtn=button('↻',null,'Rotate view 90°');
+  rotBtn.className='drv-btn';
+  const fitBtn=button('⤢',null,'Fit to width / 100%');
+  fitBtn.className='drv-btn';
+  const dlBtn=button('↓',()=>{
+   if(custom?.url){
+    const a=el('a');a.href=custom.url;a.download=custom.name||docName;a.click();
+    return;
+   }
+   const f=custom?.file||pages[0]?.src?.file;
+   if(f){
+    const u=URL.createObjectURL(f);
+    const a=el('a');a.href=u;a.download=f.name||docName;a.click();
+    setTimeout(()=>URL.revokeObjectURL(u),1500);
+   }else{say('Download unavailable for this source.');}
+  },'Download PDF');
+  dlBtn.className='drv-btn';
+  const closeBtn=button('✕',()=>dlg.close(),'Close PDF Reader');
+  closeBtn.className='drv-btn drv-close';
+  actions.append(thBtn,rotBtn,fitBtn,dlBtn,closeBtn);
+  top.append(backBtn,titleWrap,actions);
+
+  // Floating page indicator pill (top-left like Google Drive)
+  const pillTop=el('div','1 / '+total,'drv-pill-top');
+
+  // Body = optional thumbnails sidebar + vertical continuous paper stack
+  const body=el('div',null,'drv-body');
+  const thumbs=el('aside',null,'drv-thumbs');
+  thumbs.hidden=true;
+  const stage=el('div',null,'drv-stage');
+  const stack=el('div',null,'drv-stack');
+  stage.append(stack);
+  body.append(thumbs,stage);
+
+  // Floating bottom Google Drive control bar
+  const bar=el('div',null,'drv-bar');
+  const upBtn=button('↑',()=>jumpTo(viewing.index-1),'Previous page');upBtn.className='drv-btn';
+  const dnBtn=button('↓',()=>jumpTo(viewing.index+1),'Next page');dnBtn.className='drv-btn';
+  const jumpWrap=el('span',null,'drv-jump');
+  const pageInput=el('input',null,'drv-page-input');
+  pageInput.type='number';pageInput.min='1';pageInput.max=String(total);pageInput.value='1';
+  pageInput.setAttribute('aria-label','Jump to page');
+  const totalLbl=el('span','/ '+total);
+  jumpWrap.append(pageInput,totalLbl);
+  const sep=el('span',null,'drv-sep');
+  const zOut=button('−',()=>setZoom(viewing.zoom-0.25),'Zoom out');zOut.className='drv-btn';
+  const zPct=button('100%',()=>setZoom(1),'Reset zoom to 100%');zPct.className='drv-btn drv-zoom-pct';
+  const zIn=button('＋',()=>setZoom(viewing.zoom+0.25),'Zoom in');zIn.className='drv-btn';
+  bar.append(upBtn,jumpWrap,dnBtn,sep,zOut,zPct,zIn);
+
+  shell.append(top,pillTop,body,bar);
+  dlg.append(shell);
+
+  const pageEls=[];
+  const thItems=[];
+  const baseWidth=()=>Math.min(880,Math.max(280,stage.clientWidth-32));
+
+  function updatePageChrome(idx){
+   const clamped=Math.max(0,Math.min(total-1,idx));
+   if(viewing)viewing.index=clamped;
+   pillTop.textContent=(clamped+1)+' / '+total;
+   if(document.activeElement!==pageInput)pageInput.value=String(clamped+1);
+   upBtn.disabled=clamped<=0;
+   dnBtn.disabled=clamped>=total-1;
+   thItems.forEach((it,i)=>it.classList.toggle('active',i===clamped));
+  }
+
+  function applyLayout(){
+   if(!viewing)return;
+   const w=Math.round(baseWidth()*viewing.zoom);
+   zPct.textContent=Math.round(viewing.zoom*100)+'%';
+   pageEls.forEach(pg=>{
+    pg.style.width=w+'px';
+    const cv=pg.querySelector('canvas');
+    if(cv)cv.style.transform=viewing.rot?'rotate('+viewing.rot+'deg)':'none';
+   });
+  }
+
+  function setZoom(z){
+   if(!viewing)return;
+   viewing.zoom=Math.max(0.5,Math.min(3.5,Math.round(z*100)/100));
+   applyLayout();
+  }
+
+  function jumpTo(idx){
+   const clamped=Math.max(0,Math.min(total-1,idx));
+   updatePageChrome(clamped);
+   const target=pageEls[clamped];
+   if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function paintPage(pg){
+   if(!pg||pg.dataset.loaded)return;
+   const idx=Number(pg.dataset.pidx);
+   pg.dataset.loaded='1';
+   const ph=pg.querySelector('.drv-page-ph');
+   const maxPx=Math.min(2400,Math.round(Math.max(1200,baseWidth()*2)));
+   E.paint(list[idx],maxPx).then(cv=>{
+    if(seq!==viewRevision)return;
+    cv.style.transform=viewing?.rot?'rotate('+viewing.rot+'deg)':'none';
+    if(ph)ph.replaceWith(cv);else pg.append(cv);
+   }).catch(()=>{if(ph)ph.textContent='Unable to render page '+(idx+1);});
+  }
+
+  function paintThumb(it){
+   if(!it||it.dataset.loaded)return;
+   const idx=Number(it.dataset.pidx);
+   it.dataset.loaded='1';
+   const frame=it.querySelector('.drv-th-frame');
+   E.paint(list[idx],240).then(cv=>{
+    if(seq!==viewRevision)return;
+    frame.replaceChildren(cv);
+   }).catch(()=>{});
+  }
+
+  const io=new IntersectionObserver(entries=>{
+   if(seq!==viewRevision){io.disconnect();return;}
+   for(const ent of entries){
+    if(ent.isIntersecting)paintPage(ent.target);
+   }
+  },{root:stage,rootMargin:'600px 0px'});
+
+  const liveIo=new IntersectionObserver(entries=>{
+   if(seq!==viewRevision){liveIo.disconnect();return;}
+   let best=null;
+   for(const ent of entries){
+    if(ent.isIntersecting&&(!best||ent.intersectionRatio>best.intersectionRatio))best=ent;
+   }
+   if(best)updatePageChrome(Number(best.target.dataset.pidx));
+  },{root:stage,threshold:[0.15,0.4,0.65]});
+
+  const thIo=new IntersectionObserver(entries=>{
+   if(seq!==viewRevision){thIo.disconnect();return;}
+   for(const ent of entries){
+    if(ent.isIntersecting)paintThumb(ent.target);
+   }
+  },{root:thumbs,rootMargin:'240px 0px'});
+
+  list.forEach((_,idx)=>{
+   const pg=el('div',null,'drv-page');
+   pg.dataset.pidx=String(idx);
+   const ph=el('div','Loading page '+(idx+1)+'…','drv-page-ph');
+   pg.append(ph);
+   pg.addEventListener('dblclick',()=>setZoom(viewing.zoom>1.2?1:1.75));
+   pageEls.push(pg);
+   stack.append(pg);
+
+   const it=el('button',null,'drv-th-item');
+   it.type='button';
+   it.dataset.pidx=String(idx);
+   const frame=el('div',null,'drv-th-frame');
+   const lbl=el('span',String(idx+1),'drv-th-label');
+   it.append(frame,lbl);
+   it.onclick=()=>{jumpTo(idx);if(window.innerWidth<=680){thumbs.hidden=true;thBtn.setAttribute('aria-pressed','false');}};
+   thItems.push(it);
+   thumbs.append(it);
+  });
+
+  thBtn.onclick=()=>{
+   thumbs.hidden=!thumbs.hidden;
+   thBtn.setAttribute('aria-pressed',String(!thumbs.hidden));
+   if(!thumbs.hidden){
+    thItems.slice(0,8).forEach(paintThumb);
+    thItems.forEach(it=>thIo.observe(it));
+    thItems[viewing.index]?.scrollIntoView({block:'nearest'});
+   }
+  };
+  rotBtn.onclick=()=>{
+   if(!viewing)return;
+   viewing.rot=(viewing.rot+90)%360;
+   applyLayout();
+  };
+  fitBtn.onclick=()=>{
+   if(!viewing)return;
+   setZoom(viewing.zoom===1?1.35:1);
+  };
+  pageInput.onchange=()=>{
+   const v=parseInt(pageInput.value,10);
+   if(!Number.isNaN(v))jumpTo(v-1);else pageInput.value=String(viewing.index+1);
+  };
+  pageInput.onkeydown=e=>{if(e.key==='Enter'){pageInput.blur();pageInput.onchange();}};
+
+  if(window.__kpDrvKey)window.removeEventListener('keydown',window.__kpDrvKey);
+  window.__kpDrvKey=e=>{
+   if(!dlg.open||viewing?.kind!=='read')return;
+   if(e.target===pageInput)return;
+   if(e.key==='ArrowDown'||e.key==='PageDown'||e.key==='j'){e.preventDefault();jumpTo(viewing.index+1);}
+   else if(e.key==='ArrowUp'||e.key==='PageUp'||e.key==='k'){e.preventDefault();jumpTo(viewing.index-1);}
+   else if(e.key==='+'||e.key==='='){e.preventDefault();setZoom(viewing.zoom+0.25);}
+   else if(e.key==='-'){e.preventDefault();setZoom(viewing.zoom-0.25);}
+   else if(e.key==='0'){e.preventDefault();setZoom(1);}
+  };
+  window.addEventListener('keydown',window.__kpDrvKey);
+
+  // Two-finger pinch-to-zoom + crisp double-tap zoom on mobile
+  let pinchDist=0,pinchBaseZoom=1,lastTap=0;
+  const onTouchStart=e=>{
+   if(e.touches.length===2){
+    const dx=e.touches[0].clientX-e.touches[1].clientX;
+    const dy=e.touches[0].clientY-e.touches[1].clientY;
+    pinchDist=Math.hypot(dx,dy);
+    pinchBaseZoom=viewing?.zoom||1;
+   }
+  };
+  const onTouchMove=e=>{
+   if(e.touches.length===2&&pinchDist>10&&viewing?.kind==='read'){
+    e.preventDefault();
+    const dx=e.touches[0].clientX-e.touches[1].clientX;
+    const dy=e.touches[0].clientY-e.touches[1].clientY;
+    const ratio=Math.hypot(dx,dy)/pinchDist;
+    setZoom(pinchBaseZoom*ratio);
+   }
+  };
+  const onTouchEnd=e=>{
+   if(e.touches.length<2)pinchDist=0;
+   if(e.touches.length===0&&e.changedTouches.length===1&&viewing?.kind==='read'){
+    const now=Date.now();
+    if(now-lastTap<280&&e.target.closest('.drv-page')){
+     setZoom(viewing.zoom>1.2?1:1.75);
+     lastTap=0;
+    }else{lastTap=now;}
+   }
+  };
+  stage.addEventListener('touchstart',onTouchStart,{passive:true});
+  stage.addEventListener('touchmove',onTouchMove,{passive:false});
+  stage.addEventListener('touchend',onTouchEnd,{passive:true});
+  stage.addEventListener('touchcancel',onTouchEnd,{passive:true});
+  window.__kpDrvClean=()=>{
+   io.disconnect();liveIo.disconnect();thIo.disconnect();
+   stage.removeEventListener('touchstart',onTouchStart);
+   stage.removeEventListener('touchmove',onTouchMove);
+   stage.removeEventListener('touchend',onTouchEnd);
+   stage.removeEventListener('touchcancel',onTouchEnd);
+  };
+
+  dlg.showModal();
+  applyLayout();
+  updatePageChrome(0);
+  pageEls.slice(0,2).forEach(paintPage);
+  pageEls.forEach(pg=>{io.observe(pg);liveIo.observe(pg);});
+ }
+ if($('ps-read-btn'))$('ps-read-btn').onclick=()=>openContinuousReader();
  // Support OS "Open with KP ToolVerse" for .pdf files via PWA File Handling API
  if('launchQueue' in window && typeof window.launchQueue?.setConsumer === 'function'){
   window.launchQueue.setConsumer(async params=>{
@@ -541,11 +834,12 @@
    }
    if(list.length){
     await addFiles(list);
-    if(pages.length)view('source',0);
+    if(pages.length)openContinuousReader();
    }
   });
  }
  $('view').onclick=()=>{
+  if(result.doc&&mode!=='compress')return openContinuousReader({doc:result.doc,name:result.file?.name||'Output.pdf',file:result.file,url:result.url,count:result.count});
   if(result.doc)view('output');
   else{
    const img=el('img');img.src=result.url;img.style.maxWidth='100%';img.alt='Result';

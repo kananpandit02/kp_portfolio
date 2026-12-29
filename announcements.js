@@ -1,7 +1,7 @@
 import {normalizeConfig,normalizePrefs,updatePrefs,activeItems,channelItems,selectPopup,selectBanner,unreadCount,canAutoOpen,tickerLayout} from './announcements-core.mjs';
 
 const nav=document.querySelector('.topbar .nav'),topbar=document.querySelector('.topbar');
-const page=(location.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/i,'');
+const page=location.pathname.startsWith('/tools/')?'daily-tools':(location.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/i,'');
 if(nav&&topbar)start().catch(()=>{ /* The site remains usable if announcements cannot load. */ });
 
 async function start(){

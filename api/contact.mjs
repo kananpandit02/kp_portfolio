@@ -20,11 +20,19 @@ export function validateContactPayload(body) {
   if (body.website !== undefined && body.website !== '') return null;
   const name = cleanString(body.name, 2, 120);
   const email = cleanString(body.email, 3, 254);
-  const phone = cleanString(body.phone, 7, 35);
   const message = cleanString(body.message, 2, 5000, true);
-  if (!name || !email || !emailPattern.test(email) || !phone || !message) return null;
-  const digits = phone.replace(/\D/g, '');
-  if (!/^\+?[0-9(). -]+$/.test(phone) || digits.length < 7 || digits.length > 15) return null;
+  const isToolFeedback = Boolean(message && message.startsWith('[Daily Tools Feedback'));
+  const rawPhone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  let phone = 'Not provided';
+  if (rawPhone) {
+    const cleaned = cleanString(rawPhone, 7, 35);
+    const digits = rawPhone.replace(/\D/g, '');
+    if (!cleaned || !/^\+?[0-9(). -]+$/.test(cleaned) || digits.length < 7 || digits.length > 15) return null;
+    phone = cleaned;
+  } else if (!isToolFeedback) {
+    return null;
+  }
+  if (!name || !email || !emailPattern.test(email) || !message) return null;
   return { name, email, phone, message };
 }
 

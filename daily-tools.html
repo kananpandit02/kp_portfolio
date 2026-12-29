@@ -1095,7 +1095,7 @@
     <div class="dt-fb-row">
       <input type="text" id="dt-fb-name" class="dt-fb-input" placeholder="Your Name *" required minlength="2" maxlength="120" aria-label="Your Name">
       <input type="email" id="dt-fb-email" class="dt-fb-input" placeholder="Email Address *" required maxlength="254" aria-label="Email Address">
-      <input type="tel" id="dt-fb-phone" class="dt-fb-input" placeholder="Phone / WhatsApp *" required minlength="7" maxlength="35" aria-label="Phone or WhatsApp">
+      <input type="tel" id="dt-fb-phone" class="dt-fb-input" placeholder="Phone / WhatsApp (Optional)" maxlength="35" aria-label="Phone or WhatsApp (Optional)">
     </div>
     <select id="dt-fb-tool" class="dt-fb-input" aria-label="Related tool or new suggestion">
       <option value="General / New Tool Suggestion">✨ General / New Tool Suggestion</option>
@@ -1137,8 +1137,12 @@
   const phone=document.getElementById('dt-fb-phone')?.value.trim()||'';
   const msg=document.getElementById('dt-fb-msg')?.value.trim()||'';
   const show=(ok,txt)=>{if(!st)return;st.textContent=txt;st.className='dt-fb-status '+(ok?'ok':'err');st.hidden=false;};
-  if(name.length<2||!email.includes('@')||phone.replace(/\D/g,'').length<7||msg.length<2){
-   show(false,'Please enter valid name, email, phone (7+ digits), and feedback.');
+  if(name.length<2||!email.includes('@')||msg.length<2){
+   show(false,'Please enter valid name, email, and feedback message.');
+   return;
+  }
+  if(phone&&phone.replace(/\D/g,'').length<7){
+   show(false,'Please enter a valid phone number (7+ digits) or leave it blank.');
    return;
   }
   btn.disabled=true;btn.textContent='⏳ Sending…';
@@ -1153,6 +1157,31 @@
    else{
     show(true,'✅ Thank you! Feedback received'+(data.reference?' (Ref: '+data.reference+')':'')+'.');
     form.reset();
+    try{
+     let ty=document.getElementById('dt-ty-dlg');
+     if(!ty){
+      ty=document.createElement('dialog');
+      ty.id='dt-ty-dlg';
+      ty.className='dt-ty-dlg';
+      ty.innerHTML='<div class="dt-ty-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+       +'<div class="dt-ty-hero"><span class="dt-ty-ico" aria-hidden="true">🎉</span><h3 id="dt-ty-title">Thank you!</h3><p>Your feedback makes <b>KP ToolVerse</b> better for everyone.</p></div>'
+       +'<div class="dt-ty-body"><div id="dt-ty-ref" class="dt-ty-ref" hidden></div>'
+       +'<div class="dt-ty-actions"><button type="button" id="dt-ty-ok" class="dt-ty-btn primary">⊞ Back to Tools</button>'
+       +'<button type="button" id="dt-ty-share" class="dt-ty-btn">↗ Share App</button></div></div>';
+      document.body.appendChild(ty);
+      ty.addEventListener('click',e=>{if(e.target===ty)ty.close();});
+      ty.querySelector('#dt-ty-ok').onclick=()=>{ty.close();document.getElementById('tools-catalog')?.scrollIntoView({behavior:'smooth'});};
+      ty.querySelector('#dt-ty-share').onclick=async()=>{
+       const u='https://kananpandit.vercel.app/daily-tools.html';
+       if(navigator.share){try{await navigator.share({title:'KP ToolVerse — Free Daily Tools',text:'30 free private tools in one app!',url:u});return;}catch{}}
+       try{await navigator.clipboard.writeText(u);window.kpToast?.('✓ ToolVerse link copied!');}catch{}
+      };
+     }
+     ty.querySelector('#dt-ty-title').textContent='Thank you, '+name.split(' ')[0]+'! 💖';
+     const rbox=ty.querySelector('#dt-ty-ref');
+     if(data.reference){rbox.textContent='Reference ID: '+data.reference;rbox.hidden=false;}else{rbox.hidden=true;}
+     ty.showModal();
+    }catch{}
     try{
      const c=localStorage.getItem('kp-analytics-consent')!=='denied'&&navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl;
      const v=localStorage.getItem('kp_visitor_id')||'';

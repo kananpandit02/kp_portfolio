@@ -13,6 +13,23 @@
     try { localStorage.setItem(KEY, lang); } catch {}
   }
 
+  // Auto-load Notification Bell & Announcements on all /tools/* pages (bell only, hides ticker for clean workspace)
+  if (location.pathname.startsWith('/tools/')) {
+    document.documentElement.classList.add('kp-in-tool');
+    if (!document.querySelector('link[href*="announcements.css"]')) {
+      const ac = document.createElement('link');
+      ac.rel = 'stylesheet';
+      ac.href = '/announcements.css';
+      document.head.appendChild(ac);
+    }
+    if (!document.querySelector('script[src*="announcements.js"]')) {
+      const as = document.createElement('script');
+      as.type = 'module';
+      as.src = '/announcements.js';
+      document.head.appendChild(as);
+    }
+  }
+
   // Load shared pro UI polish & Bengali + Devanagari fonts once
   if (!document.querySelector('link[data-kp-tools-ui]')) {
     const ui = document.createElement('link');
@@ -862,17 +879,18 @@
       bnav.className = 'dt-bottom-nav';
       bnav.setAttribute('aria-label', 'ToolVerse mobile navigation');
       const items = [
-        { ico: '🏠', lbl: labels[0], href: '/daily-tools.html', active: p === '/daily-tools.html' },
-        { ico: '📄', lbl: labels[1], href: '/tools/pdf-merge.html', active: p === '/tools/pdf-merge.html' || p === '/tools/pdf-editor.html' },
-        { ico: '🖼️', lbl: labels[2], href: '/tools/image-resizer.html', active: p === '/tools/image-resizer.html' },
-        { ico: '⌕', lbl: labels[3], search: true },
-        { ico: '💬', lbl: labels[4], href: p === '/daily-tools.html' ? '#tool-feedback' : '/daily-tools.html#tool-feedback', active: false }
+        { svg: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h4.5v-5.5h3V20H18a1 1 0 0 0 1-1V9.5"/>', lbl: labels[0], href: '/daily-tools.html', active: p === '/daily-tools.html' },
+        { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 14h8M8 18h5"/>', lbl: labels[1], href: '/tools/pdf-merge.html', active: p === '/tools/pdf-merge.html' || p === '/tools/pdf-editor.html' },
+        { svg: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-4.5-4.5L6 21"/>', lbl: labels[2], href: '/tools/image-resizer.html', active: p === '/tools/image-resizer.html' },
+        { svg: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', lbl: labels[3], search: true },
+        { svg: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>', lbl: labels[4], href: p === '/daily-tools.html' ? '#tool-feedback' : '/daily-tools.html#tool-feedback', active: false }
       ];
+      const mkIco = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
       items.forEach(it => {
         if (it.search) {
           const sb = document.createElement('button');
           sb.type = 'button';
-          sb.innerHTML = `<span aria-hidden="true">${it.ico}</span><b>${it.lbl}</b>`;
+          sb.innerHTML = `<span class="dt-bn-ico" aria-hidden="true">${mkIco(it.svg)}</span><b>${it.lbl}</b>`;
           sb.onclick = openDlg;
           bnav.append(sb);
           return;
@@ -880,7 +898,7 @@
         const a = document.createElement('a');
         a.href = it.href;
         if (it.active) { a.className = 'is-active'; a.setAttribute('aria-current', 'page'); }
-        const s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); s.textContent = it.ico;
+        const s = document.createElement('span'); s.className = 'dt-bn-ico'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = mkIco(it.svg);
         const b = document.createElement('b'); b.textContent = it.lbl;
         a.append(s, b);
         bnav.append(a);
