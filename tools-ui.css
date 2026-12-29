@@ -587,21 +587,50 @@ html.kp-pwa-app[data-kp-theme="dark"] .topbar .kp-pwa-home-pill {
   box-shadow: 0 2px 8px rgba(250, 204, 21, 0.28) !important;
 }
 @media (max-width: 680px) {
-  html.kp-pwa-app .topbar {
+  html.kp-pwa-app .topbar .nav {
     gap: 6px !important;
-    padding-left: 10px !important;
-    padding-right: 10px !important;
+    padding-inline: 10px !important;
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
   }
   html.kp-pwa-app .topbar .brand {
-    font-size: 0.94rem !important;
+    font-size: 0.96rem !important;
     gap: 5px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  html.kp-pwa-app .topbar .navlinks {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    overflow: visible !important;
+  }
+  html.kp-pwa-app .topbar .kp-pwa-home-pill {
+    padding: 6px 11px !important;
+    font-size: 0.78rem !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
   }
   html.kp-pwa-app .topbar .kp-theme {
-    padding: 5px 8px !important;
-    font-size: 0.72rem !important;
-    gap: 3px !important;
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+    font-size: 0 !important;
+    line-height: 1 !important;
+    gap: 0 !important;
+    border-radius: 50% !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    flex: 0 0 36px !important;
+  }
+  html.kp-pwa-app .topbar .kp-theme::after {
+    font-size: 16px !important;
+    margin: 0 !important;
+  }
+  html.kp-pwa-app .topbar .kp-theme svg {
+    width: 18px !important;
+    height: 18px !important;
   }
 }
 [data-kp-theme="dark"] .hub-live-pill {
