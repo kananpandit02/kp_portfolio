@@ -1270,7 +1270,8 @@
       const a = document.createElement('a');
       a.className = 'kp-pwa-home-pill';
       a.href = '/daily-tools.html';
-      a.textContent = '⊞ All Tools';
+      a.textContent = '⊞ All';
+      a.setAttribute('aria-label', 'All Tools');
       navWrap.prepend(a);
     }
 

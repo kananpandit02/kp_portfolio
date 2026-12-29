@@ -551,13 +551,18 @@ html.kp-pwa-app .topbar .brand {
   font-weight: 800;
   white-space: nowrap;
 }
-html.kp-pwa-app .topbar .navlinks {
+html.kp-pwa-app .topbar .navlinks,
+html.kp-pwa-app .topbar.kp-ann-ready .navlinks {
   display: flex !important;
   position: static !important;
   flex: 0 0 auto !important;
   width: auto !important;
+  max-width: none !important;
+  max-height: none !important;
   overflow: visible !important;
-  justify-content: flex-end;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
   border: 0 !important;
