@@ -621,7 +621,7 @@
       {t:'Percentage, GST & EMI Calculator',k:'percentage marks discount gst loan emi',u:'/tools/percentage-emi.html'},
       {t:'SIP, FD & Compound Interest',k:'sip fd rd investment compound interest',u:'/tools/investment-calc.html'},
       {t:'Word Counter & Text Tools',k:'word counter character text essay',u:'/tools/word-counter.html'},
-      {t:'Unit Converter',k:'unit converter length weight temp speed data',u:'/tools/unit-converter.html'},
+      {t:'Unit Converter (Math Studio)',k:'unit converter length weight temp speed data',u:'/tools/math-studio.html#units'},
       {t:'Hardware Tester',k:'hardware test mic camera keyboard speaker screen',u:'/tools/hardware-tester.html'}
     ];
 
@@ -784,7 +784,256 @@
         dlg.open ? dlg.close() : openDlg();
       }
     });
+
+    // Shared 5-tab native mobile bottom navigation bar across ALL ToolVerse pages
+    if (!document.querySelector('.dt-bottom-nav')) {
+      const p = location.pathname;
+      const bnav = document.createElement('nav');
+      bnav.className = 'dt-bottom-nav';
+      bnav.setAttribute('aria-label', 'ToolVerse mobile navigation');
+      const items = [
+        { ico: '⊞', lbl: 'Hub', href: '/daily-tools.html', active: p === '/daily-tools.html' },
+        { ico: '🖼️', lbl: 'Image', href: '/tools/image-resizer.html', active: p === '/tools/image-resizer.html' },
+        { ico: '📷', lbl: 'Scan', href: '/tools/pdf-merge.html', active: p === '/tools/pdf-merge.html' },
+        { ico: '🧮', lbl: 'Calc', href: '/tools/age-calculator.html', active: p === '/tools/age-calculator.html' || p === '/tools/math-studio.html' }
+      ];
+      items.forEach(it => {
+        const a = document.createElement('a');
+        a.href = it.href;
+        if (it.active) { a.className = 'is-active'; a.setAttribute('aria-current', 'page'); }
+        const s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); s.textContent = it.ico;
+        const b = document.createElement('b'); b.textContent = it.lbl;
+        a.append(s, b);
+        bnav.append(a);
+      });
+      const sb = document.createElement('button');
+      sb.type = 'button';
+      sb.innerHTML = '<span aria-hidden="true">⌕</span><b>Search</b>';
+      sb.onclick = openDlg;
+      bnav.append(sb);
+      document.body.append(bnav);
+    }
+
+    // Smart floating Back-to-Top pill (shows after scrolling down 520px)
+    if (!document.getElementById('kp-to-top')) {
+      const topBtn = document.createElement('button');
+      topBtn.type = 'button';
+      topBtn.id = 'kp-to-top';
+      topBtn.setAttribute('aria-label', 'Back to top');
+      topBtn.textContent = '↑';
+      topBtn.hidden = true;
+      topBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.body.append(topBtn);
+      let raf = 0;
+      window.addEventListener('scroll', () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          topBtn.hidden = window.scrollY < 520;
+          raf = 0;
+        });
+      }, { passive: true });
+    }
+
+    // Reusable Studio Guide (Video-Ready Slot) + 1-Tap Share button on every /tools/* page
+    if (location.pathname.startsWith('/tools/') && nav && !document.getElementById('tv-guide-btn')) {
+      // Future: paste any YouTube / Shorts / MP4 URL here to light up the video tutorial automatically!
+      const STUDIO_VIDEOS = {
+        '/tools/image-resizer.html': { title: 'Image Studio', video: '', steps: ['Upload a photo or tap 📷 Camera (Torch + Doc Clean supported).', 'Pick a 1-click preset (PAN, WBCS, Passport) or set exact KB.', 'Adjust Crop / BG / HD Restore, then tap Download.'] },
+        '/tools/pdf-merge.html': { title: 'PDF Studio', video: '', steps: ['Upload PDFs/photos or tap Camera to scan pages with auto-crop & Torch.', 'Reorder, rotate, compress, sign or unlock pages locally.', 'Tap Build / Download PDF — zero files leave your device.'] },
+        '/tools/age-calculator.html': { title: 'Calculator Studio', video: '', steps: ['Switch tabs: Age, Rashi, Numerology, State-wise Area or Daily.', 'Enter your values to see live calculations & SVG visuals.', 'Tap PNG or WhatsApp to share a crisp 1080×1350 card.'] },
+        '/tools/math-studio.html': { title: 'Math Studio', video: '', steps: ['Choose Graph Plotter, Scientific, Solver, Matrix, Stats or Units.', 'Plot up to 3 curves with shaded area, zoom & drag-pan.', 'Export your graph as a crisp PNG image anytime.'] },
+        '/tools/biodata-maker.html': { title: 'Career & Docs Studio', video: '', steps: ['Choose a free template & role preset or Auto-Write content.', 'Switch to ATS Checker to score your CV (0–100) with tips.', 'Download print-ready PDF or copy your AI prompt.'] },
+        '/tools/gst-invoice.html': { title: 'Business & Bill Studio', video: '', steps: ['Add business details, customer info & line items with GST.', 'Preview your clean invoice live with auto totals.', 'Download PDF or send a 1-tap WhatsApp payment reminder.'] },
+        '/tools/form-pad.html': { title: 'Form Studio', video: '', steps: ['Pick an official letter/application template or start fresh.', 'Use Polish Official Tone to sharpen wording instantly.', 'Download or print cleanly in EN/BN/HI.'] },
+        '/tools/qr-generator.html': { title: 'QR & Chat Studio', video: '', steps: ['Create UPI posters, Wi-Fi/vCard/Link QR or open Direct WhatsApp.', 'Scan any QR using your camera or uploaded image.', 'Save your styled QR poster as high-res PNG.'] }
+      };
+      const meta = STUDIO_VIDEOS[location.pathname] || {
+        title: document.title.split('–')[0].split('|')[0].trim() || 'KP ToolVerse Studio',
+        video: '',
+        steps: ['Add your file or input inside the workspace above.', 'Adjust presets or options for your exact requirement.', 'Preview live and download or share — 100% private in browser.']
+      };
+
+      const gBtn = document.createElement('button');
+      gBtn.type = 'button';
+      gBtn.id = 'tv-guide-btn';
+      gBtn.innerHTML = '<span class="tv-g-dot" aria-hidden="true"></span>▶ How to Use';
+      gBtn.className = 'tv-mini-pill';
+      gBtn.title = 'Quick guide & video tutorial';
+
+      const shBtn = document.createElement('button');
+      shBtn.type = 'button';
+      shBtn.id = 'tv-share-btn';
+      shBtn.textContent = '↗ Share';
+      shBtn.className = 'tv-mini-pill';
+
+      const wrap = nav.lastElementChild;
+      if (wrap && wrap.tagName === 'DIV') {
+        wrap.prepend(gBtn, shBtn);
+      } else {
+        nav.append(gBtn, shBtn);
+      }
+
+      const gdlg = document.createElement('dialog');
+      gdlg.id = 'tv-guide-dlg';
+      gdlg.className = 'tv-guide-dlg';
+      const rawVideo = (meta.video || '').trim();
+      const isDirectVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(rawVideo);
+      const embedUrl = (!isDirectVideo && rawVideo)
+        ? rawVideo.replace('watch?v=', 'embed/').replace('youtu.be/', 'www.youtube.com/embed/').replace('/shorts/', '/embed/')
+        : '';
+      const ytSrc = embedUrl ? (embedUrl + (embedUrl.includes('?') ? '&' : '?') + 'rel=0&modestbranding=1') : '';
+      gdlg.innerHTML = `
+        <div class="tv-gd-head">
+          <h3>▶ ${meta.title} — How to Use</h3>
+          <button type="button" id="tv-gd-x" aria-label="Close guide">✕</button>
+        </div>
+        <div id="tv-gd-body" class="tv-gd-body">
+          ${rawVideo ? '<div class="tv-gd-video" id="tv-gd-video"></div>' : '<div class="tv-gd-ph"><span>🎬</span><b>Video Tutorial Coming Soon</b><small>Short step-by-step demo will play right here inside this popup!</small></div>'}
+          <ol class="tv-gd-steps">${meta.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+          <div class="tv-gd-trust">🔒 100% Private · ⚡ Instant · Zero Ads · Free Forever</div>
+        </div>
+      `;
+      document.body.append(gdlg);
+      gBtn.onclick = () => {
+        if (rawVideo) {
+          const slot = gdlg.querySelector('#tv-gd-video');
+          if (slot && !slot.firstChild) {
+            if (isDirectVideo) {
+              const v = document.createElement('video');
+              v.src = rawVideo;
+              v.controls = true;
+              v.playsInline = true;
+              v.preload = 'metadata';
+              v.style.cssText = 'width:100%;height:100%;display:block;background:#000';
+              slot.append(v);
+            } else {
+              slot.innerHTML = `<iframe src="${ytSrc}" title="${meta.title} tutorial" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+            }
+          }
+        }
+        gdlg.showModal();
+      };
+      gdlg.querySelector('#tv-gd-x').onclick = () => gdlg.close();
+      gdlg.addEventListener('click', e => { if (e.target === gdlg) gdlg.close(); });
+      gdlg.addEventListener('close', () => {
+        const slot = gdlg.querySelector('#tv-gd-video');
+        if (slot) {
+          const v = slot.querySelector('video');
+          if (v) { try { v.pause(); } catch {} }
+          slot.replaceChildren();
+        }
+      });
+
+      shBtn.onclick = async () => {
+        const url = location.href;
+        const shareData = { title: meta.title + ' — KP ToolVerse', text: 'Free, fast & 100% private tool: ' + meta.title, url };
+        if (navigator.share) {
+          try { await navigator.share(shareData); return; } catch {}
+        }
+        try {
+          await navigator.clipboard.writeText(url);
+          window.kpToast?.('✓ Tool link copied!');
+          const old = shBtn.textContent;
+          shBtn.textContent = '✓ Copied!';
+          setTimeout(() => { shBtn.textContent = old; }, 1600);
+        } catch {
+          prompt('Copy this tool link:', url);
+        }
+      };
+    }
+
+    // ★ Pin / Favorite Tools on daily-tools.html (localStorage, zero login)
+    const grid = document.getElementById('dt-tools-grid');
+    const catalog = document.getElementById('tools-catalog');
+    if (grid && catalog && !document.getElementById('dt-fav-strip')) {
+      const FKEY = 'tv_fav_tools';
+      let favs = [];
+      try { favs = JSON.parse(localStorage.getItem(FKEY) || '[]'); if (!Array.isArray(favs)) favs = []; } catch { favs = []; }
+      const strip = document.createElement('div');
+      strip.id = 'dt-fav-strip';
+      strip.className = 'dt-fav-strip';
+      strip.hidden = true;
+      catalog.prepend(strip);
+
+      const renderFavs = () => {
+        strip.replaceChildren();
+        const valid = favs.map(id => document.getElementById(id)).filter(Boolean);
+        if (!valid.length) { strip.hidden = true; return; }
+        strip.hidden = false;
+        const lbl = document.createElement('span');
+        lbl.className = 'dt-fav-lbl';
+        lbl.textContent = '★ Pinned:';
+        strip.append(lbl);
+        valid.forEach(card => {
+          const link = card.querySelector('a.dt-use-btn, a[href]');
+          const title = card.querySelector('h3')?.textContent?.trim() || card.id;
+          const ico = card.querySelector('.dt-tool-icon')?.textContent?.trim() || '★';
+          if (!link) return;
+          const pill = document.createElement('a');
+          pill.className = 'dt-fav-pill';
+          pill.href = link.getAttribute('href');
+          pill.textContent = `${ico} ${title.split('—')[0].trim()}`;
+          strip.append(pill);
+        });
+      };
+
+      grid.querySelectorAll('.hub-product-card[id]').forEach(card => {
+        const top = card.querySelector('.hub-product-top');
+        if (!top || top.querySelector('.dt-star-btn')) return;
+        const star = document.createElement('button');
+        star.type = 'button';
+        star.className = 'dt-star-btn';
+        const sync = () => {
+          const on = favs.includes(card.id);
+          star.textContent = on ? '★' : '☆';
+          star.setAttribute('aria-pressed', String(on));
+          star.setAttribute('aria-label', (on ? 'Unpin ' : 'Pin ') + card.id);
+          star.title = on ? 'Unpin from favorites' : 'Pin to favorites';
+        };
+        sync();
+        star.onclick = e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (favs.includes(card.id)) {
+            favs = favs.filter(x => x !== card.id);
+            window.kpToast?.('Removed from Pinned');
+          } else {
+            favs = [card.id, ...favs].slice(0, 6);
+            window.kpToast?.('★ Pinned to Favorites!');
+          }
+          try { localStorage.setItem(FKEY, JSON.stringify(favs)); } catch {}
+          sync();
+          renderFavs();
+        };
+        top.append(star);
+      });
+      renderFavs();
+    }
   }
+
+  // Respect phone's system Dark/Light theme on very first visit (never overrides manual choice)
+  try {
+    if (!localStorage.getItem('kp-verse-theme') && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.dataset.kpTheme = 'dark';
+      localStorage.setItem('kp-verse-theme', 'dark');
+    }
+  } catch {}
+
+  // Lightweight unified native toast pill for Copy / Pin / Share feedback
+  window.kpToast = (msg) => {
+    let t = document.getElementById('kp-ui-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'kp-ui-toast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.append(t);
+    }
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => { t.hidden = true; }, 1900);
+  };
 
   // Detect installed PWA / Android standalone app mode (Pure ToolVerse experience)
   const IS_PWA =
@@ -796,6 +1045,28 @@
     window.navigator.standalone === true ||
     document.referrer.startsWith('android-app://');
   if (IS_PWA) document.documentElement.classList.add('kp-pwa-app');
+
+  // Instant link prefetch on hover/touchstart for lag-free tool switching
+  (() => {
+    const seen = new Set();
+    const prefetch = (el) => {
+      const a = el?.closest?.('a[href]');
+      if (!a) return;
+      try {
+        const u = new URL(a.getAttribute('href'), location.origin);
+        if (u.origin !== location.origin || u.pathname === location.pathname) return;
+        if (!(u.pathname === '/daily-tools.html' || u.pathname.startsWith('/tools/'))) return;
+        if (seen.has(u.pathname)) return;
+        seen.add(u.pathname);
+        const lk = document.createElement('link');
+        lk.rel = 'prefetch';
+        lk.href = u.pathname;
+        document.head.appendChild(lk);
+      } catch {}
+    };
+    document.addEventListener('pointerover', e => prefetch(e.target), { passive: true });
+    document.addEventListener('touchstart', e => prefetch(e.target), { passive: true });
+  })();
 
   // Track /tools/* studio visits under 'daily-tools' (honors DNT/GPC & opt-out)
   if (location.pathname.startsWith('/tools/') && typeof crypto !== 'undefined' && crypto.randomUUID) {
