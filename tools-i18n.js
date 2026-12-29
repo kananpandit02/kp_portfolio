@@ -35,7 +35,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261229c';
+    ui.href = '/tools-ui.css?v=20261229d';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -1423,7 +1423,7 @@
         <a class="kp-dr-link" href="/business.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">🚀</span><span>Projects &amp; Innovation ↗</span></a>
         <a class="kp-dr-link" href="/contact.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">✉</span><span>Contact / Business ↗</span></a>
       </div>
-      <div class="kp-dr-foot">100% Free &amp; Local · KP ToolVerse v1.0</div>
+      <div class="kp-dr-foot">🔒 Free · Safe · Fast · Reliable · v1.0</div>
     `;
 
     document.body.append(bg, drawer);
