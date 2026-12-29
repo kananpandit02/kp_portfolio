@@ -974,7 +974,7 @@ dialog#scan #scan-shutter {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   /* Native 5-tab fixed bottom app bar across ALL ToolVerse pages */
   body:has(.dt-bottom-nav) {
     padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important;
@@ -1444,49 +1444,185 @@ html {
   }
 }
 
-@media (max-width: 540px) {
-  /* Native 2-column compact tool grid — cuts mobile scrolling by ~60%! */
-  #dt-tools-grid.dt-tools-grid-compact {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 11px !important;
-  }
-  #dt-tools-grid .hub-product-card {
-    padding: 12px !important;
+@media (max-width: 680px) {
+  /* === TRUE NATIVE MOBILE APP LAYOUT (PhonePe / iLovePDF / CamScanner feel!) === */
+  .dt-neo-hero {
+    padding: 12px 14px !important;
+    margin-bottom: 10px !important;
     border-radius: 16px !important;
     box-shadow: 3px 3px 0 #0f172a !important;
+  }
+  .dt-neo-hero h1 {
+    font-size: 1.18rem !important;
+    line-height: 1.22 !important;
+    margin: 4px 0 0 !important;
+  }
+  .dt-neo-hero .hub-hero-copy p,
+  .dt-neo-hero .biz-actions,
+  .dt-neo-hero .dt-neo-badges {
+    display: none !important;
+  }
+
+  /* Tighter, cleaner top utility strip */
+  .hub-back-nav {
+    margin: 6px 0 8px !important;
+    gap: 6px !important;
+  }
+  #tv-apk-hint {
+    width: 100%;
+    font-size: 10px !important;
+    opacity: 0.8;
+  }
+
+  /* Compact Quick Launch tiles */
+  .dt-launchpad {
+    margin: 0 0 12px !important;
+    gap: 6px !important;
+  }
+  .dt-lp-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 8px !important;
   }
-  #dt-tools-grid .dt-tool-icon {
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    font-size: 1.4rem !important;
-    border-radius: 12px !important;
+  .dt-lp-tile {
+    justify-items: center !important;
+    text-align: center !important;
+    padding: 10px 6px !important;
+    border-radius: 14px !important;
+    border-width: 1.5px !important;
+    box-shadow: 2px 2px 0 #0f172a !important;
   }
-  #dt-tools-grid .hub-status.open {
-    font-size: 0.62rem !important;
-    padding: 2px 6px !important;
+  .dt-lp-ico {
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 1.25rem !important;
+    border-width: 1.5px !important;
+    box-shadow: none !important;
+    margin-bottom: 2px !important;
+  }
+  .dt-lp-tile b {
+    font-size: 0.7rem !important;
+    line-height: 1.15 !important;
+  }
+  .dt-lp-tile small {
+    display: none !important;
+  }
+
+  /* Compact search & single-row scrollable chips */
+  .dt-controls-box {
+    padding: 10px 11px !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+    border-width: 1.8px !important;
+    border-radius: 16px !important;
+    box-shadow: 3px 3px 0 #0f172a !important;
+  }
+  .dt-search-chips,
+  .dt-catalog-bar .hub-filter-bar,
+  .dt-recent-row {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    max-width: 100% !important;
+    padding-bottom: 2px !important;
+  }
+  .dt-search-chips button,
+  .dt-catalog-bar .hub-filter-bar button,
+  .dt-recent-row a {
+    flex: none !important;
+    white-space: nowrap !important;
+  }
+
+  /* Clean 3-column App Icon Grid (cuts page height by ~75%!) */
+  #dt-tools-grid.dt-tools-grid-compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+  #dt-tools-grid .hub-product-card {
+    padding: 11px 7px 10px !important;
+    border-radius: 16px !important;
+    border-width: 1.6px !important;
+    box-shadow: 2px 3px 0 #0f172a !important;
+    gap: 6px !important;
+    align-items: center !important;
+    text-align: center !important;
   }
   #dt-tools-grid .dt-card-banner {
-    gap: 8px !important;
+    display: grid !important;
+    justify-items: center !important;
+    gap: 6px !important;
+    width: 100%;
+  }
+  #dt-tools-grid .hub-product-top {
+    justify-content: center !important;
+    width: 100%;
+    position: relative;
+  }
+  #dt-tools-grid .dt-tool-icon {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    font-size: 1.45rem !important;
+    border-radius: 13px !important;
+    border-width: 1.6px !important;
+    box-shadow: 1px 2px 0 #0f172a !important;
+  }
+  #dt-tools-grid .dt-star-btn {
+    position: absolute !important;
+    top: -5px !important;
+    right: -2px !important;
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    font-size: 0.72rem !important;
+    border-width: 1.2px !important;
+  }
+  #dt-tools-grid .hub-status.open,
+  #dt-tools-grid .hub-product-card p,
+  #dt-tools-grid .dt-mini-viz,
+  #dt-tools-grid .dt-use-btn {
+    font-size: 0 !important;
+    color: transparent !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  #dt-tools-grid .dt-card-body {
+    gap: 0 !important;
+    padding: 0 !important;
+    height: 0 !important;
+  }
+  #dt-tools-grid .dt-use-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
   }
   #dt-tools-grid .dt-card-banner h3 {
-    font-size: 0.86rem !important;
-    line-height: 1.26 !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  #dt-tools-grid .hub-product-card p,
-  #dt-tools-grid .dt-mini-viz {
-    display: none !important;
+}
+
+@media (max-width: 350px) {
+  #dt-tools-grid.dt-tools-grid-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
-  #dt-tools-grid .dt-use-btn {
-    min-height: 34px !important;
-    font-size: 0.74rem !important;
-    padding: 5px 8px !important;
-    border-radius: 10px !important;
-    box-shadow: 2px 2px 0 #0f172a !important;
+}
+
+@media (max-width: 540px) {
+  .dt-fav-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
+  .dt-fav-lbl { flex: none; }
 }
