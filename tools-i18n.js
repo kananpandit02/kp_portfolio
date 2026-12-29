@@ -760,6 +760,51 @@
       a.textContent = '⊞ All Tools';
       navWrap.prepend(a);
     }
+
+    // Keep non-ToolVerse links (portfolio, resume, blog, etc.) opening in external browser
+    // so users never get stranded outside the KP ToolVerse app window.
+    const isToolPath = (href) => {
+      try {
+        const u = new URL(href, location.origin);
+        if (u.origin !== location.origin) return false;
+        return u.pathname === '/daily-tools.html' || u.pathname.startsWith('/tools/');
+      } catch {
+        return true;
+      }
+    };
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const raw = a.getAttribute('href') || '';
+      if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('javascript:')) return;
+      if (a.closest('.topbar')) return;
+      try {
+        const u = new URL(raw, location.origin);
+        if (u.origin === location.origin && !isToolPath(raw)) {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        }
+      } catch {}
+    });
+
+    // Subtle native-style Offline / Back Online status pill
+    if (!document.getElementById('kp-pwa-net-toast')) {
+      const toast = document.createElement('div');
+      toast.id = 'kp-pwa-net-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.hidden = true;
+      document.body.appendChild(toast);
+      let hideTimer = null;
+      const showNet = (msg, ok) => {
+        clearTimeout(hideTimer);
+        toast.textContent = msg;
+        toast.className = ok ? 'kp-pwa-toast-ok' : 'kp-pwa-toast-off';
+        toast.hidden = false;
+        if (ok) hideTimer = setTimeout(() => { toast.hidden = true; }, 2600);
+      };
+      if (navigator.onLine === false) showNet('Offline mode — local tools still work ⚡', false);
+      window.addEventListener('offline', () => showNet('Offline mode — local tools still work ⚡', false));
+      window.addEventListener('online', () => showNet('Back online ✓', true));
+    }
   }
 
   window.KP_TOOLS_LANG = lang;

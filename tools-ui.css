@@ -581,3 +581,51 @@ html.kp-pwa-app[data-kp-theme="dark"] .topbar .kp-pwa-home-pill {
   border-color: #94a3b8;
   box-shadow: 2px 2px 0 #000;
 }
+html.kp-pwa-app body {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+html.kp-pwa-app button,
+html.kp-pwa-app a,
+html.kp-pwa-app .dt-tab,
+html.kp-pwa-app .dt-chip {
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.kp-pwa-app * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+html.kp-pwa-app .topbar button,
+html.kp-pwa-app .topbar a,
+html.kp-pwa-app .dt-tab {
+  user-select: none;
+  -webkit-user-select: none;
+}
+#kp-pwa-net-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 9999;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 2px solid #0f172a;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 #0f172a;
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#kp-pwa-net-toast.kp-pwa-toast-off {
+  background: #fef08a;
+  color: #0f172a;
+}
+#kp-pwa-net-toast.kp-pwa-toast-ok {
+  background: #bbf7d0;
+  color: #064e3b;
+}

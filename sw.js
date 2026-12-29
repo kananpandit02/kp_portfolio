@@ -1,7 +1,7 @@
-/* KP ToolVerse Service Worker — Network-First (always fresh after git push to main) with offline fallback. */
+/* KP ToolVerse Service Worker — Hybrid: Stale-While-Revalidate for instant CSS/JS/icon load + Network-First (3.5s timeout fallback) for HTML pages. */
 'use strict';
 
-const CACHE = 'kp-toolverse-v1';
+const CACHE = 'kp-toolverse-v2';
 const CORE = [
   '/daily-tools.html',
   '/manifest.json',
@@ -27,6 +27,14 @@ self.addEventListener('activate', event => {
   );
 });
 
+function cachePut(req, res) {
+  if (res && res.ok && res.type === 'basic') {
+    const copy = res.clone();
+    caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+  }
+  return res;
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -43,16 +51,44 @@ self.addEventListener('fetch', event => {
     /^\/kp-toolverse-(192|512)\.png$/i.test(url.pathname);
   if (!isToolAsset) return;
 
-  // Network-First: users always see latest live Vercel deploy immediately; falls back to cache offline
-  event.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res && res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-        }
-        return res;
+  const isStatic = /\.(css|js|png|jpe?g|webp|svg|woff2?)$/i.test(url.pathname) || url.pathname === '/manifest.json';
+
+  if (isStatic) {
+    // Stale-While-Revalidate: instant 0ms launch from cache + silent background update
+    event.respondWith(
+      caches.match(req).then(cached => {
+        const net = fetch(req).then(res => cachePut(req, res)).catch(() => cached);
+        return cached || net;
       })
-      .catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('/daily-tools.html') : undefined)))
+    );
+    return;
+  }
+
+  // HTML pages: Network-First with 3.5s slow-network fallback to cache
+  event.respondWith(
+    new Promise(resolve => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          caches.match(req).then(hit => {
+            if (!settled && hit) { settled = true; resolve(hit); }
+          }).catch(() => {});
+        }
+      }, 3500);
+      fetch(req)
+        .then(res => {
+          clearTimeout(timer);
+          cachePut(req, res);
+          if (!settled) { settled = true; resolve(res); }
+        })
+        .catch(() => {
+          clearTimeout(timer);
+          if (!settled) {
+            settled = true;
+            caches.match(req)
+              .then(hit => resolve(hit || (req.mode === 'navigate' ? caches.match('/daily-tools.html') : undefined)));
+          }
+        });
+    })
   );
 });
