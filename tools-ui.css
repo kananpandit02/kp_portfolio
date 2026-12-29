@@ -1044,9 +1044,48 @@ dialog#scan #scan-shutter {
     line-height: 1.1;
     letter-spacing: 0.01em;
   }
-  /* Raise floating KAI button & net toast above bottom nav on mobile */
+  /* Compact jewel-like KAI floating button above bottom nav on mobile */
   body:has(.dt-bottom-nav) .ai-chatbot-btn {
-    bottom: calc(86px + env(safe-area-inset-bottom)) !important;
+    right: 8px !important;
+    bottom: calc(80px + env(safe-area-inset-bottom)) !important;
+    transform: scale(0.78);
+    transform-origin: bottom right;
+  }
+  /* Sleek compact Notice Board & Feedback Box on mobile */
+  .dt-board {
+    border-width: 1.8px !important;
+    border-radius: 18px !important;
+    box-shadow: 3px 3px 0 #0f172a !important;
+  }
+  .dt-board-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .dt-stat-pill {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 8px 6px !important;
+    gap: 3px !important;
+    border-width: 1.6px !important;
+    box-shadow: 2px 2px 0 #0f172a !important;
+  }
+  .dt-stat-pill span {
+    font-size: 0.67rem !important;
+    line-height: 1.15 !important;
+  }
+  .dt-stat-pill strong {
+    font-size: 1.08rem !important;
+  }
+  .dt-notice-row {
+    padding: 13px 14px !important;
+    gap: 10px !important;
+  }
+  .dt-feedback-box {
+    border-width: 1.8px !important;
+    border-radius: 18px !important;
+    padding: 14px !important;
+    box-shadow: 3px 3px 0 #0f172a !important;
   }
   body:has(.dt-bottom-nav) #kp-pwa-net-toast {
     bottom: calc(84px + env(safe-area-inset-bottom)) !important;
@@ -1409,6 +1448,86 @@ main iframe {
   color: var(--muted);
   text-align: center;
 }
+/* === Matching Centered Card Developer Footer (Light & Dark, matches sample 1:1) === */
+footer.footer.kp-gw-footer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 14px !important;
+  padding: 24px 18px 20px !important;
+  margin: 24px 0 18px !important;
+  border-radius: 22px !important;
+  border: 2px solid #0f172a !important;
+  background: #ffffff !important;
+  box-shadow: 4px 4px 0 #0f172a !important;
+}
+[data-kp-theme="dark"] footer.footer.kp-gw-footer {
+  background: #0f172a !important;
+  border-color: #64748b !important;
+  box-shadow: 4px 4px 0 #000000 !important;
+}
+footer.footer.kp-gw-footer .footer-main {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100%;
+}
+footer.footer.kp-gw-footer .footer-brand {
+  font-size: 1.45rem !important;
+  font-weight: 850 !important;
+  text-decoration: none !important;
+  letter-spacing: -0.02em;
+}
+footer.footer.kp-gw-footer .footer-note {
+  margin: 0 !important;
+  font-size: 0.88rem !important;
+  color: var(--muted) !important;
+}
+footer.footer.kp-gw-footer .footer-socials {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-top: 6px !important;
+}
+footer.footer.kp-gw-footer .footer-socials a {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 999px !important;
+  background: var(--gw-social, #242936) !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 800 !important;
+  font-size: 1rem !important;
+  text-decoration: none !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.2);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+footer.footer.kp-gw-footer .footer-socials a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(15, 23, 42, 0.28);
+}
+footer.footer.kp-gw-footer .footer-socials a span,
+footer.footer.kp-gw-footer .footer-socials a svg {
+  color: #ffffff !important;
+  fill: #ffffff !important;
+}
+footer.footer.kp-gw-footer .footer-bottom {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100%;
+  padding-top: 14px !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.35) !important;
+  font-size: 0.82rem !important;
+}
 .kp-dev-sig {
   display: inline-flex;
   align-items: center;
@@ -1762,8 +1881,7 @@ dialog#viewer #page-num {
 }
 
 @media (max-width: 680px) {
-  /* Pure ToolVerse mobile header: hide portfolio hamburger menu, CV button & Back-to-Home clutter */
-  .topbar .menu-toggle,
+  /* Pure ToolVerse mobile header: hide CV button & Back-to-Home clutter (keep hamburger menu) */
   .topbar .pill[href*="Resume"],
   .hub-back-link[href="index.html"],
   .hub-back-link[href="/index.html"],
