@@ -35,7 +35,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261229g';
+    ui.href = '/tools-ui.css?v=20261229h';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -1482,6 +1482,14 @@
 
     const checkUpdate = async () => {
       try {
+        // Inside Native Kotlin Android app, trigger instant GitHub Release check (bypasses 12h throttle!)
+        if (window.KPAndroidUpdater && typeof window.KPAndroidUpdater.checkNow === 'function') {
+          window.KPAndroidUpdater.checkNow();
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {});
+          }
+          return;
+        }
         if (!('serviceWorker' in navigator)) return notify('✓ You are on the latest version!');
         const reg = await navigator.serviceWorker.getRegistration();
         if (!reg) return notify('✓ You are on the latest version!');
