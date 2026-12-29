@@ -630,3 +630,33 @@ html.kp-pwa-app .dt-tab {
   background: #bbf7d0;
   color: #064e3b;
 }
+
+/* Mobile-safe fit for top utility nav & search/filter controls (360px+) */
+.hub-back-nav {
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+.hub-back-nav > div {
+  max-width: 100%;
+}
+@media (max-width: 540px) {
+  .dt-controls-box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dt-catalog-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .dt-tool-search-wrap {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #tv-qk-btn, #tv-apk-btn, #tv-pwa-btn {
+    min-height: 36px;
+    padding: 6px 11px !important;
+    font-size: 11.5px !important;
+  }
+}
