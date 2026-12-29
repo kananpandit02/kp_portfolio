@@ -729,44 +729,107 @@
       nav.append(wrap);
     }
 
-    // Quick Search Dialog
+    // Spotlight / Raycast-Style Interactive Quick Search Dialog
     const dlg = document.createElement('dialog');
     dlg.id = 'tv-qk-dlg';
-    dlg.style.cssText = 'margin:8vh auto auto;width:min(94vw,520px);border:2.5px solid #191931;border-radius:18px;padding:14px;background:#fff;color:#0f172a;box-shadow:6px 6px 0 #191931';
-    dlg.innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input id="tv-qk-in" type="search" placeholder="Search tools: PAN, Graph, CV, Bigha, PDF…" style="flex:1;padding:10px 12px;border:2px solid #191931;border-radius:11px;font:700 14px/1.2 inherit;outline:none"><button type="button" id="tv-qk-x" style="padding:8px 12px;border:2px solid #191931;border-radius:11px;background:#f1f5f9;font-weight:800;cursor:pointer">✕</button></div><div id="tv-qk-lbl" style="font:800 11px/1.2 inherit;letter-spacing:.08em;color:#64748b;margin:0 0 6px;text-transform:uppercase"></div><div id="tv-qk-list" style="display:grid;gap:5px;max-height:56vh;overflow:auto"></div>`;
+    dlg.className = 'tv-qk-dlg';
+    dlg.innerHTML = `
+      <div class="tv-qk-head">
+        <span class="tv-qk-ico" aria-hidden="true">⌕</span>
+        <input id="tv-qk-in" type="search" placeholder="Search tools: PAN, Graph, CV, Bigha, PDF…" autocomplete="off" />
+        <button type="button" id="tv-qk-x" aria-label="Close search">✕</button>
+      </div>
+      <div class="tv-qk-chips" id="tv-qk-chips" aria-label="Quick search shortcuts">
+        ${['PAN', 'PDF', 'Passport', 'Bigha', 'CV', 'Graph', 'GST', 'Unlock'].map(q => `<button type="button" class="tv-qk-chip" data-q="${q}">${q}</button>`).join('')}
+      </div>
+      <div class="tv-qk-meta">
+        <span id="tv-qk-lbl"></span>
+        <button type="button" id="tv-qk-clr" hidden>Clear recent</button>
+      </div>
+      <div id="tv-qk-list" class="tv-qk-list"></div>
+      <div class="tv-qk-foot">↑↓ Navigate · Enter Open · Esc Close</div>
+    `;
     document.body.append(dlg);
-    const inp = dlg.querySelector('#tv-qk-in'), list = dlg.querySelector('#tv-qk-list'), lbl = dlg.querySelector('#tv-qk-lbl');
+    const inp = dlg.querySelector('#tv-qk-in');
+    const list = dlg.querySelector('#tv-qk-list');
+    const lbl = dlg.querySelector('#tv-qk-lbl');
+    const clrBtn = dlg.querySelector('#tv-qk-clr');
     let selIdx = -1;
+
+    const pickIcon = (t) => {
+      if (/image|photo|passport|signature|blur|id card/i.test(t)) return '🖼️';
+      if (/pdf|scan/i.test(t)) return '📄';
+      if (/calc|age|rashi|area|daily|emi|sip/i.test(t)) return '🧮';
+      if (/math|graph|matrix|solver/i.test(t)) return '∫';
+      if (/career|cv|biodata|ats|letter/i.test(t)) return '💼';
+      if (/gst|invoice|bill|receipt|cheque/i.test(t)) return '🧾';
+      if (/qr|whatsapp/i.test(t)) return '📱';
+      if (/form|stamp|notice/i.test(t)) return '📝';
+      if (/hardware|device|mic|cam/i.test(t)) return '🖥️';
+      if (/word/i.test(t)) return '🔤';
+      return '⚡';
+    };
 
     function renderList() {
       const q = inp.value.trim().toLowerCase();
-      list.replaceChildren(); selIdx = -1;
+      list.replaceChildren();
+      selIdx = -1;
       const items = q
         ? CATALOG.filter(x => (x.t + ' ' + x.k).toLowerCase().includes(q))
         : (recent.length ? recent : CATALOG.slice(0, 8));
-      lbl.textContent = q ? `${items.length} result(s)` : (recent.length ? 'Recent Tools (সাম্প্রতিক)' : 'Popular Tools');
+      lbl.textContent = q
+        ? `${items.length} result${items.length === 1 ? '' : 's'}`
+        : (recent.length ? 'Recent Tools (সাম্প্রতিক)' : 'Popular Tools');
+      clrBtn.hidden = Boolean(q || !recent.length);
       if (!items.length) {
-        const p = document.createElement('p'); p.textContent = 'No matching tool found.'; p.style.cssText = 'margin:10px 4px;font-weight:700;color:#64748b';
-        list.append(p); return;
+        const p = document.createElement('p');
+        p.textContent = 'No matching tool found — try PDF, PAN, Bigha, or CV.';
+        p.className = 'tv-qk-empty';
+        list.append(p);
+        return;
       }
       items.forEach((it, i) => {
         const a = document.createElement('a');
-        a.href = it.u; a.textContent = it.t;
-        a.style.cssText = 'display:block;padding:10px 12px;border-radius:10px;border:1.5px solid #e2e8f0;text-decoration:none;color:#0f172a;font:700 13.5px/1.3 inherit;background:#f8fafc';
+        a.href = it.u;
+        a.className = 'tv-qk-row';
+        const ic = document.createElement('span');
+        ic.className = 'tv-qk-row-ico';
+        ic.setAttribute('aria-hidden', 'true');
+        ic.textContent = pickIcon(it.t);
+        const tx = document.createElement('span');
+        tx.className = 'tv-qk-row-txt';
+        tx.textContent = it.t;
+        const ar = document.createElement('span');
+        ar.className = 'tv-qk-row-arr';
+        ar.setAttribute('aria-hidden', 'true');
+        ar.textContent = '→';
+        a.append(ic, tx, ar);
         a.onmouseenter = () => { selIdx = i; highlight(); };
         list.append(a);
       });
     }
     function highlight() {
       Array.from(list.querySelectorAll('a')).forEach((a, i) => {
-        a.style.background = i === selIdx ? '#ede9fe' : '#f8fafc';
-        a.style.borderColor = i === selIdx ? '#6d28d9' : '#e2e8f0';
+        a.classList.toggle('is-sel', i === selIdx);
       });
     }
     function openDlg() {
       if (dlg.open) return;
       inp.value = ''; renderList(); dlg.showModal(); inp.focus();
     }
+    dlg.querySelectorAll('.tv-qk-chip').forEach(ch => {
+      ch.onclick = () => {
+        inp.value = ch.dataset.q || '';
+        renderList();
+        inp.focus();
+      };
+    });
+    clrBtn.onclick = () => {
+      recent = [];
+      try { localStorage.removeItem(RKEY); } catch {}
+      renderList();
+      window.kpToast?.('✓ Recent history cleared');
+    };
     qkBtn.onclick = openDlg;
     dlg.querySelector('#tv-qk-x').onclick = () => dlg.close();
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
@@ -785,19 +848,35 @@
       }
     });
 
-    // Shared 5-tab native mobile bottom navigation bar across ALL ToolVerse pages
+    // Shared 5-tab compact native mobile bottom navigation bar across ALL ToolVerse pages
     if (!document.querySelector('.dt-bottom-nav')) {
       const p = location.pathname;
+      const NAV_LBL = {
+        en: ['Home', 'PDF Studio', 'Image', 'Search', 'Feedback'],
+        bn: ['হোম', 'PDF', 'ইমেজ', 'খুঁজুন', 'মতামত'],
+        hi: ['होम', 'PDF', 'इमेज', 'खोजें', 'सुझाव']
+      };
+      const curL = NAV_LBL[lang] ? lang : 'en';
+      const labels = NAV_LBL[curL];
       const bnav = document.createElement('nav');
       bnav.className = 'dt-bottom-nav';
       bnav.setAttribute('aria-label', 'ToolVerse mobile navigation');
       const items = [
-        { ico: '⊞', lbl: 'Hub', href: '/daily-tools.html', active: p === '/daily-tools.html' },
-        { ico: '🖼️', lbl: 'Image', href: '/tools/image-resizer.html', active: p === '/tools/image-resizer.html' },
-        { ico: '📷', lbl: 'Scan', href: '/tools/pdf-merge.html', active: p === '/tools/pdf-merge.html' },
-        { ico: '🧮', lbl: 'Calc', href: '/tools/age-calculator.html', active: p === '/tools/age-calculator.html' || p === '/tools/math-studio.html' }
+        { ico: '🏠', lbl: labels[0], href: '/daily-tools.html', active: p === '/daily-tools.html' },
+        { ico: '📄', lbl: labels[1], href: '/tools/pdf-merge.html', active: p === '/tools/pdf-merge.html' || p === '/tools/pdf-editor.html' },
+        { ico: '🖼️', lbl: labels[2], href: '/tools/image-resizer.html', active: p === '/tools/image-resizer.html' },
+        { ico: '⌕', lbl: labels[3], search: true },
+        { ico: '💬', lbl: labels[4], href: p === '/daily-tools.html' ? '#tool-feedback' : '/daily-tools.html#tool-feedback', active: false }
       ];
       items.forEach(it => {
+        if (it.search) {
+          const sb = document.createElement('button');
+          sb.type = 'button';
+          sb.innerHTML = `<span aria-hidden="true">${it.ico}</span><b>${it.lbl}</b>`;
+          sb.onclick = openDlg;
+          bnav.append(sb);
+          return;
+        }
         const a = document.createElement('a');
         a.href = it.href;
         if (it.active) { a.className = 'is-active'; a.setAttribute('aria-current', 'page'); }
@@ -806,11 +885,6 @@
         a.append(s, b);
         bnav.append(a);
       });
-      const sb = document.createElement('button');
-      sb.type = 'button';
-      sb.innerHTML = '<span aria-hidden="true">⌕</span><b>Search</b>';
-      sb.onclick = openDlg;
-      bnav.append(sb);
       document.body.append(bnav);
     }
 
@@ -1036,7 +1110,7 @@
   };
 
   // Detect installed PWA / Android standalone app mode (Pure ToolVerse experience)
-  const IS_PWA =
+  const checkStandalone = () =>
     (window.matchMedia && (
       window.matchMedia('(display-mode: standalone)').matches ||
       window.matchMedia('(display-mode: minimal-ui)').matches ||
@@ -1044,7 +1118,15 @@
     )) ||
     window.navigator.standalone === true ||
     document.referrer.startsWith('android-app://');
+  const IS_PWA = checkStandalone();
   if (IS_PWA) document.documentElement.classList.add('kp-pwa-app');
+  if (window.matchMedia) {
+    try {
+      window.matchMedia('(display-mode: standalone)').addEventListener('change', e => {
+        if (e.matches) document.documentElement.classList.add('kp-pwa-app');
+      });
+    } catch {}
+  }
 
   // Instant link prefetch on hover/touchstart for lag-free tool switching
   (() => {
@@ -1107,7 +1189,56 @@
     });
   }
 
+  // Keep footer / portfolio credit links opening in a separate browser tab from ToolVerse pages
+  // (works in installed APK/PWA AND mobile view so users never lose their ToolVerse workspace).
+  function protectPortfolioLinks() {
+    const isToolPath = (href) => {
+      try {
+        const u = new URL(href, location.origin);
+        if (u.origin !== location.origin) return false;
+        return u.pathname === '/daily-tools.html' || u.pathname.startsWith('/tools/');
+      } catch {
+        return true;
+      }
+    };
+    document.querySelectorAll('footer a[href], .topbar .brand[href]').forEach((a) => {
+      const raw = a.getAttribute('href') || '';
+      if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('javascript:')) return;
+      try {
+        const u = new URL(raw, location.origin);
+        if (u.origin === location.origin && !isToolPath(raw)) {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        }
+      } catch {}
+    });
+
+    // Ensure matching developer contact / social icons row on every ToolVerse footer
+    const fm = document.querySelector('footer.kp-gw-footer .footer-main');
+    if (fm && !fm.querySelector('.footer-socials')) {
+      const sn = document.createElement('nav');
+      sn.className = 'footer-socials';
+      sn.setAttribute('aria-label', 'Developer contact links');
+      sn.innerHTML =
+        '<a href="https://github.com/kananpandit02" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" style="--gw-social:#242936"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 .72 2.5.72 3.27.54.1-.73.39-1.23.71-1.51-2.49-.28-5.1-1.25-5.1-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.49c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8z"/></svg></a>' +
+        '<a href="https://www.linkedin.com/in/kananpandit02/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" style="--gw-social:#075b9d"><span aria-hidden="true">in</span></a>' +
+        '<a href="mailto:kananpandit02@gmail.com" aria-label="Email" title="Email" style="--gw-social:#a94d27"><span aria-hidden="true">✉</span></a>' +
+        '<a href="/contact.html" target="_blank" rel="noopener noreferrer" aria-label="Contact Developer" title="Contact Kanan Pandit" style="--gw-social:#08765d"><span aria-hidden="true">💬</span></a>';
+      fm.append(sn);
+    }
+
+    // Ensure matching developer signature ("Designed & built with ♥ by Kanan Pandit") on every ToolVerse footer
+    const fb = document.querySelector('footer.kp-gw-footer .footer-bottom');
+    if (fb && !fb.querySelector('.kp-dev-sig')) {
+      const sig = document.createElement('span');
+      sig.className = 'kp-dev-sig';
+      sig.innerHTML = 'Designed &amp; built with <span class="footer-heart" aria-label="love">♥</span> by <a href="/index.html" target="_blank" rel="noopener noreferrer">Kanan Pandit</a>';
+      fb.insertBefore(sig, fb.firstChild.nextSibling || null);
+    }
+  }
+
   function applyPwaAppShell() {
+    if (document.readyState !== 'loading') protectPortfolioLinks();
     if (!IS_PWA) return;
     const brand = document.querySelector('.topbar .brand');
     if (brand && !brand.dataset.kpPwaBrand) {

@@ -527,6 +527,24 @@
    $('result').hidden=false;
   });
  };
+ if($('ps-read-btn'))$('ps-read-btn').onclick=()=>{
+  if(pages.length)view('source',0);
+  else $('pm-files').click();
+ };
+ // Support OS "Open with KP ToolVerse" for .pdf files via PWA File Handling API
+ if('launchQueue' in window && typeof window.launchQueue?.setConsumer === 'function'){
+  window.launchQueue.setConsumer(async params=>{
+   if(!params?.files?.length)return;
+   const list=[];
+   for(const h of params.files){
+    try{const f=await h.getFile();if(f)list.push(f);}catch{}
+   }
+   if(list.length){
+    await addFiles(list);
+    if(pages.length)view('source',0);
+   }
+  });
+ }
  $('view').onclick=()=>{
   if(result.doc)view('output');
   else{

@@ -8,6 +8,14 @@
   "orientation": "any",
   "background_color": "#080f21",
   "theme_color": "#080f21",
+  "file_handlers": [
+    {
+      "action": "/tools/pdf-merge.html?open=pdf",
+      "accept": {
+        "application/pdf": [".pdf"]
+      }
+    }
+  ],
   "icons": [
     {
       "src": "/kp-toolverse-192.png",
