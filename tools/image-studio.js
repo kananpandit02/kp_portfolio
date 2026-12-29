@@ -1501,6 +1501,7 @@
   $('is-undo').disabled=!histPast.length;
   $('is-redo').disabled=!histFuture.length;
   if($('is-rs-undo'))$('is-rs-undo').disabled=!histPast.length;
+  if($('is-tone-undo'))$('is-tone-undo').disabled=!histPast.length;
  }
  function pushHistory(){
   if(!mainImg)return;
@@ -1577,6 +1578,7 @@
   clearResult();drawOverlayStage();say('↔ Flipped horizontally');
  };
  if($('is-rs-undo'))$('is-rs-undo').onclick=()=>$('is-undo').click();
+ if($('is-tone-undo'))$('is-tone-undo').onclick=()=>$('is-undo').click();
 
  // Crop & Edit controls
  $('is-apply-crop').onclick=async()=>{

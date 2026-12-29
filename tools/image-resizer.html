@@ -208,6 +208,7 @@
             <div class="is-row" style="gap:6px">
               <button type="button" id="is-hd-restore" class="is-chip" style="background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;border-color:#191931;font-weight:800" title="Upscale, brighten dark face, denoise &amp; sharpen (Undo supported)">✨ HD Restore</button>
               <button type="button" id="is-smart-enhance" class="is-chip" style="background:var(--hot);color:var(--ink);font-weight:800">🪄 Auto Enhance</button>
+              <button type="button" id="is-tone-undo" class="is-chip" title="Undo last edit" disabled>↶ Undo</button>
               <button type="button" id="is-tone-reset" class="is-chip">↺ Reset</button>
             </div>
           </div>
@@ -241,7 +242,10 @@
 
         <!-- PASSPORT SHEET -->
         <div data-sec="passport" class="is-section" hidden>
-          <h3>Printable Passport Sheet (300 DPI)</h3>
+          <div class="is-row" style="justify-content:space-between;align-items:center">
+            <h3 style="margin:0">Printable Passport Sheet (300 DPI)</h3>
+            <button type="button" id="is-pp-go-crop" class="is-chip" style="background:#ffda70;border-color:#191931;color:#191931;font-weight:800">✂ Crop / Rotate</button>
+          </div>
           <div class="is-fields">
             <label>Paper<select id="is-pp-paper"><option value="4x6">4 × 6 inch</option><option value="A4">A4 Sheet</option></select></label>
             <label>Photo Size<select id="is-pp-size"><option value="in">35 × 45 mm (India)</option><option value="us">2 × 2 inch (US)</option></select></label>
@@ -274,7 +278,6 @@
           </details>
           <div class="is-row" style="justify-content:space-between;align-items:center">
             <button type="button" id="is-pp-reset" class="is-chip">↺ Reset</button>
-            <button type="button" id="is-pp-go-crop" class="is-chip">✂ Crop / Rotate</button>
           </div>
           <small id="is-pp-info" style="display:block;color:var(--muted,#475569);font-weight:600"></small>
         </div>

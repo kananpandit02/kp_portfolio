@@ -1252,6 +1252,9 @@ dialog.tv-guide-dlg::backdrop {
 }
 
 /* ★ Pinned Favorites Strip & Card Star */
+.dt-fav-strip[hidden] {
+  display: none !important;
+}
 .dt-fav-strip {
   display: flex;
   flex-wrap: wrap;

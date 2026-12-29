@@ -306,10 +306,10 @@
   <div class="hub-filter-bar" id="dt-tool-filter" role="group" aria-label="Filter tools by category">
     <button type="button" class="active" data-tfilter="all" aria-pressed="true">All (30)</button>
     <button type="button" data-tfilter="top" aria-pressed="false">⚡ Most Used (11)</button>
-    <button type="button" data-tfilter="photo" aria-pressed="false">🖼️ Photo &amp; ID (8)</button>
+    <button type="button" data-tfilter="photo" aria-pressed="false">🖼️ Photo &amp; ID (7)</button>
     <button type="button" data-tfilter="pdf" aria-pressed="false">📄 PDF (5)</button>
     <button type="button" data-tfilter="qr" aria-pressed="false">📱 QR &amp; Chat (3)</button>
-    <button type="button" data-tfilter="calc" aria-pressed="false">🧮 Calc &amp; Text (14)</button>
+    <button type="button" data-tfilter="calc" aria-pressed="false">🧮 Calc &amp; Text (15)</button>
   </div>
   <div class="dt-tool-search-wrap">
     <input type="search" id="dt-tool-search" class="dt-tool-search" placeholder="Search tools… (Press / or type PDF, Passport, Age, QR)" aria-label="Search tools">
@@ -765,9 +765,9 @@
  };
  const TOP_IDS=new Set(['form-pad','passport-sheet','image-kb','pdf-merge','pdf-compressor','signature-cleaner','id-card-sheet','letter-maker','pdf-unlocker','age','qr']);
  const UI_CAT={
-  en:{all:'All (29)',top:'⚡ Most Used (11)',photo:'🖼️ Photo & ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (14)',ph:'Search tools… (Press / or type PDF, Passport, Age, QR)',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
-  bn:{all:'সব (২৯)',top:'⚡ জনপ্রিয় (১১)',photo:'🖼️ ছবি ও আইডি (৭)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৪)',ph:'টুল খুঁজুন… (/ চাপুন অথবা PDF, Passport, Aadhaar লিখুন)',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
-  hi:{all:'सभी (29)',top:'⚡ लोकप्रिय (11)',photo:'🖼️ फ़ोटो और ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (14)',ph:'टूल खोजें… (/ दबाएं या PDF, Passport, Aadhaar लिखें)',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
+  en:{all:'All (30)',top:'⚡ Most Used (11)',photo:'🖼️ Photo & ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (15)',ph:'Search tools… (Press / or type PDF, Passport, Age, QR)',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
+  bn:{all:'সব (৩০)',top:'⚡ জনপ্রিয় (১১)',photo:'🖼️ ছবি ও আইডি (৭)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৫)',ph:'টুল খুঁজুন… (/ চাপুন অথবা PDF, Passport, Aadhaar লিখুন)',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
+  hi:{all:'सभी (30)',top:'⚡ लोकप्रिय (11)',photo:'🖼️ फ़ोटो और ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (15)',ph:'टूल खोजें… (/ दबाएं या PDF, Passport, Aadhaar लिखें)',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
  };
  const cards=Array.from(grid.querySelectorAll('article[data-tcat]'));
  cards.forEach(c=>{c.dataset.searchHay=(c.textContent+' '+(KW[c.id]||'')).toLowerCase();});
