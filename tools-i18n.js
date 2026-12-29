@@ -35,7 +35,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261229e';
+    ui.href = '/tools-ui.css?v=20261229f';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -1138,7 +1138,8 @@
       window.matchMedia('(display-mode: fullscreen)').matches
     )) ||
     window.navigator.standalone === true ||
-    document.referrer.startsWith('android-app://');
+    document.referrer.startsWith('android-app://') ||
+    /KPToolVerseAndroid/i.test(navigator.userAgent || '');
   const IS_PWA = checkStandalone();
   if (IS_PWA) document.documentElement.classList.add('kp-pwa-app');
   if (window.matchMedia) {
@@ -1302,6 +1303,24 @@
         }
       } catch {}
     });
+
+    // One-time upgrade banner shown ONLY to existing Android v1.0.0 (TWA) users — hidden in v2.0.0+ Native Kotlin app
+    const isNativeKotlin = /KPToolVerseAndroid/i.test(navigator.userAgent || '');
+    const isAndroidUA = /Android/i.test(navigator.userAgent || '');
+    if (IS_PWA && isAndroidUA && !isNativeKotlin && !sessionStorage.getItem('kp_v2_banner_dismissed') && !document.getElementById('kp-v2-upgrade-bar')) {
+      const bar = document.createElement('div');
+      bar.id = 'kp-v2-upgrade-bar';
+      bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(90deg,#059669,#0d9488);color:#fff;font:700 12.5px/1.25 "DM Sans",system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.22)';
+      bar.innerHTML = '<span style="flex:1 1 auto;min-width:0">🚀 <b>KP ToolVerse v2.0.0</b> is ready — Offline “Open with PDF”!</span>' +
+        '<a href="https://github.com/kananpandit02/kp_portfolio/releases/download/v2.0.0/KP-ToolVerse-v2.0.0.apk" download="KP-ToolVerse-v2.0.0.apk" rel="noopener" style="flex:none;padding:5px 11px;border-radius:999px;background:#facc15;color:#0f172a;font-weight:850;font-size:11.5px;text-decoration:none;white-space:nowrap">Update Now</a>' +
+        '<button type="button" aria-label="Dismiss" style="flex:none;border:0;background:rgba(255,255,255,.2);color:#fff;width:24px;height:24px;border-radius:50%;font-weight:900;cursor:pointer;padding:0;line-height:1">✕</button>';
+      bar.querySelector('button').onclick = () => {
+        try { sessionStorage.setItem('kp_v2_banner_dismissed', '1'); } catch {}
+        bar.remove();
+      };
+      document.body.prepend(bar);
+    }
 
     // Subtle native-style Offline / Back Online status pill
     if (!document.getElementById('kp-pwa-net-toast')) {
