@@ -586,6 +586,26 @@
   titleWrap.append(badge,title,sub);
 
   const actions=el('div',null,'drv-actions');
+  const findBtn=button('⌕',null,'Find in PDF');
+  findBtn.className='drv-btn';
+  const nightBtn=button('☾',null,'Night reading mode');
+  nightBtn.className='drv-btn';nightBtn.setAttribute('aria-pressed','false');
+  const printBtn=button('⎙',()=>{
+   const u=custom?.url;
+   if(u){
+    const w=window.open(u,'_blank');
+    if(w){w.opener=null;w.addEventListener('load',()=>{try{w.print();}catch{}},{once:true});}
+    return;
+   }
+   const f=custom?.file||pages[0]?.src?.file;
+   if(f){
+    const bu=URL.createObjectURL(f);
+    const w=window.open(bu,'_blank');
+    if(w){w.opener=null;w.addEventListener('load',()=>{try{w.print();}catch{}},{once:true});}
+    setTimeout(()=>URL.revokeObjectURL(bu),60000);
+   }else{say('Print unavailable for this source.');}
+  },'Print PDF');
+  printBtn.className='drv-btn';
   const thBtn=button('⊞',null,'Toggle page thumbnails');
   thBtn.className='drv-btn';thBtn.setAttribute('aria-pressed','false');
   const rotBtn=button('↻',null,'Rotate view 90°');
@@ -607,8 +627,68 @@
   dlBtn.className='drv-btn';
   const closeBtn=button('✕',()=>dlg.close(),'Close PDF Reader');
   closeBtn.className='drv-btn drv-close';
-  actions.append(thBtn,rotBtn,fitBtn,dlBtn,closeBtn);
+  actions.append(findBtn,nightBtn,printBtn,thBtn,rotBtn,fitBtn,dlBtn,closeBtn);
   top.append(backBtn,titleWrap,actions);
+
+  // Sleek Find-in-Page bar overlay (uses PDF.js getTextContent — 100% offline!)
+  const sBar=el('div',null,'drv-search-bar');
+  sBar.hidden=true;
+  sBar.style.cssText='position:absolute;top:0;left:0;right:0;min-height:56px;z-index:10;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#20242a;border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 4px 16px rgba(0,0,0,.45)';
+  const sBack=button('←',null,'Close search');sBack.className='drv-btn';
+  const sIn=el('input');sIn.type='search';sIn.placeholder='Find in PDF…';
+  sIn.style.cssText='flex:1 1 auto;min-width:0;height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#0f172a;color:#fff;font-size:15px;outline:none';
+  const sCnt=el('span','','drv-search-cnt');
+  sCnt.style.cssText='font-size:12px;font-weight:800;color:#9aa0a6;white-space:nowrap;padding:0 4px';
+  const sPrev=button('↑',null,'Previous match');sPrev.className='drv-btn';
+  const sNext=button('↓',null,'Next match');sNext.className='drv-btn';
+  sBar.append(sBack,sIn,sCnt,sPrev,sNext);
+
+  let nightOn=false,textCache=null,textLoading=false,matches=[],mIdx=-1;
+  const loadTexts=async()=>{
+   if(textCache||textLoading)return;
+   textLoading=true;sCnt.textContent='…';
+   const out=[];
+   for(let i=0;i<list.length;i++){
+    const pg=list[i];
+    if(!pg?.src?.doc){out.push('');continue;}
+    try{
+     const p=await pg.src.doc.getPage(pg.index+1);
+     const tc=await p.getTextContent();
+     out.push(tc.items.map(it=>it.str||'').join(' ').toLowerCase());
+    }catch{out.push('');}
+   }
+   textLoading=false;textCache=out;
+   if(sIn.value.trim())runFind(sIn.value.trim());else sCnt.textContent='';
+  };
+  const runFind=q=>{
+   const needle=q.toLowerCase();
+   if(!needle){matches=[];mIdx=-1;sCnt.textContent='';return;}
+   if(!textCache){loadTexts();return;}
+   matches=[];
+   textCache.forEach((t,i)=>{if(t.includes(needle))matches.push(i);});
+   if(!matches.length){mIdx=-1;sCnt.textContent='0 / 0';return;}
+   mIdx=0;sCnt.textContent='1 / '+matches.length;jumpTo(matches[0]);
+  };
+  const stepFind=d=>{
+   if(!matches.length)return;
+   mIdx=(mIdx+d+matches.length)%matches.length;
+   sCnt.textContent=(mIdx+1)+' / '+matches.length;
+   jumpTo(matches[mIdx]);
+  };
+  findBtn.onclick=()=>{sBar.hidden=false;sIn.focus();loadTexts();};
+  sBack.onclick=()=>{sBar.hidden=true;sIn.value='';sCnt.textContent='';matches=[];mIdx=-1;};
+  sIn.oninput=()=>runFind(sIn.value.trim());
+  sIn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();stepFind(e.shiftKey?-1:1);}};
+  sPrev.onclick=()=>stepFind(-1);
+  sNext.onclick=()=>stepFind(1);
+  nightBtn.onclick=()=>{
+   nightOn=!nightOn;
+   nightBtn.textContent=nightOn?'☀':'☾';
+   nightBtn.setAttribute('aria-pressed',String(nightOn));
+   stack.querySelectorAll('.drv-page canvas').forEach(cv=>{
+    cv.style.filter=nightOn?'invert(1) hue-rotate(180deg)':'none';
+   });
+  };
 
   // Floating page indicator pill (top-left like Google Drive)
   const pillTop=el('div','1 / '+total,'drv-pill-top');
@@ -638,7 +718,7 @@
   const zIn=button('＋',()=>setZoom(viewing.zoom+0.25),'Zoom in');zIn.className='drv-btn';
   bar.append(upBtn,jumpWrap,dnBtn,sep,zOut,zPct,zIn);
 
-  shell.append(top,pillTop,body,bar);
+  shell.append(top,sBar,pillTop,body,bar);
   dlg.append(shell);
 
   const pageEls=[];
@@ -688,6 +768,7 @@
    E.paint(list[idx],maxPx).then(cv=>{
     if(seq!==viewRevision)return;
     cv.style.transform=viewing?.rot?'rotate('+viewing.rot+'deg)':'none';
+    cv.style.filter=nightOn?'invert(1) hue-rotate(180deg)':'none';
     if(ph)ph.replaceWith(cv);else pg.append(cv);
    }).catch(()=>{if(ph)ph.textContent='Unable to render page '+(idx+1);});
   }
@@ -773,7 +854,7 @@
   if(window.__kpDrvKey)window.removeEventListener('keydown',window.__kpDrvKey);
   window.__kpDrvKey=e=>{
    if(!dlg.open||viewing?.kind!=='read')return;
-   if(e.target===pageInput)return;
+   if(e.target===pageInput||e.target===sIn)return;
    if(e.key==='ArrowDown'||e.key==='PageDown'||e.key==='j'){e.preventDefault();jumpTo(viewing.index+1);}
    else if(e.key==='ArrowUp'||e.key==='PageUp'||e.key==='k'){e.preventDefault();jumpTo(viewing.index-1);}
    else if(e.key==='+'||e.key==='='){e.preventDefault();setZoom(viewing.zoom+0.25);}
