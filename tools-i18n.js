@@ -35,7 +35,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261229f';
+    ui.href = '/tools-ui.css?v=20261229g';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -681,28 +681,37 @@
     apkHint.style.cssText = 'font:700 10.5px/1.2 inherit;color:#475569;letter-spacing:.01em;white-space:nowrap';
     apkHint.hidden = IS_PWA || isIOS;
 
-    // Fetch live GitHub Release APK download count (cached 10 min in sessionStorage)
+    // Fetch latest GitHub Release APK URL, version & size automatically (cached 10 min; public DL count hidden for clean UI — owner sees it in analytics.html)
     if (!IS_PWA && !isIOS) {
-      const CKEY = 'tv_apk_dl_count';
-      const applyCount = (n) => {
-        if (!Number.isFinite(n) || n < 1) return;
+      const CKEY = 'tv_apk_latest_meta';
+      const applyLatest = (meta) => {
+        if (!meta) return;
+        if (meta.url) apkBtn.href = meta.url;
+        if (meta.name) apkBtn.setAttribute('download', meta.name);
+        const ver = meta.tag ? ` ${meta.tag}` : ' v2.0';
+        const sz = meta.mb ? ` (${meta.mb} MB)` : '';
         apkBtn.textContent = isAndroid
-          ? `🤖 Download Android App v2.0 (5 MB · ${n.toLocaleString('en-IN')} DLs)`
-          : `🤖 Android APK v2.0 (5 MB · ${n.toLocaleString('en-IN')} DLs)`;
+          ? `🤖 Download Android App${ver}${sz}`
+          : `🤖 Android APK${ver}${sz}`;
       };
       try {
         const hit = JSON.parse(sessionStorage.getItem(CKEY) || 'null');
-        if (hit && Date.now() - hit.t < 600000) applyCount(hit.n);
+        if (hit && Date.now() - hit.t < 600000) applyLatest(hit);
         else {
           fetch('https://api.github.com/repos/kananpandit02/kp_portfolio/releases/latest')
             .then(r => r.ok ? r.json() : null)
             .then(rel => {
               const asset = (rel?.assets || []).find(a => /\.apk$/i.test(a.name || ''));
-              const n = Number(asset?.download_count);
-              if (Number.isFinite(n) && n >= 0) {
-                try { sessionStorage.setItem(CKEY, JSON.stringify({ n, t: Date.now() })); } catch {}
-                applyCount(n);
-              }
+              if (!asset) return;
+              const meta = {
+                url: asset.browser_download_url || apkBtn.href,
+                name: asset.name || 'KP-ToolVerse.apk',
+                tag: String(rel?.tag_name || '').trim(),
+                mb: asset.size ? (asset.size / 1048576).toFixed(1).replace(/\.0$/, '') : '',
+                t: Date.now()
+              };
+              try { sessionStorage.setItem(CKEY, JSON.stringify(meta)); } catch {}
+              applyLatest(meta);
             }).catch(() => {});
         }
       } catch {}
