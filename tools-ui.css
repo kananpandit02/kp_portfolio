@@ -531,3 +531,53 @@ main .biz-grid:not(#dt-tools-grid) .hub-status.open {
   border-color: #f8fafc;
   box-shadow: 3px 3px 0 #000000;
 }
+
+/* Pure KP ToolVerse App Shell (only active inside installed standalone PWA / APK) */
+html.kp-pwa-app #tv-pwa-btn,
+html.kp-pwa-app .topbar .menu-toggle,
+html.kp-pwa-app .topbar .pill[href*="Resume"],
+html.kp-pwa-app .topbar .navlinks > a:not(.kp-pwa-home-pill),
+html.kp-pwa-app .hub-back-link[href="index.html"],
+html.kp-pwa-app .hub-back-link[href="/index.html"],
+html.kp-pwa-app .hub-back-link[href="../index.html"] {
+  display: none !important;
+}
+html.kp-pwa-app .topbar .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+html.kp-pwa-app .topbar .navlinks {
+  display: flex !important;
+  position: static !important;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html.kp-pwa-app .topbar .kp-pwa-home-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 2px solid #0f172a;
+  background: #fef08a;
+  color: #0f172a !important;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 2px 2px 0 #0f172a;
+  white-space: nowrap;
+}
+[data-kp-theme="dark"] html.kp-pwa-app .topbar .kp-pwa-home-pill,
+html.kp-pwa-app[data-kp-theme="dark"] .topbar .kp-pwa-home-pill {
+  background: #1e293b;
+  color: #f8fafc !important;
+  border-color: #94a3b8;
+  box-shadow: 2px 2px 0 #000;
+}

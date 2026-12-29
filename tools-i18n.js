@@ -648,6 +648,7 @@
     instBtn.type = 'button'; instBtn.id = 'tv-pwa-btn';
     instBtn.textContent = '📲 Install App (ফোনে রাখুন)';
     instBtn.style.cssText = 'cursor:pointer;min-height:36px;padding:7px 14px;border-radius:999px;border:2px solid #191931;background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;font:800 12.5px/1.2 inherit;box-shadow:2px 3px 0 #191931;letter-spacing:.01em;touch-action:manipulation';
+    if (IS_PWA) instBtn.hidden = true;
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
     window.addEventListener('appinstalled', () => { instBtn.hidden = true; });
     instBtn.onclick = async () => {
@@ -724,6 +725,17 @@
     });
   }
 
+  // Detect installed PWA / Android standalone app mode (Pure ToolVerse experience)
+  const IS_PWA =
+    (window.matchMedia && (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: minimal-ui)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches
+    )) ||
+    window.navigator.standalone === true ||
+    document.referrer.startsWith('android-app://');
+  if (IS_PWA) document.documentElement.classList.add('kp-pwa-app');
+
   // Register KP ToolVerse Service Worker for native 1-click PWA Install & offline fallback
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
@@ -731,11 +743,30 @@
     });
   }
 
+  function applyPwaAppShell() {
+    if (!IS_PWA) return;
+    const brand = document.querySelector('.topbar .brand');
+    if (brand && !brand.dataset.kpPwaBrand) {
+      brand.dataset.kpPwaBrand = '1';
+      brand.setAttribute('href', '/daily-tools.html');
+      brand.setAttribute('aria-label', 'KP ToolVerse — All Daily Tools');
+      brand.innerHTML = '<img src="/kp-toolverse-192.png" alt="" width="28" height="28" style="border-radius:8px;vertical-align:middle;margin-right:8px;box-shadow:0 2px 6px rgba(8,15,33,.25)">KP <span>ToolVerse</span>';
+    }
+    const navWrap = document.querySelector('.topbar .navlinks');
+    if (navWrap && !navWrap.querySelector('.kp-pwa-home-pill')) {
+      const a = document.createElement('a');
+      a.className = 'kp-pwa-home-pill';
+      a.href = '/daily-tools.html';
+      a.textContent = '⊞ All Tools';
+      navWrap.prepend(a);
+    }
+  }
+
   window.KP_TOOLS_LANG = lang;
   window.KP_SET_TOOLS_LANG = setLang;
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); });
+    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); });
   } else {
-    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch();
+    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell();
   }
 })();
