@@ -132,37 +132,63 @@
 
  const micBtn=document.getElementById('ht-mic-btn'),camBtn=document.getElementById('ht-cam-btn'),stopBtn=document.getElementById('ht-stop-btn');
  const mWrap=document.getElementById('ht-meter-wrap'),meter=document.getElementById('ht-meter'),vid=document.getElementById('ht-vid');
- let stream=null,raf=0,actx=null;
- function stopAll(){
-  cancelAnimationFrame(raf);
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+ let micStream=null,camStream=null,raf=0,actx=null;
+ function syncStopBtn(){stopBtn.hidden=!(micStream||camStream);}
+ function stopMic(){
+  cancelAnimationFrame(raf);raf=0;
+  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
   if(actx){actx.close().catch(()=>{});actx=null;}
-  mWrap.hidden=true;vid.hidden=true;stopBtn.hidden=true;
+  mWrap.hidden=true;meter.style.width='0%';syncStopBtn();
+ }
+ function stopCam(){
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  vid.srcObject=null;vid.hidden=true;syncStopBtn();
+ }
+ function stopAll(){stopMic();stopCam();}
+ function fmtMediaErr(kind,err){
+  const n=err&&err.name?err.name:'';
+  if(n==='NotAllowedError'||n==='PermissionDeniedError')return kind+' permission denied by browser or site policy. Allow access in site settings and retry.';
+  if(n==='NotFoundError'||n==='DevicesNotFoundError')return 'No '+kind.toLowerCase()+' device found.';
+  if(n==='NotReadableError'||n==='TrackStartError')return kind+' is already in use by another app or tab.';
+  return kind+' error: '+(err&&err.message?err.message:'unavailable');
  }
  micBtn.addEventListener('click',async()=>{
-  stopAll();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){lastEl.textContent='Microphone API not supported in this browser.';return;}
+  stopMic();
   try{
-   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   micStream=await navigator.mediaDevices.getUserMedia({audio:true});
    actx=new (window.AudioContext||window.webkitAudioContext)();
-   const src=actx.createMediaStreamSource(stream),an=actx.createAnalyser();an.fftSize=256;src.connect(an);
+   const src=actx.createMediaStreamSource(micStream),an=actx.createAnalyser();an.fftSize=256;src.connect(an);
    const data=new Uint8Array(an.frequencyBinCount);
-   mWrap.hidden=false;stopBtn.hidden=false;
-   const tick=()=>{if(!stream)return;an.getByteFrequencyData(data);const avg=data.reduce((a,b)=>a+b,0)/data.length;meter.style.width=Math.min(100,Math.round(avg*2.2))+'%';raf=requestAnimationFrame(tick);};
+   mWrap.hidden=false;syncStopBtn();lastEl.textContent='Microphone active — speak to test level.';
+   const tick=()=>{if(!micStream)return;an.getByteFrequencyData(data);const avg=data.reduce((a,b)=>a+b,0)/data.length;meter.style.width=Math.min(100,Math.round(avg*2.2))+'%';raf=requestAnimationFrame(tick);};
    tick();
-  }catch{lastEl.textContent='Microphone permission denied or not found.';}
+  }catch(err){stopMic();lastEl.textContent=fmtMediaErr('Microphone',err);}
  });
  camBtn.addEventListener('click',async()=>{
-  stopAll();
-  try{stream=await navigator.mediaDevices.getUserMedia({video:true});vid.srcObject=stream;vid.hidden=false;stopBtn.hidden=false;}
-  catch{lastEl.textContent='Webcam permission denied or not found.';}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){lastEl.textContent='Webcam API not supported in this browser.';return;}
+  stopCam();
+  try{
+   camStream=await navigator.mediaDevices.getUserMedia({video:true});
+   vid.srcObject=camStream;vid.hidden=false;syncStopBtn();
+   const track=camStream.getVideoTracks()[0];const s=track&&track.getSettings?track.getSettings():{};
+   lastEl.textContent='Webcam active'+(s.width&&s.height?' ('+s.width+'×'+s.height+')':'')+'.';
+  }catch(err){stopCam();lastEl.textContent=fmtMediaErr('Webcam',err);}
  });
  stopBtn.addEventListener('click',stopAll);
+ window.addEventListener('beforeunload',stopAll);
 
  const scr=document.getElementById('ht-screen');
+ function closeScreen(){
+  scr.hidden=true;
+  if(document.fullscreenElement===scr)document.exitFullscreen?.().catch(()=>{});
+ }
  document.getElementById('ht-colors').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
   scr.style.background=b.dataset.bg;scr.hidden=false;scr.requestFullscreen?.().catch(()=>{});
  }));
- scr.addEventListener('click',()=>{scr.hidden=true;if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});});
+ scr.addEventListener('click',closeScreen);
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!scr.hidden)scr.hidden=true;});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!scr.hidden)closeScreen();});
 })();
 </script>
 <script src="/tools-upi.js" defer></script>
