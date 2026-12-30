@@ -31,6 +31,29 @@
     try { return await checkingApk; } finally { checkingApk = null; }
   }
 
+  /* Bootstrap Icons 1.13.1 · https://icons.getbootstrap.com/
+   * The MIT License (MIT)
+   *
+   * Copyright (c) 2019-2024 The Bootstrap Authors
+   *
+   * Permission is hereby granted, free of charge, to any person obtaining a copy
+   * of this software and associated documentation files (the "Software"), to deal
+   * in the Software without restriction, including without limitation the rights
+   * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   * copies of the Software, and to permit persons to whom the Software is
+   * furnished to do so, subject to the following conditions:
+   *
+   * The above copyright notice and this permission notice shall be included in
+   * all copies or substantial portions of the Software.
+   *
+   * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+   * THE SOFTWARE.
+   */
   window.kpShareApp = async () => {
     if (document.getElementById('kp-apk-share')) return;
     const dialog = document.createElement('dialog');
@@ -43,10 +66,17 @@
         #kp-apk-share header{display:flex;align-items:center;justify-content:space-between}
         #kp-apk-share h2{margin:0;font-size:1.2rem}
         #kp-apk-share p{margin:6px 0 16px;font-size:.9rem;overflow-wrap:anywhere}
-        #kp-apk-share .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        #kp-apk-share .share-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
         #kp-apk-share :is(a,button){display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;background:var(--panel2,#f3f1fa);color:inherit;border:1px solid var(--line,#ddd);border-radius:14px;padding:8px;font:inherit;font-size:.94rem;font-weight:600;cursor:pointer;text-decoration:none}
         #kp-apk-share header button{width:40px;min-height:40px;font-size:1.25rem}
-        #kp-apk-share a::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--dot)}
+        #kp-apk-share .share-grid :is(a,button){min-width:0;overflow-wrap:anywhere;line-height:1.35}
+        #kp-apk-share .share-grid svg{flex:none}
+        #kp-apk-share .bi-whatsapp{color:#16ad55}
+        #kp-apk-share .bi-telegram{color:#229ed9}
+        #kp-apk-share .bi-envelope-fill{color:#e64b40}
+        #kp-apk-share .bi-chat-dots-fill{color:#8360da}
+        #kp-apk-share .bi-share-fill{color:var(--accent,#7046bc)}
+        @media(max-width:375px){#kp-apk-share .share-grid :is(a,button){flex-direction:column;padding:12px 4px;gap:5px}}
         #kp-apk-share button[data-copy]{background:#6233bc;color:#fff}
         #kp-apk-share [hidden]{display:none!important}
         #kp-apk-share input{border:1px solid var(--line,#ddd);border-radius:10px;width:100%;box-sizing:border-box;background:transparent;color:inherit;margin-top:12px;padding:10px}
@@ -54,12 +84,12 @@
       <header><h2 id="kp-apk-title">Share KP ToolVerse</h2><button type="button" aria-label="Close share menu">×</button></header>
       <p role="status">Getting the Android APK link…</p>
       <div class="share-grid" hidden>
-        <a data-wa style="--dot:#16a34a">WhatsApp</a>
-        <a data-mail style="--dot:#ea4335">Email</a>
-        <a data-tg style="--dot:#0284c7">Telegram</a>
-        <a data-sms style="--dot:#7c3aed">SMS</a>
-        <button type="button" data-copy>Copy link</button>
-        <button type="button" data-more>More apps</button>
+        <a data-wa><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" fill="currentColor" class="bi bi-whatsapp" viewBox="0 0 16 16"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg>WhatsApp</a>
+        <a data-mail><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" fill="currentColor" class="bi bi-envelope-fill" viewBox="0 0 16 16"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></svg>Email</a>
+        <a data-tg><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" fill="currentColor" class="bi bi-telegram" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.287 5.906q-1.168.486-4.666 2.01-.567.225-.595.442c-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294q.39.01.868-.32 3.269-2.206 3.374-2.23c.05-.012.12-.026.166.016s.042.12.037.141c-.03.129-1.227 1.241-1.846 1.817-.193.18-.33.307-.358.336a8 8 0 0 1-.188.186c-.38.366-.664.64.015 1.088.327.216.589.393.85.571.284.194.568.387.936.629q.14.092.27.187c.331.236.63.448.997.414.214-.02.435-.22.547-.82.265-1.417.786-4.486.906-5.751a1.4 1.4 0 0 0-.013-.315.34.34 0 0 0-.114-.217.53.53 0 0 0-.31-.093c-.3.005-.763.166-2.984 1.09"/></svg>Telegram</a>
+        <a data-sms><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" fill="currentColor" class="bi bi-chat-dots-fill" viewBox="0 0 16 16"><path d="M16 8c0 3.866-3.582 7-8 7a9 9 0 0 1-2.347-.306c-.584.296-1.925.864-4.181 1.234-.2.032-.352-.176-.273-.362.354-.836.674-1.95.77-2.966C.744 11.37 0 9.76 0 8c0-3.866 3.582-7 8-7s8 3.134 8 7M5 8a1 1 0 1 0-2 0 1 1 0 0 0 2 0m4 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0m3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></svg>SMS</a>
+        <button type="button" data-copy><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" fill="currentColor" class="bi bi-link-45deg" viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1 1 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4 4 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243z"/></svg>Copy link</button>
+        <button type="button" data-more><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" fill="currentColor" class="bi bi-share-fill" viewBox="0 0 16 16"><path d="M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5"/></svg>More apps</button>
       </div>
       <input aria-label="Direct APK download link" readonly hidden>`;
     document.body.append(dialog);

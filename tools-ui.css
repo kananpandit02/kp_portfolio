@@ -3825,3 +3825,38 @@ html.kp-pwa-app .kp-top-signin {
     white-space: nowrap !important;
   }
 }
+
+/* Global mobile wrapping & Bengali/Hindi spacing fix for Need Help (.biz-final) across all tool pages */
+@media (max-width: 768px) {
+  #tool-main .biz-final,
+  #tool-main [aria-labelledby="form-help-title"] .biz-final {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: clamp(14px, 4vw, 20px) !important;
+    overflow-wrap: anywhere;
+  }
+  #tool-main .biz-final .hub-status,
+  #tool-main [aria-labelledby="form-help-title"] .hub-status {
+    white-space: normal !important;
+    font-family: inherit;
+    font-size: .78rem;
+    line-height: 1.5 !important;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: left;
+  }
+  #tool-main #form-help-title {
+    font-size: clamp(1.125rem, 5.2vw, 1.375rem);
+    line-height: 1.4;
+    letter-spacing: normal;
+  }
+  #tool-main #form-help-title + p {
+    font-size: .9375rem;
+    line-height: 1.65;
+  }
+  #tool-main [aria-labelledby="form-help-title"] .biz-btn,
+  #tool-main .biz-final .biz-btn {
+    letter-spacing: normal;
+    white-space: normal;
+    text-align: center;
+  }
+}

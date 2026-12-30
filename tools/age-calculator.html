@@ -125,6 +125,30 @@
 #ag-exact span:nth-child(3){background:#a3f5d1}
 #ag-exact b{display:block;font-size:1.8rem;line-height:1.2}
 @media(max-width:480px){#ag-exact span{font-size:.78rem}}
+/* Let bilingual help text wrap without widening the mobile grid. */
+@media(max-width:768px){
+ #tool-main [aria-labelledby="form-help-title"] .biz-final{
+   grid-template-columns:minmax(0,1fr);
+   padding:clamp(14px,4vw,20px)!important;
+   overflow-wrap:anywhere;
+ }
+ #tool-main [aria-labelledby="form-help-title"] .hub-status{
+   white-space:normal!important;
+   font-family:inherit;
+   font-size:.78rem;
+   line-height:1.5!important;
+   letter-spacing:normal;
+   text-transform:none;
+   text-align:left;
+ }
+ #tool-main #form-help-title{
+   font-size:clamp(1.125rem,5.2vw,1.375rem);
+   line-height:1.4;
+   letter-spacing:normal;
+ }
+ #tool-main #form-help-title+p{font-size:.9375rem;line-height:1.65}
+ #tool-main [aria-labelledby="form-help-title"] .biz-btn{letter-spacing:normal}
+}
 </style>
 </head>
 <body id="top">
