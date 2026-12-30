@@ -34,5 +34,35 @@
       "sizes": "180x180",
       "type": "image/png"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "PDF Reader & Studio",
+      "short_name": "PDF Studio",
+      "description": "Read, merge, split, compress & unlock PDFs",
+      "url": "/tools/pdf-merge.html",
+      "icons": [{ "src": "/kp-toolverse-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Photo KB Resizer & Passport",
+      "short_name": "Image Studio",
+      "description": "Resize to 20KB/50KB for SSC, UPSC & WBCS",
+      "url": "/tools/image-resizer.html",
+      "icons": [{ "src": "/kp-toolverse-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "UPI QR Generator",
+      "short_name": "UPI QR",
+      "description": "Create UPI Scan & Pay QR posters",
+      "url": "/tools/qr-generator.html",
+      "icons": [{ "src": "/kp-toolverse-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "GST Invoice Maker",
+      "short_name": "GST Bill",
+      "description": "Free A4 GST invoice PDF (no signup)",
+      "url": "/tools/gst-invoice.html",
+      "icons": [{ "src": "/kp-toolverse-192.png", "sizes": "192x192" }]
+    }
   ]
 }
