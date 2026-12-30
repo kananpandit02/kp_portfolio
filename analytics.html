@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kp-verse.css">
-<link rel="stylesheet" href="analytics-dashboard.css">
-<script src="analytics-dashboard.js?v=greetings1" defer></script>
+<link rel="stylesheet" href="analytics-dashboard.css?v=notice2">
+<script src="analytics-dashboard.js?v=notice2" defer></script>
 </head>
 <body class="ka-body">
 <div class="ka-aurora" aria-hidden="true"></div>
@@ -380,8 +380,8 @@
             <p id="ka-ann-updated">Edit ticker, banner, popup, and bell notifications live across KP Verse (no redeploy needed).</p>
           </div>
           <div class="ka-topbar-right">
-            <button type="button" id="ka-ann-add" class="ka-btn-subtle">+ Add announcement</button>
-            <button type="button" id="ka-ann-save" class="ka-btn-primary">Save &amp; Publish Live</button>
+            <button type="button" id="ka-ann-add" class="ka-btn-subtle" disabled>+ Add announcement</button>
+            <button type="button" id="ka-ann-save" class="ka-btn-primary" disabled>Save changes</button>
           </div>
         </div>
         <div class="ka-ann-globals">
@@ -397,6 +397,15 @@
             <label for="ka-ann-delay">Popup delay (ms)</label>
             <input type="number" id="ka-ann-delay" min="3500" max="30000" step="500" value="6000">
           </div>
+        </div>
+        <p>New notices start as drafts. Choose Live / scheduled and save to publish. Statistics count web and WebView activity.</p>
+        <div class="ka-ann-checks" id="notice-filter">
+          <input id="notice-search" type="search" placeholder="Search announcements" aria-label="Search announcements">
+          <select id="notice-state" aria-label="Filter by status">
+            <option value="">All statuses</option><option value="live">Live / scheduled</option>
+            <option value="draft">Draft</option><option value="paused">Paused</option><option value="archived">Archived</option>
+          </select>
+          <span id="notice-match" role="status"></span>
         </div>
         <div id="ka-ann-list" class="ka-records"></div>
       </section>

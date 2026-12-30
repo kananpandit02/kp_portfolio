@@ -1,6 +1,7 @@
 import defaultAnnouncements from '../../announcements.json' with { type: 'json' };
 import { safeHref, PAGES as ANN_PAGES } from '../../announcements-core.mjs';
 import { defaults, validateGreetings } from '../../greetings-core.mjs';
+import {extras,targetOK} from '../../notice-model.mjs';
 import { getSql } from '../_lib/db.mjs';
 import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
 import { verifyOwnerAccess } from '../_lib/owner-auth.mjs';
@@ -161,8 +162,10 @@ function sanitizeAnnouncementsConfig(raw) {
     if (!ANN_ID.test(id) || seen.has(id)) return { error: `Invalid or duplicate ID: "${id || 'empty'}".` };
     if (!title || title.length > 120) return { error: `Announcement "${id}" needs a title (1–120 chars).` };
     if (!message || message.length > 450) return { error: `Announcement "${id}" needs a message (1–450 chars).` };
-    if (!cta || cta.length > 60) return { error: `Announcement "${id}" needs a button label (1–60 chars).` };
-    if (!safeHref(href)) return { error: `Announcement "${id}" has an unsafe link "${href}". Use e.g. business.html#enquiry.` };
+    if (href!=='none' && (!cta || cta.length > 60)) return { error: `Announcement "${id}" needs a button label (1–60 chars).` };
+    if (!safeHref(href) && !targetOK({...x,href})) return {error:'Choose a valid target and enter an HTTPS link for that service.'};
+    let options;
+    try {options=extras({...x,href});}catch(err){return {error:id+' · '+err.message};}
     if (!channels.length) return { error: `Announcement "${id}" needs at least one channel.` };
     if (!pages.length) return { error: `Announcement "${id}" needs at least one page.` };
     seen.add(id);
@@ -175,8 +178,7 @@ function sanitizeAnnouncementsConfig(raw) {
       message,
       cta,
       href,
-      start: null,
-      end: null,
+      ...options,
       pages,
       popupPages: popupPages.length ? popupPages : ['index'],
       channels
@@ -269,8 +271,10 @@ export async function POST(request) {
 
     if (action === 'getAnnouncements') {
       const rows = await sql`select value, updated_at from public.site_settings where key = 'announcements' limit 1`;
+      const counts = await sql`select key,value from public.site_settings where key like 'notice-stats:%'`;
       return json(200, {
         ok: true,
+        counts:Object.fromEntries(counts.map(row=>[row.key.slice('notice-stats:'.length),row.value])),
         config: rows[0]?.value || defaultAnnouncements,
         updatedAt: rows[0]?.updated_at || null
       });

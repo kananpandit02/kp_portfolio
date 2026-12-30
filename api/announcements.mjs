@@ -1,6 +1,8 @@
 import defaultConfig from '../announcements.json' with { type: 'json' };
 import { normalizeConfig } from '../announcements-core.mjs';
 import { activeGreetings } from '../greetings-core.mjs';
+import { publicNotices } from '../notice-model.mjs';
+import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from './_lib/http.mjs';
 import { getSql } from './_lib/db.mjs';
 
 const HEADERS = {
@@ -117,23 +119,34 @@ export async function GET(request) {
     if (!candidate || typeof candidate !== 'object') {
       return Response.json(defaultConfig, { headers: HEADERS });
     }
-    // Validate strictly before serving publicly; disabled configs are still respected.
-    if (candidate.enabled === false) {
-      return Response.json({ ...candidate, enabled: false }, { headers: HEADERS });
-    }
-    const normalized = normalizeConfig(candidate);
-    if (!normalized.enabled) {
-      return Response.json(defaultConfig, { headers: HEADERS });
-    }
-    // Android v2.2.0 reads url, whereas the web client reads href.
-    const announcements = candidate.announcements.map(item => {
-      if (item?.href === 'tools/bengali-calendar.html' || item?.href === 'daily-tools.html#app-update') {
-        return { ...item, url: '/' + item.href };
-      }
-      return item;
-    });
-    return Response.json({ ...candidate, announcements }, { headers: HEADERS });
+    const visible=publicNotices(candidate);
+    const valid=new Set(normalizeConfig(visible).items.map(x=>x.id));
+    visible.announcements=visible.announcements.filter(x=>valid.has(x.id));
+    return Response.json(visible, { headers: {...HEADERS,'Cache-Control':'public, max-age=15'} });
   } catch {
     return Response.json(defaultConfig, { headers: HEADERS });
   }
+}
+
+// Count events without retaining individual visitor identifiers.
+export async function POST(request) {
+  if(!isAllowedOrigin(request))return json(403,{ok:false});
+  if(isRateLimited('notice-events',clientIp(request),{limit:60}))return json(429,{ok:false});
+  let data;
+  try { data=await readBoundedJson(request,512); } catch {return json(400,{ok:false});}
+  const {id,event}=data||{};
+  if(!/^[a-z0-9-]{1,64}$/.test(id)||!['views','clicks','dismissals'].includes(event))return json(400,{ok:false});
+  const sql=getSql();
+  if(!sql)return json(503,{ok:false});
+  try {
+    const rows=await sql`select value from public.site_settings where key='announcements'`;
+    const cfg=rows[0]?.value||defaultConfig;
+    if(!publicNotices(cfg).announcements.some(x=>x.id===id))return json(404,{ok:false});
+    const key='notice-stats:'+id;
+    await sql`insert into public.site_settings as counters (key,value,updated_at)
+      values (${key},jsonb_build_object(${event}::text,1),now())
+      on conflict(key) do update set value=counters.value ||
+        jsonb_build_object(${event}::text,coalesce((counters.value->>${event}::text)::bigint,0)+1),updated_at=now()`;
+    return json(200,{ok:true});
+  }catch{return json(503,{ok:false});}
 }

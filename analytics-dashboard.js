@@ -762,6 +762,9 @@
 
   async function lock(message = 'Signed out.') {
     greetingEditor?.reset();
+    annDirty=false;
+    annBefore.clear();
+    $('ka-ann-list').replaceChildren();
     const prevMode = authMode;
     if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; }
     if (typeof liveOn !== 'undefined') liveOn = false;
@@ -880,6 +883,35 @@
     'experience.html', 'skills.html', 'education.html', 'about.html', 'contact.html', 'index.html'
   ];
   let annState = { enabled: true, tickerSpeed: 42, popupDelayMs: 6000, announcements: [] };
+  let annDirty=false, annCounts={}, editor, annLoading=false;
+  const annBefore=new Map();
+  const remember=()=>{annBefore.clear();for(const a of annState.announcements)annBefore.set(a.id,JSON.stringify(a));};
+  function touchNotice(){
+    annDirty=true;
+    $('ka-ann-updated').textContent='Unsaved changes';
+  }
+  function filterNotices(){
+    const query=$('notice-search').value.toLowerCase().trim(),status=$('notice-state').value;
+    let count=0;
+    [...$('ka-ann-list').querySelectorAll('.ka-ann-card')].forEach((card,i)=>{
+      const a=annState.announcements[i];
+      card.hidden=!!((status&&status!==(a.state||'live'))||![a.title,a.message,a.id,a.category,a.kind].join(' ').toLowerCase().includes(query));
+      if(!card.hidden)count++;
+    });
+    $('notice-match').textContent=count+' of '+annState.announcements.length;
+  }
+  $('notice-search').oninput=filterNotices;
+  $('notice-state').onchange=filterNotices;
+  for(const [id,key] of [['ka-ann-enabled','enabled'],['ka-ann-speed','tickerSpeed'],['ka-ann-delay','popupDelayMs']]){
+    $(id).oninput=()=>{annState[key]=key==='enabled'?$(id).checked:Number($(id).value);touchNotice();};
+  }
+  function addDraft(source){
+    if(!editor||annLoading)return;
+    if(annState.announcements.length>=25)return toast('Limit of 25 announcements reached.',true);
+    $('notice-search').value=$('notice-state').value='';
+    annState.announcements.unshift({...JSON.parse(JSON.stringify(source)),id:'notice-'+Date.now().toString(36),version:1,state:'draft'});
+    touchNotice();renderAnnouncementsEditor();
+  }
 
   function renderAnnouncementsEditor() {
     $('ka-ann-enabled').checked = Boolean(annState.enabled);
@@ -889,6 +921,7 @@
     const list = $('ka-ann-list');
     list.replaceChildren();
     if (!annState.announcements.length) {
+      filterNotices();
       list.append(el('p', 'No announcements configured. Click "+ Add announcement" to create one.', 'ka-empty'));
       return;
     }
@@ -905,7 +938,8 @@
       dn.setAttribute('aria-label', 'Move down');
       dn.addEventListener('click', () => { const t = annState.announcements[idx + 1]; annState.announcements[idx + 1] = item; annState.announcements[idx] = t; renderAnnouncementsEditor(); });
       const del = el('button', 'Remove', 'ka-mini-btn del'); del.type = 'button';
-      del.addEventListener('click', () => { annState.announcements.splice(idx, 1); renderAnnouncementsEditor(); });
+      del.addEventListener('click', () => { if(confirm('Remove this notice when changes are saved?')){annState.announcements.splice(idx, 1);touchNotice();renderAnnouncementsEditor();} });
+      for(const move of [up,dn])move.addEventListener('click',touchNotice);
       btns.append(up, dn, del);
       head.append(left, btns);
 
@@ -957,47 +991,58 @@
         chans
       );
       card.append(head, grid);
+      editor.enhance({card,head,btns,grid,field,hrefSel,ctaInp,item,counts:annCounts[item.id],duplicate:()=>addDraft(item),changed:touchNotice});
       list.append(card);
     });
+    filterNotices();
   }
 
   async function loadAnnouncements() {
+    if(annDirty||annLoading)return;
+    annLoading=true;
+    $('ka-ann-add').disabled=$('ka-ann-save').disabled=true;
     const list = $('ka-ann-list');
     if (list) skeletons(list, 2);
     try {
+      editor=await import('./notice-editor.mjs');
       const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'getAnnouncements' }) });
       if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
       if (!r.ok) throw Error();
       const data = await r.json();
       const cfg = data.config || {};
+      if(authMode==='none')return;
+      annCounts=data.counts||{};
       annState = {
         enabled: Boolean(cfg.enabled),
         tickerSpeed: Number(cfg.tickerSpeed) || 42,
         popupDelayMs: Number(cfg.popupDelayMs) || 6000,
         announcements: Array.isArray(cfg.announcements) ? cfg.announcements.map(a => ({ ...a, channels: [...(a.channels || [])], pages: [...(a.pages || ['*'])], popupPages: [...(a.popupPages || ['index'])] })) : []
       };
-      if (data.updatedAt) $('ka-ann-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live changes appear across KP Verse within ~30s.`;
+      remember();
+      if (data.updatedAt) $('ka-ann-updated').textContent = 'Last saved '+fmtDate(data.updatedAt);
       renderAnnouncementsEditor();
+      $('ka-ann-add').disabled=$('ka-ann-save').disabled=false;
     } catch {
       if (list) list.replaceChildren(el('p', 'Could not load announcements right now.', 'ka-empty'));
-    }
+    } finally {annLoading=false;}
   }
 
   $('ka-ann-add')?.addEventListener('click', () => {
-    const slug = 'notice-' + Date.now().toString(36).slice(-5);
-    annState.announcements.unshift({
-      id: slug, version: 1, category: 'Website update', priority: 'info',
+    addDraft({
+      category: 'Website update', priority: 'info',
       title: 'New update on KP Verse',
       message: 'Share a short announcement message for visitors.',
-      cta: 'Explore Now', href: 'business.html',
-      start: null, end: null, pages: ['*'], popupPages: ['index'],
+      cta: 'Explore Now', href: 'none',once:true,
+      start: null, end: null, pages: ['*'], popupPages: ['daily-tools'],
       channels: ['ticker', 'center']
     });
-    renderAnnouncementsEditor();
   });
 
   $('ka-ann-save')?.addEventListener('click', async () => {
     const btn = $('ka-ann-save');
+    try{annState.announcements.forEach(editor.checkNotice);}catch(e){toast(e.message,true);return;}
+    $('ka-ann-add').disabled=$('ka-ann-list').inert=true;
+    $('ka-ann-enabled').closest('.ka-ann-globals').inert=true;
     btn.disabled = true;
     const payload = {
       enabled: $('ka-ann-enabled').checked,
@@ -1005,7 +1050,7 @@
       popupDelayMs: Number($('ka-ann-delay').value) || 6000,
       announcements: annState.announcements.map(a => ({
         ...a,
-        version: Math.min(9999, (Number(a.version) || 1) + 1)
+        version: Math.min(9999, (Number(a.version) || 1) + (annBefore.has(a.id)&&annBefore.get(a.id)!==JSON.stringify(a)?1:0))
       }))
     };
     try {
@@ -1014,12 +1059,15 @@
       if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
       if (!r.ok || !data?.ok) { toast(data?.error || 'Could not save announcements', true); return; }
       annState = data.config;
-      $('ka-ann-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live changes appear across KP Verse within ~30s.`;
+      annDirty=false;remember();
+      $('ka-ann-updated').textContent = 'Last saved '+fmtDate(data.updatedAt);
       renderAnnouncementsEditor();
-      toast('Announcements published live!');
+      toast('Changes saved. Drafts remain private.');
     } catch {
       toast('Save failed — try again', true);
     } finally {
+      $('ka-ann-add').disabled=$('ka-ann-list').inert=false;
+      $('ka-ann-enabled').closest('.ka-ann-globals').inert=false;
       btn.disabled = false;
     }
   });

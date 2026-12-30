@@ -1,4 +1,5 @@
 // Pure announcement validation and selection shared by browser and tests.
+import {extras,targetOK} from './notice-model.mjs';
 export const PAGES=['index','about','education','skills','projects','experience','case-studies','business','contact','daily-tools'];
 const CHANNELS=['ticker','banner','popup','center'];
 const PRIORITIES={important:4,warning:3,success:2,info:1};
@@ -23,17 +24,20 @@ export function normalizeConfig(raw){
  for(const x of raw.announcements.slice(0,50)){
   if(!x||typeof x!=='object'||!ID.test(x.id||'')||ids.has(x.id)||!Number.isInteger(x.version)||x.version<1||x.version>9999||
     !CATEGORIES.includes(x.category)||!Object.hasOwn(PRIORITIES,x.priority)||!text(x.title,120)||!text(x.message,450)||
-    !text(x.cta,60)||!safeHref(x.href)||!pages(x.pages)||!Array.isArray(x.channels)||!x.channels.length||
+    (x.href!=='none'&&!text(x.cta,60))||(!safeHref(x.href)&&!targetOK(x))||!pages(x.pages)||!Array.isArray(x.channels)||!x.channels.length||
     !x.channels.every(c=>CHANNELS.includes(c))||new Set(x.channels).size!==x.channels.length||
     (x.popupPages!==undefined&&!pages(x.popupPages)))continue;
   const start=date(x.start),end=date(x.end);
   if(Number.isNaN(start)||Number.isNaN(end)||(start!==null&&end!==null&&end<=start))continue;
+  let options;
+  try{options=extras(x);}catch{continue;}
+  if(options.state!=='live')continue;
   ids.add(x.id);
-  items.push({id:x.id,key:x.id+'@'+x.version,category:x.category,priority:x.priority,title:x.title.trim(),message:x.message.trim(),cta:x.cta.trim(),href:x.href,start,end,pages:x.pages.slice(),popupPages:(x.popupPages||x.pages).slice(),channels:x.channels.slice()});
+  items.push({...options,id:x.id,metricId:x.metricId||x.id,key:x.id+'@'+x.version,category:x.category,priority:x.priority,title:x.title.trim(),message:x.message.trim(),cta:x.href==='none'?'':x.cta.trim(),href:x.href,start,end,pages:x.pages.slice(),popupPages:(x.popupPages||x.pages).slice(),channels:x.channels.slice()});
  }
  return {enabled:true,tickerSpeed:Number.isFinite(raw.tickerSpeed)?Math.min(100,Math.max(24,raw.tickerSpeed)):52,popupDelayMs:Number.isFinite(raw.popupDelayMs)?Math.min(30000,Math.max(3500,raw.popupDelayMs)):6000,items};
 }
-export const activeItems=(config,page,now=Date.now())=>config.enabled&&PAGES.includes(page)?config.items.filter(x=>target(x.pages,page)&&(x.start===null||now>=x.start)&&(x.end===null||now<x.end)).sort((a,b)=>PRIORITIES[b.priority]-PRIORITIES[a.priority]):[];
+export const activeItems=(config,page,now=Date.now())=>config.enabled&&PAGES.includes(page)?config.items.filter(x=>target(x.pages,page)&&(x.start===null||now>=x.start)&&(x.end===null||now<x.end)).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||PRIORITIES[b.priority]-PRIORITIES[a.priority]):[];
 export const channelItems=(items,channel)=>items.filter(x=>x.channels.includes(channel));
 export const selectPopup=(items,page,prefs,shown)=>shown?null:items.find(x=>x.channels.includes('popup')&&target(x.popupPages,page)&&!prefs.dismissed.includes(x.key))||null;
 export const selectBanner=(items,prefs)=>items.find(x=>x.channels.includes('banner')&&!prefs.dismissed.includes(x.key))||null;
