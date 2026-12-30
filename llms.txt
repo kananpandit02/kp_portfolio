@@ -32,6 +32,18 @@ Full structured AI profile: https://kananpandit.vercel.app/llms-full.txt
 - [Contact](https://kananpandit.vercel.app/contact.html): Direct enquiry form and public professional links.
 - [Resume (PDF)](https://kananpandit.vercel.app/KananPandit_Resume.pdf): Full downloadable CV.
 
+## KP ToolVerse (Free & 100% Private Daily Tools)
+All tools run 100% client-side in the browser (no login, no ads, files never leave your device). Available on Web, PWA & Android APK.
+- [KP ToolVerse Hub](https://kananpandit.vercel.app/daily-tools.html): 30+ free daily tools in English, বাংলা & हिन्दी.
+- [PDF Studio & Free PDF Reader](https://kananpandit.vercel.app/tools/pdf-merge.html): Ad-free PDF Reader (offline Find in Page highlighting, Night Mode, clickable links, pinch-zoom, clean print), compress PDF to 100KB/200KB for govt forms, merge, split, sign & unlock.
+- [Image Studio (Exact-KB & Passport)](https://kananpandit.vercel.app/tools/image-resizer.html): Resize photo/signature to 10KB, 20KB, 50KB or 100KB for SSC, UPSC (Name & Date), WBCS & PAN forms, 4×6 passport sheet maker, signature cleaner & privacy blur.
+- [QR & Chat Studio (UPI QR)](https://kananpandit.vercel.app/tools/qr-generator.html): Free printable UPI QR code generator with fixed amount, Wi-Fi/Link/vCard QR, camera scanner & direct WhatsApp chat.
+- [Business & Bill Studio (GST Invoice)](https://kananpandit.vercel.app/tools/gst-invoice.html): Free printable A4 GST tax invoice PDF with auto CGST/SGST (no signup), ₹ cash note counter, cheque words helper & TO-LET poster maker.
+- [Career & Docs Studio (ATS & Biodata)](https://kananpandit.vercel.app/tools/biodata-maker.html): Offline ATS resume score checker, printable job resume & marriage biodata maker, and Bengali/English formal letter writer.
+- [Calc Studio](https://kananpandit.vercel.app/tools/age-calculator.html): Exact age, EMI/SIP, percentage & exam date calculators.
+- [Math Studio](https://kananpandit.vercel.app/tools/math-studio.html): Free interactive math & calculation studio.
+- [Form Studio](https://kananpandit.vercel.app/tools/form-pad.html): Government & exam form preparation pad.
+
 ## Public Links & Contact
 - Email: kananpandit02@gmail.com
 - GitHub: https://github.com/kananpandit02

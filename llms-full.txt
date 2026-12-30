@@ -74,3 +74,20 @@ Dedicated Hub spaces:
 - For Startups & Founders: https://kananpandit.vercel.app/hub-startups.html
 
 *Note: Pricing, delivery timelines, and availability are not published commitments and are confirmed directly via https://kananpandit.vercel.app/business.html#enquiry or https://kananpandit.vercel.app/contact.html.*
+
+---
+
+## KP ToolVerse — Free & 100% Private Daily Tools Studio
+
+KP ToolVerse is a free, ad-free, privacy-first suite of 30+ daily utility tools built by Kanan Pandit. Every tool runs 100% client-side inside the browser (no login required, no file uploads to servers). Available in English, বাংলা (Bengali), and हिन्दी (Hindi) on Web, PWA, and Native Android APK.
+
+- **Hub:** https://kananpandit.vercel.app/daily-tools.html
+- **PDF Studio & Free PDF Reader:** https://kananpandit.vercel.app/tools/pdf-merge.html — Ad-free Google Drive-style PDF Reader (offline Find in Page with highlight, Night Reading Mode, clickable links, smooth pinch-zoom, HD zoom sharpen, clean printing), Compress PDF to 100KB/200KB for SSC/UPSC/WBCS government forms, Merge, Split, Sign, Protect & Unlock.
+- **Image Studio (Exact-KB & Passport):** https://kananpandit.vercel.app/tools/image-resizer.html — Resize photo/signature to exact 10KB, 20KB, 50KB or 100KB for SSC, UPSC (with Name & Date), WBCS, IBPS & PAN forms; 3.5×4.5 cm 4×6 print-ready passport sheet maker; signature cleaner; Aadhaar/ID privacy blur; Smart Scan.
+- **QR & Chat Studio (UPI QR):** https://kananpandit.vercel.app/tools/qr-generator.html — Free printable UPI Scan & Pay QR posters with optional fixed amount, Wi-Fi/Link/vCard QR codes, camera QR scanner, and direct WhatsApp chat without saving numbers.
+- **Business & Bill Studio (GST Invoice):** https://kananpandit.vercel.app/tools/gst-invoice.html — Free printable A4 GST tax invoice PDF with automatic CGST/SGST totals (no signup), Indian cash note counter, bank cheque amount-in-words helper, and TO-LET/notice poster generator.
+- **Career & Docs Studio (ATS & Biodata):** https://kananpandit.vercel.app/tools/biodata-maker.html — Offline ATS resume score checker, printable job resume & marriage biodata maker, and Bengali/English formal letter writer (BDO, Bank, Police GD, Leave).
+- **Calc Studio:** https://kananpandit.vercel.app/tools/age-calculator.html — Exact age, EMI/SIP, percentage, and exam date calculators.
+- **Math Studio:** https://kananpandit.vercel.app/tools/math-studio.html — Interactive mathematics and calculation tools.
+- **Form Studio:** https://kananpandit.vercel.app/tools/form-pad.html — Government & competitive exam form preparation pad.
+
