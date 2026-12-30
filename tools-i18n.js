@@ -1473,17 +1473,18 @@
     drawer.setAttribute('aria-hidden', 'true');
 
     const p = location.pathname;
+    const sv = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const studios = [
-      ['🏠', 'All Tools (Home)', '/daily-tools.html', /\/daily-tools(\.html)?\/?$/i.test(p)],
-      ['📄', 'PDF Studio', '/tools/pdf-merge.html', p.includes('pdf-merge') || p.includes('pdf-editor')],
-      ['🖼️', 'Image Studio', '/tools/image-resizer.html', p.includes('image-resizer')],
-      ['📷', 'KP Smart Scan', '/tools/image-resizer.html#scan', false],
-      ['🧮', 'Calc Studio', '/tools/age-calculator.html', p.includes('age-calculator')],
-      ['∫', 'Math Studio', '/tools/math-studio.html', p.includes('math-studio')],
-      ['📋', 'Form Studio', '/tools/form-pad.html', p.includes('form-pad')],
-      ['📱', 'QR & Chat Studio', '/tools/qr-generator.html', p.includes('qr-generator')],
-      ['💼', 'Business & Bill Studio', '/tools/gst-invoice.html', p.includes('gst-invoice')],
-      ['🎓', 'Career & Docs Studio', '/tools/ats-checker.html', p.includes('career-studio')]
+      [sv('<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>'), '#2563eb', 'All Tools (Home)', '/daily-tools.html', /\/daily-tools(\.html)?\/?$/i.test(p)],
+      [sv('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'), '#e11d48', 'PDF Studio', '/tools/pdf-merge.html', p.includes('pdf-merge') || p.includes('pdf-editor') || p.includes('pdf-reader')],
+      [sv('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'), '#059669', 'Image Studio', '/tools/image-resizer.html', p.includes('image-resizer') || p.includes('ssc-photo-resizer')],
+      [sv('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'), '#0891b2', 'KP Smart Scan', '/tools/image-resizer.html#scan', false],
+      [sv('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2"/>'), '#d97706', 'Calc Studio', '/tools/age-calculator.html', p.includes('age-calculator') || p.includes('percentage-emi') || p.includes('investment-calc')],
+      [sv('<path d="M4 19l6-14 4 8 6-6"/>'), '#7c3aed', 'Math Studio', '/tools/math-studio.html', p.includes('math-studio')],
+      [sv('<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/>'), '#0f766e', 'Form Studio', '/tools/form-pad.html', p.includes('form-pad')],
+      [sv('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2"/>'), '#0284c7', 'QR & Chat Studio', '/tools/qr-generator.html', p.includes('qr-generator')],
+      [sv('<path d="M4 2h16v20l-3-2-2 2-3-2-3 2-2-2-3 2V2z"/><path d="M8 8h8M8 12h8"/>'), '#b45309', 'Business & Bill Studio', '/tools/gst-invoice.html', p.includes('gst-invoice')],
+      [sv('<path d="M22 10l-10-5L2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'), '#4f46e5', 'Career & Docs Studio', '/tools/biodata-maker.html', p.includes('biodata-maker') || p.includes('ats-checker')]
     ];
 
     drawer.innerHTML = `
@@ -1501,21 +1502,21 @@
       </button>
       <div class="kp-dr-scroll">
         <div class="kp-dr-sec">Studios</div>
-        ${studios.map(([ico, lbl, href, act]) =>
-          `<a class="kp-dr-link${act ? ' is-active' : ''}" href="${href}"${act ? ' aria-current="page"' : ''}><span class="kp-dr-ico" aria-hidden="true">${ico}</span><span>${lbl}</span></a>`
+        ${studios.map(([ico, bgCol, lbl, href, act]) =>
+          `<a class="kp-dr-link${act ? ' is-active' : ''}" href="${href}"${act ? ' aria-current="page"' : ''}><span class="kp-dr-ico" style="background:${bgCol};color:#fff" aria-hidden="true">${ico}</span><span class="kp-dr-lbl">${lbl}</span><span class="kp-dr-ch" aria-hidden="true">›</span></a>`
         ).join('')}
         <div class="kp-dr-sec">Quick Actions</div>
-        <button type="button" class="kp-dr-link" data-dr-act="guide"><span class="kp-dr-ico" aria-hidden="true">▶</span><span>How to Use</span></button>
-        <a class="kp-dr-link" href="/daily-tools.html#tool-feedback"><span class="kp-dr-ico" aria-hidden="true">💬</span><span>Send Feedback</span></a>
-        <button type="button" class="kp-dr-link" data-dr-act="share"><span class="kp-dr-ico" aria-hidden="true">↗</span><span>Share App</span></button>
-        <button type="button" class="kp-dr-link" data-dr-act="update"><span class="kp-dr-ico" aria-hidden="true">⟳</span><span>Check for Update</span></button>
-        <button type="button" class="kp-dr-link" data-dr-act="privacy"><span class="kp-dr-ico" aria-hidden="true">🔒</span><span>100% Local Privacy</span></button>
+        <button type="button" class="kp-dr-link" data-dr-act="guide"><span class="kp-dr-ico" style="background:#475569;color:#fff" aria-hidden="true">${sv('<circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/>')}</span><span class="kp-dr-lbl">How to Use</span><span class="kp-dr-ch" aria-hidden="true">›</span></button>
+        <a class="kp-dr-link" href="/daily-tools.html#tool-feedback"><span class="kp-dr-ico" style="background:#2563eb;color:#fff" aria-hidden="true">${sv('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}</span><span class="kp-dr-lbl">Send Feedback</span><span class="kp-dr-ch" aria-hidden="true">›</span></a>
+        <button type="button" class="kp-dr-link" data-dr-act="share"><span class="kp-dr-ico" style="background:#7c3aed;color:#fff" aria-hidden="true">${sv('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>')}</span><span class="kp-dr-lbl">Share App</span><span class="kp-dr-ch" aria-hidden="true">›</span></button>
+        <button type="button" class="kp-dr-link" data-dr-act="update"><span class="kp-dr-ico" style="background:#0f766e;color:#fff" aria-hidden="true">${sv('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>')}</span><span class="kp-dr-lbl">Check for Update</span><span class="kp-dr-ch" aria-hidden="true">›</span></button>
+        <button type="button" class="kp-dr-link" data-dr-act="privacy"><span class="kp-dr-ico" style="background:#059669;color:#fff" aria-hidden="true">${sv('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')}</span><span class="kp-dr-lbl">100% Local Privacy</span><span class="kp-dr-ch" aria-hidden="true">›</span></button>
         <div class="kp-dr-sec">Developer</div>
-        <a class="kp-dr-link" href="/index.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">👨‍💻</span><span>Kanan Pandit ↗</span></a>
-        <a class="kp-dr-link" href="/business.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">🚀</span><span>Projects &amp; Innovation ↗</span></a>
-        <a class="kp-dr-link" href="/contact.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" aria-hidden="true">✉</span><span>Contact / Business ↗</span></a>
+        <a class="kp-dr-link" href="/index.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" style="background:#1e293b;color:#fff" aria-hidden="true">${sv('<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>')}</span><span class="kp-dr-lbl">Kanan Pandit</span><span class="kp-dr-ch" aria-hidden="true">↗</span></a>
+        <a class="kp-dr-link" href="/business.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" style="background:#4338ca;color:#fff" aria-hidden="true">${sv('<path d="M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.8 5.5 21l2-7.8L2 9h7z"/>')}</span><span class="kp-dr-lbl">Projects &amp; Innovation</span><span class="kp-dr-ch" aria-hidden="true">↗</span></a>
+        <a class="kp-dr-link" href="/contact.html" target="_blank" rel="noopener noreferrer"><span class="kp-dr-ico" style="background:#0284c7;color:#fff" aria-hidden="true">${sv('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 6l10 7 10-7"/>')}</span><span class="kp-dr-lbl">Contact / Business</span><span class="kp-dr-ch" aria-hidden="true">↗</span></a>
       </div>
-      <div class="kp-dr-foot">🔒 Free · Safe · Fast · Reliable · ${((navigator.userAgent || '').match(/KPToolVerseAndroid\/([\d.]+)/i)?.[1] ? 'v' + navigator.userAgent.match(/KPToolVerseAndroid\/([\d.]+)/i)[1] : 'v2.1.2')}</div>
+      <div class="kp-dr-foot">Free · Safe · Fast · Reliable · ${((navigator.userAgent || '').match(/KPToolVerseAndroid\/([\d.]+)/i)?.[1] ? 'v' + navigator.userAgent.match(/KPToolVerseAndroid\/([\d.]+)/i)[1] : 'v2.2.0')}</div>
     `;
 
     document.body.append(bg, drawer);
