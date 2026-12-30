@@ -35,7 +35,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261229i';
+    ui.href = '/tools-ui.css?v=20261230';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -1313,22 +1313,71 @@
       } catch {}
     });
 
-    // One-time upgrade banner shown ONLY to existing Android v1.0.0 (TWA) users — hidden in v2.0.0+ Native Kotlin app
-    const isNativeKotlin = /KPToolVerseAndroid/i.test(navigator.userAgent || '');
-    const isAndroidUA = /Android/i.test(navigator.userAgent || '');
-    if (IS_PWA && isAndroidUA && !isNativeKotlin && !sessionStorage.getItem('kp_v2_banner_dismissed') && !document.getElementById('kp-v2-upgrade-bar')) {
-      const bar = document.createElement('div');
-      bar.id = 'kp-v2-upgrade-bar';
-      bar.setAttribute('role', 'status');
-      bar.style.cssText = 'position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(90deg,#059669,#0d9488);color:#fff;font:700 12.5px/1.25 "DM Sans",system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.22)';
-      bar.innerHTML = '<span style="flex:1 1 auto;min-width:0">🚀 <b>KP ToolVerse v2.0.0</b> is ready — Offline “Open with PDF”!</span>' +
-        '<a href="https://github.com/kananpandit02/kp_portfolio/releases/download/v2.0.0/KP-ToolVerse-v2.0.0.apk" download="KP-ToolVerse-v2.0.0.apk" rel="noopener" style="flex:none;padding:5px 11px;border-radius:999px;background:#facc15;color:#0f172a;font-weight:850;font-size:11.5px;text-decoration:none;white-space:nowrap">Update Now</a>' +
-        '<button type="button" aria-label="Dismiss" style="flex:none;border:0;background:rgba(255,255,255,.2);color:#fff;width:24px;height:24px;border-radius:50%;font-weight:900;cursor:pointer;padding:0;line-height:1">✕</button>';
-      bar.querySelector('button').onclick = () => {
-        try { sessionStorage.setItem('kp_v2_banner_dismissed', '1'); } catch {}
-        bar.remove();
-      };
-      document.body.prepend(bar);
+    // Mandatory upgrade popup ONLY for installed Android apps strictly older than v2.1.2 (v1.0.0 TWA, v2.0.0, v2.1.0, v2.1.1).
+    // v2.1.2+ users get normal optional colorful in-app updates via UpdateChecker.kt!
+    const MIN_NATIVE_VER = '2.1.2';
+    const uaStr = navigator.userAgent || '';
+    const isAndroidUA = /Android/i.test(uaStr);
+    const nativeMatch = uaStr.match(/KPToolVerseAndroid\/([\d.]+)/i);
+    const isNativeKotlin = Boolean(nativeMatch);
+    const verLessThan = (a, b) => {
+      const pa = String(a).split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b).split('.').map(n => parseInt(n, 10) || 0);
+      const max = Math.max(pa.length, pb.length);
+      for (let i = 0; i < max; i++) {
+        const av = pa[i] || 0, bv = pb[i] || 0;
+        if (av !== bv) return av < bv;
+      }
+      return false;
+    };
+    const needsMandatoryUpdate = isAndroidUA && (
+      (isNativeKotlin && verLessThan(nativeMatch[1], MIN_NATIVE_VER)) ||
+      (IS_PWA && !isNativeKotlin)
+    );
+    if (needsMandatoryUpdate && !document.getElementById('kp-force-update-dlg')) {
+      const curLabel = isNativeKotlin ? 'v' + nativeMatch[1] : 'v1.0.0';
+      const fallbackUrl = 'https://github.com/kananpandit02/kp_portfolio/releases/download/v2.1.2/KP-ToolVerse-v2.1.2.apk';
+      const overlay = document.createElement('div');
+      overlay.id = 'kp-force-update-dlg';
+      overlay.setAttribute('role', 'alertdialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'Required update');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(2,6,23,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:"DM Sans","Noto Sans Bengali",system-ui,sans-serif';
+      overlay.innerHTML = `
+        <div style="width:min(100%,380px);border-radius:24px;overflow:hidden;background:#0F172A;border:1.5px solid #6366F1;box-shadow:0 24px 60px rgba(0,0,0,.7)">
+          <div style="display:flex;align-items:center;gap:12px;padding:18px 20px;background:linear-gradient(135deg,#4C1D95,#1D4ED8,#0E7490)">
+            <div style="width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)">🚀</div>
+            <div>
+              <span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#FACC15;color:#0F172A;font-size:10.5px;font-weight:900;letter-spacing:.08em;margin-bottom:5px">REQUIRED · v${MIN_NATIVE_VER}</span>
+              <div style="font-size:19px;font-weight:850;color:#fff;line-height:1.15">Update Required</div>
+            </div>
+          </div>
+          <div style="padding:16px 20px 20px">
+            <div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#38BDF8;margin-bottom:8px">YOU'RE ON ${curLabel} — UPGRADE TO v${MIN_NATIVE_VER}</div>
+            <div style="background:#1E293B;border:1px solid #334155;border-radius:14px;padding:12px 14px;color:#E2E8F0;font-size:13px;line-height:1.55;margin-bottom:16px">
+              • Colorful Update Ready popup &amp; instant updater<br>
+              • Smaller, faster R8 build (8.4 MB)<br>
+              • Offline PDF Search, Print &amp; Night Mode<br>
+              • Safer permissions — no uninstall needed!
+            </div>
+            <a id="kp-force-upd-btn" href="${fallbackUrl}" download="KP-ToolVerse-v2.1.2.apk" rel="noopener" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:999px;background:linear-gradient(90deg,#34D399,#38BDF8);color:#0F172A;font-size:14.5px;font-weight:900;text-decoration:none;box-shadow:0 6px 18px rgba(52,211,153,.35)">Update Now →</a>
+            <div style="text-align:center;font-size:11px;color:#94A3B8;margin-top:10px">After download, tap notification (or Downloads) → Update.<br>Zero uninstall · Zero data loss from ${curLabel}</div>
+          </div>
+        </div>
+      `;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.appendChild(overlay);
+      // Dynamically swap link to latest GitHub Release APK if newer than v2.1.2
+      fetch('https://api.github.com/repos/kananpandit02/kp_portfolio/releases/latest')
+        .then(r => r.ok ? r.json() : null)
+        .then(rel => {
+          const asset = (rel?.assets || []).find(a => /\.apk$/i.test(a.name || ''));
+          const btn = document.getElementById('kp-force-upd-btn');
+          if (asset?.browser_download_url && btn) {
+            btn.href = asset.browser_download_url;
+            if (asset.name) btn.setAttribute('download', asset.name);
+          }
+        }).catch(() => {});
     }
 
     // Subtle native-style Offline / Back Online status pill
