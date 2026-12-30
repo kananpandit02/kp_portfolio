@@ -35,10 +35,19 @@
 <link rel="stylesheet" data-kp-tools-ui href="../tools-ui.css?v=20261230f">
 <style>
   .bc-wrap{font-family:'DM Sans','Noto Sans Bengali',system-ui,sans-serif;max-width:960px;margin:0 auto}
-  .bc-hero{border-radius:22px;padding:22px;color:#fff;background:linear-gradient(135deg,#be123c 0%,#7c3aed 52%,#1d4ed8 100%);box-shadow:0 12px 32px rgba(124,58,237,.28);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin:10px 0 18px}
-  .bc-hero-main h1{font-size:clamp(1.4rem,3.4vw,2.1rem);font-weight:800;margin:4px 0 4px;color:#fff}
-  .bc-hero-main p{margin:0;font-size:.95rem;opacity:.92}
-  .bc-today-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);font-size:.74rem;font-weight:800;letter-spacing:.04em}
+  .bc-hero{border-radius:22px;padding:22px;color:#fff;background:linear-gradient(135deg,#be123c 0%,#7c3aed 50%,#1d4ed8 100%);background-size:180% 180%;animation:bcHeroGlow 9s ease infinite;box-shadow:0 12px 32px rgba(124,58,237,.28);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin:10px 0 18px}
+  @keyframes bcHeroGlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  @keyframes bcFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .bc-card{animation:bcFadeUp .28s cubic-bezier(.22,1,.36,1)}
+  .bc-cell:active,.bc-nbtn:active,.bc-tab:active,.bc-today-btn:active,.bc-ghost-btn:active,.bc-ev:active{transform:scale(.95)!important}
+  .bc-cell.today{animation:bcTodayPulse 2.8s ease-in-out infinite}
+  @keyframes bcTodayPulse{0%,100%{box-shadow:inset 0 0 0 2px #2563eb}50%{box-shadow:inset 0 0 0 2.5px #7c3aed,0 0 10px rgba(124,58,237,.28)}}
+  .bc-ev{transition:transform .14s ease,box-shadow .14s ease}
+  .bc-ev:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,23,42,.1)}
+  @media (prefers-reduced-motion:reduce){.bc-hero,.bc-card,.bc-cell.today{animation:none!important}}
+  .bc-hero-main h1{font-size:clamp(1.45rem,3.4vw,2.15rem);font-weight:800;margin:6px 0 4px;color:#ffffff!important;text-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .bc-hero-main p{margin:0;font-size:.96rem;font-weight:600;color:#ffffff!important;opacity:.95!important}
+  .bc-today-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);color:#ffffff!important;font-size:.74rem;font-weight:800;letter-spacing:.04em}
   .bc-today-btn{appearance:none;border:0;border-radius:999px;padding:10px 18px;background:#fde047;color:#0f172a;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
   .bc-card{background:#fff;color:#0f172a;border:1px solid rgba(15,23,42,.1);border-radius:20px;box-shadow:0 8px 26px rgba(15,23,42,.08);overflow:hidden;margin-bottom:18px}
   [data-kp-theme="dark"] .bc-card{background:#0f172a;color:#f8fafc;border-color:rgba(255,255,255,.12);box-shadow:0 12px 32px rgba(0,0,0,.45)}
@@ -75,6 +84,20 @@
   .bc-dot.mar{background:#ec4899}
   .bc-dot.sub{background:#059669}
   .bc-dot.tit{background:#f59e0b}
+  .bc-dot.note{background:#2563eb}
+  .bc-hero-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .bc-ghost-btn{appearance:none;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 14px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;backdrop-filter:blur(6px)}
+  .bc-note-box{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .bc-note-box input{flex:1 1 180px;height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(15,23,42,.18);background:#fff;color:#0f172a;font:inherit;font-size:.85rem}
+  [data-kp-theme="dark"] .bc-note-box input{background:#1e293b;color:#f8fafc;border-color:rgba(255,255,255,.18)}
+  .bc-note-save{height:38px;padding:0 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+  .bc-note-del{height:38px;padding:0 12px;border-radius:10px;border:0;background:#ffe4e6;color:#be123c;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+  @media print{
+    .topbar,.hub-back-nav,.bc-hero-acts,.bc-tabs,#bc-conv-card,#bc-ev-list,.bc-note-box,.dt-bottom-nav,.kp-ann-bell{display:none!important}
+    .bc-hero{background:#fff!important;color:#0f172a!important;border:2px solid #0f172a!important;box-shadow:none!important}
+    .bc-hero h1,.bc-hero p,.bc-today-badge{color:#0f172a!important;text-shadow:none!important}
+    .bc-card{box-shadow:none!important;border:1px solid #cbd5e1!important}
+  }
   .bc-legend{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;border-top:1px solid rgba(15,23,42,.08);font-size:.76rem;font-weight:700}
   [data-kp-theme="dark"] .bc-legend{border-top-color:rgba(255,255,255,.08)}
   .bc-lg{display:inline-flex;align-items:center;gap:5px}
@@ -99,9 +122,18 @@
   .bc-conv input{height:42px;padding:0 12px;border-radius:12px;border:1px solid rgba(15,23,42,.18);background:#fff;color:#0f172a;font:inherit;font-weight:700}
   [data-kp-theme="dark"] .bc-conv input{background:#1e293b;color:#f8fafc;border-color:rgba(255,255,255,.16)}
   .bc-pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 16px}
-  .bc-pbox{padding:12px 10px;border-radius:16px;background:linear-gradient(180deg,#f8fafc,#ffffff);border:1px solid rgba(15,23,42,.08);text-align:center;box-shadow:0 3px 10px rgba(15,23,42,.04);transition:transform .12s ease}
+  .bc-pbox{padding:12px 10px;border-radius:16px;background:linear-gradient(180deg,#f8fafc,#ffffff);border:1px solid rgba(15,23,42,.08);border-top:3px solid var(--pt,#6366f1);text-align:center;box-shadow:0 4px 12px rgba(15,23,42,.05);transition:transform .12s ease}
   .bc-pbox:active{transform:scale(.97)}
-  [data-kp-theme="dark"] .bc-pbox{background:linear-gradient(180deg,#1e293b,#0f172a);border-color:rgba(255,255,255,.1)}
+  [data-kp-theme="dark"] .bc-pbox{background:linear-gradient(180deg,#1e293b,#0f172a);border-color:rgba(255,255,255,.1);border-top-color:var(--pt,#818cf8)}
+  .bc-pbox:nth-child(1){--pt:#f59e0b;background:linear-gradient(180deg,#fffbeb,#ffffff)}
+  .bc-pbox:nth-child(2){--pt:#ea580c;background:linear-gradient(180deg,#fff7ed,#ffffff)}
+  .bc-pbox:nth-child(3){--pt:#6366f1;background:linear-gradient(180deg,#eef2ff,#ffffff)}
+  .bc-pbox:nth-child(4){--pt:#10b981;background:linear-gradient(180deg,#ecfdf5,#ffffff)}
+  .bc-pbox:nth-child(5){--pt:#e11d48;background:linear-gradient(180deg,#fff1f2,#ffffff)}
+  .bc-pbox:nth-child(6){--pt:#0891b2;background:linear-gradient(180deg,#ecfeff,#ffffff)}
+  .bc-pbox:nth-child(7){--pt:#7c3aed;background:linear-gradient(180deg,#f5f3ff,#ffffff)}
+  .bc-pbox:nth-child(8){--pt:#d97706;background:linear-gradient(180deg,#fefce8,#ffffff)}
+  [data-kp-theme="dark"] .bc-pbox:nth-child(n){background:linear-gradient(180deg,#1e293b,#0f172a)}
   @media (max-width:680px){
     .bc-pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
   }
@@ -134,13 +166,28 @@
       <h1 id="bc-hero-bn">বাংলা ও ইংরেজি ক্যালেন্ডার</h1>
       <p id="bc-hero-en">Loading today’s Bengali &amp; English date…</p>
     </div>
-    <button type="button" class="bc-today-btn" id="bc-go-today">আজকে ফিরুন (Today)</button>
+    <div class="bc-hero-acts">
+      <button type="button" class="bc-today-btn" id="bc-go-today">আজকে ফিরুন</button>
+      <button type="button" class="bc-ghost-btn" id="bc-share-btn">↗ শেয়ার</button>
+      <button type="button" class="bc-ghost-btn" id="bc-print-btn">⎙ প্রিন্ট</button>
+    </div>
   </section>
 
   <section class="bc-card" aria-label="Bengali and English Calendar">
     <div class="bc-nav">
       <button type="button" class="bc-nbtn" id="bc-prev" aria-label="Previous month">‹</button>
-      <div class="bc-mtitle"><b id="bc-title-bn"></b><small id="bc-title-en"></small></div>
+      <div class="bc-mtitle">
+        <b id="bc-title-bn" style="display:block;font-size:.98rem;font-weight:800;margin-bottom:5px;color:#4c1d95"></b>
+        <div style="display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap">
+          <select id="bc-pick-bm" aria-label="বাংলা মাস" style="height:32px;padding:0 8px;border-radius:10px;border:1px solid rgba(124,58,237,.35);background:#f5f3ff;color:#4c1d95;font:inherit;font-size:.82rem;font-weight:800"></select>
+          <select id="bc-pick-by" aria-label="বঙ্গাব্দ" style="height:32px;padding:0 8px;border-radius:10px;border:1px solid rgba(124,58,237,.35);background:#f5f3ff;color:#4c1d95;font:inherit;font-size:.82rem;font-weight:800"></select>
+        </div>
+        <div style="display:flex;gap:5px;justify-content:center;align-items:center;margin-top:5px;flex-wrap:wrap">
+          <select id="bc-pick-m" aria-label="Select month" style="height:28px;padding:0 7px;border-radius:8px;border:1px solid rgba(15,23,42,.15);background:#f8fafc;color:#334155;font:inherit;font-size:.74rem;font-weight:700"></select>
+          <select id="bc-pick-y" aria-label="Select year" style="height:28px;padding:0 7px;border-radius:8px;border:1px solid rgba(15,23,42,.15);background:#f8fafc;color:#334155;font:inherit;font-size:.74rem;font-weight:700"></select>
+        </div>
+        <small id="bc-title-en" style="display:none"></small>
+      </div>
       <button type="button" class="bc-nbtn" id="bc-next" aria-label="Next month">›</button>
     </div>
     <div class="bc-wk">
@@ -153,6 +200,7 @@
       <span class="bc-lg"><i class="bc-dot mar"></i> শুভ বিবাহ (Marriage)</span>
       <span class="bc-lg"><i class="bc-dot sub"></i> অন্নপ্রাশন / শুভ দিন</span>
       <span class="bc-lg"><i class="bc-dot tit"></i> পূর্ণিমা / অমাবস্যা / একাদশী</span>
+      <span class="bc-lg"><i class="bc-dot note"></i> ব্যক্তিগত নোট / রিমাইন্ডার</span>
     </div>
   </section>
 
@@ -182,8 +230,8 @@
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <select id="bc-conv-mode" aria-label="Panjika system" style="height:40px;padding:0 10px;border-radius:10px;border:1px solid rgba(15,23,42,.18);font:inherit;font-size:.82rem;font-weight:700;background:#fff;color:#0f172a">
-          <option value="bd">সংশোধিত সৌর (Apr 14)</option>
-          <option value="wb">পশ্চিমবঙ্গ প্রচলিত (Apr 15)</option>
+          <option value="wb" selected>পশ্চিমবঙ্গ প্রচলিত (Apr 15)</option>
+          <option value="bd">বাংলাদেশ / সংশোধিত (Apr 14)</option>
         </select>
         <input type="date" id="bc-conv-in" aria-label="Pick English date">
       </div>
@@ -203,9 +251,9 @@
 
   const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 
-  // DST-safe UTC day-diff Solar Bongabdo (supports both Apr 14 Revised & Apr 15 WB traditional offset)
-  let convOffset = 14;
-  function toBanglaDate(date, startDay = 14) {
+  // DST-safe UTC day-diff Solar Bongabdo (defaults to West Bengal traditional Apr 15!)
+  let convOffset = 15;
+  function toBanglaDate(date, startDay = 15) {
     const y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
     const curUtc = Date.UTC(y, m, d);
     const yrStartUtc = Date.UTC(y, 3, startDay);
@@ -288,6 +336,10 @@
     '2027-12-25': [{ t: 'hol', n: 'বড়দিন (Christmas)' }]
   };
 
+  const NOTES_KEY = 'kp_bn_cal_notes_v1';
+  const loadNotes = () => { try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '{}') || {}; } catch { return {}; } };
+  const saveNotes = obj => { try { localStorage.setItem(NOTES_KEY, JSON.stringify(obj)); } catch {} };
+
   const keyOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const getEvents = d => {
     const arr = [...(EVENTS[keyOf(d)] || [])];
@@ -307,6 +359,9 @@
   const BN_SEASONS = ['গ্রীষ্ম (Summer)','গ্রীষ্ম (Summer)','বর্ষা (Monsoon)','বর্ষা (Monsoon)','শরৎ (Autumn)','শরৎ (Autumn)','হেমন্ত (Late Autumn)','হেমন্ত (Late Autumn)','শীত (Winter)','শীত (Winter)','বসন্ত (Spring)','বসন্ত (Spring)'];
   const TITHI_NAMES = ['প্রতিপদ','দ্বিতীয়া','তৃতীয়া','চতুর্থী','পঞ্চমী','ষষ্ঠী','সপ্তমী','অষ্টমী','নবমী','দশমী','একাদশী','দ্বাদশী','ত্রয়োদশী','চতুর্দশী','পূর্ণিমা','প্রতিপদ','দ্বিতীয়া','তৃতীয়া','চতুর্থী','পঞ্চমী','ষষ্ঠী','সপ্তমী','অষ্টমী','নবমী','দশমী','একাদশী','দ্বাদশী','ত্রয়োদশী','চতুর্দশী','অমাবস্যা'];
   const RAHU_IDX = [7,1,6,4,5,3,2]; // Sun..Sat standard 8-part Rahu Kaal slot
+  const YAMA_IDX = [4,3,2,1,0,6,5]; // Sun..Sat Yamaganda slot
+  const GULIKA_IDX = [6,5,4,3,2,1,0]; // Sun..Sat Gulika slot
+  const DISHASHOOL = ['পশ্চিম (West)','পূর্ব (East)','উত্তর (North)','উত্তর (North)','দক্ষিণ (South)','পশ্চিম (West)','পূর্ব (East)'];
 
   function fmtTime(mins) {
     const m = Math.round(((mins % 1440) + 1440) % 1440);
@@ -332,7 +387,14 @@
     const ss = solarNoon + halfDay;
     const slot = (ss - sr) / 8;
     const ri = RAHU_IDX[date.getDay()];
-    return { sr, ss, rahuStart: sr + ri * slot, rahuEnd: sr + (ri + 1) * slot };
+    const yi = YAMA_IDX[date.getDay()];
+    const gi = GULIKA_IDX[date.getDay()];
+    return {
+      sr, ss,
+      rahuStart: sr + ri * slot, rahuEnd: sr + (ri + 1) * slot,
+      yamaStart: sr + yi * slot, yamaEnd: sr + (yi + 1) * slot,
+      gulikaStart: sr + gi * slot, gulikaEnd: sr + (gi + 1) * slot
+    };
   }
 
   function getDetailedTithi(date) {
@@ -366,7 +428,25 @@
     const tags = evs.length
       ? evs.map(e => `<span class="bc-tag ${e.t}">${e.n}</span>`).join('')
       : `<span style="font-size:.86rem;opacity:.7">${d.getDay() === 0 ? 'সাপ্তাহিক ছুটি (Sunday)' : 'সাধারণ দিন · কোনো বিশেষ উৎসব নেই'}</span>`;
-    box.innerHTML = `<h2>${toBn(bd.day)} ${bd.monthName}, ${toBn(bd.year)} <small style="font-size:.86rem;opacity:.7">(${d.getDate()} ${EN_MONTHS[d.getMonth()]} ${d.getFullYear()}, ${BN_DAYS[d.getDay()]})</small></h2><div>${tags}</div>`;
+    const dk = keyOf(d);
+    const notes = loadNotes();
+    const curNote = notes[dk] || '';
+    const noteHtml = curNote ? `<div style="margin-top:8px"><span class="bc-tag" style="background:#dbeafe;color:#1e40af">📝 ${curNote.replace(/[<>&"]/g,'')}</span></div>` : '';
+    box.innerHTML = `<h2>${toBn(bd.day)} ${bd.monthName}, ${toBn(bd.year)} <small style="font-size:.86rem;opacity:.7">(${d.getDate()} ${EN_MONTHS[d.getMonth()]} ${d.getFullYear()}, ${BN_DAYS[d.getDay()]})</small></h2><div>${tags}</div>${noteHtml}<div class="bc-note-box"><input id="bc-note-in" type="text" placeholder="এই তারিখে নোট/জন্মদিন/রিমাইন্ডার লিখুন…" value="${curNote.replace(/"/g,'&quot;')}"><button type="button" class="bc-note-save" id="bc-note-save">সেভ</button>${curNote ? '<button type="button" class="bc-note-del" id="bc-note-del">মুছুন</button>' : ''}</div>`;
+    document.getElementById('bc-note-save').onclick = () => {
+      const val = document.getElementById('bc-note-in').value.trim();
+      const all = loadNotes();
+      if (val) all[dk] = val; else delete all[dk];
+      saveNotes(all);
+      renderGrid(); renderDetail(d);
+    };
+    const delBtn = document.getElementById('bc-note-del');
+    if (delBtn) delBtn.onclick = () => {
+      const all = loadNotes();
+      delete all[dk];
+      saveNotes(all);
+      renderGrid(); renderDetail(d);
+    };
 
     const sun = getSunTimes(d);
     const td = getDetailedTithi(d);
@@ -382,9 +462,13 @@
       <div class="bc-pbox"><small>🌙 বর্তমান তিথি (${td.paksha})</small><b>${td.name}</b><small style="margin:3px 0 0">শেষ ≈ ${td.endLabel}</small></div>
       <div class="bc-pbox"><small>✨ অমৃতযোগ / শুভ সময়</small><b>${fmtTime(amritS)} – ${fmtTime(amritE)}</b></div>
       <div class="bc-pbox"><small>⚠️ রাহুকাল (Rahu Kaal)</small><b>${fmtTime(sun.rahuStart)} – ${fmtTime(sun.rahuEnd)}</b></div>
+      <div class="bc-pbox"><small>⛔ যমগণ্ড (Yamaganda)</small><b>${fmtTime(sun.yamaStart)} – ${fmtTime(sun.yamaEnd)}</b></div>
+      <div class="bc-pbox"><small>🕰️ গুলিক কাল (Gulika)</small><b>${fmtTime(sun.gulikaStart)} – ${fmtTime(sun.gulikaEnd)}</b></div>
+      <div class="bc-pbox"><small>🧭 দিশাশূল (Avoid Travel)</small><b>${DISHASHOOL[d.getDay()]}</b></div>
       <div class="bc-pbox"><small>🍂 ঋতু (Season)</small><b>${BN_SEASONS[bd.month]}</b></div>
       <div class="bc-pbox"><small>🌕 পূর্ণিমা · 🌑 অমাবস্যা</small><b>${fmtD(nextP)} · ${fmtD(nextA)}</b></div>
       <div class="bc-pbox"><small>🙏 পরবর্তী একাদশী</small><b>${fmtD(nextE)}</b></div>
+      <div class="bc-pbox"><small>📜 পঞ্জিকা তথ্য</small><b style="font-size:.82rem">মৃত্যুযোগ / লগ্ন ≈ স্থানীয় পঞ্জিকা যাচাই করুন</b></div>
     `;
   }
 
@@ -409,8 +493,7 @@
     listEl.querySelectorAll('.bc-ev').forEach(el => {
       el.onclick = () => {
         const [yy, mm, dd] = el.dataset.k.split('-').map(Number);
-        selected = new Date(yy, mm - 1, dd);
-        renderGrid(); renderDetail(selected);
+        selectDate(new Date(yy, mm - 1, dd));
         document.getElementById('bc-detail').scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
     });
@@ -452,20 +535,87 @@
         (hasHol ? ' hol' : '') +
         (keyOf(dt) === keyOf(today) ? ' today' : '') +
         (keyOf(dt) === keyOf(selected) ? ' sel' : '');
-      const dots = [...new Set(evs.map(e => e.t))].map(t => `<i class="bc-dot ${t}"></i>`).join('');
+      const dotTypes = [...new Set(evs.map(e => e.t))];
+      if (loadNotes()[keyOf(dt)]) dotTypes.push('note');
+      const dots = dotTypes.map(t => `<i class="bc-dot ${t}"></i>`).join('');
       btn.innerHTML = `<span class="bc-bn">${toBn(bd.day)}</span><span class="bc-en">${dt.getDate()}</span><span class="bc-dots">${dots}</span>`;
       btn.onclick = () => {
-        selected = dt;
-        if (out) { viewY = dt.getFullYear(); viewM = dt.getMonth(); }
-        renderGrid(); renderDetail(selected); renderEventsList();
+        selectDate(dt);
       };
       grid.append(btn);
     }
   }
 
-  document.getElementById('bc-prev').onclick = () => { viewM--; if (viewM < 0) { viewM = 11; viewY--; } renderGrid(); renderEventsList(); };
-  document.getElementById('bc-next').onclick = () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } renderGrid(); renderEventsList(); };
-  document.getElementById('bc-go-today').onclick = () => { viewY = today.getFullYear(); viewM = today.getMonth(); selected = new Date(today); renderGrid(); renderDetail(selected); renderEventsList(); };
+  function fromBanglaDate(bnYear, bnMonth, bnDay = 1, startDay = 15) {
+    const startYear = bnYear + 593;
+    const mLens = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, isLeap(startYear + 1) ? 30 : 29, 30];
+    let offset = bnDay - 1;
+    for (let i = 0; i < bnMonth; i++) offset += mLens[i];
+    const utc = Date.UTC(startYear, 3, startDay) + offset * 86400000;
+    const d = new Date(utc);
+    return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  }
+
+  const BN_EN_MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  const pickBM = document.getElementById('bc-pick-bm');
+  const pickBY = document.getElementById('bc-pick-by');
+  const pickM = document.getElementById('bc-pick-m');
+  const pickY = document.getElementById('bc-pick-y');
+  pickBM.innerHTML = BN_MONTHS.map((mn, i) => `<option value="${i}">${mn}</option>`).join('');
+  let byOpts = '';
+  for (let by = 1357; by <= 1457; by++) byOpts += `<option value="${by}">${toBn(by)} বঙ্গাব্দ</option>`;
+  pickBY.innerHTML = byOpts;
+  pickM.innerHTML = EN_MONTHS.map((mn, i) => `<option value="${i}">${BN_EN_MONTHS[i]} · ${mn}</option>`).join('');
+  let yOpts = '';
+  for (let y = 1950; y <= 2050; y++) yOpts += `<option value="${y}">${toBn(y)} · ${y}</option>`;
+  pickY.innerHTML = yOpts;
+
+  function setYear(picker, year, label) {
+    if (!picker.querySelector('option[value="' + year + '"]')) {
+      const next = Array.from(picker.options).find(opt => Number(opt.value) > year);
+      picker.add(new Option(label, String(year)), next || null);
+    }
+    picker.value = String(year);
+  }
+
+  function syncPickers() {
+    const bn = toBanglaDate(selected);
+    pickM.value = String(viewM);
+    setYear(pickY, viewY, toBn(viewY) + ' ? ' + viewY);
+    pickBM.value = String(bn.month);
+    setYear(pickBY, bn.year, toBn(bn.year) + ' ????????');
+  }
+
+  function selectDate(date) {
+    selected = date;
+    viewY = date.getFullYear();
+    viewM = date.getMonth();
+    syncPickers();
+    renderGrid();
+    renderDetail(selected);
+    renderEventsList();
+  }
+
+  syncPickers();
+  pickBY.onchange = pickBM.onchange = () =>
+    selectDate(fromBanglaDate(Number(pickBY.value), Number(pickBM.value)));
+  pickY.onchange = pickM.onchange = () =>
+    selectDate(new Date(Number(pickY.value), Number(pickM.value), 1));
+  document.getElementById('bc-prev').onclick = () => selectDate(new Date(viewY, viewM - 1, 1));
+  document.getElementById('bc-next').onclick = () => selectDate(new Date(viewY, viewM + 1, 1));
+  document.getElementById('bc-go-today').onclick = () => selectDate(new Date(today));
+  document.getElementById('bc-print-btn').onclick = () => window.print();
+  document.getElementById('bc-share-btn').onclick = async () => {
+    const bd = toBanglaDate(selected);
+    const sun = getSunTimes(selected);
+    const td = getDetailedTithi(selected);
+    const evs = getEvents(selected).map(e => '• ' + e.n).join('\n');
+    const txt = `📅 বাংলা পঞ্জিকা — KP ToolVerse\n${toBn(bd.day)} ${bd.monthName}, ${toBn(bd.year)} বঙ্গাব্দ (${BN_DAYS[selected.getDay()]})\n${selected.getDate()} ${EN_MONTHS[selected.getMonth()]} ${selected.getFullYear()}\n\n🌅 সূর্যোদয়: ${fmtTime(sun.sr)} | 🌇 সূর্যাস্ত: ${fmtTime(sun.ss)}\n🌙 তিথি: ${td.paksha} ${td.name} (শেষ ≈ ${td.endLabel})\n⚠️ রাহুকাল: ${fmtTime(sun.rahuStart)} – ${fmtTime(sun.rahuEnd)}${evs ? '\n\n' + evs : ''}\n\n🔗 https://kananpandit.vercel.app/tools/bengali-calendar.html`;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'বাংলা পঞ্জিকা — KP ToolVerse', text: txt }); return; } catch {}
+    }
+    try { await navigator.clipboard.writeText(txt); alert('✓ পঞ্জিকা কপি হয়েছে! WhatsApp-এ পেস্ট করে শেয়ার করুন।'); } catch {}
+  };
 
   document.querySelectorAll('.bc-tab').forEach(tb => {
     tb.onclick = () => {
