@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="192x192" href="/kp-toolverse-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/kp-toolverse-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/kp-toolverse-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080f21">
+<link rel="manifest" href="/manifest.json">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Free colorful Bengali &amp; English Calendar (বাংলা পঞ্জিকা 2026–2027) with Bongabdo dates, West Bengal &amp; India Govt Holidays, Durga Puja, Marriage (শুভ বিবাহ), Annaprashan, Ekadashi, Purnima, Amavasya &amp; Date Converter — 100% free &amp; offline.">
+<meta name="keywords" content="Bengali calendar 2026, Bengali calendar 2027, বাংলা পঞ্জিকা, Bangla Panjika, bibaho tarikh 2026 2027, WB holiday list, West Bengal govt holidays, Durga Puja date, Ekadashi Purnima Amavasya, English to Bengali date converter">
+<title>Bengali &amp; English Calendar (বাংলা পঞ্জিকা) – Holidays, Marriage &amp; Panjika | KP ToolVerse</title>
+<link rel="canonical" href="https://kananpandit.vercel.app/tools/bengali-calendar.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"KP ToolVerse Bengali & English Calendar","url":"https://kananpandit.vercel.app/tools/bengali-calendar.html","image":"https://kananpandit.vercel.app/kp-toolverse-512.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"},"description":"Colorful Bengali & English Calendar (বাংলা পঞ্জিকা) with WB & India holidays, auspicious Marriage/Annaprashan/Grihapravesh dates, Ekadashi, Purnima, Amavasya & instant Bongabdo date converter."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this Bengali Calendar work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. KP ToolVerse Bengali & English Calendar runs 100% offline inside your browser and Android app with zero ads and zero login."}},{"@type":"Question","name":"Can I convert English date to Bengali (Bongabdo) date?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use the built-in English ↔ Bengali Date Converter below the calendar to check any date instantly."}},{"@type":"Question","name":"Are West Bengal holidays, Marriage dates and Ekadashi included?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use the filter pills to browse Public Holidays & Festivals, শুভ বিবাহ (Marriage), অন্নপ্রাশন / শুভ দিন, and একাদশী / পূর্ণিমা / অমাবস্যা."}}]}</script>
+<meta property="og:site_name" content="KP ToolVerse">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kananpandit.vercel.app/tools/bengali-calendar.html">
+<meta property="og:title" content="Bengali &amp; English Calendar (বাংলা পঞ্জিকা) – Holidays &amp; Marriage Dates | KP ToolVerse">
+<meta property="og:description" content="Colorful Bongabdo &amp; English Calendar with WB/India Holidays, শুভ বিবাহ, একাদশী, পূর্ণিমা, অমাবস্যা &amp; Date Converter — 100% free &amp; offline.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://kananpandit.vercel.app/kp-toolverse-512.png">
+<meta name="twitter:image" content="https://kananpandit.vercel.app/kp-toolverse-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kp-verse.css">
+<link rel="stylesheet" href="../innovation-hub.css">
+<link rel="stylesheet" href="../presence.css">
+<link rel="stylesheet" href="../announcements.css">
+<script defer src="../kp-brand.js"></script>
+<link rel="stylesheet" href="../professional.css">
+<link rel="stylesheet" data-kp-tools-ui href="../tools-ui.css?v=20261230f">
+<style>
+  .bc-wrap{font-family:'DM Sans','Noto Sans Bengali',system-ui,sans-serif;max-width:960px;margin:0 auto}
+  .bc-hero{border-radius:22px;padding:22px;color:#fff;background:linear-gradient(135deg,#be123c 0%,#7c3aed 52%,#1d4ed8 100%);box-shadow:0 12px 32px rgba(124,58,237,.28);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin:10px 0 18px}
+  .bc-hero-main h1{font-size:clamp(1.4rem,3.4vw,2.1rem);font-weight:800;margin:4px 0 4px;color:#fff}
+  .bc-hero-main p{margin:0;font-size:.95rem;opacity:.92}
+  .bc-today-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);font-size:.74rem;font-weight:800;letter-spacing:.04em}
+  .bc-today-btn{appearance:none;border:0;border-radius:999px;padding:10px 18px;background:#fde047;color:#0f172a;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .bc-card{background:#fff;color:#0f172a;border:1px solid rgba(15,23,42,.1);border-radius:20px;box-shadow:0 8px 26px rgba(15,23,42,.08);overflow:hidden;margin-bottom:18px}
+  [data-kp-theme="dark"] .bc-card{background:#0f172a;color:#f8fafc;border-color:rgba(255,255,255,.12);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  .bc-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid rgba(15,23,42,.08)}
+  [data-kp-theme="dark"] .bc-nav{border-bottom-color:rgba(255,255,255,.08)}
+  .bc-mtitle{text-align:center}
+  .bc-mtitle b{display:block;font-size:1.15rem;font-weight:800}
+  .bc-mtitle small{display:block;font-size:.82rem;color:#64748b;font-weight:600}
+  [data-kp-theme="dark"] .bc-mtitle small{color:#94a3b8}
+  .bc-nbtn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(15,23,42,.12);background:#f8fafc;color:#0f172a;font-size:18px;font-weight:800;cursor:pointer;display:grid;place-items:center}
+  [data-kp-theme="dark"] .bc-nbtn{background:#1e293b;color:#f8fafc;border-color:rgba(255,255,255,.12)}
+  .bc-wk{display:grid;grid-template-columns:repeat(7,1fr);background:#f8fafc;border-bottom:1px solid rgba(15,23,42,.08)}
+  [data-kp-theme="dark"] .bc-wk{background:#111827;border-bottom-color:rgba(255,255,255,.08)}
+  .bc-wk span{padding:9px 2px;text-align:center;font-size:.76rem;font-weight:800;color:#475569}
+  [data-kp-theme="dark"] .bc-wk span{color:#cbd5e1}
+  .bc-wk span.sun{color:#e11d48}
+  .bc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:rgba(15,23,42,.07)}
+  [data-kp-theme="dark"] .bc-grid{background:rgba(255,255,255,.07)}
+  .bc-cell{min-height:66px;background:#fff;border:0;padding:6px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;font:inherit;color:inherit;position:relative;transition:background .12s}
+  [data-kp-theme="dark"] .bc-cell{background:#0f172a}
+  .bc-cell:hover{background:#eff6ff}
+  [data-kp-theme="dark"] .bc-cell:hover{background:#1e293b}
+  .bc-cell.out{opacity:.32}
+  .bc-cell.today{background:linear-gradient(135deg,#dbeafe,#fef3c7)!important;box-shadow:inset 0 0 0 2px #2563eb}
+  [data-kp-theme="dark"] .bc-cell.today{background:linear-gradient(135deg,#1e3a8a,#422006)!important;box-shadow:inset 0 0 0 2px #60a5fa}
+  .bc-cell.sel{box-shadow:inset 0 0 0 2.5px #7c3aed!important}
+  .bc-bn{font-size:1.08rem;font-weight:800;line-height:1.1}
+  .bc-cell.sun .bc-bn,.bc-cell.hol .bc-bn{color:#e11d48}
+  .bc-en{font-size:.66rem;font-weight:700;color:#64748b}
+  [data-kp-theme="dark"] .bc-en{color:#94a3b8}
+  .bc-dots{display:flex;gap:3px;min-height:7px;align-items:center}
+  .bc-dot{width:6px;height:6px;border-radius:999px}
+  .bc-dot.hol{background:#e11d48}
+  .bc-dot.mar{background:#ec4899}
+  .bc-dot.sub{background:#059669}
+  .bc-dot.tit{background:#f59e0b}
+  .bc-legend{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;border-top:1px solid rgba(15,23,42,.08);font-size:.76rem;font-weight:700}
+  [data-kp-theme="dark"] .bc-legend{border-top-color:rgba(255,255,255,.08)}
+  .bc-lg{display:inline-flex;align-items:center;gap:5px}
+  .bc-detail{padding:16px}
+  .bc-detail h2{font-size:1.15rem;margin:0 0 6px}
+  .bc-tag{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:.78rem;font-weight:800;margin:4px 6px 0 0}
+  .bc-tag.hol{background:#ffe4e6;color:#9f1239}
+  .bc-tag.mar{background:#fce7f3;color:#9d174d}
+  .bc-tag.sub{background:#d1fae5;color:#065f46}
+  .bc-tag.tit{background:#fef3c7;color:#92400e}
+  .bc-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px}
+  .bc-tabs::-webkit-scrollbar{display:none}
+  .bc-tab{flex:0 0 auto;white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid rgba(15,23,42,.14);background:#fff;color:#334155;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+  [data-kp-theme="dark"] .bc-tab{background:#1e293b;color:#e2e8f0;border-color:rgba(255,255,255,.14)}
+  .bc-tab.act{background:#7c3aed;border-color:#7c3aed;color:#fff}
+  .bc-ev-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:14px 16px 18px}
+  .bc-ev{padding:12px 13px;border-radius:14px;border:1px solid rgba(15,23,42,.09);background:#f8fafc;display:flex;gap:10px;align-items:center;cursor:pointer}
+  [data-kp-theme="dark"] .bc-ev{background:#1e293b;border-color:rgba(255,255,255,.1)}
+  .bc-ev-d{min-width:48px;text-align:center;padding:6px;border-radius:11px;color:#fff;font-size:.72rem;font-weight:800;line-height:1.15}
+  .bc-ev-d b{display:block;font-size:1.05rem}
+  .bc-conv{padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .bc-conv input{height:42px;padding:0 12px;border-radius:12px;border:1px solid rgba(15,23,42,.18);background:#fff;color:#0f172a;font:inherit;font-weight:700}
+  [data-kp-theme="dark"] .bc-conv input{background:#1e293b;color:#f8fafc;border-color:rgba(255,255,255,.16)}
+  .bc-pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 16px}
+  .bc-pbox{padding:12px 10px;border-radius:16px;background:linear-gradient(180deg,#f8fafc,#ffffff);border:1px solid rgba(15,23,42,.08);text-align:center;box-shadow:0 3px 10px rgba(15,23,42,.04);transition:transform .12s ease}
+  .bc-pbox:active{transform:scale(.97)}
+  [data-kp-theme="dark"] .bc-pbox{background:linear-gradient(180deg,#1e293b,#0f172a);border-color:rgba(255,255,255,.1)}
+  @media (max-width:680px){
+    .bc-pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
+  }
+  .bc-pbox small{display:block;font-size:.72rem;font-weight:700;color:#64748b;margin-bottom:3px}
+  [data-kp-theme="dark"] .bc-pbox small{color:#94a3b8}
+  .bc-pbox b{display:block;font-size:.98rem;font-weight:800;color:#0f172a}
+  [data-kp-theme="dark"] .bc-pbox b{color:#f8fafc}
+  .bc-note{padding:0 16px 14px;font-size:.74rem;color:#64748b}
+  [data-kp-theme="dark"] .bc-note{color:#94a3b8}
+  @media (max-width:680px){
+    .bc-cell{min-height:56px;padding:4px 2px}
+    .bc-bn{font-size:.98rem}
+    .bc-hero{padding:16px}
+  }
+</style>
+</head>
+<body id="top">
+<a class="biz-skip" href="#tool-main">Skip to main content</a>
+<div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/daily-tools.html" aria-label="KP ToolVerse">KP <span>ToolVerse.</span></a><div class="navlinks"><a href="/daily-tools.html">All Tools</a><a href="/tools/pdf-merge.html">PDF Studio</a><a href="/tools/image-resizer.html">Image Studio</a><a href="/tools/age-calculator.html">Calc Studio</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button></nav></div>
+
+<main class="biz wrap bc-wrap" id="tool-main">
+  <div class="hub-back-nav">
+    <a class="hub-back-link" href="/daily-tools.html">← All Free Daily Tools</a>
+    <nav class="hub-sibling-links" aria-label="Daily tools"><a href="/tools/bengali-calendar.html" aria-current="page">পঞ্জিকা</a><a href="/tools/age-calculator.html">AGE</a><a href="/tools/pdf-merge.html">PDF</a><a href="/tools/image-resizer.html">IMG</a><a href="/tools/qr-generator.html">QR</a></nav>
+  </div>
+
+  <section class="bc-hero">
+    <div class="bc-hero-main">
+      <span class="bc-today-badge">আজ · TODAY · বাংলা পঞ্জিকা</span>
+      <h1 id="bc-hero-bn">বাংলা ও ইংরেজি ক্যালেন্ডার</h1>
+      <p id="bc-hero-en">Loading today’s Bengali &amp; English date…</p>
+    </div>
+    <button type="button" class="bc-today-btn" id="bc-go-today">আজকে ফিরুন (Today)</button>
+  </section>
+
+  <section class="bc-card" aria-label="Bengali and English Calendar">
+    <div class="bc-nav">
+      <button type="button" class="bc-nbtn" id="bc-prev" aria-label="Previous month">‹</button>
+      <div class="bc-mtitle"><b id="bc-title-bn"></b><small id="bc-title-en"></small></div>
+      <button type="button" class="bc-nbtn" id="bc-next" aria-label="Next month">›</button>
+    </div>
+    <div class="bc-wk">
+      <span class="sun">রবি<br>Sun</span><span>সোম<br>Mon</span><span>মঙ্গল<br>Tue</span>
+      <span>বুধ<br>Wed</span><span>বৃহ<br>Thu</span><span>শুক্র<br>Fri</span><span>শনি<br>Sat</span>
+    </div>
+    <div class="bc-grid" id="bc-grid"></div>
+    <div class="bc-legend">
+      <span class="bc-lg"><i class="bc-dot hol"></i> ছুটি ও উৎসব (Holiday)</span>
+      <span class="bc-lg"><i class="bc-dot mar"></i> শুভ বিবাহ (Marriage)</span>
+      <span class="bc-lg"><i class="bc-dot sub"></i> অন্নপ্রাশন / শুভ দিন</span>
+      <span class="bc-lg"><i class="bc-dot tit"></i> পূর্ণিমা / অমাবস্যা / একাদশী</span>
+    </div>
+  </section>
+
+  <section class="bc-card">
+    <div class="bc-detail" id="bc-detail"></div>
+    <div class="bc-pgrid" id="bc-pgrid"></div>
+  </section>
+
+  <div class="bc-tabs" id="bc-tabs" role="tablist">
+    <button type="button" class="bc-tab act" data-f="all">সব (All Events)</button>
+    <button type="button" class="bc-tab" data-f="hol">🎉 ছুটি ও উৎসব (Holidays)</button>
+    <button type="button" class="bc-tab" data-f="mar">💍 শুভ বিবাহ (Marriage)</button>
+    <button type="button" class="bc-tab" data-f="sub">🙏 অন্নপ্রাশন / শুভ দিন</button>
+    <button type="button" class="bc-tab" data-f="tit">🌙 পূর্ণিমা / অমাবস্যা / একাদশী</button>
+  </div>
+
+  <section class="bc-card">
+    <div class="bc-ev-list" id="bc-ev-list"></div>
+    <div class="bc-note">* বঙ্গাব্দ, তিথি ও শুভ তারিখ আনুমানিক (Standard Solar Bongabdo + Lunar phase)। বিশেষ অনুষ্ঠানের আগে স্থানীয় পুরোহিত / বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা যাচাই করুন।</div>
+  </section>
+
+  <section class="bc-card">
+    <div style="padding:16px 16px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+      <div>
+        <strong style="font-size:1.02rem;display:block">📅 English → বাংলা তারিখ কনভার্টার (Date Converter)</strong>
+        <small style="color:#64748b;font-size:.78rem">যেকোনো পুরোনো বা ভবিষ্যৎ তারিখ (যেমন: 26/03/2000) দিয়ে বাংলা তারিখ, বার, তিথি ও ঋতু জানুন</small>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="bc-conv-mode" aria-label="Panjika system" style="height:40px;padding:0 10px;border-radius:10px;border:1px solid rgba(15,23,42,.18);font:inherit;font-size:.82rem;font-weight:700;background:#fff;color:#0f172a">
+          <option value="bd">সংশোধিত সৌর (Apr 14)</option>
+          <option value="wb">পশ্চিমবঙ্গ প্রচলিত (Apr 15)</option>
+        </select>
+        <input type="date" id="bc-conv-in" aria-label="Pick English date">
+      </div>
+    </div>
+    <div id="bc-conv-card" style="margin:10px 16px 16px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#fff1f2 0%,#f5f3ff 55%,#eff6ff 100%);border:1px solid rgba(124,58,237,.22);color:#0f172a"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  const toBn = n => String(n).replace(/\d/g, d => BN_DIGITS[d]);
+  const BN_MONTHS = ['বৈশাখ','জ্যৈষ্ঠ','আষাঢ়','শ্রাবণ','ভাদ্র','আশ্বিন','কার্তিক','অগ্রহায়ণ','পৌষ','মাঘ','ফাল্গুন','চৈত্র'];
+  const EN_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const BN_DAYS = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+  const EN_DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+
+  // DST-safe UTC day-diff Solar Bongabdo (supports both Apr 14 Revised & Apr 15 WB traditional offset)
+  let convOffset = 14;
+  function toBanglaDate(date, startDay = 14) {
+    const y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+    const curUtc = Date.UTC(y, m, d);
+    const yrStartUtc = Date.UTC(y, 3, startDay);
+    const inNewYear = curUtc >= yrStartUtc;
+    const bnYear = inNewYear ? y - 593 : y - 594;
+    const startYear = inNewYear ? y : y - 1;
+    const diffDays = Math.round((curUtc - Date.UTC(startYear, 3, startDay)) / 86400000);
+    const mLens = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, isLeap(startYear + 1) ? 30 : 29, 30];
+    let rem = diffDays, bm = 0;
+    while (bm < 11 && rem >= mLens[bm]) { rem -= mLens[bm]; bm++; }
+    return { year: bnYear, month: bm, monthName: BN_MONTHS[bm], day: rem + 1 };
+  }
+
+  // Approximate lunar phase (Synodic month 29.53059 days from known New Moon 2026-01-18)
+  function getTithi(date) {
+    const ref = new Date(2026, 0, 18).getTime();
+    const days = (new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() - ref) / 86400000;
+    const phase = ((days % 29.530588853) + 29.530588853) % 29.530588853;
+    const tithi = Math.floor(phase / 0.98435) + 1;
+    if (Math.abs(phase - 0) < 0.5 || Math.abs(phase - 29.53) < 0.5) return { type: 'tit', name: 'অমাবস্যা (Amavasya)' };
+    if (Math.abs(phase - 14.765) < 0.5) return { type: 'tit', name: 'পূর্ণিমা (Purnima)' };
+    if (tithi === 11) return { type: 'tit', name: 'শুক্ল একাদশী (Ekadashi)' };
+    if (tithi === 26) return { type: 'tit', name: 'কৃষ্ণ একাদশী (Ekadashi)' };
+    return null;
+  }
+
+  // Curated WB & India Holidays + Auspicious Marriage & Annaprashan dates (2026-2027)
+  const EVENTS = {
+    '2026-01-01': [{ t: 'hol', n: 'ইংরেজি নববর্ষ (New Year)' }],
+    '2026-01-12': [{ t: 'hol', n: 'স্বামী বিবেকানন্দ জন্মজয়ন্তী' }],
+    '2026-01-14': [{ t: 'hol', n: 'মকর সংক্রান্তি / পৌষ পার্বণ' }],
+    '2026-01-23': [{ t: 'hol', n: 'নেতাজি জয়ন্তী ও সরস্বতী পূজা' }],
+    '2026-01-26': [{ t: 'hol', n: 'প্রজাতন্ত্র দিবস (Republic Day)' }],
+    '2026-02-04': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-02-06': [{ t: 'sub', n: 'শুভ অন্নপ্রাশন / গৃহপ্রবেশ' }],
+    '2026-02-15': [{ t: 'hol', n: 'মহা শিবরাত্রি (Maha Shivratri)' }],
+    '2026-02-20': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-02-26': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-03-03': [{ t: 'hol', n: 'দোলযাত্রা (Dol Yatra)' }],
+    '2026-03-04': [{ t: 'hol', n: 'হোলি (Holi)' }],
+    '2026-03-20': [{ t: 'hol', n: 'ঈদ-উল-ফিতর (Eid-ul-Fitr)*' }],
+    '2026-04-03': [{ t: 'hol', n: 'গুড ফ্রাইডে (Good Friday)' }],
+    '2026-04-14': [{ t: 'hol', n: 'পহেলা বৈশাখ — বাংলা নববর্ষ ১৪৩৩ 🎉' }],
+    '2026-04-21': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-04-26': [{ t: 'sub', n: 'শুভ অন্নপ্রাশন / শুভ দিন' }],
+    '2026-05-01': [{ t: 'hol', n: 'মে দিবস / বুদ্ধ পূর্ণিমা' }],
+    '2026-05-06': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-05-09': [{ t: 'hol', n: 'রবীন্দ্র জয়ন্তী' }],
+    '2026-05-13': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-06-21': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-07-16': [{ t: 'hol', n: 'রথযাত্রা (Rath Yatra)' }],
+    '2026-08-15': [{ t: 'hol', n: 'স্বাধীনতা দিবস (Independence Day)' }],
+    '2026-08-28': [{ t: 'hol', n: 'রাখি পূর্ণিমা (Rakhi)' }],
+    '2026-09-04': [{ t: 'hol', n: 'জন্মাষ্টমী (Janmashtami)' }],
+    '2026-09-17': [{ t: 'hol', n: 'বিশ্বকর্মা পূজা' }],
+    '2026-10-02': [{ t: 'hol', n: 'গান্ধী জয়ন্তী' }],
+    '2026-10-10': [{ t: 'hol', n: 'মহালয়া (Mahalaya)' }],
+    '2026-10-17': [{ t: 'hol', n: 'মহা সপ্তমী — দুর্গাপূজা' }],
+    '2026-10-18': [{ t: 'hol', n: 'মহা অষ্টমী — দুর্গাপূজা' }],
+    '2026-10-19': [{ t: 'hol', n: 'মহা নবমী — দুর্গাপূজা' }],
+    '2026-10-20': [{ t: 'hol', n: 'বিজয়া দশমী (Bijoya Dashami)' }],
+    '2026-10-25': [{ t: 'hol', n: 'কোজাগরী লক্ষ্মীপূজা' }],
+    '2026-11-08': [{ t: 'hol', n: 'কালীপূজা ও দীপাবলি (Diwali)' }],
+    '2026-11-11': [{ t: 'hol', n: 'ভাইফোঁটা (Bhai Phonta)' }],
+    '2026-11-22': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-11-26': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-12-03': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-12-04': [{ t: 'sub', n: 'শুভ অন্নপ্রাশন / গৃহপ্রবেশ' }],
+    '2026-12-09': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
+    '2026-12-11': [{ t: 'sub', n: 'শুভ অন্নপ্রাশন' }],
+    '2026-12-25': [{ t: 'hol', n: 'বড়দিন (Christmas)' }],
+    '2027-01-01': [{ t: 'hol', n: 'ইংরেজি নববর্ষ (New Year)' }],
+    '2027-01-23': [{ t: 'hol', n: 'নেতাজি জয়ন্তী' }],
+    '2027-01-26': [{ t: 'hol', n: 'প্রজাতন্ত্র দিবস (Republic Day)' }],
+    '2027-02-11': [{ t: 'hol', n: 'সরস্বতী পূজা (Saraswati Puja)' }],
+    '2027-04-14': [{ t: 'hol', n: 'পহেলা বৈশাখ — বাংলা নববর্ষ ১৪৩৪ 🎉' }],
+    '2027-05-09': [{ t: 'hol', n: 'রবীন্দ্র জয়ন্তী' }],
+    '2027-08-15': [{ t: 'hol', n: 'স্বাধীনতা দিবস' }],
+    '2027-10-02': [{ t: 'hol', n: 'গান্ধী জয়ন্তী' }],
+    '2027-12-25': [{ t: 'hol', n: 'বড়দিন (Christmas)' }]
+  };
+
+  const keyOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const getEvents = d => {
+    const arr = [...(EVENTS[keyOf(d)] || [])];
+    const tit = getTithi(d);
+    if (tit) arr.push({ t: tit.type, n: tit.name });
+    return arr;
+  };
+
+  const today = new Date();
+  let viewY = today.getFullYear(), viewM = today.getMonth(), selected = new Date(today);
+  let filter = 'all';
+
+  const tBn = toBanglaDate(today);
+  document.getElementById('bc-hero-bn').textContent = `${toBn(tBn.day)} ${tBn.monthName}, ${toBn(tBn.year)} বঙ্গাব্দ`;
+  document.getElementById('bc-hero-en').textContent = `${BN_DAYS[today.getDay()]} · ${today.getDate()} ${EN_MONTHS[today.getMonth()]} ${today.getFullYear()} (${EN_DAYS[today.getDay()]})`;
+
+  const BN_SEASONS = ['গ্রীষ্ম (Summer)','গ্রীষ্ম (Summer)','বর্ষা (Monsoon)','বর্ষা (Monsoon)','শরৎ (Autumn)','শরৎ (Autumn)','হেমন্ত (Late Autumn)','হেমন্ত (Late Autumn)','শীত (Winter)','শীত (Winter)','বসন্ত (Spring)','বসন্ত (Spring)'];
+  const TITHI_NAMES = ['প্রতিপদ','দ্বিতীয়া','তৃতীয়া','চতুর্থী','পঞ্চমী','ষষ্ঠী','সপ্তমী','অষ্টমী','নবমী','দশমী','একাদশী','দ্বাদশী','ত্রয়োদশী','চতুর্দশী','পূর্ণিমা','প্রতিপদ','দ্বিতীয়া','তৃতীয়া','চতুর্থী','পঞ্চমী','ষষ্ঠী','সপ্তমী','অষ্টমী','নবমী','দশমী','একাদশী','দ্বাদশী','ত্রয়োদশী','চতুর্দশী','অমাবস্যা'];
+  const RAHU_IDX = [7,1,6,4,5,3,2]; // Sun..Sat standard 8-part Rahu Kaal slot
+
+  function fmtTime(mins) {
+    const m = Math.round(((mins % 1440) + 1440) % 1440);
+    let h = Math.floor(m / 60), mm = m % 60;
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${toBn(h)}:${toBn(String(mm).padStart(2,'0'))} ${ap}`;
+  }
+
+  // Kolkata (22.57°N, 88.36°E, IST +5:30) Sunrise / Sunset approximation
+  function getSunTimes(date) {
+    const start = new Date(date.getFullYear(), 0, 0);
+    const doy = Math.floor((date - start) / 86400000);
+    const rad = Math.PI / 180;
+    const lat = 22.5726 * rad;
+    const b = (2 * Math.PI / 365) * (doy - 81);
+    const eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+    const decl = 23.45 * Math.sin((2 * Math.PI / 365) * (doy + 284)) * rad;
+    const cosH = (Math.cos(90.833 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+    const halfDay = Math.acos(Math.max(-1, Math.min(1, cosH))) / rad * 4;
+    const solarNoon = 720 - 4 * 88.3639 - eot + 330; // IST
+    const sr = solarNoon - halfDay;
+    const ss = solarNoon + halfDay;
+    const slot = (ss - sr) / 8;
+    const ri = RAHU_IDX[date.getDay()];
+    return { sr, ss, rahuStart: sr + ri * slot, rahuEnd: sr + (ri + 1) * slot };
+  }
+
+  function getDetailedTithi(date) {
+    const ref = new Date(2026, 0, 18, 19, 52).getTime(); // Known New Moon (IST approx)
+    const days = (new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0).getTime() - ref) / 86400000;
+    const syn = 29.530588853;
+    const phase = ((days % syn) + syn) % syn;
+    const idx = Math.floor((phase / syn) * 30) % 30;
+    const paksha = idx < 15 ? 'শুক্লপক্ষ' : 'কৃষ্ণপক্ষ';
+    const fracInTithi = ((phase / syn) * 30) - Math.floor((phase / syn) * 30);
+    const minsLeft = Math.round((1 - fracInTithi) * (syn / 30) * 1440);
+    const endDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0);
+    endDate.setMinutes(endDate.getMinutes() + minsLeft);
+    const endLabel = `${toBn(endDate.getDate())} ${EN_MONTHS[endDate.getMonth()].slice(0,3)} ${fmtTime(endDate.getHours()*60+endDate.getMinutes())}`;
+    return { idx, name: TITHI_NAMES[idx], paksha, endLabel };
+  }
+
+  function findNextEvent(fromDate, typeCheck) {
+    for (let i = 0; i <= 35; i++) {
+      const dt = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate() + i);
+      const t = getTithi(dt);
+      if (t && typeCheck(t.name)) return dt;
+    }
+    return null;
+  }
+
+  function renderDetail(d) {
+    const bd = toBanglaDate(d);
+    const evs = getEvents(d);
+    const box = document.getElementById('bc-detail');
+    const tags = evs.length
+      ? evs.map(e => `<span class="bc-tag ${e.t}">${e.n}</span>`).join('')
+      : `<span style="font-size:.86rem;opacity:.7">${d.getDay() === 0 ? 'সাপ্তাহিক ছুটি (Sunday)' : 'সাধারণ দিন · কোনো বিশেষ উৎসব নেই'}</span>`;
+    box.innerHTML = `<h2>${toBn(bd.day)} ${bd.monthName}, ${toBn(bd.year)} <small style="font-size:.86rem;opacity:.7">(${d.getDate()} ${EN_MONTHS[d.getMonth()]} ${d.getFullYear()}, ${BN_DAYS[d.getDay()]})</small></h2><div>${tags}</div>`;
+
+    const sun = getSunTimes(d);
+    const td = getDetailedTithi(d);
+    const nextP = findNextEvent(d, n => n.includes('পূর্ণিমা'));
+    const nextA = findNextEvent(d, n => n.includes('অমাবস্যা'));
+    const nextE = findNextEvent(d, n => n.includes('একাদশী'));
+    const fmtD = dt => dt ? `${toBn(dt.getDate())} ${EN_MONTHS[dt.getMonth()].slice(0,3)}` : '—';
+    const slot = (sun.ss - sun.sr) / 8;
+    const amritS = sun.sr + slot * 1.2, amritE = sun.sr + slot * 2.5;
+    document.getElementById('bc-pgrid').innerHTML = `
+      <div class="bc-pbox"><small>🌅 সূর্যোদয় (Sunrise)</small><b>${fmtTime(sun.sr)}</b></div>
+      <div class="bc-pbox"><small>🌇 সূর্যাস্ত (Sunset)</small><b>${fmtTime(sun.ss)}</b></div>
+      <div class="bc-pbox"><small>🌙 বর্তমান তিথি (${td.paksha})</small><b>${td.name}</b><small style="margin:3px 0 0">শেষ ≈ ${td.endLabel}</small></div>
+      <div class="bc-pbox"><small>✨ অমৃতযোগ / শুভ সময়</small><b>${fmtTime(amritS)} – ${fmtTime(amritE)}</b></div>
+      <div class="bc-pbox"><small>⚠️ রাহুকাল (Rahu Kaal)</small><b>${fmtTime(sun.rahuStart)} – ${fmtTime(sun.rahuEnd)}</b></div>
+      <div class="bc-pbox"><small>🍂 ঋতু (Season)</small><b>${BN_SEASONS[bd.month]}</b></div>
+      <div class="bc-pbox"><small>🌕 পূর্ণিমা · 🌑 অমাবস্যা</small><b>${fmtD(nextP)} · ${fmtD(nextA)}</b></div>
+      <div class="bc-pbox"><small>🙏 পরবর্তী একাদশী</small><b>${fmtD(nextE)}</b></div>
+    `;
+  }
+
+  function renderEventsList() {
+    const listEl = document.getElementById('bc-ev-list');
+    const daysInM = new Date(viewY, viewM + 1, 0).getDate();
+    const out = [];
+    for (let day = 1; day <= daysInM; day++) {
+      const dt = new Date(viewY, viewM, day);
+      const evs = getEvents(dt).filter(e => filter === 'all' || e.t === filter);
+      evs.forEach(e => out.push({ dt, e }));
+    }
+    if (!out.length) {
+      listEl.innerHTML = `<div style="grid-column:1/-1;opacity:.7;font-size:.9rem">এই মাসে এই ক্যাটাগরিতে কোনো তারিখ নেই।</div>`;
+      return;
+    }
+    const colors = { hol: '#e11d48', mar: '#ec4899', sub: '#059669', tit: '#d97706' };
+    listEl.innerHTML = out.map(({ dt, e }) => {
+      const bd = toBanglaDate(dt);
+      return `<div class="bc-ev" data-k="${keyOf(dt)}"><div class="bc-ev-d" style="background:${colors[e.t]}"><b>${toBn(bd.day)}</b>${dt.getDate()} ${EN_MONTHS[dt.getMonth()].slice(0,3)}</div><div><strong style="display:block;font-size:.9rem">${e.n}</strong><small style="opacity:.72">${BN_DAYS[dt.getDay()]} · ${bd.monthName} ${toBn(bd.year)}</small></div></div>`;
+    }).join('');
+    listEl.querySelectorAll('.bc-ev').forEach(el => {
+      el.onclick = () => {
+        const [yy, mm, dd] = el.dataset.k.split('-').map(Number);
+        selected = new Date(yy, mm - 1, dd);
+        renderGrid(); renderDetail(selected);
+        document.getElementById('bc-detail').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    });
+  }
+
+  function renderGrid() {
+    const first = new Date(viewY, viewM, 1);
+    const startW = first.getDay();
+    const daysInM = new Date(viewY, viewM + 1, 0).getDate();
+    const prevDays = new Date(viewY, viewM, 0).getDate();
+
+    const startBn = toBanglaDate(new Date(viewY, viewM, 1));
+    const endBn = toBanglaDate(new Date(viewY, viewM, daysInM));
+    document.getElementById('bc-title-bn').textContent =
+      startBn.monthName === endBn.monthName
+        ? `${startBn.monthName} ${toBn(startBn.year)}`
+        : `${startBn.monthName} – ${endBn.monthName} ${toBn(endBn.year)}`;
+    document.getElementById('bc-title-en').textContent = `${EN_MONTHS[viewM]} ${viewY}`;
+
+    const grid = document.getElementById('bc-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 42; i++) {
+      let dt, out = false;
+      if (i < startW) {
+        dt = new Date(viewY, viewM - 1, prevDays - startW + i + 1); out = true;
+      } else if (i >= startW + daysInM) {
+        dt = new Date(viewY, viewM + 1, i - startW - daysInM + 1); out = true;
+      } else {
+        dt = new Date(viewY, viewM, i - startW + 1);
+      }
+      const bd = toBanglaDate(dt);
+      const evs = getEvents(dt);
+      const hasHol = evs.some(e => e.t === 'hol');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bc-cell' +
+        (out ? ' out' : '') +
+        (dt.getDay() === 0 ? ' sun' : '') +
+        (hasHol ? ' hol' : '') +
+        (keyOf(dt) === keyOf(today) ? ' today' : '') +
+        (keyOf(dt) === keyOf(selected) ? ' sel' : '');
+      const dots = [...new Set(evs.map(e => e.t))].map(t => `<i class="bc-dot ${t}"></i>`).join('');
+      btn.innerHTML = `<span class="bc-bn">${toBn(bd.day)}</span><span class="bc-en">${dt.getDate()}</span><span class="bc-dots">${dots}</span>`;
+      btn.onclick = () => {
+        selected = dt;
+        if (out) { viewY = dt.getFullYear(); viewM = dt.getMonth(); }
+        renderGrid(); renderDetail(selected); renderEventsList();
+      };
+      grid.append(btn);
+    }
+  }
+
+  document.getElementById('bc-prev').onclick = () => { viewM--; if (viewM < 0) { viewM = 11; viewY--; } renderGrid(); renderEventsList(); };
+  document.getElementById('bc-next').onclick = () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } renderGrid(); renderEventsList(); };
+  document.getElementById('bc-go-today').onclick = () => { viewY = today.getFullYear(); viewM = today.getMonth(); selected = new Date(today); renderGrid(); renderDetail(selected); renderEventsList(); };
+
+  document.querySelectorAll('.bc-tab').forEach(tb => {
+    tb.onclick = () => {
+      document.querySelectorAll('.bc-tab').forEach(x => x.classList.remove('act'));
+      tb.classList.add('act');
+      filter = tb.dataset.f;
+      renderEventsList();
+    };
+  });
+
+  const cIn = document.getElementById('bc-conv-in');
+  const cMode = document.getElementById('bc-conv-mode');
+  const cCard = document.getElementById('bc-conv-card');
+  cIn.value = '2000-03-26';
+  const showConv = () => {
+    if (!cIn.value) return;
+    convOffset = cMode.value === 'wb' ? 15 : 14;
+    const [yy, mm, dd] = cIn.value.split('-').map(Number);
+    const dt = new Date(yy, mm - 1, dd);
+    const bd = toBanglaDate(dt, convOffset);
+    const td = getDetailedTithi(dt);
+    const evs = getEvents(dt);
+    const modeLbl = convOffset === 15 ? 'পশ্চিমবঙ্গ প্রচলিত (পহেলা বৈশাখ: ১৫ এপ্রিল)' : 'সংশোধিত সৌর বঙ্গাব্দ (পহেলা বৈশাখ: ১৪ এপ্রিল)';
+    const extra = evs.length ? `<div style="margin-top:8px">${evs.map(e => `<span class="bc-tag ${e.t}">${e.n}</span>`).join('')}</div>` : '';
+    cCard.innerHTML = `
+      <div style="font-size:1.25rem;font-weight:800;color:#4c1d95">${toBn(bd.day)} ${bd.monthName}, ${toBn(bd.year)} বঙ্গাব্দ · ${BN_DAYS[dt.getDay()]}</div>
+      <div style="font-size:.86rem;font-weight:700;color:#334155;margin-top:4px">${dt.getDate()} ${EN_MONTHS[dt.getMonth()]} ${dt.getFullYear()} (${EN_DAYS[dt.getDay()]}) · ঋতু: ${BN_SEASONS[bd.month]} · তিথি: ${td.paksha} ${td.name}</div>
+      <div style="font-size:.74rem;color:#64748b;margin-top:4px">${modeLbl} · DST-safe UTC calculation</div>
+      ${extra}
+    `;
+  };
+  cIn.onchange = showConv;
+  cMode.onchange = showConv;
+  showConv();
+
+  renderGrid(); renderDetail(selected); renderEventsList();
+})();
+</script>
+<script src="../tools-i18n.js?v=20261230f" defer></script>
+</body>
+</html>

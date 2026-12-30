@@ -35,7 +35,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261230';
+    ui.href = '/tools-ui.css?v=20261230f';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -1480,6 +1480,7 @@
       [sv('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'), '#059669', 'Image Studio', '/tools/image-resizer.html', p.includes('image-resizer') || p.includes('ssc-photo-resizer')],
       [sv('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'), '#0891b2', 'KP Smart Scan', '/tools/image-resizer.html#scan', false],
       [sv('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2"/>'), '#d97706', 'Calc Studio', '/tools/age-calculator.html', p.includes('age-calculator') || p.includes('percentage-emi') || p.includes('investment-calc')],
+      [sv('<rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'), '#be123c', 'বাংলা পঞ্জিকা (Calendar)', '/tools/bengali-calendar.html', p.includes('bengali-calendar')],
       [sv('<path d="M4 19l6-14 4 8 6-6"/>'), '#7c3aed', 'Math Studio', '/tools/math-studio.html', p.includes('math-studio')],
       [sv('<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/>'), '#0f766e', 'Form Studio', '/tools/form-pad.html', p.includes('form-pad')],
       [sv('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2"/>'), '#0284c7', 'QR & Chat Studio', '/tools/qr-generator.html', p.includes('qr-generator')],

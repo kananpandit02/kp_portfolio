@@ -986,6 +986,31 @@ dialog#scan #scan-shutter {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
+/* Highlighted NEW Bengali Calendar Quick Launch Tile */
+.dt-lp-tile.dt-lp-highlight {
+  position: relative;
+  background: linear-gradient(135deg, #fff1f2 0%, #fce7f3 55%, #eff6ff 100%) !important;
+  border-color: rgba(225, 29, 72, 0.35) !important;
+  grid-column: 1 / -1;
+}
+[data-kp-theme="dark"] .dt-lp-tile.dt-lp-highlight {
+  background: linear-gradient(135deg, #4c0519 0%, #3b0764 58%, #1e1b4b 100%) !important;
+  border-color: rgba(251, 113, 133, 0.45) !important;
+}
+.dt-lp-new {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e11d48, #f97316);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.35);
+}
+
 .dt-lp-tile {
   display: grid;
   justify-items: start;
@@ -2932,8 +2957,8 @@ dialog#viewer.drive-reader > :not(.drv-shell) {
 
   /* Clean 3-column App Icon Grid (cuts page height by ~75%!) */
   #dt-tools-grid.dt-tools-grid-compact {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 9px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 11px !important;
   }
   #dt-tools-grid .hub-product-card {
     padding: 11px 7px 10px !important;
@@ -3582,6 +3607,8 @@ dialog.kp-help-dlg::backdrop {
 }
 @media (max-width: 680px) {
   .kp-top-signin { display: none !important; }
+  /* Avoid duplicate menu buttons on mobile ToolVerse (keep crisp ⋮ drawer trigger) */
+  .topbar .menu-toggle { display: none !important; }
 }
 html.kp-pwa-app .kp-top-signin {
   display: none !important;
@@ -3589,13 +3616,35 @@ html.kp-pwa-app .kp-top-signin {
 
 /* === Unified Pro-App Inside-Studio Polish (All 10 Studios) === */
 .kps-frame,
-.ps-frame {
+.ps-frame,
+.is-frame {
   border-radius: 18px !important;
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08) !important;
 }
 [data-kp-theme="dark"] .kps-frame,
-[data-kp-theme="dark"] .ps-frame {
+[data-kp-theme="dark"] .ps-frame,
+[data-kp-theme="dark"] .is-frame {
+  border-color: rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42) !important;
+}
+.kps-card,
+.ps-card,
+.is-card {
+  border-radius: 16px !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+[data-kp-theme="dark"] .kps-card,
+[data-kp-theme="dark"] .ps-card,
+[data-kp-theme="dark"] .is-card {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+.kps-drop,
+.ps-drop,
+.is-drop {
+  border-radius: 16px !important;
 }
 .kps-modes button,
 #modes button,
@@ -3643,5 +3692,136 @@ html.kp-pwa-app .kp-top-signin {
   #build {
     min-height: 46px !important;
     border-radius: 12px !important;
+  }
+
+  /* === Editors' Choice Soft Material 3 Mobile App Transformation === */
+  /* 1. Snug right-aligned topbar icons: [KP ToolVerse] ... [🔔][☾][⋮] */
+  .topbar .nav {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+  }
+  .topbar .brand {
+    margin-right: auto !important;
+  }
+  .topbar .kp-ann-bell,
+  .topbar .kp-theme,
+  .topbar .kp-dr-trigger {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+
+  /* 2. Soft modern hero (remove harsh comic black border/shadow) */
+  .dt-neo-hero {
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08) !important;
+  }
+  [data-kp-theme="dark"] .dt-neo-hero {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  /* 3. Spacious 2x2 Quick Launch Grid */
+  .dt-lp-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 11px !important;
+  }
+  .dt-lp-tile {
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    padding: 14px 12px !important;
+  }
+  [data-kp-theme="dark"] .dt-lp-tile {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  /* 4. Calm soft rounded Tool Cards (remove thick 2.5px black borders & offset shadows) */
+  #dt-tools-grid .hub-product-card {
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+    padding: 15px 13px !important;
+  }
+  [data-kp-theme="dark"] #dt-tools-grid .hub-product-card {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42) !important;
+  }
+
+  /* 5. Clean soft borders on search, filter bar, notice board & feedback */
+  .dt-fb-input,
+  .dt-stat-pill,
+  .dt-tools-toolbar,
+  .dt-board-shell,
+  .dt-feedback-card {
+    border-width: 1px !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+    border-radius: 16px !important;
+  }
+  [data-kp-theme="dark"] .dt-fb-input,
+  [data-kp-theme="dark"] .dt-stat-pill,
+  [data-kp-theme="dark"] .dt-tools-toolbar,
+  [data-kp-theme="dark"] .dt-board-shell,
+  [data-kp-theme="dark"] .dt-feedback-card {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  /* 6. Frosted Glass Floating Bottom Dock (Material 3 / iOS feel) */
+  .dt-bottom-nav {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    border-radius: 22px !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border: 1px solid rgba(15, 23, 42, 0.1) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16) !important;
+    padding: 5px 6px !important;
+  }
+  [data-kp-theme="dark"] .dt-bottom-nav {
+    background: rgba(15, 23, 42, 0.88) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  /* 7. Soft Material 3 polish for bottom sections on ALL tool pages (FAQ, More Tools, Notice, Feedback) */
+  .biz-card,
+  .hub-product-card,
+  .hub-faq details,
+  .biz-callout,
+  .hub-callout,
+  .dt-faq details,
+  .dt-feedback-cta,
+  #is-more-tools button,
+  #more-tools button {
+    border-width: 1px !important;
+    border-color: rgba(15, 23, 42, 0.1) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+  }
+  [data-kp-theme="dark"] .biz-card,
+  [data-kp-theme="dark"] .hub-product-card,
+  [data-kp-theme="dark"] .hub-faq details,
+  [data-kp-theme="dark"] .biz-callout,
+  [data-kp-theme="dark"] .hub-callout,
+  [data-kp-theme="dark"] .dt-faq details,
+  [data-kp-theme="dark"] .dt-feedback-cta,
+  [data-kp-theme="dark"] #is-more-tools button,
+  [data-kp-theme="dark"] #more-tools button {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4) !important;
+  }
+  .hub-status,
+  .hub-status.open {
+    line-height: 1.2 !important;
+    padding: 4px 8px !important;
+    white-space: nowrap !important;
   }
 }

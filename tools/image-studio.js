@@ -2062,9 +2062,15 @@
    say('✓ Exact Passport crop applied — ready to print!');
   };
   updatePassportInfo();
-  window.addEventListener('hashchange',openMode);
+  const checkScanHash=()=>{
+   if(location.hash==='#scan'&&$('is-cam-btn')){
+    setTimeout(()=>{try{$('is-cam-btn').click();}catch{}},120);
+   }
+  };
+  window.addEventListener('hashchange',()=>{openMode();checkScanHash();});
  window.addEventListener('pagehide',e=>{stopCam();if(!e.persisted)clearResult();});
  openMode();
+ checkScanHash();
  // Auto-apply ?preset=<index>&kb=<target> when launched from Form Studio
  try{
   const sp=new URLSearchParams(location.search);
