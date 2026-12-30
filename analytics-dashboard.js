@@ -32,6 +32,7 @@
     waitlist: 'Product Waitlist',
     kai: 'KAI Health',
     announcements: 'Announcements',
+    greetings: 'Festivals & Greetings',
     notices: 'Daily Notices',
     controls: 'Site Controls',
     rag: 'RAG Knowledge'
@@ -531,11 +532,12 @@
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-pressed', String(on));
     });
-    ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'notices', 'controls', 'rag'].forEach(k => {
+    ['visitors', 'messages', 'enquiries', 'waitlist', 'kai', 'announcements', 'greetings', 'notices', 'controls', 'rag'].forEach(k => {
       const p = $('ka-panel-' + k);
       if (p) p.hidden = k !== name;
     });
     if (authMode !== 'none' && name === 'announcements') loadAnnouncements();
+    else if (authMode !== 'none' && name === 'greetings') loadGreetings();
     else if (authMode !== 'none' && name === 'notices') loadDailyNotices();
     else if (authMode !== 'none' && name === 'controls') loadSiteControls();
     else if (authMode !== 'none' && name !== 'visitors') loadRecords(name);
@@ -759,6 +761,7 @@
   }
 
   async function lock(message = 'Signed out.') {
+    greetingEditor?.reset();
     const prevMode = authMode;
     if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; }
     if (typeof liveOn !== 'undefined') liveOn = false;
@@ -859,6 +862,14 @@
   const ANN_CATS = ['Business', 'Innovation', 'Career', 'Research', 'Projects', 'Website update', 'General'];
   const ANN_PRIOS = ['important', 'warning', 'success', 'info'];
   const ANN_CHANS = ['ticker', 'banner', 'popup', 'center'];
+  let greetingEditor;
+  async function loadGreetings() {
+    try {
+      const { createGreetingEditor } = await import('./greetings-admin.mjs');
+      greetingEditor ??= createGreetingEditor(apiFetch, toast);
+      await greetingEditor.load();
+    } catch { toast('Could not open greetings. Please try again.', true); }
+  }
   const toolTargets = new Map([
     ['tools/bengali-calendar.html', 'Bengali Calendar · বাংলা পঞ্জিকা'],
     ['daily-tools.html#app-update', 'App Update · Android']
@@ -1027,7 +1038,7 @@
         if (document.hidden || authMode === 'none') return;
         loadDashboard();
         if (activeTab === 'announcements') loadAnnouncements();
-        else if (activeTab !== 'visitors') loadRecords(activeTab);
+        else if (activeTab !== 'visitors' && activeTab !== 'greetings') loadRecords(activeTab);
       }, 60000);
     }
   };
@@ -1310,7 +1321,7 @@
     }
   });
 
-  $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab === 'announcements') loadAnnouncements(); else if (activeTab === 'notices') loadDailyNotices(); else if (activeTab === 'controls') loadSiteControls(); else if (activeTab !== 'visitors') loadRecords(activeTab); });
+  $('ka-refresh').addEventListener('click', () => { loadDashboard(); if (activeTab === 'announcements') loadAnnouncements(); else if (activeTab === 'greetings') loadGreetings(); else if (activeTab === 'notices') loadDailyNotices(); else if (activeTab === 'controls') loadSiteControls(); else if (activeTab !== 'visitors') loadRecords(activeTab); });
   $('ka-export').addEventListener('click', exportCsv);
   $('ka-lock').addEventListener('click', () => lock());
 

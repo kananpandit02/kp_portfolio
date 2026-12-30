@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kp-verse.css">
 <link rel="stylesheet" href="analytics-dashboard.css">
-<script src="analytics-dashboard.js" defer></script>
+<script src="analytics-dashboard.js?v=greetings1" defer></script>
 </head>
 <body class="ka-body">
 <div class="ka-aurora" aria-hidden="true"></div>
@@ -177,6 +177,9 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a2 2 0 0 0 2 2h2l4 4v-14l-4 4H5a2 2 0 0 0-2 2Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
         <span>Announcements</span>
         <span class="ka-badge ka-badge-soft" id="ka-badge-announcements" hidden></span>
+      </button>
+      <button type="button" class="ka-tab" data-ka-tab="greetings" aria-pressed="false">
+        <span aria-hidden="true">✦</span><span>Festivals &amp; Greetings</span>
       </button>
       <button type="button" class="ka-tab" data-ka-tab="notices" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h4"/></svg>
@@ -399,6 +402,18 @@
       </section>
     </section>
 
+    <section id="ka-panel-greetings" class="ka-panel" hidden>
+      <section class="ka-card">
+        <div class="ka-card-head">
+          <div><h2>Festivals &amp; Greetings</h2><p>All dates and times use Kolkata time (IST). Previewing never sends a notification.</p></div>
+          <div class="ka-topbar-right">
+            <button type="button" class="ka-btn-subtle" id="kg-add" disabled>+ Custom greeting</button>
+            <button type="button" class="ka-btn-primary" id="kg-save" disabled>Save schedule</button>
+          </div>
+        </div>
+        <div id="kg-editor" aria-live="polite"></div>
+      </section>
+    </section>
     <!-- DAILY NOTICES -->
     <section id="ka-panel-notices" class="ka-panel" hidden>
       <section class="ka-card">

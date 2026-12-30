@@ -1,4 +1,5 @@
 import {normalizeConfig,normalizePrefs,updatePrefs,activeItems,channelItems,selectPopup,selectBanner,unreadCount,canAutoOpen,tickerLayout} from './announcements-core.mjs';
+import {greetingCard} from './greeting-card.mjs';
 
 const nav=document.querySelector('.topbar .nav'),topbar=document.querySelector('.topbar');
 const page=location.pathname.startsWith('/tools/')?'daily-tools':(location.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/i,'');
@@ -13,7 +14,7 @@ async function start(){
  try{const live=await fetch('/api/announcements',{cache:'no-cache',signal:AbortSignal.timeout(6000)});if(live.ok)rawConfig=await live.json();}catch{}
  if(!rawConfig){const response=await fetch(new URL('./announcements.json',import.meta.url),{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(!response.ok)return;rawConfig=await response.json();}
  const config=normalizeConfig(rawConfig);
- if(!config.enabled||!config.items.length)return;
+ let greetings=[],loading=false;
  const storeKey='kp-announcements-v1',sessionKey='kp-announcement-popup-shown-v1';
  let prefs=normalizePrefs(null),sessionAvailable=true,shown=false,items=[],signature=null,opened=null,trigger=null,paused=false;
  try{prefs=normalizePrefs(JSON.parse(localStorage.getItem(storeKey)||'null'));}catch{}
@@ -78,10 +79,12 @@ async function start(){
   banner.dataset.priority=item.priority;
   const copy=element('div',undefined,'kp-ann-banner-copy');copy.append(element('strong',item.title),element('p',item.message));
   const close=button('×','kp-ann-close');close.setAttribute('aria-label','Dismiss '+item.title);close.addEventListener('click',()=>{mark(item,'dismiss');renderBanner();focus(bell);});
-  banner.append(copy,link(item),close);
+  banner.append(item.festival?greetingCard(item,false):copy,link(item),close);
  }
  function refresh(){
-  items=activeItems(config,page);const next=items.map(i=>i.key).join('|');
+  const now=Date.now();
+  items=[...greetings.filter(g=>g.start<=now && now<g.end),...activeItems(config,page,now)];
+  const next=items.map(i=>i.festival?JSON.stringify(i):i.key).join('|');
   if(next!==signature){signature=next;renderTicker();renderBanner();if(dialog.open&&opened?.kind==='center')renderCenter();else if(dialog.open&&opened?.kind==='popup'&&!items.some(i=>i.key===opened.item.key))dialog.close();}
   region.hidden=!channelItems(items,'ticker').length&&!selectBanner(items,prefs);
   updateBadge();
@@ -100,7 +103,8 @@ async function start(){
    const card=element('article',undefined,'kp-ann-notice');card.dataset.priority=x.priority;
    const top=element('div',undefined,'kp-ann-notice-head');top.append(element('span',x.category,'kp-ann-category'));
    if(!prefs.read.includes(x.key))top.append(element('span','Unread','kp-ann-unread'));
-   card.append(top,element('h3',x.title),element('p',x.message));
+   if(x.festival)card.append(top,greetingCard(x,false));
+   else card.append(top,element('h3',x.title),element('p',x.message));
    const actions=element('div',undefined,'kp-ann-actions');actions.append(link(x));
    if(!prefs.read.includes(x.key)){const read=button('Mark as read','kp-ann-secondary');read.addEventListener('click',()=>{mark(x);renderCenter();focus(dialog.querySelector('.kp-ann-close'));});actions.append(read);}
    if(prefs.dismissed.includes(x.key))card.append(element('small','Dismissed from popups and banners'));
@@ -122,7 +126,8 @@ async function start(){
    const dismiss=()=>{if(check.checked){mark(item,'dismiss');renderBanner();}else mark(item);};
    check.addEventListener('change',()=>{if(check.checked){mark(item,'dismiss');renderBanner();}else{prefs.dismissed=prefs.dismissed.filter(x=>x!==item.key);persist();renderBanner();}});
    later.addEventListener('click',()=>{dismiss();dialog.close();});
-   dialog.append(icon,element('span',item.category,'kp-ann-category'),title,copy,action,never,later);
+   if(item.festival)dialog.append(greetingCard(item),action,later);
+   else dialog.append(icon,element('span',item.category,'kp-ann-category'),title,copy,action,never,later);
   }
   try{dialog.showModal();}catch{opened=null;return false;}
   bell.setAttribute('aria-expanded','true');focus(dialog.querySelector('.kp-ann-close'));return true;
@@ -132,13 +137,39 @@ async function start(){
  const busy=()=>Boolean(document.querySelector('.kai-x:not([hidden]),.ai-chatbot-btn.opened,#kp-welcome:not([hidden]),#kp-knowledge-bubble:not([hidden]),dialog[open],.navlinks.open,form[aria-busy="true"],#contact-form button[type="submit"]:disabled, #business-enquiry-form[aria-busy="true"]'))||
    Boolean(document.activeElement?.closest('form,input,textarea,select,[contenteditable="true"],.portrait-frame'));
  // Never surprise a visitor who has already begun interacting or entered a deep link.
- refresh();setInterval(refresh,30000);
- window.addEventListener('storage',event=>{if(event.key===storeKey){try{prefs=normalizePrefs(JSON.parse(event.newValue||'null'));}catch{prefs=normalizePrefs(null);}updateBadge();renderBanner();if(dialog.open&&opened?.kind==='center'){renderCenter();focus(dialog.querySelector('.kp-ann-close'));}}});
- setTimeout(()=>{
+ function offerPopup(){
   refresh();
   try{shown=shown||sessionStorage.getItem(sessionKey)==='yes';}catch{}
-  const item=selectPopup(items,page,prefs,shown);
+  const eligible=items.filter(i=>!i.festival||!prefs.read.includes(i.key));
+  const item=selectPopup(eligible,page,prefs,shown);
   if(!item||location.hash||!canAutoOpen({hidden:document.hidden,interacted,scrollY:window.scrollY,blocked:busy(),sessionAvailable}))return;
-  if(showDialog('popup',item)){shown=true;try{sessionStorage.setItem(sessionKey,'yes');}catch{}}
- },config.popupDelayMs);
+  if(showDialog('popup',item)){
+   shown=true;
+   if(item.festival)mark(item);
+   try{sessionStorage.setItem(sessionKey,'yes');}catch{}
+  }
+ }
+ async function loadGreetings(){
+  if(loading||document.hidden)return;
+  loading=true;
+  try{
+   const res=await fetch('/api/announcements?type=greetings',{signal:AbortSignal.timeout(6000)});
+   if(!res.ok)return;
+   const {greetings:list}=await res.json();
+   if(!Array.isArray(list))return;
+   const previous=greetings;
+   greetings=list.filter(g=>g.channels.some(c=>['popup','center','banner'].includes(c))).map(g=>({
+    ...g,festival:true,key:g.id+'@1',category:'Festival',priority:'success',popupPages:['*'],
+    href:'tools/bengali-calendar.html',cta:({bn:'পঞ্জিকা দেখুন',hi:'कैलेंडर देखें',en:'View calendar'})[g.lang]
+   }));
+   refresh();
+   if(greetings.some(g=>!previous.some(p=>p.key===g.key)))setTimeout(offerPopup,config.popupDelayMs);
+  }catch{ /* Already visible greetings still expire locally when offline. */ }
+  finally{loading=false;}
+ }
+ refresh();setInterval(refresh,30000);
+ loadGreetings();setInterval(loadGreetings,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();loadGreetings();}});
+ window.addEventListener('storage',event=>{if(event.key===storeKey){try{prefs=normalizePrefs(JSON.parse(event.newValue||'null'));}catch{prefs=normalizePrefs(null);}updateBadge();renderBanner();if(dialog.open&&opened?.kind==='center'){renderCenter();focus(dialog.querySelector('.kp-ann-close'));}}});
+ setTimeout(offerPopup,config.popupDelayMs);
 }

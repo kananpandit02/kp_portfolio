@@ -1,5 +1,6 @@
 import defaultConfig from '../announcements.json' with { type: 'json' };
 import { normalizeConfig } from '../announcements-core.mjs';
+import { activeGreetings } from '../greetings-core.mjs';
 import { getSql } from './_lib/db.mjs';
 
 const HEADERS = {
@@ -74,6 +75,16 @@ export async function GET(request) {
   const url = request?.url ? new URL(request.url) : null;
   const type = url?.searchParams.get('type');
   const sql = getSql();
+  if (type === 'greetings') {
+    try {
+      const rows = sql ? await sql`select value from public.site_settings where key = 'greetings' limit 1` : [];
+      return Response.json({greetings:activeGreetings(rows[0]?.value)}, {
+        headers:{...HEADERS, 'Cache-Control':'public, max-age=15'}
+      });
+    } catch {
+      return Response.json({greetings:[]}, {status:503, headers:{'Cache-Control':'no-store'}});
+    }
+  }
 
   if (type === 'controls') {
     if (!sql) return Response.json(DEFAULT_CONTROLS, { headers: HEADERS });

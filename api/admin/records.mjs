@@ -1,5 +1,6 @@
 import defaultAnnouncements from '../../announcements.json' with { type: 'json' };
 import { safeHref, PAGES as ANN_PAGES } from '../../announcements-core.mjs';
+import { defaults, validateGreetings } from '../../greetings-core.mjs';
 import { getSql } from '../_lib/db.mjs';
 import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
 import { verifyOwnerAccess } from '../_lib/owner-auth.mjs';
@@ -202,7 +203,7 @@ export async function POST(request) {
 
   let body;
   try {
-    body = await readBoundedJson(request, 32768);
+    body = await readBoundedJson(request, 65536);
   } catch {
     return json(400, { error: 'Invalid request.' });
   }
@@ -211,6 +212,21 @@ export async function POST(request) {
   const table = body?.table;
 
   try {
+    if (action === 'getGreetings') {
+      const rows = await sql`select value from public.site_settings where key = 'greetings' limit 1`;
+      return json(200, { ok:true, config:rows[0]?.value || defaults() });
+    }
+    if (action === 'saveGreetings') {
+      let config;
+      try { config = validateGreetings(body.config); }
+      catch (error) { return json(400, {error:error.message}); }
+      await sql`
+        insert into public.site_settings (key,value,updated_at)
+        values ('greetings', ${JSON.stringify(config)}::jsonb, now())
+        on conflict (key) do update set value = excluded.value, updated_at = now()
+      `;
+      return json(200,{ok:true, config});
+    }
     if (action === 'getDailyNotices') {
       const rows = await sql`select value, updated_at from public.site_settings where key = 'daily_notices' limit 1`;
       return json(200, {
