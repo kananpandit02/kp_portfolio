@@ -358,7 +358,7 @@
       { label: 'Confirmed enquiries', value: fmt(data.totals.enquiries), icon: '✓', color: '#0891b2', sub: `${fmt(os.new_enquiries || 0)} unread` },
       { label: 'KAI satisfaction', value: kaiSat, icon: '👍', color: '#10b981', sub: `${fmt(up)} up · ${fmt(down)} down` },
       { label: 'Waitlist signups', value: fmt(os.waitlist_count || 0), icon: '★', color: '#d97706', sub: `${fmt(os.new_messages || 0)} unread messages` },
-      { label: 'APK downloads', value: '—', icon: '🤖', color: '#059669', sub: 'KP ToolVerse Android v1.0.0' }
+      { label: 'APK downloads', value: '—', icon: '🤖', color: '#059669', sub: 'All KP ToolVerse releases' }
     ];
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
