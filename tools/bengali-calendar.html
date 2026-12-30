@@ -34,6 +34,13 @@
 <link rel="stylesheet" href="../professional.css">
 <link rel="stylesheet" data-kp-tools-ui href="../tools-ui.css?v=20261230f">
 <style>
+  .bc-time-panel{margin:0 14px 14px;padding:14px;border:1px solid #8b5cf655;border-radius:16px;line-height:1.65;background:#8b5cf509}
+  .bc-time-panel input{font:inherit;border:1px solid #8b5cf580;background:transparent;color:inherit;padding:4px 8px;border-radius:10px}
+  .bc-time-panel summary{cursor:pointer;font-weight:bold;padding:8px 0}
+  .bc-time-panel a{color:inherit;text-decoration:underline}
+  #bc-lagnas{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px}
+  #bc-lagnas div{border-radius:8px;background:#8b5cf514;padding:6px}
+  #bc-moment,#bc-wedding{margin:8px 0}
   .bc-wrap{font-family:'DM Sans','Noto Sans Bengali',system-ui,sans-serif;max-width:960px;margin:0 auto}
   .bc-hero{border-radius:22px;padding:22px;color:#fff;background:linear-gradient(135deg,#be123c 0%,#7c3aed 50%,#1d4ed8 100%);background-size:180% 180%;animation:bcHeroGlow 9s ease infinite;box-shadow:0 12px 32px rgba(124,58,237,.28);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin:10px 0 18px}
   @keyframes bcHeroGlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
@@ -207,6 +214,23 @@
   <section class="bc-card">
     <div class="bc-detail" id="bc-detail"></div>
     <div class="bc-pgrid" id="bc-pgrid"></div>
+    <section class="bc-time-panel">
+      <label>কলকাতার সময় (IST) <input type="time" id="bc-time" value="12:00"></label>
+      <div id="bc-moment" aria-live="polite"></div>
+      <details><summary>মৃত্যুদোষ বিচার</summary>
+        <b id="bc-dosha" aria-live="polite"></b>
+        <p>দিন ও সময় বেছে নিন। সূর্যোদয়ের আগে আগের বার ধরা হয়। রবি, মঙ্গল বা শনিবারে ১, দ্বিতীয়া, সপ্তমী বা দ্বাদশীতে ১ এবং কৃত্তিকা, পুনর্বসু, উত্তরফাল্গুনী, বিশাখা, উত্তরাষাঢ়া বা পূর্বভাদ্রপদে ২ যোগ হয়।</p>
+        <small>এটি একটি <a href="https://kisholoi.blogspot.com/2022/11/blog-post.html">প্রচলিত ধর্মীয় রীতি</a>। এর মাধ্যমে মৃত্যু বা বিপদের পূর্বাভাস দেওয়া যায় না।</small>
+      </details>
+      <details><summary>দিনের সব লগ্ন · ২৪ ঘণ্টা</summary>
+        <small>আনুমানিক রাশিলগ্ন। প্রতিটি লগ্ন বিবাহের জন্য শুভ ধরে নেবেন না।</small>
+        <div id="bc-lagnas"></div>
+      </details>
+      <strong>বিবাহের শুভ সময়</strong>
+      <div id="bc-wedding"></div>
+      <small><a href="https://babusonasaha.com/bn/wedding-dates/bengali/">কলকাতার প্রকাশিত তালিকা</a> · জানুয়ারি–মার্চ ২০২৭-এর নির্বাচিত তারিখ। বিবাহ ট্যাব থেকে দিন বাছুন।</small>
+    </section>
+    <div class="bc-note">কলকাতা · তিথি ও নক্ষত্র সূর্যোদয় অনুযায়ী। Astronomy Engine ও আনুমানিক লাহিড়ী অয়নাংশ ব্যবহৃত। বাংলা তারিখ স্থির ১৫ এপ্রিল ভিত্তিক। অনুষ্ঠানের আগে স্থানীয় পঞ্জিকা মিলিয়ে নিন।</div>
   </section>
 
   <div class="bc-tabs" id="bc-tabs" role="tablist">
@@ -219,7 +243,6 @@
 
   <section class="bc-card">
     <div class="bc-ev-list" id="bc-ev-list"></div>
-    <div class="bc-note">* বঙ্গাব্দ, তিথি ও শুভ তারিখ আনুমানিক (Standard Solar Bongabdo + Lunar phase)। বিশেষ অনুষ্ঠানের আগে স্থানীয় পুরোহিত / বিশুদ্ধ সিদ্ধান্ত পঞ্জিকা যাচাই করুন।</div>
   </section>
 
   <section class="bc-card">
@@ -240,6 +263,8 @@
   </section>
 </main>
 
+<script src="astronomy.browser.min.js"></script>
+<script src="panjika.js"></script>
 <script>
 (() => {
   const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
@@ -267,17 +292,9 @@
     return { year: bnYear, month: bm, monthName: BN_MONTHS[bm], day: rem + 1 };
   }
 
-  // Approximate lunar phase (Synodic month 29.53059 days from known New Moon 2026-01-18)
   function getTithi(date) {
-    const ref = new Date(2026, 0, 18).getTime();
-    const days = (new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() - ref) / 86400000;
-    const phase = ((days % 29.530588853) + 29.530588853) % 29.530588853;
-    const tithi = Math.floor(phase / 0.98435) + 1;
-    if (Math.abs(phase - 0) < 0.5 || Math.abs(phase - 29.53) < 0.5) return { type: 'tit', name: 'অমাবস্যা (Amavasya)' };
-    if (Math.abs(phase - 14.765) < 0.5) return { type: 'tit', name: 'পূর্ণিমা (Purnima)' };
-    if (tithi === 11) return { type: 'tit', name: 'শুক্ল একাদশী (Ekadashi)' };
-    if (tithi === 26) return { type: 'tit', name: 'কৃষ্ণ একাদশী (Ekadashi)' };
-    return null;
+    const name = {14:'পূর্ণিমা',29:'অমাবস্যা',10:'শুক্ল একাদশী',25:'কৃষ্ণ একাদশী'}[Panjika.solar(date).idx];
+    return name ? {type:'tit', name} : null;
   }
 
   // Curated WB & India Holidays + Auspicious Marriage & Annaprashan dates (2026-2027)
@@ -296,7 +313,7 @@
     '2026-03-04': [{ t: 'hol', n: 'হোলি (Holi)' }],
     '2026-03-20': [{ t: 'hol', n: 'ঈদ-উল-ফিতর (Eid-ul-Fitr)*' }],
     '2026-04-03': [{ t: 'hol', n: 'গুড ফ্রাইডে (Good Friday)' }],
-    '2026-04-14': [{ t: 'hol', n: 'পহেলা বৈশাখ — বাংলা নববর্ষ ১৪৩৩ 🎉' }],
+    '2026-04-15': [{ t: 'hol', n: 'পহেলা বৈশাখ — বাংলা নববর্ষ ১৪৩৩ 🎉' }],
     '2026-04-21': [{ t: 'mar', n: 'শুভ বিবাহ (Marriage)' }],
     '2026-04-26': [{ t: 'sub', n: 'শুভ অন্নপ্রাশন / শুভ দিন' }],
     '2026-05-01': [{ t: 'hol', n: 'মে দিবস / বুদ্ধ পূর্ণিমা' }],
@@ -329,7 +346,7 @@
     '2027-01-23': [{ t: 'hol', n: 'নেতাজি জয়ন্তী' }],
     '2027-01-26': [{ t: 'hol', n: 'প্রজাতন্ত্র দিবস (Republic Day)' }],
     '2027-02-11': [{ t: 'hol', n: 'সরস্বতী পূজা (Saraswati Puja)' }],
-    '2027-04-14': [{ t: 'hol', n: 'পহেলা বৈশাখ — বাংলা নববর্ষ ১৪৩৪ 🎉' }],
+    '2027-04-15': [{ t: 'hol', n: 'পহেলা বৈশাখ — বাংলা নববর্ষ ১৪৩৪ 🎉' }],
     '2027-05-09': [{ t: 'hol', n: 'রবীন্দ্র জয়ন্তী' }],
     '2027-08-15': [{ t: 'hol', n: 'স্বাধীনতা দিবস' }],
     '2027-10-02': [{ t: 'hol', n: 'গান্ধী জয়ন্তী' }],
@@ -343,12 +360,14 @@
   const keyOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const getEvents = d => {
     const arr = [...(EVENTS[keyOf(d)] || [])];
+    if (weddings[keyOf(d)]) arr.push({t:'mar', n:'বিবাহ · ' + weddingTimes(d)});
     const tit = getTithi(d);
     if (tit) arr.push({ t: tit.type, n: tit.name });
     return arr;
   };
 
-  const today = new Date();
+  const ist = new Date(Date.now() + 330*60000);
+  const today = new Date(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate());
   let viewY = today.getFullYear(), viewM = today.getMonth(), selected = new Date(today);
   let filter = 'all';
 
@@ -371,20 +390,8 @@
     return `${toBn(h)}:${toBn(String(mm).padStart(2,'0'))} ${ap}`;
   }
 
-  // Kolkata (22.57°N, 88.36°E, IST +5:30) Sunrise / Sunset approximation
   function getSunTimes(date) {
-    const start = new Date(date.getFullYear(), 0, 0);
-    const doy = Math.floor((date - start) / 86400000);
-    const rad = Math.PI / 180;
-    const lat = 22.5726 * rad;
-    const b = (2 * Math.PI / 365) * (doy - 81);
-    const eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
-    const decl = 23.45 * Math.sin((2 * Math.PI / 365) * (doy + 284)) * rad;
-    const cosH = (Math.cos(90.833 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
-    const halfDay = Math.acos(Math.max(-1, Math.min(1, cosH))) / rad * 4;
-    const solarNoon = 720 - 4 * 88.3639 - eot + 330; // IST
-    const sr = solarNoon - halfDay;
-    const ss = solarNoon + halfDay;
+    const {sr, ss} = Panjika.solar(date);
     const slot = (ss - sr) / 8;
     const ri = RAHU_IDX[date.getDay()];
     const yi = YAMA_IDX[date.getDay()];
@@ -397,19 +404,48 @@
     };
   }
 
-  function getDetailedTithi(date) {
-    const ref = new Date(2026, 0, 18, 19, 52).getTime(); // Known New Moon (IST approx)
-    const days = (new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0).getTime() - ref) / 86400000;
-    const syn = 29.530588853;
-    const phase = ((days % syn) + syn) % syn;
-    const idx = Math.floor((phase / syn) * 30) % 30;
-    const paksha = idx < 15 ? 'শুক্লপক্ষ' : 'কৃষ্ণপক্ষ';
-    const fracInTithi = ((phase / syn) * 30) - Math.floor((phase / syn) * 30);
-    const minsLeft = Math.round((1 - fracInTithi) * (syn / 30) * 1440);
-    const endDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0);
-    endDate.setMinutes(endDate.getMinutes() + minsLeft);
-    const endLabel = `${toBn(endDate.getDate())} ${EN_MONTHS[endDate.getMonth()].slice(0,3)} ${fmtTime(endDate.getHours()*60+endDate.getMinutes())}`;
-    return { idx, name: TITHI_NAMES[idx], paksha, endLabel };
+  // Published Kolkata windows, https://babusonasaha.com/bn/wedding-dates/bengali/
+  // Hours >= 24 are on the following civil date.
+  const weddings = {
+    '2027-01-18': [[2745,3004]], '2027-01-26': [[1715,1844],[2511,2920]],
+    '2027-01-28': [[2529,2924]], '2027-01-29': [[1824,2034],[2459,2920]],
+    '2027-02-11': [[1726,2116]], '2027-02-12': [[2335,2706]],
+    '2027-02-16': [[1729,1905],[2040,2239]], '2027-02-22': [[1732,2216],[2351,2846]],
+    '2027-02-24': [[2401,2457]], '2027-03-01': [[2749,2906]],
+    '2027-03-09': [[1802,1912],[2044,2442],[2647,2834]]
+  };
+  function weddingTimes(d) {
+    const clock = n => (n >= 2400 ? 'পরদিন ' : '') + fmtTime(Math.floor(n/100)%24*60 + n%100);
+    return weddings[keyOf(d)]?.map(([a,b]) => clock(a) + ' – ' + clock(b)).join(' · ');
+  }
+  function getDetailedTithi(date, mins = Panjika.solar(date).sr) {
+    const data = Panjika.details(date, mins);
+    const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + Math.floor(data.endMinutes/1440));
+    const endLabel = toBn(end.getDate()) + ' ' + EN_MONTHS[end.getMonth()].slice(0,3) + ' ' + fmtTime(data.endMinutes%1440);
+    return {...data, name:TITHI_NAMES[data.idx], paksha:data.idx < 15 ? 'শুক্লপক্ষ' : 'কৃষ্ণপক্ষ', endLabel};
+  }
+  const timeInput = document.getElementById('bc-time');
+  function atTime(d) {
+    const [h,m] = timeInput.value.split(':').map(Number);
+    return getDetailedTithi(d, timeInput.value ? h*60+m : undefined);
+  }
+  function renderTime(d) {
+    const v = atTime(d);
+    const score = v.points.reduce((a,b) => a+b, 0);
+    const result = ['দোষ নেই','একপাদ','দ্বিপাদ','ত্রিপাদ','চতুষ্পাদ'][score];
+    document.getElementById('bc-moment').textContent =
+      (timeInput.value ? toBn(timeInput.value) : 'সূর্যোদয়') + ' · ' + v.paksha + ' ' + v.name + ' · ' + v.star +
+      ' · ' + v.sign + ' লগ্ন · চন্দ্ররাশি ' + v.moon + ' · যোগ ' + v.yoga + ' · করণ ' + v.karana;
+    document.getElementById('bc-dosha').textContent = 'মৃত্যুদোষ বিচার · ' + result + ' (' + BN_DAYS[v.weekday] +
+      ' ' + toBn(v.points[0]) + ' + তিথি ' + toBn(v.points[1]) + ' + নক্ষত্র ' + toBn(v.points[2]) + ')';
+  }
+  timeInput.oninput = () => renderTime(selected);
+  function renderLagna(d) {
+    renderTime(d);
+    document.getElementById('bc-wedding').textContent = weddingTimes(d) || 'এই তারিখের নিশ্চিত সময় তালিকায় নেই।';
+    const clock = m => toBn(String(Math.floor(Math.round(m)/60)).padStart(2,'0') + ':' + String(Math.round(m)%60).padStart(2,'0'));
+    document.getElementById('bc-lagnas').innerHTML = Panjika.lagnas(d).map(([name,a,b]) =>
+      '<div><b>' + name + '</b> ' + clock(a) + ' – ' + clock(b) + '</div>').join('');
   }
 
   function findNextEvent(fromDate, typeCheck) {
@@ -454,13 +490,12 @@
     const nextA = findNextEvent(d, n => n.includes('অমাবস্যা'));
     const nextE = findNextEvent(d, n => n.includes('একাদশী'));
     const fmtD = dt => dt ? `${toBn(dt.getDate())} ${EN_MONTHS[dt.getMonth()].slice(0,3)}` : '—';
-    const slot = (sun.ss - sun.sr) / 8;
-    const amritS = sun.sr + slot * 1.2, amritE = sun.sr + slot * 2.5;
+    renderLagna(d);
     document.getElementById('bc-pgrid').innerHTML = `
       <div class="bc-pbox"><small>🌅 সূর্যোদয় (Sunrise)</small><b>${fmtTime(sun.sr)}</b></div>
       <div class="bc-pbox"><small>🌇 সূর্যাস্ত (Sunset)</small><b>${fmtTime(sun.ss)}</b></div>
-      <div class="bc-pbox"><small>🌙 বর্তমান তিথি (${td.paksha})</small><b>${td.name}</b><small style="margin:3px 0 0">শেষ ≈ ${td.endLabel}</small></div>
-      <div class="bc-pbox"><small>✨ অমৃতযোগ / শুভ সময়</small><b>${fmtTime(amritS)} – ${fmtTime(amritE)}</b></div>
+      <div class="bc-pbox"><small>🌙 সূর্যোদয়ে তিথি (${td.paksha})</small><b>${td.name}</b><small>শেষ ≈ ${td.endLabel}</small></div>
+      <div class="bc-pbox"><small>নক্ষত্র</small><b>${td.star}</b></div>
       <div class="bc-pbox"><small>⚠️ রাহুকাল (Rahu Kaal)</small><b>${fmtTime(sun.rahuStart)} – ${fmtTime(sun.rahuEnd)}</b></div>
       <div class="bc-pbox"><small>⛔ যমগণ্ড (Yamaganda)</small><b>${fmtTime(sun.yamaStart)} – ${fmtTime(sun.yamaEnd)}</b></div>
       <div class="bc-pbox"><small>🕰️ গুলিক কাল (Gulika)</small><b>${fmtTime(sun.gulikaStart)} – ${fmtTime(sun.gulikaEnd)}</b></div>
@@ -468,7 +503,7 @@
       <div class="bc-pbox"><small>🍂 ঋতু (Season)</small><b>${BN_SEASONS[bd.month]}</b></div>
       <div class="bc-pbox"><small>🌕 পূর্ণিমা · 🌑 অমাবস্যা</small><b>${fmtD(nextP)} · ${fmtD(nextA)}</b></div>
       <div class="bc-pbox"><small>🙏 পরবর্তী একাদশী</small><b>${fmtD(nextE)}</b></div>
-      <div class="bc-pbox"><small>📜 পঞ্জিকা তথ্য</small><b style="font-size:.82rem">মৃত্যুযোগ / লগ্ন ≈ স্থানীয় পঞ্জিকা যাচাই করুন</b></div>
+      <div class="bc-pbox"><small>যোগ · করণ</small><b>${td.yoga} · ${td.karana}</b></div>
     `;
   }
 
