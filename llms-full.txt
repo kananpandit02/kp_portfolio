@@ -83,6 +83,8 @@ KP ToolVerse is a free, ad-free, privacy-first suite of 30+ daily utility tools 
 
 - **Hub:** https://kananpandit.vercel.app/daily-tools.html
 - **PDF Studio & Free PDF Reader:** https://kananpandit.vercel.app/tools/pdf-merge.html — Ad-free Google Drive-style PDF Reader (offline Find in Page with highlight, Night Reading Mode, clickable links, smooth pinch-zoom, HD zoom sharpen, clean printing), Compress PDF to 100KB/200KB for SSC/UPSC/WBCS government forms, Merge, Split, Sign, Protect & Unlock.
+- **Dedicated Free Online PDF Reader Guide:** https://kananpandit.vercel.app/tools/pdf-reader.html — Full feature overview & FAQ for KP ToolVerse PDF Reader.
+- **SSC, UPSC & WBCS Photo/Signature Resizer Guide:** https://kananpandit.vercel.app/tools/ssc-photo-resizer.html — Official exam photo & signature KB/pixel chart with 1-click resizing.
 - **Image Studio (Exact-KB & Passport):** https://kananpandit.vercel.app/tools/image-resizer.html — Resize photo/signature to exact 10KB, 20KB, 50KB or 100KB for SSC, UPSC (with Name & Date), WBCS, IBPS & PAN forms; 3.5×4.5 cm 4×6 print-ready passport sheet maker; signature cleaner; Aadhaar/ID privacy blur; Smart Scan.
 - **QR & Chat Studio (UPI QR):** https://kananpandit.vercel.app/tools/qr-generator.html — Free printable UPI Scan & Pay QR posters with optional fixed amount, Wi-Fi/Link/vCard QR codes, camera QR scanner, and direct WhatsApp chat without saving numbers.
 - **Business & Bill Studio (GST Invoice):** https://kananpandit.vercel.app/tools/gst-invoice.html — Free printable A4 GST tax invoice PDF with automatic CGST/SGST totals (no signup), Indian cash note counter, bank cheque amount-in-words helper, and TO-LET/notice poster generator.
