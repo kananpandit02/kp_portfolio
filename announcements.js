@@ -40,7 +40,7 @@ async function start(){
  const dialog=element('dialog',undefined,'kp-ann-dialog');dialog.id='kp-ann-dialog';dialog.setAttribute('aria-labelledby','kp-ann-heading');document.body.append(dialog);
  function updateBadge(){const n=unreadCount(items,prefs);badge.textContent=n>99?'99+':String(n);badge.hidden=!n;bell.setAttribute('aria-label','Notifications'+(n?', '+n+' unread':''));}
  function link(item,label=item.cta,cls='kp-ann-action'){
-  const a=element('a',label,cls);a.href=item.href;
+  const a=element('a',label,cls);a.href='/'+item.href;
   a.addEventListener('click',()=>{mark(item);if(dialog.open)dialog.close();});
   return a;
  }

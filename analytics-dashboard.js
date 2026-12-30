@@ -859,7 +859,12 @@
   const ANN_CATS = ['Business', 'Innovation', 'Career', 'Research', 'Projects', 'Website update', 'General'];
   const ANN_PRIOS = ['important', 'warning', 'success', 'info'];
   const ANN_CHANS = ['ticker', 'banner', 'popup', 'center'];
+  const toolTargets = new Map([
+    ['tools/bengali-calendar.html', 'Bengali Calendar · বাংলা পঞ্জিকা'],
+    ['daily-tools.html#app-update', 'App Update · Android']
+  ]);
   const ANN_LINKS = [
+    ...toolTargets.keys(),
     'business.html', 'business.html#enquiry', 'projects.html', 'case-studies.html',
     'experience.html', 'skills.html', 'education.html', 'about.html', 'contact.html', 'index.html'
   ];
@@ -913,7 +918,7 @@
       prioSel.addEventListener('change', () => { item.priority = prioSel.value; });
       const hrefSel = el('select');
       const hrefChoices = ANN_LINKS.includes(item.href) ? ANN_LINKS : [item.href, ...ANN_LINKS];
-      hrefChoices.forEach(h => { const o = el('option', h); o.value = h; o.selected = h === item.href; hrefSel.append(o); });
+      hrefChoices.forEach(h => { const o = el('option', toolTargets.get(h) || h); o.value = h; o.selected = h === item.href; hrefSel.append(o); });
       hrefSel.addEventListener('change', () => { item.href = hrefSel.value; });
 
       const chans = el('div', undefined, 'ka-ann-checks full');

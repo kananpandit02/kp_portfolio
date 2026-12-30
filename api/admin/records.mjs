@@ -1,5 +1,5 @@
 import defaultAnnouncements from '../../announcements.json' with { type: 'json' };
-import { safeHref } from '../../announcements-core.mjs';
+import { safeHref, PAGES as ANN_PAGES } from '../../announcements-core.mjs';
 import { getSql } from '../_lib/db.mjs';
 import { clientIp, isAllowedOrigin, isRateLimited, json, readBoundedJson } from '../_lib/http.mjs';
 import { verifyOwnerAccess } from '../_lib/owner-auth.mjs';
@@ -7,7 +7,6 @@ import { verifyOwnerAccess } from '../_lib/owner-auth.mjs';
 const ANN_CATEGORIES = ['Business', 'Innovation', 'Career', 'Research', 'Projects', 'Website update', 'General'];
 const ANN_PRIORITIES = ['important', 'warning', 'success', 'info'];
 const ANN_CHANNELS = ['ticker', 'banner', 'popup', 'center'];
-const ANN_PAGES = ['index', 'about', 'education', 'skills', 'projects', 'experience', 'case-studies', 'business', 'contact'];
 const ANN_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 const CONTROL_TONES = ['emerald', 'amber', 'violet'];

@@ -114,7 +114,14 @@ export async function GET(request) {
     if (!normalized.enabled) {
       return Response.json(defaultConfig, { headers: HEADERS });
     }
-    return Response.json(candidate, { headers: HEADERS });
+    // Android v2.2.0 reads url, whereas the web client reads href.
+    const announcements = candidate.announcements.map(item => {
+      if (item?.href === 'tools/bengali-calendar.html' || item?.href === 'daily-tools.html#app-update') {
+        return { ...item, url: '/' + item.href };
+      }
+      return item;
+    });
+    return Response.json({ ...candidate, announcements }, { headers: HEADERS });
   } catch {
     return Response.json(defaultConfig, { headers: HEADERS });
   }

@@ -14,7 +14,15 @@ test('production config validates; channels and CTA links are real',()=>{
 });
 test('disabled or malformed config fails closed',()=>{for(const x of [null,{}, {enabled:false,announcements:raw.announcements},{enabled:true,announcements:null}])assert.equal(normalizeConfig(x).enabled,false);});
 test('speed and delay are bounded',()=>{let c=normalizeConfig({...raw,tickerSpeed:10000,popupDelayMs:0});assert.equal(c.tickerSpeed,100);assert.equal(c.popupDelayMs,3500);});
-test('only nine public pages are eligible',()=>{assert.equal(PAGES.length,9);assert.deepEqual(activeItems(config,'analytics',now),[]);});
+test('tool announcements reach the bell without enabling private pages',()=>{
+ assert.ok(PAGES.includes('daily-tools'));
+ for(const href of ['tools/bengali-calendar.html','daily-tools.html#app-update']){
+  const c=single({href,pages:['*'],channels:['center']});
+  assert.equal(channelItems(activeItems(c,'daily-tools',now),'center')[0].href,href);
+  assert.deepEqual(activeItems(c,'analytics',now),[]);
+ }
+ for(const href of ['tools/other.html','tools/../analytics.html','daily-tools.html#unknown','tools/bengali-calendar.html?next=evil'])assert.equal(safeHref(href),false);
+});
 test('page targeting and priority order',()=>{assert.deepEqual(activeItems(config,'index',now).map(x=>x.priority),['important','success','info']);assert.equal(activeItems(config,'about',now).length,2);});
 test('scheduling includes start instant and excludes expiry instant',()=>{
  const c=single({start:'2026-12-23T20:30:00+05:30',end:'2026-12-23T15:01:00Z'});

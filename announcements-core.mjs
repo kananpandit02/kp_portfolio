@@ -1,5 +1,5 @@
 // Pure announcement validation and selection shared by browser and tests.
-export const PAGES=['index','about','education','skills','projects','experience','case-studies','business','contact'];
+export const PAGES=['index','about','education','skills','projects','experience','case-studies','business','contact','daily-tools'];
 const CHANNELS=['ticker','banner','popup','center'];
 const PRIORITIES={important:4,warning:3,success:2,info:1};
 const CATEGORIES=['Business','Innovation','Career','Research','Projects','Website update','General'];
@@ -13,6 +13,7 @@ function date(value){
 function pages(value){return Array.isArray(value)&&value.length>0&&value.every(x=>x==='*'||PAGES.includes(x))&&new Set(value).size===value.length;}
 const target=(list,page)=>list.includes('*')||list.includes(page);
 export function safeHref(value){
+ if(value==='tools/bengali-calendar.html'||value==='daily-tools.html#app-update')return true;
  if(typeof value!=='string'||value.length>150)return false;
  return /^(?:index|about|education|skills|projects|experience|case-studies|business|contact)\.html(?:#[A-Za-z][\w-]{0,80})?$/.test(value);
 }
