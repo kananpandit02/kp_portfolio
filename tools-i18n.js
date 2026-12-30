@@ -369,7 +369,22 @@
       b.addEventListener('click', () => setLang(code));
       bar.append(b);
     });
-    nav.append(bar);
+    const right = document.createElement('div');
+    right.className = 'kp-nav-right';
+    right.append(bar);
+    const siBtn = document.createElement('button');
+    siBtn.type = 'button';
+    siBtn.id = 'kp-top-signin';
+    siBtn.className = 'kp-top-signin';
+    siBtn.setAttribute('aria-label', 'Sign in or Register (Coming soon)');
+    siBtn.innerHTML = '<span class="kp-ts-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>Sign in / Register</span><span class="kp-ts-soon">SOON</span>';
+    siBtn.addEventListener('click', () => {
+      const drBtn = document.getElementById('kp-dr-login-btn');
+      if (drBtn) { drBtn.click(); return; }
+      alert('Account Login, Register & Cloud Sync is coming soon to KP ToolVerse!');
+    });
+    right.append(siBtn);
+    nav.append(right);
   }
 
   function updateLinks() {
@@ -1480,8 +1495,8 @@
         <button type="button" class="kp-dr-close" aria-label="Close menu">✕</button>
       </div>
       <button type="button" class="kp-dr-account" id="kp-dr-login-btn">
-        <span class="kp-dr-avatar" aria-hidden="true">👤</span>
-        <span class="kp-dr-acc-copy"><strong>Guest User</strong><small>Sign in / Register · Cloud Sync</small></span>
+        <span class="kp-dr-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
+        <span class="kp-dr-acc-copy"><strong>Guest User</strong><small>Sign in / Register</small></span>
         <span class="kp-dr-soon">SOON</span>
       </button>
       <div class="kp-dr-scroll">
