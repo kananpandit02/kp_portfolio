@@ -995,7 +995,7 @@
   </div>
 </div>
 </section>
-<script src="/tools-i18n.js?v=20261230f" defer></script>
+<script src="/tools-i18n.js?v=apkshare1" defer></script>
 <script>
 (()=>{
  const list=document.getElementById('dt-notice-list'),stBar=document.getElementById('dt-status-filters'),catSel=document.getElementById('dt-cat-select'),searchEl=document.getElementById('dt-notice-search'),sec=document.getElementById('daily-notices'),track=document.getElementById('dt-marquee-track'),mBar=document.getElementById('dt-marquee-bar'),pBtn=document.getElementById('dt-marquee-pause'),statBar=document.getElementById('dt-board-stats'),langBar=document.getElementById('dt-lang-toggle');
@@ -1209,11 +1209,7 @@
       document.body.appendChild(ty);
       ty.addEventListener('click',e=>{if(e.target===ty)ty.close();});
       ty.querySelector('#dt-ty-ok').onclick=()=>{ty.close();document.getElementById('tools-catalog')?.scrollIntoView({behavior:'smooth'});};
-      ty.querySelector('#dt-ty-share').onclick=async()=>{
-       const u='https://kananpandit.vercel.app/daily-tools.html';
-       if(navigator.share){try{await navigator.share({title:'KP ToolVerse — Free Daily Tools',text:'30 free private tools in one app!',url:u});return;}catch{}}
-       try{await navigator.clipboard.writeText(u);window.kpToast?.('✓ ToolVerse link copied!');}catch{}
-      };
+      ty.querySelector('#dt-ty-share').onclick=()=>{ty.close();window.kpShareApp();};
      }
      ty.querySelector('#dt-ty-title').textContent='Thank you, '+name.split(' ')[0]+'! 💖';
      const rbox=ty.querySelector('#dt-ty-ref');

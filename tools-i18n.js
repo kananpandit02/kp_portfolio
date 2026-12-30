@@ -1,4 +1,108 @@
 (() => {
+  const apkRoot = 'https://github.com/kananpandit02/kp_portfolio/releases/download/';
+  const bundledApk = apkRoot + 'v2.2.1/KP-ToolVerse-v2.2.1.apk';
+  const isReleaseApk = url => typeof url === 'string' && url.startsWith(apkRoot)
+    && /^[\w.-]+\/[\w.+-]+\.apk$/i.test(url.slice(apkRoot.length))
+    && new URL(url).href === url;
+  let checkingApk;
+  async function latestApk() {
+    const cacheKey = 'kp-last-release-apk';
+    let cached;
+    try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
+    const fallback = isReleaseApk(cached?.url) ? cached.url : bundledApk;
+    if (checkingApk) return checkingApk;
+    checkingApk = (async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 4000);
+      try {
+        const response = await fetch('https://api.github.com/repos/kananpandit02/kp_portfolio/releases/latest', {
+          signal: controller.signal, cache: 'no-cache'
+        });
+        if (!response.ok) return fallback;
+        const release = await response.json();
+        const file = release.assets?.find(a => a.state === 'uploaded' && isReleaseApk(a.browser_download_url));
+        if (!file || release.draft || release.prerelease) return fallback;
+        const url = file.browser_download_url;
+        try { localStorage.setItem(cacheKey, JSON.stringify({url})); } catch {}
+        return url;
+      } catch { return fallback; }
+      finally { clearTimeout(timeout); }
+    })();
+    try { return await checkingApk; } finally { checkingApk = null; }
+  }
+
+  window.kpShareApp = async () => {
+    if (document.getElementById('kp-apk-share')) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'kp-apk-share';
+    dialog.setAttribute('aria-labelledby', 'kp-apk-title');
+    dialog.innerHTML = `
+      <style>
+        #kp-apk-share{box-sizing:border-box;width:min(408px,94vw);max-height:90vh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--panel,#fff);color:var(--text,#191931);box-shadow:0 22px 70px #100b2b55}
+        #kp-apk-share::backdrop{background:#100b2b88}
+        #kp-apk-share header{display:flex;align-items:center;justify-content:space-between}
+        #kp-apk-share h2{margin:0;font-size:1.2rem}
+        #kp-apk-share p{margin:6px 0 16px;font-size:.9rem;overflow-wrap:anywhere}
+        #kp-apk-share .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        #kp-apk-share :is(a,button){display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;background:var(--panel2,#f3f1fa);color:inherit;border:1px solid var(--line,#ddd);border-radius:14px;padding:8px;font:inherit;font-size:.94rem;font-weight:600;cursor:pointer;text-decoration:none}
+        #kp-apk-share header button{width:40px;min-height:40px;font-size:1.25rem}
+        #kp-apk-share a::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--dot)}
+        #kp-apk-share button[data-copy]{background:#6233bc;color:#fff}
+        #kp-apk-share [hidden]{display:none!important}
+        #kp-apk-share input{border:1px solid var(--line,#ddd);border-radius:10px;width:100%;box-sizing:border-box;background:transparent;color:inherit;margin-top:12px;padding:10px}
+      </style>
+      <header><h2 id="kp-apk-title">Share KP ToolVerse</h2><button type="button" aria-label="Close share menu">×</button></header>
+      <p role="status">Getting the Android APK link…</p>
+      <div class="share-grid" hidden>
+        <a data-wa style="--dot:#16a34a">WhatsApp</a>
+        <a data-mail style="--dot:#ea4335">Email</a>
+        <a data-tg style="--dot:#0284c7">Telegram</a>
+        <a data-sms style="--dot:#7c3aed">SMS</a>
+        <button type="button" data-copy>Copy link</button>
+        <button type="button" data-more>More apps</button>
+      </div>
+      <input aria-label="Direct APK download link" readonly hidden>`;
+    document.body.append(dialog);
+    const find = selector => dialog.querySelector(selector);
+    const status = find('[role=status]');
+    find('header button').onclick = () => dialog.close();
+    dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+    dialog.onclose = () => dialog.remove();
+    dialog.showModal();
+    const url = await latestApk();
+    if (!dialog.open) return;
+    const title = 'KP ToolVerse for Android';
+    const text = 'Download KP ToolVerse for Android (APK)';
+    const body = encodeURIComponent(text + '\n' + url);
+    status.textContent = 'Direct download · ' + url.split('/').pop();
+    find('[data-wa]').href = 'https://wa.me/?text=' + body;
+    find('[data-mail]').href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + body;
+    find('[data-tg]').href = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
+    find('[data-sms]').href = 'sms:' + (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?') + 'body=' + body;
+    const input = find('input');
+    input.value = url;
+    const manualCopy = () => {
+      input.hidden = false;
+      input.focus(); input.select();
+      status.textContent = 'Copy the selected APK link to share it.';
+    };
+    find('[data-copy]').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'APK link copied!';
+      } catch { manualCopy(); }
+    };
+    const more = find('[data-more]');
+    if (!navigator.share) {
+      more.hidden = true;
+      find('[data-copy]').style.gridColumn = '1 / -1';
+    }
+    more.onclick = async () => {
+      try { await navigator.share({title, text, url}); }
+      catch (e) { if (e.name !== 'AbortError') manualCopy(); }
+    };
+    find('.share-grid').hidden = false;
+  };
   const KEY = 'kp_tools_lang';
   const LANGS = ['en', 'bn', 'hi'];
   const params = new URLSearchParams(location.search);
@@ -683,11 +787,11 @@
     let deferredPrompt = null;
     const apkBtn = document.createElement('a');
     apkBtn.id = 'tv-apk-btn';
-    apkBtn.href = 'https://github.com/kananpandit02/kp_portfolio/releases/download/v2.0.0/KP-ToolVerse-v2.0.0.apk';
-    apkBtn.setAttribute('download', 'KP-ToolVerse-v2.0.0.apk');
+    apkBtn.href = bundledApk;
+    apkBtn.setAttribute('download', bundledApk.split('/').pop());
     apkBtn.setAttribute('rel', 'noopener');
     apkBtn.setAttribute('title', '100% safe & zero ads — if Chrome shows the standard APK warning, tap Download anyway.');
-    apkBtn.textContent = isAndroid ? '🤖 Download Android App v2.0 (5 MB)' : '🤖 Android APK v2.0 (5 MB)';
+    apkBtn.textContent = isAndroid ? '🤖 Download Android App' : '🤖 Android APK';
     apkBtn.style.cssText = 'display:inline-flex;align-items:center;cursor:pointer;min-height:36px;padding:7px 14px;border-radius:999px;border:2px solid #191931;background:linear-gradient(120deg,#059669,#0d9488);color:#fff;font:800 12.5px/1.2 inherit;box-shadow:2px 3px 0 #191931;text-decoration:none;letter-spacing:.01em;touch-action:manipulation';
 
     const apkHint = document.createElement('span');
@@ -701,7 +805,9 @@
       const CKEY = 'tv_apk_latest_meta';
       const applyLatest = (meta) => {
         if (!meta) return;
-        if (meta.url) apkBtn.href = meta.url;
+        if (!isReleaseApk(meta.url)) return;
+        apkBtn.href = meta.url;
+        try { localStorage.setItem('kp-last-release-apk', JSON.stringify({url:meta.url})); } catch {}
         if (meta.name) apkBtn.setAttribute('download', meta.name);
         const ver = meta.tag ? ` ${meta.tag}` : ' v2.0';
         const sz = meta.mb ? ` (${meta.mb} MB)` : '';
@@ -766,7 +872,17 @@
     if (nav) {
       const wrap = document.createElement('div');
       wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap';
-      wrap.append(qkBtn, apkBtn, instBtn, apkHint);
+      wrap.append(qkBtn, apkBtn, instBtn);
+      if (location.pathname.startsWith('/daily-tools')) {
+        const share = document.createElement('button');
+        share.type = 'button';
+        share.id = 'tv-share-app';
+        share.className = 'tv-mini-pill';
+        share.textContent = '↗ Share App';
+        share.onclick = window.kpShareApp;
+        wrap.append(share);
+      }
+      wrap.append(apkHint);
       nav.append(wrap);
     }
 
@@ -1442,22 +1558,7 @@
       t._tm = setTimeout(() => t.classList.remove('is-show'), 2600);
     };
 
-    const doShare = async () => {
-      const shareData = {
-        title: 'KP ToolVerse — Free Daily Tools Studio',
-        text: 'Use 30+ free & 100% private daily tools (PDF Reader, Smart Scan, Passport Photo, Calc & more).',
-        url: 'https://kananpandit.vercel.app/daily-tools.html'
-      };
-      if (navigator.share) {
-        try { await navigator.share(shareData); return; } catch (e) { if (e.name === 'AbortError') return; }
-      }
-      try {
-        await navigator.clipboard.writeText(shareData.url);
-        notify('Link copied! Share anywhere ↗');
-      } catch {
-        notify(shareData.url);
-      }
-    };
+    const doShare = window.kpShareApp;
 
     // === 1. Left Slide-In Drawer ===
     const bg = document.createElement('div');
