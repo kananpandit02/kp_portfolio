@@ -44,39 +44,54 @@ function store(key,obj){try{localStorage.setItem(key,JSON.stringify(obj));}catch
 export const settings=read(optionsKey,{});
 export function rememberNotices(list){
   if(!list.length)return;
-  const fresh=list.map(({key,title,message})=>({key,title,message,time:Date.now()}));
+  const cleared=read('kp-history-cleared',[]);
+  const fresh=list.filter(x=>!Array.isArray(cleared)||!cleared.includes(x.key))
+    .map(({key,title,message})=>({key,title,message,time:Date.now()}));
   const old=read(historyKey,[]);
   store(historyKey,[...fresh,...(Array.isArray(old)?old:[]).filter(x=>!fresh.some(y=>y.key===x?.key))].slice(0,30));
 }
-export function preferences(dialog,refresh){
-  const section=document.createElement('details');
-  const summary=document.createElement('summary');
-  summary.textContent='Web preferences & history';
-  section.style.cssText='text-align:left;margin:14px 0;overflow-wrap:anywhere';
-  summary.style.cursor='pointer';
-  section.append(summary);
-  for(const key of ['popup','banner','ticker','center']){
+export function preferences(panel,refresh){
+  const title=document.createElement('h3'),hint=document.createElement('p');
+  title.textContent='Notification settings';
+  hint.textContent='These choices apply to this browser or WebView. Manage phone alerts in Android settings.';
+  panel.append(title,hint);
+  for(const [key,name,description] of [
+    ['popup','Popup','Open a notice over the page'],
+    ['banner','Banner','Show a notice near the top'],
+    ['ticker','Ticker','Show scrolling updates'],
+    ['center','Bell','Show notices and the unread badge']
+  ]){
     const label=document.createElement('label'),box=document.createElement('input');
-    label.style.cssText='display:inline-flex;gap:6px;align-items:center;padding:10px 10px 10px 0;text-transform:capitalize';
+    const copy=document.createElement('span'),heading=document.createElement('strong'),sub=document.createElement('small');
+    label.className='kp-ann-setting';
+    heading.textContent=name;sub.textContent=description;copy.append(heading,sub);
+    box.setAttribute('role','switch');box.setAttribute('aria-label',name);
     box.type='checkbox';box.checked=settings[key]!==false;
     box.onchange=()=>{settings[key]=box.checked;store(optionsKey,settings);refresh();};
-    label.append(box,key==='center'?'Bell':key);section.append(label);
+    label.append(copy,box);panel.append(label);
   }
-  const history=document.createElement('div');
+}
+export function showHistory(history){
   const list=read(historyKey,[]);
   const caption=document.createElement('p');
-  caption.textContent='Recent bell notices · saved on this device';
+  const entries=Array.isArray(list)?list.filter(x=>x?.title):[];
+  caption.textContent=entries.length?'Recent notices saved on this device.':'No saved notices yet.';
   history.append(caption);
-  for(const item of Array.isArray(list)?list:[]){
-    if(!item?.title)continue;
+  if(!entries.length)return;
+  for(const item of entries){
     const row=document.createElement('details'),heading=document.createElement('summary'),copy=document.createElement('p');
     heading.textContent=item.title;heading.style.cssText='font-weight:600;cursor:pointer;margin:8px 0';
     copy.textContent=item.message;row.append(heading,copy);history.append(row);
   }
   const clear=document.createElement('button');
   clear.type='button';clear.className='kp-ann-secondary';clear.textContent='Clear history';
-  clear.onclick=()=>{store(historyKey,[]);history.replaceChildren();};
-  history.append(clear);section.append(history);dialog.append(section);
+  clear.onclick=()=>{
+    const old=read('kp-history-cleared',[]);
+    store('kp-history-cleared',[...(Array.isArray(old)?old:[]),...entries.map(x=>x.key)].slice(-100));
+    store(historyKey,[]);history.replaceChildren();showHistory(history);
+    history.closest('dialog')?.querySelector('[aria-selected=true]')?.focus();
+  };
+  history.append(clear);
 }
 export function enableSwipe(card,dismiss){
   let start;

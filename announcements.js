@@ -1,7 +1,7 @@
 import {normalizeConfig,normalizePrefs,updatePrefs,activeItems,channelItems,selectPopup,selectBanner,unreadCount,canAutoOpen,tickerLayout} from './announcements-core.mjs?v=notice2';
 import {greetingCard} from './greeting-card.mjs';
 import {targetURL,localize} from './notice-model.mjs';
-import {count,watch,decorate,settings,rememberNotices,preferences,enableSwipe} from './notice-client.mjs';
+import {count,watch,decorate,settings,rememberNotices,preferences,showHistory,enableSwipe} from './notice-client.mjs?v=bell3';
 
 const nav=document.querySelector('.topbar .nav'),topbar=document.querySelector('.topbar');
 const page=location.pathname.startsWith('/tools/')?'daily-tools':(location.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/i,'');
@@ -101,7 +101,7 @@ async function start(){
   const next=JSON.stringify(items);
   if(next!==signature){
    signature=next;rememberNotices(channelItems(items,'center'));renderTicker();renderBanner();
-   if(dialog.open&&opened?.kind==='center')renderCenter();
+   if(dialog.open&&opened?.kind==='center'&&centerView==='inbox')renderCenter();
    else if(dialog.open&&opened?.kind==='popup'&&!items.some(i=>i.key===opened.item.key))dialog.close();
   }
   region.hidden=!channelItems(items,'ticker').length&&!selectBanner(items,prefs);
@@ -111,15 +111,40 @@ async function start(){
   const head=element('div',undefined,'kp-ann-dialog-head'),heading=element('h2',title);heading.id='kp-ann-heading';
   const close=button('×','kp-ann-close');close.setAttribute('aria-label','Close announcement');close.addEventListener('click',()=>dialog.close());head.append(heading,close);return head;
  }
+ let centerView='inbox';
  function renderCenter(){
-  const expanded=dialog.querySelector('details')?.open;
-  dialog.replaceChildren(dialogHeader('Notifications'));
-  const list=channelItems(items,'center'),all=button('Mark all as read','kp-ann-secondary');all.disabled=!unreadCount(items,prefs);all.addEventListener('click',()=>{list.forEach(x=>mark(x));renderCenter();focus(dialog.querySelector('.kp-ann-close'));});
-  dialog.append(all);
-  preferences(dialog,refresh);
-  if(expanded)dialog.querySelector('details').open=true;
+  const head=dialogHeader('Notifications');
+  const tabs=element('div',undefined,'kp-ann-tabs');
+  tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Notification views');
+  const panel=element('div',undefined,'kp-ann-panel');
+  panel.id='kp-ann-panel';panel.setAttribute('role','tabpanel');
+  for(const [key,name] of [['inbox','Inbox'],['history','History'],['settings','Notification settings']]){
+   const tab=button(name,'kp-ann-tab');
+   tab.id='kp-ann-tab-'+key;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
+   tab.setAttribute('aria-selected',String(centerView===key));tab.tabIndex=centerView===key?0:-1;
+   if(key==='settings'){
+    tab.title=name;tab.setAttribute('aria-label',name);
+    tab.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2 .9 2.5-1.2 2 3.5-1.9 1.9v4.6l1.9 1.9-2 3.5-2.5-1.2-2 .9L14 22h-4l-.7-2.6-2-.9-2.5 1.2-2-3.5 1.9-1.9V9.7L2.8 7.8l2-3.5 2.5 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></svg>';
+   }
+   tab.onclick=()=>{centerView=key;renderCenter();dialog.scrollTop=0;focus(dialog.querySelector('[aria-selected=true]'));};
+   tab.onkeydown=e=>{
+    const index=[...tabs.children].indexOf(tab);
+    const next={ArrowRight:(index+1)%3,ArrowLeft:(index+2)%3,Home:0,End:2}[e.key];
+    if(next!==undefined){e.preventDefault();tabs.children[next].click();}
+   };
+   tabs.append(tab);
+  }
+  panel.setAttribute('aria-labelledby','kp-ann-tab-'+centerView);
+  dialog.replaceChildren(head,tabs,panel);
+  if(centerView==='settings')return preferences(panel,refresh);
+  if(centerView==='history')return showHistory(panel);
+  const list=channelItems(items,'center'),unread=unreadCount(items,prefs);
+  const bar=element('div',undefined,'kp-ann-toolbar');
+  const all=button('Mark all as read','kp-ann-read-all');
+  all.onclick=()=>{list.forEach(x=>mark(x));renderCenter();focus(dialog.querySelector('[aria-selected=true]'));};
+  if(unread){bar.append(element('strong',unread+' unread'),all);panel.append(bar);}
   const feed=element('div',undefined,'kp-ann-feed');
-  if(!list.length)feed.append(element('p','No current announcements.'));
+  if(!list.length)feed.append(element('p',settings.center===false?'Bell is off. Use the settings gear to turn it on.':'No current announcements.'));
   list.forEach(x=>{
    const card=element('article',undefined,'kp-ann-notice');card.dataset.priority=x.priority;
    const top=element('div',undefined,'kp-ann-notice-head');top.append(element('span',x.category,'kp-ann-category'));
@@ -137,13 +162,13 @@ async function start(){
    };
    remove.onclick=dismiss;enableSwipe(card,dismiss);actions.append(remove);
    card.append(actions);feed.append(card);
-  });dialog.append(feed);
+  });panel.append(feed);
  }
  function showDialog(kind,item=null){
   if(dialog.open||typeof dialog.showModal!=='function')return false;
   trigger=document.activeElement;opened={kind,item};
   dialog.classList.toggle('kp-ann-popup',kind==='popup');
-  if(kind==='center')renderCenter();
+  if(kind==='center'){centerView='inbox';renderCenter();dialog.scrollTop=0;}
   else{
    dialog.replaceChildren(dialogHeader("What's new"));
    const icon=element('div','✦','kp-ann-symbol');icon.setAttribute('aria-hidden','true');

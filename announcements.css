@@ -33,6 +33,23 @@
 .kp-ann-secondary:disabled{opacity:.55;cursor:default}
 .kp-ann-dialog{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:min(85vh,calc(100dvh - 24px));box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,4vw,26px);border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 22px 70px #100b2b66}
 .kp-ann-dialog[open]{display:grid;gap:14px}
+.kp-ann-tabs{display:grid;grid-template-columns:1fr 1fr 48px;gap:4px;background:var(--panel2);padding:4px;border-radius:16px}
+.kp-ann-tabs .kp-ann-tab{display:grid;place-items:center;min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:.94rem;font-weight:650}
+.kp-ann-tab[aria-selected=true]{background:#6635bc;color:white;box-shadow:0 2px 6px #51269b26}
+.kp-ann-panel{display:grid;gap:10px;overflow-wrap:anywhere;min-width:0}
+.kp-ann-panel details{border-bottom:1px solid var(--line);padding:4px 0 10px}
+.kp-ann-toolbar,.kp-ann-setting{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kp-ann-toolbar{font-size:.86rem;color:var(--accent)}
+.kp-ann-toolbar .kp-ann-read-all{border:0;background:none;color:inherit;padding:6px 0;min-height:38px;font-weight:650}
+.kp-ann-notice>span:first-child{justify-self:start}
+.kp-ann-setting{min-height:56px;border-top:1px solid var(--line);padding-top:10px;cursor:pointer}
+.kp-ann-setting small{display:block;color:var(--muted);line-height:1.4;margin-top:2px}
+.kp-ann-setting input[role=switch]{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;margin:0;width:46px;height:26px;border:none;border-radius:20px;background:#69758b;cursor:pointer;padding:3px}
+.kp-ann-setting input[role=switch]::before{display:block;content:"";width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 4px #1113}
+.kp-ann-setting input[role=switch]:checked{background:#7038c4}
+.kp-ann-setting input[role=switch]:checked::before{transform:translateX(20px)}
+@media(prefers-reduced-motion:no-preference){.kp-ann-setting input::before{transition:transform .16s ease}}
+@media(forced-colors:active){.kp-ann-setting input[role=switch]{appearance:auto}.kp-ann-setting input[role=switch]::before{display:none}}
 .kp-ann-dialog::backdrop{background:#100b2b99;backdrop-filter:blur(4px)}
 .kp-ann-dialog-head,.kp-ann-actions,.kp-ann-notice-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .kp-ann-dialog h2,.kp-ann-dialog h3{margin:0;color:var(--text);line-height:1.2;overflow-wrap:anywhere}
