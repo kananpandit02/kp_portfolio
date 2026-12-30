@@ -1778,11 +1778,81 @@
     });
   }
 
+  /* Instant Page Feel: Smart Hover/Touch Prefetch + Sleek 3px Top Progress Bar */
+  function initInstantNav() {
+    if (window.__kpInstantNav) return;
+    window.__kpInstantNav = true;
+    const st = document.createElement('style');
+    st.textContent = '@view-transition{navigation:auto}#kp-nav-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483000;pointer-events:none;opacity:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b);box-shadow:0 0 8px rgba(99,102,241,.55);transition:transform .38s cubic-bezier(.16,1,.3,1),opacity .2s ease}a,button,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}.dt-lp-tile:active,.biz-btn:active,.hub-product-card:active,.gr-sbtn:active,.gr-occ:active,.dt-chip:active{transform:scale(.97)!important;transition:transform .08s ease!important}';
+    document.head.appendChild(st);
+    const bar = document.createElement('div');
+    bar.id = 'kp-nav-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+
+    const seen = new Set();
+    const canPrefetch = !(navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || '')));
+    const internalHref = a => {
+      if (!a || !a.href || a.target === '_blank' || a.hasAttribute('download')) return '';
+      try {
+        const u = new URL(a.href, location.href);
+        if (u.origin !== location.origin) return '';
+        if (u.pathname === location.pathname && u.search === location.search) return '';
+        if (!/\.html$|^\/$/.test(u.pathname)) return '';
+        return u.origin + u.pathname + u.search;
+      } catch { return ''; }
+    };
+    const prefetch = e => {
+      if (!canPrefetch) return;
+      const a = e.target && e.target.closest && e.target.closest('a[href]');
+      const url = internalHref(a);
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      const lk = document.createElement('link');
+      lk.rel = 'prefetch'; lk.as = 'document'; lk.href = url;
+      document.head.appendChild(lk);
+    };
+    document.addEventListener('pointerenter', prefetch, true);
+    document.addEventListener('touchstart', prefetch, { passive: true, capture: true });
+
+    let t1 = 0, t2 = 0;
+    const resetBar = () => {
+      clearTimeout(t1); clearTimeout(t2);
+      bar.style.opacity = '0'; bar.style.transform = 'scaleX(0)';
+    };
+    document.addEventListener('click', e => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!internalHref(a)) return;
+      bar.style.opacity = '1'; bar.style.transform = 'scaleX(0.32)';
+      t1 = setTimeout(() => { bar.style.transform = 'scaleX(0.76)'; }, 180);
+      t2 = setTimeout(resetBar, 5000);
+    }, true);
+    window.addEventListener('pageshow', resetBar);
+    window.addEventListener('pagehide', resetBar);
+
+    // Subtle Pro-App Offline / Back Online Toast Pill
+    const netPill = document.createElement('div');
+    netPill.setAttribute('role', 'status');
+    netPill.style.cssText = 'position:fixed;left:50%;bottom:74px;transform:translate(-50%,16px);z-index:2147482900;padding:8px 16px;border-radius:999px;font:700 12.5px/1.2 system-ui,sans-serif;color:#fff;background:#0f172a;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;white-space:nowrap';
+    document.body.appendChild(netPill);
+    let nt = 0;
+    const showNet = (msg, bg, stay) => {
+      clearTimeout(nt);
+      netPill.textContent = msg; netPill.style.background = bg;
+      netPill.style.opacity = '1'; netPill.style.transform = 'translate(-50%,0)';
+      if (!stay) nt = setTimeout(() => { netPill.style.opacity = '0'; netPill.style.transform = 'translate(-50%,16px)'; }, 2600);
+    };
+    window.addEventListener('offline', () => showNet('Offline · Cached tools still work', '#b45309', true));
+    window.addEventListener('online', () => showNet('Back online ✓', '#059669', false));
+    if (!navigator.onLine) showNet('Offline · Cached tools still work', '#b45309', true);
+  }
+
   window.KP_TOOLS_LANG = lang;
   window.KP_SET_TOOLS_LANG = setLang;
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); injectAppShell(); });
+    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); injectAppShell(); initInstantNav(); });
   } else {
-    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); injectAppShell();
+    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); injectAppShell(); initInstantNav();
   }
 })();

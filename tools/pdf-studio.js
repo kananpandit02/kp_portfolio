@@ -1226,13 +1226,15 @@
   stage.addEventListener('touchstart',onTapStart,{passive:true});
   stage.addEventListener('touchmove',onTapMove,{passive:true});
 
-  // GPU-composited two-finger pinch-to-zoom (zero layout reflow!) + crisp double-tap zoom + tap-to-hide
-  let pinchDist=0,pinchBaseZoom=1,pinchTargetZoom=1,pinchRaf=0,pinchMidY=0,pinchMidX=0,lastTap=0;
+  // GPU-composited two-finger pinch-to-zoom (zero jitter, zero layout reflow!) + crisp double-tap zoom + tap-to-hide
+  let pinchDist=0,pinchBaseZoom=1,pinchTargetZoom=1,pinchLastScale=1,pinchRaf=0,pinchMidY=0,pinchMidX=0,lastTap=0;
   const applyPinchFrame=()=>{
    pinchRaf=0;
    if(!pinchDist||!viewing)return;
    const s=pinchTargetZoom/pinchBaseZoom;
-   stack.style.transform='scale('+s.toFixed(4)+')';
+   if(Math.abs(s-pinchLastScale)<0.006)return;
+   pinchLastScale=s;
+   stack.style.transform='translate3d(0,0,0) scale('+s.toFixed(4)+')';
    zPct.textContent=Math.round(pinchTargetZoom*100)+'%';
   };
   const finishPinch=()=>{
@@ -1243,11 +1245,12 @@
    const ratio=newZoom/oldZoom;
    const prevTop=stage.scrollTop;
    const prevLeft=stage.scrollLeft;
-   pinchDist=0;
+   pinchDist=0;pinchLastScale=1;
+   stage.classList.remove('is-pinching');
    stack.classList.remove('is-pinching');
    stack.style.transform='';
    stack.style.transformOrigin='';
-   if(viewing){
+   if(viewing&&Math.abs(newZoom-oldZoom)>0.005){
     viewing.zoom=newZoom;
     const prevBeh=stage.style.scrollBehavior;
     stage.style.scrollBehavior='auto';
@@ -1264,14 +1267,15 @@
     const dx=e.touches[0].clientX-e.touches[1].clientX;
     const dy=e.touches[0].clientY-e.touches[1].clientY;
     const d=Math.hypot(dx,dy);
-    if(d>10){
-     pinchDist=d;
+    if(d>14){
+     pinchDist=d;pinchLastScale=1;
      pinchBaseZoom=viewing.zoom||1;
      pinchTargetZoom=pinchBaseZoom;
      const rect=stage.getBoundingClientRect();
      pinchMidX=(e.touches[0].clientX+e.touches[1].clientX)/2-rect.left;
      pinchMidY=(e.touches[0].clientY+e.touches[1].clientY)/2-rect.top;
      stack.style.transformOrigin=Math.round(stage.scrollLeft+pinchMidX)+'px '+Math.round(stage.scrollTop+pinchMidY)+'px';
+     stage.classList.add('is-pinching');
      stack.classList.add('is-pinching');
     }
    }
@@ -1315,7 +1319,7 @@
    if(tapTimer){clearTimeout(tapTimer);tapTimer=0;}
    if(resumeSaveTimer){clearTimeout(resumeSaveTimer);resumeSaveTimer=0;}
    if(sharpTimer){clearTimeout(sharpTimer);sharpTimer=0;}
-   pinchDist=0;stack.classList.remove('is-pinching');stack.style.transform='';
+   pinchDist=0;pinchLastScale=1;stage.classList.remove('is-pinching');stack.classList.remove('is-pinching');stack.style.transform='';
    io.disconnect();liveIo.disconnect();thIo.disconnect();
    stage.removeEventListener('touchstart',onTapStart);
    stage.removeEventListener('touchmove',onTapMove);

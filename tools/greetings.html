@@ -189,8 +189,28 @@
     color:#7a0e1e!important;filter:none!important;font-size:clamp(1.75rem,4.5vw,2.35rem)!important;
   }
   .wd-card.dark-wd .wd-couple{color:#f7e7b4!important}
+  /* Royal Alpana Watermark + 3-Event Designer Timeline */
+  .wd-alpana{position:absolute;top:50%;left:50%;width:340px;height:340px;transform:translate(-50%,-50%);opacity:.075;pointer-events:none;z-index:0}
+  .wd-card.dark-wd .wd-alpana{opacity:.12}
+  .wd-guest{font-family:"Cormorant Garamond","Noto Serif Bengali",serif;font-size:.98rem;font-style:italic;font-weight:700;color:#7a0e1e;padding:5px 14px;border-radius:999px;background:rgba(122,14,30,.07);border:1px solid rgba(176,134,32,.4);display:inline-block;margin:0 auto}
+  .wd-card.dark-wd .wd-guest{color:#fef3c7;background:rgba(253,224,71,.12);border-color:rgba(243,216,138,.45)}
+  .wd-invite-msg{font-family:"Cormorant Garamond","Noto Serif Bengali",serif;font-size:.95rem;line-height:1.62;color:#4a1d1d;max-width:36ch;margin:0 auto}
+  .wd-card.dark-wd .wd-invite-msg{color:rgba(255,248,220,.9)}
+  .wd-bn-date{font-size:.82rem;font-weight:700;color:#9f1239;letter-spacing:.04em}
+  .wd-card.dark-wd .wd-bn-date{color:#fde68a}
+  .wd-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:2px}
+  .wd-tcard{background:rgba(122,14,30,.045);border:1px solid rgba(176,134,32,.45);border-radius:12px;padding:9px 8px;text-align:center;display:grid;gap:2px}
+  .wd-card.dark-wd .wd-tcard{background:rgba(0,0,0,.22);border-color:rgba(243,216,138,.38)}
+  .wd-tcard small{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9f1239}
+  .wd-card.dark-wd .wd-tcard small{color:#f3d88a}
+  .wd-tcard span{font-size:.82rem;font-weight:700;color:#3b1414;line-height:1.35}
+  .wd-card.dark-wd .wd-tcard span{color:#fdfbf7}
+  .wd-venue-line{font-size:.84rem;font-weight:600;color:#4a1d1d;padding-top:4px}
+  .wd-card.dark-wd .wd-venue-line{color:#f8fafc}
+  .wd-sound-btn{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(15,23,42,.16);background:var(--panel2,#f8fafc);color:var(--ink,#0f172a);font:inherit;font-size:.76rem;font-weight:800;cursor:pointer}
+
   .wd-av{
-    width:98px;height:98px;border:2.5px solid #b08620!important;
+    width:106px;height:106px;border:2.5px solid #b08620!important;
     outline:1.5px solid rgba(122,14,30,.32)!important;outline-offset:4px;
     background:linear-gradient(145deg,#fef3c7,#f5deb3)!important;color:#7a0e1e!important;
   }
@@ -261,9 +281,11 @@
 
   /* Fullscreen Animated Surprise Viewer Mode */
   #gr-viewer{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;color:#fff;overflow-y:auto;background:linear-gradient(135deg,#0f172a 0%,#4c1d95 52%,#db2777 100%)}
-  #gr-viewer[hidden]{display:none!important}
+  #gr-viewer[hidden],#gr-viewer [hidden]{display:none!important}
   #gr-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
   .gr-v-stage{position:relative;z-index:2;width:100%;max-width:440px;text-align:center;display:grid;gap:14px}
+  #gr-v-opened{animation:grCardReveal .6s cubic-bezier(.16,1,.3,1)}
+  @keyframes grCardReveal{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
   .gr-gift{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.32);backdrop-filter:blur(10px);border-radius:28px;padding:34px 22px;display:grid;gap:14px;box-shadow:0 22px 60px rgba(0,0,0,.35);animation:grPop .5s cubic-bezier(.2,.9,.3,1.2)}
   @keyframes grPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
   .gr-gift-ico{font-size:4.2rem;line-height:1;animation:grBounce 1.2s ease-in-out infinite}
@@ -302,13 +324,46 @@
   @keyframes wdFall{0%{transform:translateY(-10px) rotate(0deg);opacity:.9}100%{transform:translateY(520px) rotate(360deg);opacity:0}}
 
   @media print{
-    .topbar,.hub-back-nav,.gr-hero,.gr-mode-tabs,.gr-ctrl,#gr-viewer{display:none!important}
+    .topbar,.hub-back-nav,.gr-hero,.gr-mode-tabs,.gr-ctrl,#gr-viewer,.footer{display:none!important}
     .gr-main{display:block!important}
     .gr-card-box{box-shadow:none!important;border:0!important;padding:0!important}
     .wd-card,.gr-card{-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:0 auto;max-width:560px}
   }
+  /* Luxury Foil Shimmer Sweep + Staggered Cinematic Card Reveal */
+  .gr-card::after,.wd-card::after{
+    content:"";position:absolute;inset:-40% -60%;pointer-events:none;z-index:1;
+    background:linear-gradient(115deg,transparent 38%,rgba(255,248,214,.18) 50%,transparent 62%);
+    transform:translateX(-85%);
+    animation:luxShimmer 5.2s ease-in-out infinite;
+  }
+  @keyframes luxShimmer{
+    0%,28%{transform:translateX(-85%)}
+    62%,100%{transform:translateX(85%)}
+  }
+  #gr-v-opened .gr-tag,#gr-v-opened .gr-title,#gr-v-opened .gr-to,#gr-v-opened .gr-msg,#gr-v-opened .gr-from,#gr-v-opened .lux-divider{
+    opacity:0;animation:luxLineIn .65s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  #gr-v-opened .gr-tag{animation-delay:.12s}
+  #gr-v-opened .lux-divider{animation-delay:.24s}
+  #gr-v-opened .gr-title{animation-delay:.36s}
+  #gr-v-opened .gr-to{animation-delay:.52s}
+  #gr-v-opened .gr-msg{animation-delay:.66s}
+  #gr-v-opened .gr-from{animation-delay:.84s}
+  @keyframes luxLineIn{
+    from{opacity:0;transform:translateY(14px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .gr-gift.opening{
+    animation:envExit .42s ease-in forwards!important;
+  }
+  @keyframes envExit{
+    0%{opacity:1;transform:scale(1)}
+    35%{opacity:1;transform:scale(.95)}
+    100%{opacity:0;transform:scale(1.12) translateY(-18px)}
+  }
+
   @media(prefers-reduced-motion:reduce){
-    .gr-spark,.gr-emo,.gr-gift-ico,.gr-gift,.wd-heart,.wd-petal{animation:none!important}
+    .gr-spark,.gr-emo,.gr-gift-ico,.gr-gift,.wd-heart,.wd-petal,.gr-card::after,.wd-card::after,#gr-v-opened *{animation:none!important;opacity:1!important}
   }
 </style>
 </head>
@@ -433,6 +488,14 @@
           <svg class="lux-corner lux-tr" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V6a4 4 0 0 1 4-4h32M8 38V12a4 4 0 0 1 4-4h26M2 18h10M18 2v10" fill="none" stroke="#d4af37" stroke-width="1.6"/></svg>
           <svg class="lux-corner lux-bl" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V6a4 4 0 0 1 4-4h32M8 38V12a4 4 0 0 1 4-4h26M2 18h10M18 2v10" fill="none" stroke="#d4af37" stroke-width="1.6"/></svg>
           <svg class="lux-corner lux-br" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V6a4 4 0 0 1 4-4h32M8 38V12a4 4 0 0 1 4-4h26M2 18h10M18 2v10" fill="none" stroke="#d4af37" stroke-width="1.6"/></svg>
+          <svg class="wd-alpana" viewBox="0 0 200 200" aria-hidden="true">
+            <g fill="none" stroke="#b08620" stroke-width="1">
+              <circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="76" stroke-dasharray="3 4"/>
+              <circle cx="100" cy="100" r="56"/><circle cx="100" cy="100" r="34"/>
+              <path d="M100 10 Q118 55 100 100 Q82 55 100 10 M100 190 Q118 145 100 100 Q82 145 100 190 M10 100 Q55 82 100 100 Q55 118 10 100 M190 100 Q145 82 100 100 Q145 118 190 100"/>
+              <path d="M36 36 Q72 52 100 100 Q52 72 36 36 M164 36 Q148 72 100 100 Q128 52 164 36 M36 164 Q52 128 100 100 Q72 148 36 164 M164 164 Q128 148 100 100 Q148 128 164 164"/>
+            </g>
+          </svg>
           <div class="wd-frame wd-arch">
             <svg viewBox="0 0 120 34" width="96" height="28" style="margin:0 auto" aria-hidden="true">
               <path d="M10 26 Q35 6 60 18 Q85 6 110 26" fill="none" stroke="#b08620" stroke-width="1.6"/>
@@ -441,6 +504,7 @@
               <circle cx="10" cy="26" r="2.2" fill="#b08620"/><circle cx="110" cy="26" r="2.2" fill="#b08620"/>
             </svg>
             <div class="wd-mantra" id="w-mantra">॥ শ্রী শ্রী প্রজাপতয়ে নমঃ · শুভ বিবাহ ॥</div>
+            <div class="wd-guest" id="w-guest" hidden></div>
             <div class="wd-photos">
               <div class="wd-av" id="w-g-av">র</div>
               <div class="wd-heart" aria-hidden="true">&amp;</div>
@@ -448,8 +512,11 @@
             </div>
             <div class="wd-couple" id="w-couple">রাহুল &amp; অনন্যা</div>
             <div class="wd-parents" id="w-parents"></div>
-            <div class="wd-cd" id="w-cd">💍 তারিখ বেছে নাও</div>
-            <div class="wd-evbox" id="w-events"></div>
+            <div class="wd-invite-msg" id="w-invite-msg"></div>
+            <div class="wd-bn-date" id="w-bn-date" hidden></div>
+            <div class="wd-cd" id="w-cd">শুভ বিবাহ</div>
+            <div class="wd-timeline" id="w-events"></div>
+            <div class="wd-venue-line" id="w-venue"></div>
             <div class="wd-links" id="w-links"></div>
             <div class="gr-wm">Made free with KP ToolVerse</div>
           </div>
@@ -477,9 +544,14 @@
           <div class="gr-field"><label for="wd-haldi">গায়ে হলুদ / আশীর্বাদ (Optional)</label><input id="wd-haldi" placeholder="যেমন: ১৪ ফেব্রুয়ারি সকাল ১০টা" maxlength="80"></div>
           <div class="gr-field"><label for="wd-rec">বৌভাত / রিসেপশন (Optional)</label><input id="wd-rec" placeholder="যেমন: ১৬ ফেব্রুয়ারি সন্ধ্যা ৭টা" maxlength="80"></div>
         </div>
+        <div class="gr-row2">
+          <div class="gr-field"><label for="wd-guest">অতিথির নাম (Guest — Optional)</label><input id="wd-guest" placeholder="যেমন: অমিত দা ও পরিবার" maxlength="50"></div>
+          <div class="gr-field"><label for="wd-bndate">বাংলা তারিখ ও লগ্ন (Optional)</label><input id="wd-bndate" placeholder="যেমন: ২২ মাঘ ১৪৩৩ · গোধূলি লগ্ন" maxlength="60"></div>
+        </div>
+        <div class="gr-field"><label for="wd-msg">নিমন্ত্রণ বার্তা (Optional)</label><input id="wd-msg" value="আমাদের এই শুভক্ষণে আপনার সপরিবার উপস্থিতি ও আশীর্বাদ একান্ত কাম্য।" maxlength="160"></div>
         <div class="gr-field"><label for="wd-venue">ভেন্যু / ঠিকানা</label><input id="wd-venue" value="শান্তি নিকেতন কমিউনিটি হল, কলকাতা" maxlength="140"></div>
         <div class="gr-field"><label for="wd-map">Google Maps লিংক (Optional)</label><input id="wd-map" type="url" placeholder="https://maps.google.com/..."></div>
-        <div class="gr-field"><label>রয়্যাল বিবাহ থিম</label><div class="gr-swatches" id="wd-swatches"></div></div>
+        <div class="gr-field"><label><span>রয়্যাল বিবাহ থিম</span> <button type="button" class="wd-sound-btn" id="wd-sound-tgl">🔊 Sound ON</button></label><div class="gr-swatches" id="wd-swatches"></div></div>
 
         <button type="button" class="gr-preview-link-btn" id="wd-preview-anim" style="background:linear-gradient(135deg,#9f1239,#d97706)">💍 রয়্যাল অ্যানিমেটেড কার্ড প্রিভিউ দেখো</button>
         <div class="gr-share-grid">
@@ -497,6 +569,7 @@
     </section>
   </div>
 </main>
+<div class="wrap"><footer class="footer kp-gw-footer"><div class="footer-main"><a class="footer-brand" href="/index.html#home">KP Verse<span>.</span></a><p class="footer-note">Building intelligent systems, one idea at a time.</p></div><div class="footer-bottom"><span>© <span data-kp-year>2026</span> Kanan Pandit. All rights reserved.</span><a href="/daily-tools.html" class="back-to-top">← Daily Tools</a><a href="#top" class="back-to-top">Top ↑</a></div></footer></div>
 
 <!-- Fullscreen Animated Surprise Greeting Viewer -->
 <div id="gr-viewer" hidden role="dialog" aria-modal="true" aria-label="Animated Greeting Card">
@@ -514,6 +587,11 @@
       <div class="gr-spark"></div>
       <div class="gr-inner">
         <div class="gr-tag" id="v-tag"></div>
+        <div class="wd-photos" id="v-wd-photos" hidden>
+          <div class="wd-av" id="v-g-av" style="width:82px;height:82px;font-size:1.45rem"></div>
+          <div class="wd-heart" aria-hidden="true">&amp;</div>
+          <div class="wd-av" id="v-b-av" style="width:82px;height:82px;font-size:1.45rem"></div>
+        </div>
         <div class="gr-emo" id="v-emo"></div>
         <div class="gr-title" id="v-title"></div>
         <div class="gr-to" id="v-to"></div>
@@ -844,7 +922,43 @@
     tick();
   }
 
+  let soundOn = true;
+  function playChime() {
+    if (!soundOn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.14;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.09, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.75);
+      });
+    } catch {}
+  }
+  const sTgl = $('wd-sound-tgl');
+  if (sTgl) sTgl.onclick = () => { soundOn = !soundOn; sTgl.textContent = soundOn ? '🔊 Sound ON' : '🔇 Sound OFF'; if (soundOn) playChime(); };
+
+  function playOpenSequence() {
+    const cover = $('gr-v-cover'), gift = cover.querySelector('.gr-gift'), opened = $('gr-v-opened');
+    gift.classList.add('opening');
+    playChime();
+    setTimeout(() => {
+      gift.classList.remove('opening');
+      cover.hidden = true;
+      opened.hidden = false;
+      burstFireworks();
+      setTimeout(burstFireworks, 650);
+      setTimeout(burstFireworks, 1350);
+    }, 380);
+  }
+
   function showViewer(s, isPreview = false) {
+    wdViewerActive = false;
     const o = OCCS.find(x => x.id === s.o) || OCCS[0];
     const l = UI[s.l] ? s.l : 'bn';
     const th = THEMES[s.t] || THEMES[0];
@@ -861,17 +975,14 @@
 
     $('v-card').style.background = th.css;
     $('v-tag').textContent = o.tag;
+    $('v-wd-photos').hidden = true;
     $('v-emo').textContent = o.emo;
     $('v-title').textContent = getTitle(o, l, s.n);
     $('v-to').textContent = s.to ? UI[l].to + s.to + ',' : '';
     $('v-msg').textContent = s.m || o.msgs[l][0];
     $('v-from').textContent = s.fr ? UI[l].from + s.fr : '';
 
-    $('btn-open-gift').onclick = () => {
-      $('gr-v-cover').hidden = true;
-      $('gr-v-opened').hidden = false;
-      burstFireworks();
-    };
+    $('btn-open-gift').onclick = playOpenSequence;
     $('btn-replay-fx').onclick = burstFireworks;
     $('btn-make-own').onclick = () => {
       v.hidden = true;
@@ -949,19 +1060,43 @@
       k: 'wed', t: wdTheme, l: lang,
       g: $('wd-groom').value.trim(), b: $('wd-bride').value.trim(),
       gp: $('wd-gp').value.trim(), bp: $('wd-bp').value.trim(),
+      gu: $('wd-guest').value.trim(), bd: $('wd-bndate').value.trim(),
+      ms: $('wd-msg').value.trim(),
       dt: $('wd-date').value, hl: $('wd-haldi').value.trim(),
       rc: $('wd-rec').value.trim(), vn: $('wd-venue').value.trim(),
       mp: $('wd-map').value.trim(), ph: $('wd-phone').value.trim()
     };
   }
-  function fmtCountdown(dtStr) {
-    if (!dtStr) return '💍 শুভ বিবাহ';
-    const diff = new Date(dtStr).getTime() - Date.now();
-    if (isNaN(diff)) return '💍 শুভ বিবাহ';
-    if (diff <= 0) return '🎉 আজই শুভ বিবাহ!';
-    const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000);
-    return `💍 বিয়ের বাকি ${toBn(d)} দিন · ${toBn(h)} ঘণ্টা`;
+  function gCalUrl(s) {
+    if (!s.dt) return '';
+    const d = new Date(s.dt); if (isNaN(d)) return '';
+    const fmt = dt => dt.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+    const end = new Date(d.getTime() + 4 * 3600000);
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${s.g||'Groom'} & ${s.b||'Bride'} Wedding`)}&dates=${fmt(d)}/${fmt(end)}&details=${encodeURIComponent(s.ms || 'Wedding Invitation')}&location=${encodeURIComponent(s.vn || '')}`;
   }
+  function fmtCountdown(dtStr) {
+    if (!dtStr) return 'শুভ বিবাহ';
+    const diff = new Date(dtStr).getTime() - Date.now();
+    if (isNaN(diff)) return 'শুভ বিবাহ';
+    if (diff <= 0) return 'আজই শুভ বিবাহ!';
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const sec = Math.floor((diff % 60000) / 1000);
+    const pad = x => toBn(String(x).padStart(2, '0'));
+    return `বিয়ের বাকি ${toBn(d)} দিন · ${pad(h)} ঘ · ${pad(m)} মি · ${pad(sec)} সে`;
+  }
+  let wdTickDate = '', wdViewerActive = false;
+  setInterval(() => {
+    const dt = wdViewerActive ? wdTickDate : $('wd-date').value;
+    if (!dt) return;
+    const txt = fmtCountdown(dt);
+    if (!$('wd-section').hidden) $('w-cd').textContent = txt;
+    if (wdViewerActive && !$('gr-viewer').hidden) {
+      $('v-gift-sub').textContent = txt;
+      $('v-to').textContent = txt;
+    }
+  }, 1000);
   function fmtDateNice(dtStr) {
     if (!dtStr) return '';
     const d = new Date(dtStr);
@@ -985,20 +1120,30 @@
     setAvatar($('w-g-av'), groomImg, s.g);
     setAvatar($('w-b-av'), brideImg, s.b);
     $('w-couple').textContent = `${s.g || 'বর'} & ${s.b || 'কনে'}`;
+    const gEl = $('w-guest');
+    gEl.hidden = !s.gu;
+    if (s.gu) gEl.textContent = `প্রিয় ${s.gu}, সপরিবারে আমন্ত্রিত`;
     $('w-parents').innerHTML = [s.gp ? `${s.g || 'বর'} — ${s.gp}` : '', s.bp ? `${s.b || 'কনে'} — ${s.bp}` : ''].filter(Boolean).join('<br>');
-    $('w-cd').textContent = fmtCountdown(s.dt).replace(/^💍\s*/,'');
+    $('w-invite-msg').textContent = s.ms || '';
+    const bdEl = $('w-bn-date');
+    bdEl.hidden = !s.bd;
+    if (s.bd) bdEl.textContent = s.bd;
+    $('w-cd').textContent = fmtCountdown(s.dt);
     const evs = [];
-    if (s.dt) evs.push(`<div><strong>শুভ বিবাহ:</strong> ${fmtDateNice(s.dt)}</div>`);
-    if (s.hl) evs.push(`<div><strong>গায়ে হলুদ / আশীর্বাদ:</strong> ${s.hl}</div>`);
-    if (s.rc) evs.push(`<div><strong>বৌভাত / রিসেপশন:</strong> ${s.rc}</div>`);
-    if (s.vn) evs.push(`<div><strong>স্থান:</strong> ${s.vn}</div>`);
+    if (s.hl) evs.push(`<div class="wd-tcard"><small>গায়ে হলুদ</small><span>${s.hl}</span></div>`);
+    if (s.dt) evs.push(`<div class="wd-tcard"><small>শুভ বিবাহ</small><span>${fmtDateNice(s.dt)}</span></div>`);
+    if (s.rc) evs.push(`<div class="wd-tcard"><small>বৌভাত</small><span>${s.rc}</span></div>`);
     $('w-events').innerHTML = evs.join('');
+    $('w-venue').textContent = s.vn ? `স্থান: ${s.vn}` : '';
     const links = [];
     const ms = safeUrl(s.mp);
+    const calUrl = gCalUrl(s);
     const pinSvg = '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>';
+    const calSvg = '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg>';
     const telSvg = '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/></svg>';
-    if (ms) links.push(`<a href="${ms}" target="_blank" rel="noopener">${pinSvg} Google Maps</a>`);
-    if (s.ph) links.push(`<a href="tel:${s.ph.replace(/[^\d+]/g,'')}">${telSvg} ${s.ph}</a>`);
+    if (calUrl) links.push(`<a href="${calUrl}" target="_blank" rel="noopener">${calSvg} Save Date</a>`);
+    if (ms) links.push(`<a href="${ms}" target="_blank" rel="noopener">${pinSvg} Maps</a>`);
+    if (s.ph) links.push(`<a href="tel:${s.ph.replace(/[^\d+]/g,'')}">${telSvg} Call</a>`);
     $('w-links').innerHTML = links.join('');
   }
   function loadPhoto(inputId, setter) {
@@ -1011,7 +1156,7 @@
   }
   loadPhoto('wd-g-file', img => groomImg = img);
   loadPhoto('wd-b-file', img => brideImg = img);
-  ['wd-groom','wd-bride','wd-gp','wd-bp','wd-date','wd-haldi','wd-rec','wd-venue','wd-map','wd-phone'].forEach(id => $(id).addEventListener('input', renderWd));
+  ['wd-groom','wd-bride','wd-gp','wd-bp','wd-guest','wd-bndate','wd-msg','wd-date','wd-haldi','wd-rec','wd-venue','wd-map','wd-phone'].forEach(id => $(id).addEventListener('input', renderWd));
 
   function wdToast(m) { $('wd-toast').textContent = m; setTimeout(() => { if ($('wd-toast').textContent === m) $('wd-toast').textContent = ''; }, 3000); }
   function buildWdUrl() { return location.origin + location.pathname + '#' + encodeState(wdState()); }
@@ -1068,6 +1213,7 @@
     wdToast('✅ HD রয়্যাল বিয়ের কার্ড (ছবিসহ) সেভ হয়েছে!');
   }
   function showWdViewer(s, isPreview = false) {
+    wdViewerActive = true; wdTickDate = s.dt || '';
     const th = WD_THEMES[s.t] || WD_THEMES[0];
     const v = $('gr-viewer'); v.style.background = th.dark ? th.css : 'radial-gradient(circle at 50% 30%,#450a0a 0%,#1f060a 70%,#0a0204 100%)'; v.hidden = false;
     $('gr-v-cover').hidden = false; $('gr-v-opened').hidden = true;
@@ -1075,21 +1221,24 @@
     $('v-gift-ico').style.fontSize = '1.35rem';
     $('v-gift-ico').style.fontFamily = '"Cinzel","Noto Serif Bengali",serif';
     $('v-gift-ico').style.fontWeight = '700';
-    $('v-gift-title').textContent = `${s.g || 'বর'} & ${s.b || 'কনে'} — শুভ বিবাহের নিমন্ত্রণ`;
-    $('v-gift-sub').textContent = fmtCountdown(s.dt).replace(/^💍\s*/,'');
+    $('v-gift-title').textContent = s.gu ? `প্রিয় ${s.gu} — শুভ বিবাহের নিমন্ত্রণ` : `${s.g || 'বর'} & ${s.b || 'কনে'} — শুভ বিবাহের নিমন্ত্রণ`;
+    $('v-gift-sub').textContent = fmtCountdown(s.dt);
     $('btn-open-gift').textContent = 'নিমন্ত্রণপত্র খোলো';
     $('btn-make-own').textContent = isPreview ? '← এডিটরে ফিরে যাও' : 'নিজের বিয়ের কার্ড বানাও';
     $('v-card').style.background = th.css;
     $('v-card').classList.toggle('ivory-gr', !th.dark);
-    $('v-tag').textContent = 'ROYAL WEDDING INVITATION';
+    $('v-tag').textContent = s.gu ? `প্রিয় ${s.gu} · সপরিবারে আমন্ত্রিত` : 'ROYAL WEDDING INVITATION';
+    $('v-wd-photos').hidden = false;
+    setAvatar($('v-g-av'), isPreview ? groomImg : null, s.g || 'ব');
+    setAvatar($('v-b-av'), isPreview ? brideImg : null, s.b || 'ক');
     $('v-emo').textContent = '';
     $('v-title').textContent = `${s.g || 'বর'} & ${s.b || 'কনে'}`;
-    $('v-to').textContent = fmtCountdown(s.dt).replace(/^💍\s*/,'');
-    $('v-msg').textContent = [s.gp, s.bp, s.dt ? 'শুভ বিবাহ: ' + fmtDateNice(s.dt) : '', s.hl ? 'গায়ে হলুদ: ' + s.hl : '', s.rc ? 'বৌভাত: ' + s.rc : '', s.vn ? 'স্থান: ' + s.vn : ''].filter(Boolean).join('\n');
+    $('v-to').textContent = fmtCountdown(s.dt);
+    $('v-msg').textContent = [s.ms, s.gp, s.bp, s.bd, s.dt ? 'শুভ বিবাহ: ' + fmtDateNice(s.dt) : '', s.hl ? 'গায়ে হলুদ: ' + s.hl : '', s.rc ? 'বৌভাত: ' + s.rc : '', s.vn ? 'স্থান: ' + s.vn : ''].filter(Boolean).join('\n');
     $('v-from').textContent = s.ph ? `যোগাযোগ: ${s.ph}` : 'সপরিবারে আমন্ত্রিত';
-    $('btn-open-gift').onclick = () => { $('gr-v-cover').hidden = true; $('gr-v-opened').hidden = false; burstFireworks(); };
+    $('btn-open-gift').onclick = playOpenSequence;
     $('btn-replay-fx').onclick = burstFireworks;
-    $('btn-make-own').onclick = () => { v.hidden = true; cancelAnimationFrame(fxRaf); if (!isPreview && location.hash) history.replaceState(null, '', location.pathname); };
+    $('btn-make-own').onclick = () => { wdViewerActive = false; v.hidden = true; cancelAnimationFrame(fxRaf); if (!isPreview && location.hash) history.replaceState(null, '', location.pathname); };
   }
   $('wd-preview-anim').onclick = () => showWdViewer(wdState(), true);
   $('wd-print').onclick = () => window.print();

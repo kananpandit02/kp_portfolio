@@ -1,9 +1,10 @@
 /* KP ToolVerse Service Worker — Hybrid: Stale-While-Revalidate for instant CSS/JS/icon load + Network-First (3.5s timeout fallback) for HTML pages. */
 'use strict';
 
-const CACHE = 'kp-toolverse-v23';
+const CACHE = 'kp-toolverse-v24';
 const CORE = [
   '/tools/bengali-calendar.html',
+  '/tools/greetings.html',
   '/tools/astronomy.browser.min.js',
   '/tools/panjika.js',
   '/kp-brand.js',

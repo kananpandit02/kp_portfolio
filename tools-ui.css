@@ -2556,8 +2556,12 @@ dialog#viewer.drive-reader > :not(.drv-shell) {
   overscroll-behavior: contain;
   padding: 20px 14px 96px;
   background: #eef2f6;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   touch-action: pan-x pan-y;
+}
+.drv-stage.is-pinching {
+  touch-action: none;
+  overscroll-behavior: none;
 }
 .drv-stack {
   display: flex;
