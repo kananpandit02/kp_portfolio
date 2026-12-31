@@ -413,15 +413,35 @@
   const px=cv.width*num('fs-st-x')/100;
   const py=cv.height*num('fs-st-y')/100;
 
+  const signOnly=!!($('fs-st-signonly')&&$('fs-st-signonly').checked);
+  const hasRealSign=stampSignHasInk||!!stampSignImg;
   ctx.save();
   ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha=alpha;
   ctx.fillStyle=color;ctx.strokeStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(signOnly){
+   // Signature Only mode: ZERO box, ZERO SELF ATTESTED label!
+   if(hasRealSign){
+    ctx.save();
+    ctx.globalCompositeOperation='multiply';
+    const src=stampSignImg||$('fs-st-pad');
+    const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;
+    const targetW=Math.max(sizePx*4.5,cv.width*num('fs-st-size')/260);
+    const targetH=targetW*(sh/Math.max(1,sw));
+    ctx.drawImage(src,-targetW/2,-targetH/2,targetW,targetH);
+    ctx.restore();
+   }else{
+    const txt=sign||'Your Signature';
+    ctx.font=`italic 700 ${Math.round(sizePx*1.15)}px Georgia,serif`;
+    ctx.fillText(txt,0,0);
+   }
+   ctx.restore();
+   return;
+  }
   const lines=[label];
   if(purpose)lines.push(purpose);
   if(sign)lines.push(sign);
   if(date)lines.push('Date: '+date);
   const maxTW=Math.max(...lines.map((l,i)=>{ctx.font=i===0?`800 ${sizePx}px sans-serif`:`650 ${Math.round(sizePx*.62)}px sans-serif`;return ctx.measureText(l).width;}));
-  const hasRealSign=stampSignHasInk||!!stampSignImg;
   const sigW=hasRealSign?Math.max(sizePx*4,maxTW*0.95):0;
   const sigH=hasRealSign?Math.round(sizePx*1.35):0;
   const lh=Math.round(sizePx*.82);
@@ -471,8 +491,9 @@
   if(!w)return toast('Allow popup to print.');
   w.document.write(`<img src="${u}" style="max-width:100%" onload="window.print()">`);w.document.close();
  };
- for(const id of ['fs-st-label','fs-st-purpose','fs-st-sign','fs-st-date','fs-st-color','fs-st-alpha','fs-st-angle','fs-st-size','fs-st-x','fs-st-y']){
-  $(id).addEventListener('input',drawStamp);
+ for(const id of ['fs-st-signonly','fs-st-label','fs-st-purpose','fs-st-sign','fs-st-date','fs-st-color','fs-st-alpha','fs-st-angle','fs-st-size','fs-st-x','fs-st-y']){
+  if($(id))$(id).addEventListener('input',drawStamp);
+  if($(id))$(id).addEventListener('change',drawStamp);
  }
  // Direct smooth drag-to-move stamp on the preview canvas (mouse + touch, rAF throttled)
  const stampCv=$('fs-stamp-cv');

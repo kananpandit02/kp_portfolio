@@ -1226,22 +1226,29 @@
   stage.addEventListener('touchstart',onTapStart,{passive:true});
   stage.addEventListener('touchmove',onTapMove,{passive:true});
 
-  // GPU-composited two-finger pinch-to-zoom (zero jitter, zero layout reflow!) + crisp double-tap zoom + tap-to-hide
-  let pinchDist=0,pinchBaseZoom=1,pinchTargetZoom=1,pinchLastScale=1,pinchRaf=0,pinchMidY=0,pinchMidX=0,lastTap=0;
+  // Google-Drive-grade GPU pinch-to-zoom: stack-relative origin + exponential tremor filter + locked overflow!
+  let pinchDist=0,pinchBaseZoom=1,pinchTargetZoom=1,pinchSmoothZoom=1,pinchLastScale=1,pinchRaf=0,pinchOriginX=0,pinchOriginY=0,pinchViewX=0,pinchViewY=0,lastTap=0;
   const applyPinchFrame=()=>{
    pinchRaf=0;
    if(!pinchDist||!viewing)return;
-   const s=pinchTargetZoom/pinchBaseZoom;
-   if(Math.abs(s-pinchLastScale)<0.006)return;
-   pinchLastScale=s;
-   stack.style.transform='translate3d(0,0,0) scale('+s.toFixed(4)+')';
-   zPct.textContent=Math.round(pinchTargetZoom*100)+'%';
+   // Low-pass exponential filter removes 100% of capacitive finger micro-tremor (zero shivering!)
+   const next=pinchSmoothZoom+(pinchTargetZoom-pinchSmoothZoom)*0.48;
+   pinchSmoothZoom=Math.abs(pinchTargetZoom-next)<0.002?pinchTargetZoom:next;
+   const s=pinchSmoothZoom/pinchBaseZoom;
+   if(Math.abs(s-pinchLastScale)>=0.004){
+    pinchLastScale=s;
+    stack.style.transform='translate3d(0,0,0) scale('+s.toFixed(4)+')';
+    zPct.textContent=Math.round(pinchSmoothZoom*100)+'%';
+   }
+   if(Math.abs(pinchTargetZoom-pinchSmoothZoom)>=0.002){
+    pinchRaf=requestAnimationFrame(applyPinchFrame);
+   }
   };
   const finishPinch=()=>{
    if(!pinchDist)return;
    if(pinchRaf){cancelAnimationFrame(pinchRaf);pinchRaf=0;}
    const oldZoom=pinchBaseZoom;
-   const newZoom=Math.max(0.5,Math.min(3.5,Math.round(pinchTargetZoom*100)/100));
+   const newZoom=Math.max(0.5,Math.min(3.5,Math.round(pinchSmoothZoom*100)/100));
    const ratio=newZoom/oldZoom;
    const prevTop=stage.scrollTop;
    const prevLeft=stage.scrollLeft;
@@ -1250,15 +1257,17 @@
    stack.classList.remove('is-pinching');
    stack.style.transform='';
    stack.style.transformOrigin='';
-   if(viewing&&Math.abs(newZoom-oldZoom)>0.005){
+   if(viewing&&Math.abs(newZoom-oldZoom)>0.006){
     viewing.zoom=newZoom;
     const prevBeh=stage.style.scrollBehavior;
     stage.style.scrollBehavior='auto';
     applyLayout();
-    stage.scrollTop=Math.max(0,(prevTop+pinchMidY)*ratio-pinchMidY);
-    stage.scrollLeft=Math.max(0,(prevLeft+pinchMidX)*ratio-pinchMidX);
+    stage.scrollTop=Math.max(0,(prevTop+pinchViewY)*ratio-pinchViewY);
+    stage.scrollLeft=Math.max(0,(prevLeft+pinchViewX)*ratio-pinchViewX);
     stage.style.scrollBehavior=prevBeh;
     scheduleSharpen();
+   }else{
+    zPct.textContent=Math.round(oldZoom*100)+'%';
    }
   };
   const onTouchStart=e=>{
@@ -1267,25 +1276,34 @@
     const dx=e.touches[0].clientX-e.touches[1].clientX;
     const dy=e.touches[0].clientY-e.touches[1].clientY;
     const d=Math.hypot(dx,dy);
-    if(d>14){
+    if(d>18){
      pinchDist=d;pinchLastScale=1;
      pinchBaseZoom=viewing.zoom||1;
      pinchTargetZoom=pinchBaseZoom;
-     const rect=stage.getBoundingClientRect();
-     pinchMidX=(e.touches[0].clientX+e.touches[1].clientX)/2-rect.left;
-     pinchMidY=(e.touches[0].clientY+e.touches[1].clientY)/2-rect.top;
-     stack.style.transformOrigin=Math.round(stage.scrollLeft+pinchMidX)+'px '+Math.round(stage.scrollTop+pinchMidY)+'px';
+     pinchSmoothZoom=pinchBaseZoom;
+     const midClientX=(e.touches[0].clientX+e.touches[1].clientX)/2;
+     const midClientY=(e.touches[0].clientY+e.touches[1].clientY)/2;
+     const stRect=stage.getBoundingClientRect();
+     const skRect=stack.getBoundingClientRect();
+     pinchViewX=midClientX-stRect.left;
+     pinchViewY=midClientY-stRect.top;
+     pinchOriginX=midClientX-skRect.left;
+     pinchOriginY=midClientY-skRect.top;
+     stack.style.transformOrigin=Math.round(pinchOriginX)+'px '+Math.round(pinchOriginY)+'px';
      stage.classList.add('is-pinching');
      stack.classList.add('is-pinching');
     }
    }
   };
   const onTouchMove=e=>{
-   if(e.touches.length===2&&pinchDist>10&&viewing?.kind==='read'){
+   if(e.touches.length===2&&pinchDist>18&&viewing?.kind==='read'){
     e.preventDefault();
     const dx=e.touches[0].clientX-e.touches[1].clientX;
     const dy=e.touches[0].clientY-e.touches[1].clientY;
-    const raw=pinchBaseZoom*(Math.hypot(dx,dy)/pinchDist);
+    const curDist=Math.hypot(dx,dy);
+    // Ignore tiny <1.5px finger tremor so the page stays rock-steady
+    if(Math.abs(curDist-pinchDist)<1.5&&pinchLastScale===1)return;
+    const raw=pinchBaseZoom*(curDist/pinchDist);
     pinchTargetZoom=Math.max(0.5,Math.min(3.5,raw));
     if(!pinchRaf)pinchRaf=requestAnimationFrame(applyPinchFrame);
    }

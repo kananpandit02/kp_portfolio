@@ -191,6 +191,7 @@
             <label class="is-inline"><input id="is-bg-replace" type="checkbox"> Replace photo background</label>
             <small id="is-bg-tip" class="is-bg-tip" hidden></small>
           </div>
+          <small style="display:block;font-size:11.5px;color:#64748b;margin:-2px 0 4px">For human/portrait photos only · For signatures, use the <b>Signature</b> tab (সই পরিষ্কার করতে Signature ট্যাবে যান)।</small>
           <div id="is-bg-swatches" class="is-swatches" aria-label="Background color presets">
             <button type="button" class="is-swatch is-swatch-trans" data-bg="transparent" title="Transparent PNG">Clear PNG</button>
             <button type="button" class="is-swatch" data-bg="#ffffff" title="White (Govt / Passport)" style="--sw:#ffffff">White</button>
@@ -495,7 +496,7 @@
 <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".menu-toggle"),m=document.getElementId("primary-navigation");if(!t||!m)return;t.addEventListener("click",()=>{const o=t.getAttribute("aria-expanded")==="true";t.setAttribute("aria-expanded",String(!o));m.classList.toggle("open",!o);t.textContent=o?"☰":"✕";});});</script>
 <script>(()=>{const r=document.documentElement,b=document.querySelector('.kp-theme');if(!b)return;let m='light';try{m=localStorage.getItem('kp-verse-theme')==='dark'?'dark':'light'}catch{}function a(){r.dataset.kpTheme=m;b.textContent=m==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',String(m==='dark'));}a();b.addEventListener('click',()=>{m=m==='dark'?'light':'dark';try{localStorage.setItem('kp-verse-theme',m)}catch{}a()})})();</script>
 <script src="./pdf-assets/zip.js" defer></script>
-<script src="./image-studio.js" defer></script>
+<script src="./image-studio.js?v=20270101" defer></script>
 <script src="../tools-upi.js" defer></script>
 <script src="../tools-i18n.js?v=20261230f" defer></script>
 <script src="../innovation-hub.js" defer></script>

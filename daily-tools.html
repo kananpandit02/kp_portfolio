@@ -805,14 +805,16 @@
    const bar=document.getElementById('dt-tool-filter'),grid=document.getElementById('dt-tools-grid'),search=document.getElementById('dt-tool-search'),countEl=document.getElementById('dt-tool-count'),emptyEl=document.getElementById('dt-tools-empty'),resetBtn=document.getElementById('dt-tools-reset'),chips=document.getElementById('dt-search-chips'),clearChip=document.getElementById('dt-chip-clear'),recentRow=document.getElementById('dt-recent-row');
  if(!bar||!grid)return;
  const KW={
+  'greetings':'greeting greetings wishes happy new year 2027 birthday 20th anniversary wedding marriage invitation card royal bengali envelope fireworks নববর্ষ জন্মদিন বিয়ের কার্ড নিমন্ত্রণ',
+  'bengali-calendar':'bengali calendar panjika bangla tarikh holiday marriage biye tithi ekadashi purnima amavasya date converter বাংলা পঞ্জিকা বিবাহ তিথি',
   'age':'dob date of birth boyos birthday years months days',
-  'pdf-merge':'combine join split extract pages sign signature watermark protect photo convert jpg png pdf studio',
-  'image-kb':'image studio resize photo compress kb mb jpg png webp exam form background change bg white blue passport print crop blur signature id card batch zip',
+  'pdf-merge':'combine join split extract pages sign signature rotate watermark protect photo convert jpg png pdf studio reader',
+  'image-kb':'image studio picture pic resize photo compress kb mb jpg png webp exam form background change bg white blue remove bg bg remover transparent transparent picture transparent photo clear png portrait passport print crop blur signature id card batch zip',
   'qr':'qr studio upi poster link wifi vcard barcode generate scan scanner bulk whatsapp bulk mail gmail email logo colorful',
   'words':'character uppercase lowercase title case text',
   'calc':'discount gst loan emi interest math',
-  'passport-sheet':'passport photo print 4x6 a4 sheet studio',
-  'signature-cleaner':'sign transparent white background remove',
+  'passport-sheet':'passport photo picture print 4x6 a4 sheet studio',
+  'signature-cleaner':'sign signature transparent transparent signature transparent sign clear png white background remove bg remove despeckle সই সিগনেচার স্বচ্ছ',
   'privacy-blur':'aadhaar pan mask hide redact sensitive',
   'whatsapp-direct':'wa.me message chat phone number',
   'pdf-compressor':'shrink reduce size kb mb marksheet certificate',
@@ -837,9 +839,9 @@
  };
  const TOP_IDS=new Set(['form-pad','passport-sheet','image-kb','pdf-merge','pdf-compressor','signature-cleaner','id-card-sheet','letter-maker','pdf-unlocker','age','qr']);
  const UI_CAT={
-  en:{all:'All (30)',top:'⚡ Most Used (11)',photo:'🖼️ Photo & ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (15)',ph:'Search PDF, Photo, Age, QR…',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
-  bn:{all:'সব (৩০)',top:'⚡ জনপ্রিয় (১১)',photo:'🖼️ ছবি ও আইডি (৭)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৫)',ph:'খুঁজুন: PDF, ছবি, বয়স, QR…',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
-  hi:{all:'सभी (30)',top:'⚡ लोकप्रिय (11)',photo:'🖼️ फ़ोटो और ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (15)',ph:'खोजें: PDF, फ़ोटो, आयु, QR…',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
+  en:{all:'All (32)',top:'⚡ Most Used (11)',photo:'🖼️ Photo & ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR & Chat (3)',calc:'🧮 Calc & Text (17)',ph:'Search PDF, Picture, Transparent, Wishes, QR…',qf:'Quick find:',clr:'✕ Clear',rec:'🕒 Recent:'},
+  bn:{all:'সব (৩২)',top:'⚡ জনপ্রিয় (১১)',photo:'🖼️ ছবি ও আইডি (৭)',pdf:'📄 PDF (৫)',qr:'📱 QR ও চ্যাট (৩)',calc:'🧮 হিসাব ও লেখা (১৭)',ph:'খুঁজুন: PDF, ছবি, Transparent, পঞ্জিকা, QR…',qf:'দ্রুত খুঁজুন:',clr:'✕ রিসেট',rec:'🕒 সম্প্রতি:'},
+  hi:{all:'सभी (32)',top:'⚡ लोकप्रिय (11)',photo:'🖼️ फ़ोटो और ID (7)',pdf:'📄 PDF (5)',qr:'📱 QR और चैट (3)',calc:'🧮 गणना और टेक्स्ट (17)',ph:'खोजें: PDF, फ़ोटो, Transparent, पंचांग, QR…',qf:'त्वरित खोज:',clr:'✕ साफ़ करें',rec:'🕒 हालिया:'}
  };
  const cards=Array.from(grid.querySelectorAll('article[data-tcat]'));
  cards.forEach(c=>{c.dataset.searchHay=(c.textContent+' '+(KW[c.id]||'')).toLowerCase();});

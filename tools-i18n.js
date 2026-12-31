@@ -169,7 +169,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20261230f';
+    ui.href = '/tools-ui.css?v=20270101';
     document.head.appendChild(ui);
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
@@ -762,16 +762,19 @@
   function injectQuickSearch() {
     if (document.getElementById('tv-qk-dlg')) return;
     const CATALOG = [
-      {t:'Image Studio — Resize & Exact KB',k:'image resize kb pan ssc wbcs ibps rrb neet upsc aadhaar hd restore face crop bg white',u:'/tools/image-resizer.html'},
-      {t:'Passport Photo Sheet (300 DPI)',k:'passport photo 4x6 a4 print sheet 35x45 cut hairline',u:'/tools/image-resizer.html#passport'},
-      {t:'Signature Cleaner (Pure White)',k:'signature sign clean white despeckle pan ssc ibps',u:'/tools/image-resizer.html#sign'},
+      {t:'Image Studio — Resize, Exact KB & Transparent BG',k:'image picture pic photo resize kb pan ssc wbcs ibps rrb neet upsc aadhaar hd restore face crop bg white blue background remove remove bg bg remover transparent transparent picture clear png portrait',u:'/tools/image-resizer.html'},
+      {t:'Transparent Picture / Background Remover (Human Photos)',k:'transparent picture transparent photo remove background bg remover clear png cutout portrait human photo',u:'/tools/image-resizer.html#resize'},
+      {t:'Passport Photo Sheet (300 DPI)',k:'passport photo picture 4x6 a4 print sheet 35x45 cut hairline',u:'/tools/image-resizer.html#passport'},
+      {t:'Signature Cleaner (Pure White & Transparent PNG)',k:'signature sign transparent signature transparent sign clean white png remove background bg remove despeckle pan ssc ibps সই সিগনেচার স্বচ্ছ',u:'/tools/image-resizer.html#sign'},
       {t:'ID / PVC Card Sheet (Front & Back)',k:'id card pvc aadhaar pan voter front back print',u:'/tools/image-resizer.html#idcard'},
-      {t:'Photo + Signature Joiner',k:'photo sign join merge exam combined',u:'/tools/image-resizer.html#join'},
+      {t:'Photo + Signature Joiner',k:'photo sign signature join merge exam combined',u:'/tools/image-resizer.html#join'},
       {t:'Aadhaar Privacy Blur',k:'blur hide privacy aadhaar redact',u:'/tools/image-resizer.html#blur'},
       {t:'Batch Image Resize & ZIP',k:'batch zip multiple bulk resize convert',u:'/tools/image-resizer.html#batch'},
-      {t:'Pro Visual PDF Editor',k:'pdf edit text replace whiteout redact highlight sign',u:'/tools/pdf-editor.html'},
-      {t:'PDF Studio — Merge, Split & Compress',k:'pdf merge split compress extract unlock protect convert jpg',u:'/tools/pdf-merge.html'},
-      {t:'Form Studio — Letters & Self-Attest',k:'form letter bdo bank police gd leave hindi bengali english self attest pdf',u:'/tools/form-pad.html'},
+      {t:'Pro Visual PDF Editor (Rotate & Sign)',k:'pdf edit text replace whiteout redact highlight sign signature rotate rotate signature straighten',u:'/tools/pdf-editor.html'},
+      {t:'PDF Studio — Merge, Split & Compress',k:'pdf merge split compress extract unlock protect convert jpg reader night mode',u:'/tools/pdf-merge.html'},
+      {t:'KP Greeting & Royal Wedding Card Studio',k:'greeting greetings wishes new year 2027 birthday 20th anniversary wedding marriage invitation card বিয়ের কার্ড বিয়ের কার্ড নববর্ষ জন্মদিন',u:'/tools/greetings.html'},
+      {t:'বাংলা পঞ্জিকা — Bengali Calendar & Panjika',k:'bengali calendar panjika holiday marriage biye tithi ekadashi purnima amavasya date converter বাংলা পঞ্জিকা বিবাহ',u:'/tools/bengali-calendar.html'},
+      {t:'Form Studio — Self-Attested & Signature Only Stamp',k:'form letter bdo bank police gd leave hindi bengali english self attest self attested stamp kyc signature only only signature hide box add sign pdf',u:'/tools/form-pad.html'},
       {t:'Career Studio — Resume & Biodata (10 Templates)',k:'cv resume biodata marriage biye fresher pdf word template',u:'/tools/biodata-maker.html'},
       {t:'Smart NLP ATS Resume Checker',k:'ats resume checker score keyword pdf match job',u:'/tools/biodata-maker.html#ats'},
       {t:'Business Studio — GST Invoice & Receipt',k:'gst invoice bill receipt upi qr cash note reminder notice poster',u:'/tools/gst-invoice.html'},
@@ -923,7 +926,10 @@
     dlg.innerHTML = `
       <div class="tv-qk-head">
         <span class="tv-qk-ico" aria-hidden="true">⌕</span>
-        <input id="tv-qk-in" type="search" placeholder="Search tools: PAN, Graph, CV, Bigha, PDF…" autocomplete="off" />
+        <input id="tv-qk-in" type="search" placeholder="Search or speak: বাংলা ক্যালেন্ডার, ফটো এডিট, PDF…" autocomplete="off" />
+        <button type="button" id="tv-qk-mic" aria-label="Voice search (বাংলা / English)" title="Voice search" style="width:34px;height:34px;border-radius:50%;border:1px solid rgba(37,99,235,.28);background:rgba(37,99,235,.10);color:#2563eb;display:grid;place-items:center;cursor:pointer;flex:none;transition:.15s">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
         <button type="button" id="tv-qk-x" aria-label="Close search">✕</button>
       </div>
       <div class="tv-qk-chips" id="tv-qk-chips" aria-label="Quick search shortcuts">
@@ -938,10 +944,98 @@
     `;
     document.body.append(dlg);
     const inp = dlg.querySelector('#tv-qk-in');
+    const micBtn = dlg.querySelector('#tv-qk-mic');
     const list = dlg.querySelector('#tv-qk-list');
     const lbl = dlg.querySelector('#tv-qk-lbl');
     const clrBtn = dlg.querySelector('#tv-qk-clr');
     let selIdx = -1;
+
+    // Smart Bilingual Natural-Language Matcher (strips filler words + maps Bengali/English synonyms)
+    const STOP = new Set(['আমি','আমার','আমাকে','দেখতে','দেখাও','চাই','করব','করবো','করতে','হবে','খোলো','খুলুন','দাও','একটা','একটি','করে','দিয়ে','দিয়ে','জন্য','এই','ওটা','i','want','to','open','show','me','please','need','how','do','make','create','my','the','a','an','for','in','on','with']);
+    const SYN = [
+      [/ক্যালেন্ডার|পঞ্জিকা|তারিখ|তিথি|পুজো|পূজা|calendar|panjika|tarikh/, 'calendar panjika bengali'],
+      [/ফটো|ছবি|পিকচার|ইমেজ|photo|pic|picture|image/, 'image photo picture'],
+      [/এডিট|সাজা|রিসাইজ|ছোট|বড়|edit|resize|crop|compress/, 'edit resize crop compress'],
+      [/সই|সিগনেচার|স্বাক্ষর|sign|signature/, 'signature sign'],
+      [/ট্রান্সপারেন্ট|স্বচ্ছ|ব্যাকগ্রাউন্ড|ব্যাগরাউন্ড|transparent|background|remove\s*bg/, 'transparent background remove bg'],
+      [/পিডিএফ|pdf/, 'pdf'],
+      [/রোটেট|ঘোরা|rotate|turn|straight/, 'rotate'],
+      [/বিয়ের|বিয়ের|বিয়ে|বিবাহ|ম্যারেজ|wedding|marriage|biye/, 'wedding marriage'],
+      [/জন্মদিন|বার্থডে|birthday/, 'birthday'],
+      [/নববর্ষ|নিউ\s*ইয়ার|new\s*year|2027/, 'new year greeting'],
+      [/বয়স|বয়স|হিসাব|age|calculator|calc/, 'age calculator'],
+      [/চিঠি|দরখাস্ত|ফর্ম|letter|form|attest/, 'form letter self attested'],
+      [/বিল|ইনভয়েস|জিএসটি|bill|invoice|gst/, 'gst invoice bill'],
+      [/কিউআর|qr|upi|স্ক্যান|scan/, 'qr upi scan']
+    ];
+    function smartSearch(raw) {
+      const ql = raw.toLowerCase().trim();
+      const extra = [];
+      SYN.forEach(([re, rep]) => { if (re.test(ql)) extra.push(rep); });
+      const tokens = [...ql.split(/[\s,।?!.]+/), ...extra.join(' ').split(/\s+/)]
+        .filter(t => t && t.length > 1 && !STOP.has(t));
+      const uniq = [...new Set(tokens)];
+      if (!uniq.length) return CATALOG.filter(x => (x.t + ' ' + x.k).toLowerCase().includes(ql));
+      return CATALOG
+        .map(it => {
+          const hay = (it.t + ' ' + it.k).toLowerCase();
+          let score = hay.includes(ql) ? 6 : 0;
+          uniq.forEach(tok => {
+            if (it.t.toLowerCase().includes(tok)) score += 3;
+            else if (hay.includes(tok)) score += 2;
+          });
+          return { it, score };
+        })
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(x => x.it);
+    }
+
+    // Voice Search (Web Speech API — 0 KB library! Supports Bengali bn-IN, Hindi hi-IN & English en-IN)
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (micBtn) {
+      if (!SR) {
+        micBtn.title = 'Voice search not supported in this browser';
+        micBtn.style.opacity = '0.45';
+      }
+      let rec = null, listening = false;
+      micBtn.addEventListener('click', () => {
+        if (!SR) { lbl.textContent = 'Voice search is not supported in this browser — type to search.'; return; }
+        if (listening && rec) { try { rec.stop(); } catch {} return; }
+        try {
+          rec = new SR();
+          const curLang = window.KP_TOOLS_LANG || 'en';
+          rec.lang = curLang === 'bn' ? 'bn-IN' : curLang === 'hi' ? 'hi-IN' : 'en-IN';
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+          rec.onstart = () => {
+            listening = true;
+            micBtn.style.background = '#dc2626';
+            micBtn.style.color = '#fff';
+            micBtn.style.borderColor = '#dc2626';
+            lbl.textContent = 'Listening… Speak in বাংলা or English';
+          };
+          rec.onresult = ev => {
+            const txt = Array.from(ev.results).map(r => r[0].transcript).join(' ');
+            inp.value = txt;
+            renderList();
+          };
+          rec.onerror = () => {
+            lbl.textContent = 'Microphone unavailable or permission denied — please type to search.';
+          };
+          rec.onend = () => {
+            listening = false;
+            micBtn.style.background = 'rgba(37,99,235,.10)';
+            micBtn.style.color = '#2563eb';
+            micBtn.style.borderColor = 'rgba(37,99,235,.28)';
+            if (inp.value.trim()) renderList();
+          };
+          rec.start();
+        } catch {
+          lbl.textContent = 'Could not start voice search — please type instead.';
+        }
+      });
+    }
 
     const pickIcon = (t) => {
       if (/image|photo|passport|signature|blur|id card/i.test(t)) return '🖼️';
@@ -962,7 +1056,7 @@
       list.replaceChildren();
       selIdx = -1;
       const items = q
-        ? CATALOG.filter(x => (x.t + ' ' + x.k).toLowerCase().includes(q))
+        ? smartSearch(q)
         : (recent.length ? recent : CATALOG.slice(0, 8));
       lbl.textContent = q
         ? `${items.length} result${items.length === 1 ? '' : 's'}`
@@ -1612,6 +1706,7 @@
       [sv('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'), '#0891b2', 'KP Smart Scan', '/tools/image-resizer.html#scan', false],
       [sv('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2"/>'), '#d97706', 'Calc Studio', '/tools/age-calculator.html', p.includes('age-calculator') || p.includes('percentage-emi') || p.includes('investment-calc')],
       [sv('<rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'), '#be123c', 'বাংলা পঞ্জিকা (Calendar)', '/tools/bengali-calendar.html', p.includes('bengali-calendar')],
+      [sv('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/>'), '#db2777', 'Greeting & Wedding Studio', '/tools/greetings.html', p.includes('greetings')],
       [sv('<path d="M4 19l6-14 4 8 6-6"/>'), '#7c3aed', 'Math Studio', '/tools/math-studio.html', p.includes('math-studio')],
       [sv('<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/>'), '#0f766e', 'Form Studio', '/tools/form-pad.html', p.includes('form-pad')],
       [sv('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2"/>'), '#0284c7', 'QR & Chat Studio', '/tools/qr-generator.html', p.includes('qr-generator')],

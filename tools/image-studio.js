@@ -1342,7 +1342,8 @@
    return;
   }
 
-  if(!mainImg)return say('Upload an image first (আগে ছবি বাছুন)');
+  const curMain=activeMain();
+  if(!curMain)return say('Upload an image first (আগে ছবি বাছুন)');
   let outCanvas,mime='image/jpeg',targetBytes=0;
   if(mode==='resize'){
    if(chk('is-bg-replace')&&aiMaskCache?.src!==mainImg.bitmap&&!aiFailed){
@@ -1384,7 +1385,7 @@
    blob=await setJpegDpi(blob,300);
   }
   const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
-  showResult(blob,ext,outCanvas.width,outCanvas.height,mainImg.size,targetBytes);
+  showResult(blob,ext,outCanvas.width,outCanvas.height,curMain.size,targetBytes);
  }
 
  function showResult(blob,ext,w,h,origBytes,targetBytes){
