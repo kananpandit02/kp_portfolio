@@ -25,25 +25,6 @@
 #studio .ps-inline{display:flex;align-items:center;gap:8px}
 #studio .ps-row,.ps-heading,.ps-top,.ps-private{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
 .ps-heading,.ps-top{justify-content:space-between}
-.ps-steps{
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
-  padding:8px 12px;border-radius:12px;border:1.5px solid var(--line,#191931);
-  background:linear-gradient(90deg,#efeaff,#e3fcf6);font-size:12.5px;font-weight:700;color:#191931;
-}
-.ps-steps b{
-  display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;
-  background:#191931;color:#fff;font-size:11px;margin-right:4px;
-}
-.ps-steps i{font-style:normal;opacity:.55;font-weight:900}
-:root[data-kp-theme="dark"] .ps-steps{background:linear-gradient(90deg,#252242,#12332c);color:#f1f5f9}
-.ps-private{font-size:13px;color:var(--muted);gap:6px}
-#studio #modes,#studio #more-tools{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:16px 0}
-#studio #modes button,#studio #more-tools button{display:flex;flex-direction:column;gap:3px;padding:12px 3px;font-size:15px;border:2px solid var(--line-ps);border-radius:14px}
-#studio #modes button[aria-pressed=true],#studio #more-tools button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-#studio #modes svg,#studio #more-tools svg{width:23px;height:23px}
-#studio #modes span,#studio #more-tools span{font-size:12px;font-weight:600}
-#studio #modes #more{display:none}
-#studio #more-tools{display:none}
 .ps-frame{border:2px solid var(--line-ps);box-shadow:5px 5px 0 var(--ink);border-radius:22px;background:var(--surface);padding:clamp(14px,2.3vw,27px);display:grid;gap:16px}
 #studio .ps-top p{margin-top:5px}
 #studio #count{color:var(--ink);background:#e4dcff;border:1.5px solid var(--ink);border-radius:40px;padding:6px 14px;font-weight:750}
@@ -95,20 +76,12 @@
 #studio #busy{scroll-margin:110px}
 #studio #output-controls{padding-top:6px}
 @media(max-width:920px){
- #studio #modes{grid-template-columns:repeat(4,1fr)}
- #studio #modes button:nth-child(n+4):not(#more){display:none}
- #studio #modes #more{display:flex}
- #studio #more-tools{display:grid;grid-template-columns:repeat(3,1fr)}
  #studio.has-pages #desk{grid-template-columns:1fr}
  #tool-main .hub-sibling-links{display:none}
 }
 @media(max-width:600px){
  #studio{margin:9px auto 30px;font-size:14px}
  #studio .ps-heading{gap:6px}
- #studio #modes,#studio #more-tools{gap:5px;margin:12px 0}
- #studio #modes button,#studio #more-tools button{font-size:clamp(11px,3.2vw,14px);padding:9px 1px;gap:3px}
- #studio #modes span,#studio #more-tools span{font-size:11px}
- #studio #modes svg,#studio #more-tools svg{width:19px;height:19px}
  #studio .ps-frame{padding:12px;gap:12px;box-shadow:3px 3px 0 var(--ink)}
  #studio #drop{flex-direction:column;padding:16px 10px;gap:10px}
  #studio .ps-art{height:65px}
@@ -135,9 +108,6 @@
 #studio #pages-box .sheet:focus-within{outline:2px solid #8465df}
 #studio .sheet .thumb:focus-visible{outline-offset:0}
 #studio #pages{overscroll-behavior:contain;scrollbar-gutter:stable}
-#studio #modes button:nth-child(2){--pop:#ffb6cf}
-#studio #modes button:nth-child(3){--pop:#ffdb75}
-#studio #modes button:nth-child(n+4),#studio #more-tools button{--pop:#c7b9ff}
 #studio button[aria-pressed=true]:after{content:none}
 @media(min-width:921px){
  #studio.has-pages #options{position:sticky;top:112px;max-height:calc(100dvh - 130px);overflow:auto}

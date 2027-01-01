@@ -67,3 +67,43 @@
 .kai-x .kai-x-log{min-height:0;min-width:0}
 @media(max-width:360px){.kai-x>header{padding:8px;gap:4px}.kai-x .kai-x-title small{font-size:10px}.kai-x>header>button{flex-shrink:0}.kai-x .kx-mode-row{gap:4px}}
 @media(max-height:450px) and (orientation:landscape){.kai-x:not(.kx-keyboard-open){bottom:6px;height:calc(100dvh - 12px)}.kai-x>header{padding:6px 9px}.kai-x>footer{display:none}.kai-x .kx-mode-row{padding:4px 8px}}
+
+/* === KP ToolVerse Sunset Coral Harmony & Small-Screen Mobile Polish === */
+.kai-x{font-family:"Inter","Noto Sans Bengali",system-ui,-apple-system,sans-serif}
+.kai-x>header{background:linear-gradient(115deg,#f97316 0%,#e11d48 52%,#7c3aed 100%)!important;animation:none!important}
+.kai-x-message.user .kai-x-content{background:linear-gradient(130deg,#e11d48,#7c3aed)!important;box-shadow:0 4px 14px rgba(225,29,72,.24)!important}
+.kai-x form [type=submit]{background:linear-gradient(135deg,#f97316,#e11d48,#7c3aed)!important;border:0!important;box-shadow:0 4px 12px rgba(225,29,72,.28)!important}
+.kai-x>form:focus-within{border-color:#e11d48!important}
+.kai-x .kx-service-action{background:linear-gradient(120deg,#e11d48,#7c3aed)!important}
+@media(max-width:680px){
+  .kai-x,.kai-x.expanded{
+    left:8px!important;
+    right:8px!important;
+    width:calc(100vw - 16px)!important;
+    max-width:calc(100vw - 16px)!important;
+    bottom:calc(74px + env(safe-area-inset-bottom))!important;
+    height:min(560px,calc(100dvh - 96px))!important;
+    max-height:calc(100dvh - 96px)!important;
+    border-radius:22px!important;
+    box-shadow:0 20px 56px rgba(15,23,42,.38)!important;
+  }
+  .kai-x .kx-discovery{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .kai-x .kx-discovery button{padding:10px 9px!important;border-radius:14px!important}
+  .kai-x>header{padding:10px 12px!important}
+  .kai-x-title strong{font-size:17px!important}
+  .kai-x textarea{font-size:16px!important}
+  .kai-x.kx-keyboard-open{
+    bottom:calc(var(--kx-keyboard-inset,0px) + 6px)!important;
+    height:min(560px,calc(var(--kx-visible-height,100dvh) - 12px))!important;
+    max-height:calc(var(--kx-visible-height,100dvh) - 12px)!important;
+  }
+}
+/* Lift KAI floating orb cleanly above the 5-tab mobile Bottom Nav */
+@media(max-width:680px){
+  #kai-toggle,#kai-launcher,.kai-launcher,.kai-fab,.kai-btn{
+    bottom:calc(78px + env(safe-area-inset-bottom))!important;
+    right:12px!important;
+    width:50px!important;
+    height:50px!important;
+  }
+}

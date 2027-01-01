@@ -244,8 +244,11 @@
 
  function paint(){
   const frame=baseFrames[curPage];if(!frame)return;
-  const maxShow=Math.min(920,Math.max(300,($('pe-workspace').clientWidth||900)-48));
-  const dw=Math.round(maxShow*zoom);
+  const maxShow=Math.min(920,Math.max(160,($('pe-workspace').clientWidth||900)-36));
+  const stageHeight=parseFloat(getComputedStyle(cv.parentElement).maxHeight);
+  const fitHeight=matchMedia('(max-width: 820px)').matches && stageHeight>20
+   ? (stageHeight-20)*frame.canvas.width/frame.canvas.height : maxShow;
+  const dw=Math.max(1,Math.round(Math.min(maxShow,fitHeight)*zoom));
   const dh=Math.round(dw*frame.canvas.height/Math.max(1,frame.canvas.width));
   if(cv.width!==dw||cv.height!==dh){cv.width=dw;cv.height=dh;}
   ctx.drawImage(frame.canvas,0,0,dw,dh);
@@ -545,6 +548,7 @@
  }
  $('pe-prev').onclick=async()=>{if(curPage>0){curPage--;hoverBox=null;await renderBasePage(curPage);updateNav();paint();}};
  $('pe-next').onclick=async()=>{if(curPage<pageCount-1){curPage++;hoverBox=null;await renderBasePage(curPage);updateNav();paint();}};
+ window.addEventListener('resize',()=>{if(!$('pe-workspace').hidden)paint();});
  $('pe-zoom-in').onclick=()=>{zoom=Math.min(2.2,zoom+0.15);updateNav();paint();};
  $('pe-zoom-out').onclick=()=>{zoom=Math.max(0.55,zoom-0.15);updateNav();paint();};
 

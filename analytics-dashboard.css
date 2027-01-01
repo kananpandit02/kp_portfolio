@@ -343,3 +343,69 @@ button:disabled{opacity:.6;cursor:wait}
 .notice-phone img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:12px}
 .notice-phone h3{margin:14px 0 6px;font-size:1.12rem}
 .notice-phone p{font-size:.94rem;line-height:1.5;white-space:pre-wrap}
+
+/* ToolVerse owner workspace */
+:root {
+  --ka-bg:#f5f6f8; --ka-text:#0f172a; --ka-muted:#526174; --ka-surface-2:#f5f6f8;
+  --ka-border:rgb(15 23 42 / 12%); --ka-shadow:0 3px 16px #0f172a08;
+}
+[data-kp-theme="dark"] {
+  --ka-bg:#0b0d12; --ka-surface:#12151c; --ka-surface-2:#1e2330;
+  --ka-text:#f8fafc; --ka-muted:#b3bed0; --ka-border:rgb(255 255 255 / 14%);
+}
+.ka-aurora { display:none }
+.ka-brand img { border-radius:9px }
+.ka-sidebar { overflow-y:auto; background:var(--ka-surface) }
+.ka-body :is(.ka-tab,.ka-seg,.ka-btn-primary,.ka-btn-subtle,.ka-btn-ghost,.ka-icon-btn,.ka-btn-danger) { min-height:42px; border-radius:11px }
+.ka-body :is(.ka-tab.is-active,.ka-btn-primary,.ka-seg.is-active) { background:var(--ka-text); color:var(--ka-surface); box-shadow:none }
+.ka-body :is(.ka-card,.ka-ann-card,.ka-panel,.ka-main,.ka-auth-card,.ka-field,.ka-lbl,.ka-nav,.ka-sidebar,.ka-topbar-right,.ka-topbar-left) { min-width:0 }
+.ka-main,.ka-card,.ka-ann-card,.ka-panel { grid-template-columns:minmax(0,1fr) }
+.ka-body :is(input:not([type=checkbox],[type=radio]),select,textarea) { min-width:0; max-width:100%; box-sizing:border-box }
+.ka-body :is(input,select,textarea,button,a,#ka-upi) { scroll-margin-block:110px 32px }
+.ka-body :focus-visible { outline:2px solid var(--ka-accent); outline-offset:2px }
+.ka-body .ka-btn-primary:disabled { opacity:.55; cursor:wait }
+.ka-upi-jump { display:inline-flex; align-items:center; min-height:42px; font-size:.9rem; font-weight:700; color:var(--ka-accent); text-underline-offset:4px }
+.ka-upi-preview { display:flex; align-items:center; gap:16px; padding:14px; border:1px solid var(--ka-border); border-radius:14px; background:var(--ka-surface); flex-wrap:wrap }
+.ka-upi-preview > div:last-child { flex:1 1 210px; min-width:0; overflow-wrap:anywhere }
+.ka-upi-preview p { margin:6px 0; color:var(--ka-muted); font-size:.88rem; line-height:1.5 }
+#ka-upi-code { width:min(100%,216px); margin:auto; background:white; border-radius:10px; padding:6px; box-sizing:border-box }
+#ka-upi-code svg { display:block; width:100%; height:auto }
+#ka-upi-details { font-weight:650; color:var(--ka-text) }
+@media(max-width:860px) {
+  .ka-auth-shell { padding:12px; min-height:100dvh; box-sizing:border-box; grid-template-columns:minmax(0,1fr) }
+  .ka-auth-frame .ka-auth-brand { padding:14px 18px }
+  .ka-auth-frame .ka-auth-pitch { display:none }
+  .ka-auth-frame .ka-auth-card { padding:20px 16px }
+}
+@media(max-width:820px) {
+  .ka-sidebar { gap:10px; padding:12px; overflow:visible }
+  .ka-nav { gap:6px; scroll-snap-type:x proximity; overscroll-behavior-inline:contain; scrollbar-width:thin }
+  .ka-nav .ka-tab { scroll-snap-align:center; background:var(--ka-surface-2) }
+  .ka-nav .ka-tab:focus-visible { outline-offset:-3px }
+  .ka-main { padding:12px 12px calc(32px + env(safe-area-inset-bottom)); gap:12px }
+  .ka-body :is(input:not([type=checkbox],[type=radio]),select:not(.ka-sr-only),textarea) { font-size:16px }
+  .ka-topbar { gap:8px; padding:12px }
+  .ka-body :is(input,select,textarea,button,a,#ka-upi) { scroll-margin-block:24px }
+}
+@media(max-width:520px) {
+  .ka-body :is(.ka-card,.ka-ann-card,.ka-upi-preview) { padding:12px; gap:10px }
+  .ka-body .ka-owner-meta small { display:none }
+  .ka-body .ka-brand { font-size:1rem }
+  .ka-body .ka-owner-chip { gap:6px }
+  .ka-body .ka-btn-ghost { padding-inline:8px }
+  .ka-topbar-right { width:100%; gap:6px }
+  .ka-body .ka-range-group { width:100%; display:flex }
+  .ka-range-group .ka-seg { flex:1 }
+  .ka-card-head > div { min-width:0; overflow-wrap:anywhere }
+  #ka-ctrl-save { flex:1 1 auto }
+}
+
+.ka-body .ka-auth-brand .ka-brand-light .ka-accent-txt { color:#fff }
+.ka-main:has(#ka-panel-controls:not([hidden])) :is(#ka-range-pills,#ka-export,#ka-since) { display:none }
+.ka-body .ka-live-toggle { min-height:42px }
+.ka-body .ka-upi-jump { scroll-margin-block:110px }
+@media(max-width:520px) {
+  .ka-body .ka-auth-card { gap:12px }
+  .ka-body .ka-auth-card h1 { font-size:1.6rem }
+  .ka-body .ka-upi-preview { padding:8px }
+}

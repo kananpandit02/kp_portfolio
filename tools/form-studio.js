@@ -353,35 +353,54 @@
 
  /* ===== 2. SELF-ATTEST STAMP ===== */
  $('fs-st-date').value=new Date().toLocaleDateString('en-GB');
- async function loadPdfFirstPageAsCanvas(file){
+ let stampPdfDoc=null,stampPdfPage=1,stampPdfTotal=1;
+ async function ensurePdfJs(){
   if(!window.pdfjsLib){
    await new Promise((res,rej)=>{
     const s=document.createElement('script');s.src='./pdf-assets/pdf.js';s.onload=res;s.onerror=rej;document.head.append(s);
    });
    window.pdfjsLib.GlobalWorkerOptions.workerSrc='./pdf-assets/pdf.worker.js';
   }
-  const buf=await file.arrayBuffer();
-  const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
-  const page=await doc.getPage(1);
+ }
+ async function renderStampPdfPage(n){
+  if(!stampPdfDoc)return;
+  stampPdfPage=Math.max(1,Math.min(stampPdfTotal,n));
+  const page=await stampPdfDoc.getPage(stampPdfPage);
   const vp=page.getViewport({scale:2});
   const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
   await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-  return c;
+  stampImg=c;
+  const nav=$('fs-pdf-nav'),pos=$('fs-pdf-pos'),prev=$('fs-pdf-prev'),next=$('fs-pdf-next');
+  if(nav)nav.hidden=stampPdfTotal<=1;
+  if(pos)pos.textContent=stampPdfPage+' / '+stampPdfTotal;
+  if(prev)prev.disabled=stampPdfPage<=1;
+  if(next)next.disabled=stampPdfPage>=stampPdfTotal;
+  drawStamp();
  }
+ $('fs-pdf-prev')?.addEventListener('click',()=>{if(stampPdfPage>1)renderStampPdfPage(stampPdfPage-1);});
+ $('fs-pdf-next')?.addEventListener('click',()=>{if(stampPdfPage<stampPdfTotal)renderStampPdfPage(stampPdfPage+1);});
  async function loadStampFile(file){
   const isPdf=file&&(file.type==='application/pdf'||/\.pdf$/i.test(file.name));
   const isImg=file&&(/^image\/(jpeg|png|webp)$/.test(file.type)||/\.(jpe?g|png|webp)$/i.test(file.name));
   if(!isPdf&&!isImg)return toast('Choose JPG, PNG, WebP or PDF file.');
   if(isPdf){
    try{
-    toast('Opening PDF page 1…');
-    const c=await loadPdfFirstPageAsCanvas(file);
-    stampImg=c;
+    toast('Opening PDF…');
+    await ensurePdfJs();
+    const buf=await file.arrayBuffer();
+    if(stampPdfDoc?.destroy)try{stampPdfDoc.destroy();}catch{}
+    stampPdfDoc=await window.pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+    stampPdfTotal=stampPdfDoc.numPages||1;
+    stampPdfPage=1;
     $('fs-stamp-drop').hidden=true;$('fs-stamp-work').hidden=false;
-    drawStamp();toast('✓ PDF page 1 loaded — drag stamp & download!');
+    await renderStampPdfPage(1);
+    toast(stampPdfTotal>1?`✓ PDF loaded (${stampPdfTotal} pages) — use ‹ › to switch page!`:'✓ PDF loaded — drag stamp & download!');
    }catch{toast('Could not read PDF. Try Visual PDF Editor for multi-page PDFs.');}
    return;
   }
+  if(stampPdfDoc?.destroy)try{stampPdfDoc.destroy();}catch{}
+  stampPdfDoc=null;stampPdfTotal=1;stampPdfPage=1;
+  if($('fs-pdf-nav'))$('fs-pdf-nav').hidden=true;
   const url=URL.createObjectURL(file),img=new Image();
   try{
    img.src=url;await img.decode();
@@ -473,15 +492,53 @@
   ctx.restore();
  }
  $('fs-stamp-drop').onclick=()=>$('fs-stamp-file').click();
- $('fs-stamp-file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadStampFile(f);};
- $('fs-stamp-clear').onclick=()=>{stampImg=null;$('fs-stamp-work').hidden=true;$('fs-stamp-drop').hidden=false;};
+ $('fs-stamp-file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f){const n=$('fs-stamp-name');if(n)n.value=(f.name.replace(/\.[^.]+$/,'')||'document')+'-attested';loadStampFile(f);}};
+ $('fs-stamp-clear').onclick=()=>{stampImg=null;if(stampPdfDoc?.destroy)try{stampPdfDoc.destroy();}catch{}stampPdfDoc=null;stampPdfTotal=1;if($('fs-pdf-nav'))$('fs-pdf-nav').hidden=true;$('fs-stamp-work').hidden=true;$('fs-stamp-drop').hidden=false;};
+ function jpgBytesToPdfBlob(jpgBytes,wPx,hPx){
+  const pw=Math.max(1,wPx),ph=Math.max(1,hPx);
+  const enc=new TextEncoder();
+  const parts=[];let off=0;const offs=[0];
+  const push=s=>{const b=typeof s==='string'?enc.encode(s):s;parts.push(b);off+=b.length;};
+  const obj=(n,body)=>{offs[n]=off;push(n+' 0 obj\n'+body+'\nendobj\n');};
+  push('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 4 0 R >> >> /MediaBox [0 0 ${pw} ${ph}] /Contents 5 0 R >>`);
+  offs[4]=off;
+  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pw} /Height ${ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`);
+  push(jpgBytes);
+  push('\nendstream\nendobj\n');
+  const stream=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(5,`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+  const xrefOff=off;
+  push('xref\n0 6\n0000000000 65535 f \n');
+  for(let i=1;i<=5;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOff}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+ }
+ function getStampBaseName(){
+  return ($('fs-stamp-name')?.value||'self-attested-doc').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(jpe?g|pdf)$/i,'')||'self-attested-doc';
+ }
+ $('fs-stamp-pdf')?.addEventListener('click',()=>{
+  if(!stampImg)return;
+  const cv=$('fs-stamp-cv'),fname=getStampBaseName()+'.pdf';
+  cv.toBlob(async b=>{
+   if(!b)return;
+   const bytes=new Uint8Array(await b.arrayBuffer());
+   const pdfBlob=jpgBytesToPdfBlob(bytes,cv.width,cv.height);
+   const a=el('a');a.href=URL.createObjectURL(pdfBlob);a.download=fname;a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+   toast('✓ Downloaded '+fname);
+  },'image/jpeg',.92);
+ });
  $('fs-stamp-dl').onclick=()=>{
   if(!stampImg)return;
+  const fname=getStampBaseName()+'.jpg';
   $('fs-stamp-cv').toBlob(b=>{
    if(!b)return;
-   const a=el('a');a.href=URL.createObjectURL(b);a.download='self-attested-doc.jpg';a.click();
+   const a=el('a');a.href=URL.createObjectURL(b);a.download=fname;a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
-   toast('✓ Downloaded self-attested-doc.jpg');
+   toast('✓ Downloaded '+fname);
   },'image/jpeg',.94);
  };
  $('fs-stamp-print').onclick=()=>{

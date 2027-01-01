@@ -277,13 +277,15 @@
   const rInk=parseInt(inkHex.slice(1,3),16),gInk=parseInt(inkHex.slice(3,5),16),bInk=parseInt(inkHex.slice(5,7),16);
   const w=src.width,h=src.height;
   const tmp=makeCanvas(w,h),ctx=tmp.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
   ctx.drawImage(src,0,0);
   // Adaptive local paper-brightness map removes uneven phone shadows & yellow tints.
   const bgScale=Math.min(1,64/Math.max(w,h));
   const bw=Math.max(8,Math.round(w*bgScale)),bh=Math.max(8,Math.round(h*bgScale));
   const small=makeCanvas(bw,bh),sctx=small.getContext('2d');
+  sctx.fillStyle='#ffffff';sctx.fillRect(0,0,bw,bh);
   sctx.filter='blur(3px)';
-  sctx.drawImage(src,0,0,bw,bh);
+  sctx.drawImage(tmp,0,0,bw,bh);
   const bgMap=makeCanvas(w,h),bctx=bgMap.getContext('2d');
   bctx.drawImage(small,0,0,w,h);
   const bgData=bctx.getImageData(0,0,w,h).data;
@@ -306,10 +308,9 @@
     }
    }
   }
-  // Step 2: Connected-component blob despeckle — wipes EVERY stray dust/pepper cluster!
-  // Keeps real signature letters & dots while erasing tiny paper grain blobs.
+  // Step 2: Gentle despeckle — wipes tiny dust without erasing thin pen strokes or dots.
   const totalPx=w*h;
-  const minBlob=Math.max(10,Math.min(140,Math.round(totalPx/24000)));
+  const minBlob=Math.max(4,Math.min(28,Math.round(totalPx/60000)));
   const visited=new Uint8Array(totalPx);
   const queue=new Int32Array(Math.min(totalPx,65536));
   const members=[];
@@ -343,6 +344,15 @@
    }
    if(!big){
     for(let k=0;k<members.length;k++)inkMask[members[k]]=0;
+   }
+  }
+  let anyInk=false;
+  for(let k=0;k<totalPx;k++){if(inkMask[k]){anyInk=true;break;}}
+  if(!anyInk){
+   const fb=Math.max(120,thresh);
+   for(let k=0;k<totalPx;k++){
+    const i=k*4,lum=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+    if(lum<fb){inkMask[k]=1;inkAlpha[k]=clamp(Math.round((fb-lum)/fb*255+120),150,255);}
    }
   }
   let minX=w,minY=h,maxX=0,maxY=0;
@@ -835,6 +845,14 @@
   // Only reallocate canvas backing store when dimensions actually change (prevents white/checkerboard flashing!)
   if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh;}
   if(mode==='resize'||mode==='crop'||mode==='sign')ctx.clearRect(0,0,nw,nh);
+  if(mode==='sign'&&chk('is-sign-trans')){
+   cv.style.background='repeating-conic-gradient(#e2e8f0 0% 25%,#ffffff 0% 50%) 50% / 16px 16px';
+  }else{
+   cv.style.background='';
+  }
+  if(mode==='sign'){
+   cv.style.maxHeight='220px';cv.style.width='auto';cv.style.maxWidth='100%';cv.style.margin='auto';cv.style.display='block';
+  }
   ctx.drawImage(renderSrc,0,0,nw,nh);
   runOfficialPhotoCheck(cur.bitmap);
 
@@ -851,13 +869,13 @@
    ctx.restore();
   }
   cv.classList.toggle('interactive',mode==='crop'||mode==='blur');
-  stageInfo.textContent=`${mainImg.w} × ${mainImg.h} px · ${fmt(mainImg.size)}`;
-  $('is-count').textContent=`${mainImg.w}×${mainImg.h} · ${fmt(mainImg.size)}`;
+  stageInfo.textContent=`${cur.w} × ${cur.h} px · ${fmt(cur.size)}`;
+  $('is-count').textContent=`${cur.w}×${cur.h} · ${fmt(cur.size)}`;
  }
 
  let _previewRaf=0;
  function updatePreview(){
-  if(mode==='batch'||!mainImg)return;
+  if(mode==='batch'||!activeMain())return;
   if(_previewRaf)return;
   _previewRaf=requestAnimationFrame(()=>{
    _previewRaf=0;
@@ -1410,9 +1428,10 @@
   const isSheetMode=mode==='passport'||mode==='idcard';
   if($('is-dl-pdf'))$('is-dl-pdf').hidden=!(isSheetMode&&ext!=='zip'&&ext!=='pdf');
   const isImg=ext!=='zip'&&ext!=='pdf';
-  $('is-compare').hidden=!isImg||!mainImg;
-  if(isImg&&mainImg){
-   $('is-cmp-orig').src=mainImg.bitmap.toDataURL('image/jpeg',.75);
+  const cmpSrc=activeMain();
+  $('is-compare').hidden=!isImg||!cmpSrc;
+  if(isImg&&cmpSrc){
+   $('is-cmp-orig').src=cmpSrc.bitmap.toDataURL('image/jpeg',.75);
    $('is-cmp-out').src=url;
   }
   try{$('is-share').hidden=!(navigator.share&&navigator.canShare?.({files:[file]}));}catch{$('is-share').hidden=true;}

@@ -1,26 +1,38 @@
 /* KP ToolVerse Service Worker — Hybrid: Stale-While-Revalidate for instant CSS/JS/icon load + Network-First (3.5s timeout fallback) for HTML pages. */
 'use strict';
 
-const CACHE = 'kp-toolverse-v28';
+const CACHE = 'kp-toolverse-v40';
 const CORE = [
   '/tools/bengali-calendar.html',
   '/tools/greetings.html',
   '/tools/astronomy.browser.min.js',
   '/tools/panjika.js',
   '/kp-brand.js',
+  '/toolverse-brand.js?v=20270101k',
   '/kp-verse.css',
   '/innovation-hub.css',
   '/presence.css',
   '/announcements.css',
   '/professional.css',
-  '/tools-ui.css?v=20261230f',
+  '/tools-ui.css?v=20270101p',
+  '/tools/pdf-workspace.css?v=20270101o',
+  '/tools/studio-catalog.css?v=20270101ap',
+  '/tools/studio-icons.js?v=20270101j',
+  '/tools/studio-catalog.js?v=20270101p',
+  '/tools/mobile-dock.js?v=20270101a',
+  '/tools/pdf-studio.js?v=20270101r',
+  '/tools/image-studio.js?v=20270101t',
+  '/tools/form-studio.js?v=20270101d',
+  '/tools-i18n.js?v=20270101l',
   '/tools-i18n.js?v=20261230f',
   '/tools-i18n.js?v=apkshare1',
   '/daily-tools.html',
   '/manifest.json',
   '/tools-ui.css',
   '/tools-i18n.js',
-  '/tools-upi.js',
+  '/tools-upi.js?v=20270101n',
+  '/tools/support.css?v=20270101p',
+  '/tools/vendor/qrcode-1.4.4.js',
   '/tools/kp-studio.css',
   '/kp-toolverse-192.png',
   '/kp-toolverse-512.png'

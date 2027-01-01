@@ -26,7 +26,7 @@
  });
 
  function openMode(){
-  const h=location.hash.slice(1);mode=KEYS.includes(h)?h:'graph';
+  const h=location.hash==='#units'?'convert':location.hash.slice(1);mode=KEYS.includes(h)?h:'graph';
   all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   all('[data-sec]').forEach(s=>s.hidden=s.dataset.sec!==mode);
   $('ms-title').textContent=MODES[mode][2];$('ms-hint').textContent=MODES[mode][3];

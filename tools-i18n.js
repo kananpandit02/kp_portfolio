@@ -61,25 +61,30 @@
     dialog.setAttribute('aria-labelledby', 'kp-apk-title');
     dialog.innerHTML = `
       <style>
-        #kp-apk-share{box-sizing:border-box;width:min(408px,94vw);max-height:90vh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--panel,#fff);color:var(--text,#191931);box-shadow:0 22px 70px #100b2b55}
-        #kp-apk-share::backdrop{background:#100b2b88}
-        #kp-apk-share header{display:flex;align-items:center;justify-content:space-between}
-        #kp-apk-share h2{margin:0;font-size:1.2rem}
-        #kp-apk-share p{margin:6px 0 16px;font-size:.9rem;overflow-wrap:anywhere}
-        #kp-apk-share .share-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-        #kp-apk-share :is(a,button){display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;background:var(--panel2,#f3f1fa);color:inherit;border:1px solid var(--line,#ddd);border-radius:14px;padding:8px;font:inherit;font-size:.94rem;font-weight:600;cursor:pointer;text-decoration:none}
-        #kp-apk-share header button{width:40px;min-height:40px;font-size:1.25rem}
-        #kp-apk-share .share-grid :is(a,button){min-width:0;overflow-wrap:anywhere;line-height:1.35}
-        #kp-apk-share .share-grid svg{flex:none}
-        #kp-apk-share .bi-whatsapp{color:#16ad55}
-        #kp-apk-share .bi-telegram{color:#229ed9}
-        #kp-apk-share .bi-envelope-fill{color:#e64b40}
-        #kp-apk-share .bi-chat-dots-fill{color:#8360da}
-        #kp-apk-share .bi-share-fill{color:var(--accent,#7046bc)}
-        @media(max-width:375px){#kp-apk-share .share-grid :is(a,button){flex-direction:column;padding:12px 4px;gap:5px}}
-        #kp-apk-share button[data-copy]{background:#6233bc;color:#fff}
+        #kp-apk-share{box-sizing:border-box;width:min(408px,94vw);max-height:90vh;overflow:auto;padding:20px;border:1px solid rgba(15,23,42,.12);border-radius:20px;background:#ffffff;color:#0f172a;box-shadow:0 24px 64px rgba(15,23,42,.22);font-family:Inter,"Noto Sans Bengali",system-ui,sans-serif}
+        [data-kp-theme="dark"] #kp-apk-share{background:#12151c;color:#f8fafc;border-color:rgba(255,255,255,.12);box-shadow:0 24px 64px rgba(0,0,0,.55)}
+        #kp-apk-share::backdrop{background:rgba(15,23,42,.55);backdrop-filter:blur(4px)}
+        #kp-apk-share header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+        #kp-apk-share h2{margin:0;font-size:1.1rem;font-weight:700;letter-spacing:-.02em}
+        #kp-apk-share p{margin:8px 0 14px;font-size:.88rem;opacity:.75;overflow-wrap:anywhere}
+        #kp-apk-share .share-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+        #kp-apk-share :is(a,button){display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:#f5f6f8;color:inherit;border:1px solid rgba(15,23,42,.1);border-radius:12px;padding:8px 10px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .12s ease,background .15s ease}
+        [data-kp-theme="dark"] #kp-apk-share :is(a,button){background:#1a1f29;border-color:rgba(255,255,255,.1)}
+        #kp-apk-share :is(a,button):active{transform:scale(.98)}
+        #kp-apk-share header button{width:38px;min-height:38px;padding:0;font-size:1.25rem;border-radius:50%}
+        #kp-apk-share .share-grid :is(a,button){min-width:0;overflow-wrap:anywhere;line-height:1.3}
+        #kp-apk-share .share-grid svg{flex:none;width:19px;height:19px}
+        #kp-apk-share .bi-whatsapp{color:#16a34a}
+        #kp-apk-share .bi-telegram{color:#0284c7}
+        #kp-apk-share .bi-envelope-fill{color:#e11d48}
+        #kp-apk-share .bi-chat-dots-fill{color:#64748b}
+        #kp-apk-share .bi-share-fill{color:inherit}
+        @media(max-width:375px){#kp-apk-share .share-grid :is(a,button){flex-direction:column;padding:11px 4px;gap:5px}}
+        #kp-apk-share button[data-copy]{background:#0f172a;color:#fff;border-color:transparent}
+        [data-kp-theme="dark"] #kp-apk-share button[data-copy]{background:#f8fafc;color:#0f172a;border-color:transparent}
         #kp-apk-share [hidden]{display:none!important}
-        #kp-apk-share input{border:1px solid var(--line,#ddd);border-radius:10px;width:100%;box-sizing:border-box;background:transparent;color:inherit;margin-top:12px;padding:10px}
+        #kp-apk-share input{border:1px solid rgba(15,23,42,.14);border-radius:10px;width:100%;box-sizing:border-box;background:transparent;color:inherit;margin-top:12px;padding:10px;font-size:14px}
+        [data-kp-theme="dark"] #kp-apk-share input{border-color:rgba(255,255,255,.16)}
       </style>
       <header><h2 id="kp-apk-title">Share KP ToolVerse</h2><button type="button" aria-label="Close share menu">×</button></header>
       <p role="status">Getting the Android APK link…</p>
@@ -169,8 +174,84 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20270101';
+    ui.href = '/tools-ui.css?v=20270101p';
     document.head.appendChild(ui);
+  }
+  // Instant top progress bar + smart slow-load indicator (>650ms) + ultra-light 8ms haptic tap tick
+  if (!window.__kpLiveFeedbackInit) {
+    window.__kpLiveFeedbackInit = true;
+    const ensureBar = () => {
+      let b = document.getElementById('kp-top-prog');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'kp-top-prog';
+        b.setAttribute('aria-hidden', 'true');
+        document.body.append(b);
+      }
+      return b;
+    };
+    const ensurePill = () => {
+      let p = document.getElementById('kp-slow-pill');
+      if (!p) {
+        p = document.createElement('div');
+        p.id = 'kp-slow-pill';
+        p.setAttribute('role', 'status');
+        p.innerHTML = '<i></i><span>Opening…</span>';
+        document.body.append(p);
+      }
+      return p;
+    };
+    let slowTm = 0;
+    const startNav = () => {
+      const b = ensureBar();
+      b.className = 'is-run';
+      clearTimeout(slowTm);
+      slowTm = setTimeout(() => {
+        ensurePill().classList.add('show');
+      }, 650);
+    };
+    const clearNav = () => {
+      clearTimeout(slowTm);
+      const b = document.getElementById('kp-top-prog');
+      if (b) b.className = '';
+      const p = document.getElementById('kp-slow-pill');
+      if (p) p.classList.remove('show');
+    };
+    window.addEventListener('pageshow', clearNav);
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('.dt-bottom-nav a,.dt-bottom-nav button,.kp-dr-link,.kp-fav-btn,#dt-tools-grid .hub-product-card,.dt-lp-tile');
+      if (btn && navigator.vibrate) { try { navigator.vibrate(8); } catch {} }
+      const a = e.target.closest?.('a[href]');
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank' || a.hasAttribute('download')) return;
+      const href = a.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('upi:')) return;
+      try {
+        const u = new URL(href, location.origin);
+        if (u.origin === location.origin && (u.pathname !== location.pathname || u.search !== location.search)) {
+          startNav();
+        }
+      } catch {}
+    }, true);
+  }
+  if (!window.kpToast) {
+    window.kpToast = function(msg, type) {
+      let t = document.getElementById('kp-live-toast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'kp-live-toast';
+        t.className = 'kp-live-toast';
+        t.setAttribute('role', 'status');
+        t.setAttribute('aria-live', 'polite');
+        t.innerHTML = '<i></i><span></span>';
+        document.body.append(t);
+      }
+      const cls = type || (/error|fail|could not|offline/i.test(String(msg)) ? 'err' : /soon|info/i.test(String(msg)) ? 'info' : '');
+      t.className = 'kp-live-toast' + (cls ? ' ' + cls : '');
+      const sp = t.querySelector('span'); if (sp) sp.textContent = String(msg);
+      clearTimeout(window.__kpToastTm);
+      requestAnimationFrame(() => t.classList.add('show'));
+      window.__kpToastTm = setTimeout(() => t.classList.remove('show'), 2200);
+    };
   }
   if (!document.querySelector('link[data-kp-indic-fonts]')) {
     const lk = document.createElement('link');
@@ -239,12 +320,12 @@
 
   const HUB = {
     en: {
-      pill: 'ToolVerse · Instant, Free & 100% Private',
-      h1: "Welcome to KP's ToolVerse — Smart Solutions for Your Daily Needs.",
-      heroP: 'Solve everyday tasks in seconds — resize photos to exact KB, merge or unlock PDFs, print 4×6 sheets, create QR codes, and draft letters or invoices 100% privately in your browser.',
-      btnBrowse: 'Explore All Tools ↓',
-      btnNotices: '📢 Live Exam & Form Notices ↓',
-      btnSuggest: 'Request a Tool →',
+      pill: 'KP ToolVerse · Free & Private',
+      h1: 'Your Daily Tool Studio.',
+      heroP: 'PDF, Photo, Forms, Calendar & Calculators — fast, offline-ready, 100% private.',
+      btnBrowse: 'Open Studios ↓',
+      btnNotices: 'Notices ↓',
+      btnSuggest: 'Feedback →',
       wsQuickTitle: '⚡ Most Used Everyday Tools',
       dropTitle: 'Choose a tool above or below to open its dedicated page',
       dropSub: 'Each tool has its own clean URL (e.g. /tools/pdf-merge.html) for fast access and Google search indexing.',
@@ -553,7 +634,7 @@
     if (back) back.textContent = isHub ? c.backHome : c.backTools;
 
     const toolKey = detectToolKey();
-    if(back && (toolKey==='age'||toolKey==='pdf'||toolKey==='kb'||toolKey==='formPad'||toolKey==='qr'||toolKey==='gstInv'||toolKey==='biodata'))back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
+    if(back && document.body.classList.contains('ks-page'))back.textContent=lang==='hi'?'← सभी टूल':lang==='bn'?'← সব টুল':'← Tools (সব টুল)';
     if (isHub) {
       const h = HUB[lang] || HUB.en;
       const pill = document.querySelector('.hub-live-pill');
@@ -656,44 +737,7 @@
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    updateToolFeedbackBar();
     updateLinks();
-  }
-
-  function updateToolFeedbackBar() {
-    const bar = document.getElementById('kp-tool-fb-bar');
-    if (!bar) return;
-    const FB_UI = {
-      en: { msg: '💬 Got feedback, a bug, or a new tool idea? Help us make ToolVerse better!', btn: '💬 Share Feedback / Request Tool →' },
-      bn: { msg: '💬 কোনো মতামত, সমস্যা বা নতুন টুলের আইডিয়া আছে? আমাদের জানান!', btn: '💬 ফিডব্যাক / নতুন টুল চান →' },
-      hi: { msg: '💬 कोई सुझाव, समस्या या नया टूल आइडिया है? हमें बताएं!', btn: '💬 फीडबैक दें / टूल सुझाएं →' }
-    };
-    const u = pageLabels(FB_UI);
-    const msgEl = bar.querySelector('.kp-tool-fb-msg');
-    const btnEl = bar.querySelector('.kp-tool-fb-btn');
-    if (msgEl) msgEl.textContent = u.msg;
-    if (btnEl) btnEl.textContent = u.btn;
-  }
-
-  function injectToolFeedbackBar() {
-    const k = detectToolKey();
-    const main = document.querySelector('main');
-    if (!k || !main || document.getElementById('kp-tool-fb-bar')) return;
-    const toolName = (TOOLS[k]?.en?.title || document.getElementById('tool-title')?.textContent || '').trim();
-    const sec = document.createElement('section');
-    sec.setAttribute('aria-label', 'Tool feedback');
-    const bar = document.createElement('div');
-    bar.id = 'kp-tool-fb-bar';
-    bar.className = 'kp-tool-fb-bar';
-    const msg = document.createElement('div');
-    msg.className = 'kp-tool-fb-msg';
-    const btn = document.createElement('a');
-    btn.className = 'kp-tool-fb-btn';
-    btn.href = '/daily-tools.html' + (toolName ? '?tool=' + encodeURIComponent(toolName) : '') + '#tool-feedback';
-    bar.append(msg, btn);
-    sec.append(bar);
-    main.append(sec);
-    updateToolFeedbackBar();
   }
 
   function setLang(next) {
@@ -708,55 +752,6 @@
     } catch {}
     applyPage();
     window.dispatchEvent(new CustomEvent('kp:langchange', { detail: { lang } }));
-  }
-
-  function enhanceUpiSupport() {
-    const box = document.querySelector('#ir-upi-sec .ir-upi');
-    const pay = document.getElementById('ir-upi-pay');
-    const actions = box?.querySelector('.biz-actions');
-    if (!box || !pay || !actions || box.querySelector('.kp-upi-bar')) return;
-
-    const bar = document.createElement('div');
-    bar.className = 'kp-upi-bar';
-    const chips = document.createElement('div');
-    chips.className = 'kp-upi-chips';
-    chips.setAttribute('role', 'group');
-    chips.setAttribute('aria-label', 'Choose support amount');
-
-    const baseHref = pay.getAttribute('href') || 'upi://pay';
-    const presets = [
-      { am: '10', label: '₹10 ☕' },
-      { am: '20', label: '₹20 🥤' },
-      { am: '50', label: '₹50 🍕' },
-      { am: '', label: 'Custom' }
-    ];
-
-    presets.forEach((p, idx) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'kp-upi-chip' + (idx === 0 ? ' active' : '');
-      b.textContent = p.label;
-      b.setAttribute('aria-pressed', String(idx === 0));
-      b.addEventListener('click', () => {
-        chips.querySelectorAll('.kp-upi-chip').forEach(x => {
-          const on = x === b;
-          x.classList.toggle('active', on);
-          x.setAttribute('aria-pressed', String(on));
-        });
-        try {
-          const [scheme, qs = ''] = baseHref.split('?');
-          const sp = new URLSearchParams(qs);
-          if (p.am) sp.set('am', p.am);
-          else sp.delete('am');
-          pay.setAttribute('href', scheme + '?' + sp.toString());
-        } catch {}
-        pay.textContent = p.am ? `Support ₹${p.am} via UPI →` : 'Support via UPI →';
-      });
-      chips.append(b);
-    });
-
-    actions.parentNode.insertBefore(bar, actions);
-    bar.append(chips, actions);
   }
 
   function injectQuickSearch() {
@@ -1037,18 +1032,27 @@
       });
     }
 
-    const pickIcon = (t) => {
-      if (/image|photo|passport|signature|blur|id card/i.test(t)) return '🖼️';
-      if (/pdf|scan/i.test(t)) return '📄';
-      if (/calc|age|rashi|area|daily|emi|sip/i.test(t)) return '🧮';
-      if (/math|graph|matrix|solver/i.test(t)) return '∫';
-      if (/career|cv|biodata|ats|letter/i.test(t)) return '💼';
-      if (/gst|invoice|bill|receipt|cheque/i.test(t)) return '🧾';
-      if (/qr|whatsapp/i.test(t)) return '📱';
-      if (/form|stamp|notice/i.test(t)) return '📝';
-      if (/hardware|device|mic|cam/i.test(t)) return '🖥️';
-      if (/word/i.test(t)) return '🔤';
-      return '⚡';
+    const studioName = it => {
+      if (!it.u || it.u.includes('#') || /\/(pdf-editor|pdf-reader|ssc-photo-resizer)\.html/.test(it.u)) return it.t;
+      return window.kpIdentity.name(it.u) || it.t;
+    };
+    const pickIcon = (t, url) => {
+      const svg = window.kpIdentity.icon(url);
+      if (svg) return '<span class="tv-studio-mark" aria-hidden="true">'+svg+'</span>';
+      const sv = (d, bg) => `<span style="width:28px;height:28px;border-radius:8px;display:inline-grid;place-items:center;background:${bg};color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.35)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
+      if (/image|photo|passport|signature|blur|id card/i.test(t)) return sv('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>', 'linear-gradient(145deg,#0ea5e9,#0369a1)');
+      if (/pdf|scan/i.test(t)) return sv('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6"/>', 'linear-gradient(145deg,#ef4444,#b91c1c)');
+      if (/calendar|panjika|bengali/i.test(t)) return sv('<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>', 'linear-gradient(145deg,#f43f5e,#be123c)');
+      if (/greet|wedding|wish/i.test(t)) return sv('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/>', 'linear-gradient(145deg,#8b5cf6,#6d28d9)');
+      if (/calc|age|rashi|area|daily|emi|sip/i.test(t)) return sv('<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 12h2M14 12h2M8 16h2M14 16h2"/>', 'linear-gradient(145deg,#10b981,#047857)');
+      if (/math|graph|matrix|solver/i.test(t)) return sv('<path d="M4 19l6-14 4 8 6-6"/>', 'linear-gradient(145deg,#f59e0b,#b45309)');
+      if (/career|cv|biodata|ats|letter/i.test(t)) return sv('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', 'linear-gradient(145deg,#4f46e5,#3730a3)');
+      if (/gst|invoice|bill|receipt|cheque/i.test(t)) return sv('<path d="M4 2v20l3-2 3 2 3-2 3 2 4-2V2l-4 2-3-2-3 2-3-2Z"/><path d="M8 9h8M8 13h6"/>', 'linear-gradient(145deg,#334155,#0f172a)');
+      if (/qr|whatsapp/i.test(t)) return sv('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/>', 'linear-gradient(145deg,#0f766e,#115e59)');
+      if (/form|stamp|notice/i.test(t)) return sv('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 'linear-gradient(145deg,#0ea5e9,#0284c7)');
+      if (/hardware|device|mic|cam/i.test(t)) return sv('<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>', 'linear-gradient(145deg,#475569,#1e293b)');
+      if (/word/i.test(t)) return sv('<path d="M4 7V4h16v3M9 20h6M12 4v16"/>', 'linear-gradient(145deg,#6366f1,#4338ca)');
+      return sv('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>', 'linear-gradient(145deg,#f97316,#e11d48)');
     };
 
     function renderList() {
@@ -1076,10 +1080,10 @@
         const ic = document.createElement('span');
         ic.className = 'tv-qk-row-ico';
         ic.setAttribute('aria-hidden', 'true');
-        ic.textContent = pickIcon(it.t);
+        ic.innerHTML = pickIcon(it.t, it.u);
         const tx = document.createElement('span');
         tx.className = 'tv-qk-row-txt';
-        tx.textContent = it.t;
+        tx.textContent = studioName(it);
         const ar = document.createElement('span');
         ar.className = 'tv-qk-row-arr';
         ar.setAttribute('aria-hidden', 'true');
@@ -1129,33 +1133,139 @@
       }
     });
 
-    // Shared 5-tab compact native mobile bottom navigation bar across ALL ToolVerse pages
+    // Shared 5-tab flagship mobile bottom navigation bar across ALL ToolVerse pages
+    // Home · Pinned · Search (Center Action) · Recent · Menu
     if (!document.querySelector('.dt-bottom-nav')) {
       const p = location.pathname;
       const NAV_LBL = {
-        en: ['Home', 'PDF Studio', 'Image', 'Search', 'Feedback'],
-        bn: ['হোম', 'PDF', 'ইমেজ', 'খুঁজুন', 'মতামত'],
-        hi: ['होम', 'PDF', 'इमेज', 'खोजें', 'सुझाव']
+        en: ['Home', 'Pinned', 'Search', 'Recent', 'Menu'],
+        bn: ['হোম', 'পিন', 'খুঁজুন', 'সাম্প্রতিক', 'মেনু'],
+        hi: ['होम', 'पिन', 'खोजें', 'हालिया', 'मेनू']
       };
       const curL = NAV_LBL[lang] ? lang : 'en';
       const labels = NAV_LBL[curL];
+
+      // Compact map for Pinned & Recent IDs → real studio links
+      const ID_MAP = {
+        'pdf-merge': { t: 'PDF Studio', u: '/tools/pdf-merge.html' },
+        'image-kb': { t: 'Image Studio', u: '/tools/image-resizer.html' },
+        'form-pad': { t: 'Form & Signature Studio', u: '/tools/form-pad.html' },
+        'bengali-calendar': { t: 'বাংলা পঞ্জিকা (Calendar)', u: '/tools/bengali-calendar.html' },
+        'age': { t: 'Calculator Studio', u: '/tools/age-calculator.html' },
+        'qr': { t: 'QR & Chat Studio', u: '/tools/qr-generator.html' },
+        'greetings': { t: 'Greeting & Wedding Studio', u: '/tools/greetings.html' },
+        'gst-invoice': { t: 'Business & Bill Studio', u: '/tools/gst-invoice.html' },
+        'biodata-maker': { t: 'Career & Docs Studio', u: '/tools/biodata-maker.html' },
+        'math-studio': { t: 'Math Studio', u: '/tools/math-studio.html' },
+        'investment-calc': { t: 'FD, RD, SIP & PPF', u: '/tools/investment-calc.html' },
+        'calc': { t: 'Percentage, Discount & EMI', u: '/tools/percentage-emi.html' },
+        'words': { t: 'Word Counter & Case', u: '/tools/word-counter.html' },
+        'hardware-tester': { t: 'Hardware Tester', u: '/tools/hardware-tester.html' },
+        'passport-sheet': { t: 'Passport Photo 4×6 Sheet', u: '/tools/image-resizer.html#passport' },
+        'signature-cleaner': { t: 'Signature Background Remover', u: '/tools/image-resizer.html#sign' },
+        'privacy-blur': { t: 'Privacy Blur', u: '/tools/image-resizer.html#blur' },
+        'id-card-sheet': { t: 'ID / PVC Card Sheet', u: '/tools/image-resizer.html#idcard' },
+        'photo-sign-joiner': { t: 'Photo + Signature Joiner', u: '/tools/image-resizer.html#join' },
+        'pdf-compressor': { t: 'PDF Compressor', u: '/tools/pdf-merge.html#compress' },
+        'pdf-organizer': { t: 'PDF Page Rotator', u: '/tools/pdf-merge.html#organize' },
+        'pdf-nup': { t: 'PDF Print Layout', u: '/tools/pdf-merge.html#print' },
+        'pdf-unlocker': { t: 'PDF Unlocker', u: '/tools/pdf-merge.html#unlock' },
+        'letter-maker': { t: 'Letter Maker', u: '/tools/form-pad.html#letter' },
+        'self-attested': { t: 'Self-Attested Stamp', u: '/tools/form-pad.html#stamp' },
+        'whatsapp-direct': { t: 'WhatsApp Direct', u: '/tools/qr-generator.html#whatsapp' },
+        'qr-scanner': { t: 'QR Scanner', u: '/tools/qr-generator.html#scan' },
+        'receipt-cash': { t: 'Receipt & Cash Counter', u: '/tools/gst-invoice.html#receipt' },
+        'cheque-helper': { t: 'Bank Cheque Helper', u: '/tools/gst-invoice.html#cheque' },
+        'notice-maker': { t: 'TO-LET & Notice Poster', u: '/tools/gst-invoice.html#notice' },
+        'ats-checker': { t: 'Resume ATS Checker', u: '/tools/biodata-maker.html#ats' },
+        'unit-converter': { t: 'Unit & Land Converter', u: '/tools/math-studio.html#units' }
+      };
+
+      // Shared lightweight Bottom Sheet for Pinned / Recent
+      const sheetBg = document.createElement('div');
+      sheetBg.className = 'kp-sheet-bg';
+      sheetBg.hidden = true;
+      const sheet = document.createElement('div');
+      sheet.className = 'kp-nav-sheet';
+      sheet.hidden = true;
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-modal', 'true');
+      const closeSheet = () => {
+        sheet.classList.remove('is-open');
+        sheetBg.classList.remove('is-open');
+        setTimeout(() => { sheet.hidden = true; sheetBg.hidden = true; }, 190);
+      };
+      sheetBg.onclick = closeSheet;
+      document.body.append(sheetBg, sheet);
+
+      const openListSheet = (mode) => {
+        const isFav = mode === 'pinned';
+        let ids = [];
+        try { ids = JSON.parse(localStorage.getItem(isFav ? 'kp_fav_tools_v1' : 'kp_recent_tools') || '[]'); if (!Array.isArray(ids)) ids = []; } catch { ids = []; }
+        const items = ids.map(id => ID_MAP[id]).filter(Boolean);
+        const title = isFav ? (curL === 'bn' ? 'পিন করা টুলস' : 'Pinned Tools') : (curL === 'bn' ? 'সাম্প্রতিক টুলস' : 'Recent Tools');
+        const emptyMsg = isFav
+          ? 'No pinned tools yet — tap ☆ on any studio card to save it here.'
+          : 'No recent tools yet — tools you open appear here automatically.';
+        const fallback = [ID_MAP['pdf-merge'], ID_MAP['image-kb'], ID_MAP['form-pad'], ID_MAP['bengali-calendar']];
+        const pinnedObjs = ids.map(id => ID_MAP[id] ? { id, ...ID_MAP[id] } : null).filter(Boolean);
+        const rows = pinnedObjs.length ? pinnedObjs : fallback.map(it => ({ id: '', ...it }));
+        sheet.innerHTML = `
+          <div class="kp-sh-grab"></div>
+          <div class="kp-sh-head">
+            <strong>${title}${isFav && pinnedObjs.length ? ` (${pinnedObjs.length})` : ''}</strong>
+            <div style="display:flex;align-items:center;gap:6px">
+              ${isFav && pinnedObjs.length ? `<button type="button" class="kp-sh-clear" style="border:0;background:none;color:#e11d48;font:700 12px/1 inherit;cursor:pointer;padding:4px 6px">Clear all</button>` : ''}
+              <button type="button" class="kp-sh-x" aria-label="Close">✕</button>
+            </div>
+          </div>
+          ${!pinnedObjs.length ? `<p class="kp-sh-empty">${emptyMsg}</p><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin:6px 0 6px">Quick Suggestions</div>` : ''}
+          <div class="kp-sh-list">${rows.map(it =>
+            `<div class="kp-sh-row-wrap" style="display:flex;align-items:center;gap:6px"><a class="kp-sh-row" style="flex:1;min-width:0" href="${it.u}">${pickIcon(it.t, it.u)}<span>${studioName(it)}</span><b aria-hidden="true">›</b></a>${isFav && pinnedObjs.length && it.id ? `<button type="button" class="kp-sh-unpin" data-unpin="${it.id}" aria-label="Unpin ${it.t}" title="Unpin" style="width:32px;height:32px;flex:none;border-radius:50%;border:1px solid rgba(225,29,72,.28);background:rgba(225,29,72,.1);color:#e11d48;font-weight:700;cursor:pointer;display:grid;place-items:center">✕</button>` : ''}</div>`
+          ).join('')}</div>
+        `;
+        const clBtn = sheet.querySelector('.kp-sh-clear');
+        if (clBtn) clBtn.onclick = () => {
+          try { localStorage.setItem('kp_fav_tools_v1', '[]'); } catch {}
+          window.dispatchEvent(new CustomEvent('kp:favs-changed'));
+          openListSheet('pinned');
+        };
+        sheet.querySelectorAll('.kp-sh-unpin').forEach(ub => {
+          ub.onclick = (ev) => {
+            ev.stopPropagation();
+            const rmId = ub.dataset.unpin;
+            let cur = [];
+            try { cur = JSON.parse(localStorage.getItem('kp_fav_tools_v1') || '[]'); if (!Array.isArray(cur)) cur = []; } catch { cur = []; }
+            cur = cur.filter(x => x !== rmId);
+            try { localStorage.setItem('kp_fav_tools_v1', JSON.stringify(cur)); } catch {}
+            window.dispatchEvent(new CustomEvent('kp:favs-changed'));
+            openListSheet('pinned');
+          };
+        });
+        sheet.querySelector('.kp-sh-x').onclick = closeSheet;
+        sheetBg.hidden = false;
+        sheet.hidden = false;
+        requestAnimationFrame(() => { sheetBg.classList.add('is-open'); sheet.classList.add('is-open'); });
+      };
+
       const bnav = document.createElement('nav');
       bnav.className = 'dt-bottom-nav';
       bnav.setAttribute('aria-label', 'ToolVerse mobile navigation');
       const items = [
-        { svg: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h4.5v-5.5h3V20H18a1 1 0 0 0 1-1V9.5"/>', lbl: labels[0], href: '/daily-tools.html', active: p === '/daily-tools.html' },
-        { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 14h8M8 18h5"/>', lbl: labels[1], href: '/tools/pdf-merge.html', active: p === '/tools/pdf-merge.html' || p === '/tools/pdf-editor.html' },
-        { svg: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-4.5-4.5L6 21"/>', lbl: labels[2], href: '/tools/image-resizer.html', active: p === '/tools/image-resizer.html' },
-        { svg: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', lbl: labels[3], search: true },
-        { svg: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>', lbl: labels[4], href: p === '/daily-tools.html' ? '#tool-feedback' : '/daily-tools.html#tool-feedback', active: false }
+        { svg: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h4.5v-5.5h3V20H18a1 1 0 0 0 1-1V9.5"/>', lbl: labels[0], href: '/daily-tools.html', active: /\/daily-tools(\.html)?\/?$/i.test(p) },
+        { svg: '<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>', lbl: labels[1], action: () => openListSheet('pinned') },
+        { svg: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', lbl: labels[2], search: true, center: true },
+        { svg: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>', lbl: labels[3], action: () => openListSheet('recent') },
+        { svg: '<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>', lbl: labels[4], action: () => { if (typeof window.KP_OPEN_DRAWER === 'function') window.KP_OPEN_DRAWER(); else document.querySelector('.kp-more-btn')?.click(); } }
       ];
-      const mkIco = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+      const mkIco = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
       items.forEach(it => {
-        if (it.search) {
+        if (it.search || it.action) {
           const sb = document.createElement('button');
           sb.type = 'button';
+          if (it.center) sb.className = 'is-center-search';
           sb.innerHTML = `<span class="dt-bn-ico" aria-hidden="true">${mkIco(it.svg)}</span><b>${it.lbl}</b>`;
-          sb.onclick = openDlg;
+          sb.onclick = it.search ? openDlg : it.action;
           bnav.append(sb);
           return;
         }
@@ -1195,7 +1305,7 @@
       // Future: paste any YouTube / Shorts / MP4 URL here to light up the video tutorial automatically!
       const STUDIO_VIDEOS = {
         '/tools/image-resizer.html': { title: 'Image Studio', video: '', steps: ['Upload a photo or tap 📷 Camera (Torch + Doc Clean supported).', 'Pick a 1-click preset (PAN, WBCS, Passport) or set exact KB.', 'Adjust Crop / BG / HD Restore, then tap Download.'] },
-        '/tools/pdf-merge.html': { title: 'PDF Studio', video: '', steps: ['Upload PDFs/photos or tap Camera to scan pages with auto-crop & Torch.', 'Reorder, rotate, compress, sign or unlock pages locally.', 'Tap Build / Download PDF — zero files leave your device.'] },
+        '/tools/pdf-merge.html': { title: 'PDF Studio', video: '', steps: ['Choose a PDF tool from the studio cards.', 'Select a file, or open Smart Scan to use the camera.', 'Preview your changes, then download or print. Select PDF Studio to return to the cards.'] },
         '/tools/age-calculator.html': { title: 'Calculator Studio', video: '', steps: ['Switch tabs: Age, Rashi, Numerology, State-wise Area or Daily.', 'Enter your values to see live calculations & SVG visuals.', 'Tap PNG or WhatsApp to share a crisp 1080×1350 card.'] },
         '/tools/math-studio.html': { title: 'Math Studio', video: '', steps: ['Choose Graph Plotter, Scientific, Solver, Matrix, Stats or Units.', 'Plot up to 3 curves with shaded area, zoom & drag-pan.', 'Export your graph as a crisp PNG image anytime.'] },
         '/tools/biodata-maker.html': { title: 'Career & Docs Studio', video: '', steps: ['Choose a free template & role preset or Auto-Write content.', 'Switch to ATS Checker to score your CV (0–100) with tips.', 'Download print-ready PDF or copy your AI prompt.'] },
@@ -1526,24 +1636,6 @@
   function applyPwaAppShell() {
     if (document.readyState !== 'loading') protectPortfolioLinks();
     if (!IS_PWA) return;
-    const brand = document.querySelector('.topbar .brand');
-    if (brand && !brand.dataset.kpPwaBrand) {
-      brand.dataset.kpPwaBrand = '1';
-      brand.setAttribute('href', '/daily-tools.html');
-      brand.setAttribute('aria-label', 'KP ToolVerse — All Daily Tools');
-      brand.innerHTML = '<img src="/kp-toolverse-192.png" alt="" width="28" height="28" style="border-radius:8px;vertical-align:middle;margin-right:8px;box-shadow:0 2px 6px rgba(8,15,33,.25)">KP <span>ToolVerse</span>';
-    }
-    const isHubPage = /\/daily-tools(\.html)?\/?$/i.test(location.pathname);
-    const navWrap = document.querySelector('.topbar .navlinks');
-    if (navWrap && !isHubPage && !navWrap.querySelector('.kp-pwa-home-pill')) {
-      const a = document.createElement('a');
-      a.className = 'kp-pwa-home-pill';
-      a.href = '/daily-tools.html';
-      a.textContent = '⊞ All';
-      a.setAttribute('aria-label', 'All Tools');
-      navWrap.prepend(a);
-    }
-
     // Keep non-ToolVerse links (portfolio, resume, blog, etc.) opening in external browser
     // so users never get stranded outside the KP ToolVerse app window.
     const isToolPath = (href) => {
@@ -1699,20 +1791,39 @@
 
     const p = location.pathname;
     const sv = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    const studios = [
-      [sv('<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>'), '#2563eb', 'All Tools (Home)', '/daily-tools.html', /\/daily-tools(\.html)?\/?$/i.test(p)],
-      [sv('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'), '#e11d48', 'PDF Studio', '/tools/pdf-merge.html', p.includes('pdf-merge') || p.includes('pdf-editor') || p.includes('pdf-reader')],
-      [sv('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'), '#059669', 'Image Studio', '/tools/image-resizer.html', p.includes('image-resizer') || p.includes('ssc-photo-resizer')],
-      [sv('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'), '#0891b2', 'KP Smart Scan', '/tools/image-resizer.html#scan', false],
-      [sv('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2"/>'), '#d97706', 'Calc Studio', '/tools/age-calculator.html', p.includes('age-calculator') || p.includes('percentage-emi') || p.includes('investment-calc')],
-      [sv('<rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'), '#be123c', 'বাংলা পঞ্জিকা (Calendar)', '/tools/bengali-calendar.html', p.includes('bengali-calendar')],
-      [sv('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/>'), '#db2777', 'Greeting & Wedding Studio', '/tools/greetings.html', p.includes('greetings')],
-      [sv('<path d="M4 19l6-14 4 8 6-6"/>'), '#7c3aed', 'Math Studio', '/tools/math-studio.html', p.includes('math-studio')],
-      [sv('<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/>'), '#0f766e', 'Form Studio', '/tools/form-pad.html', p.includes('form-pad')],
-      [sv('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2"/>'), '#0284c7', 'QR & Chat Studio', '/tools/qr-generator.html', p.includes('qr-generator')],
-      [sv('<path d="M4 2h16v20l-3-2-2 2-3-2-3 2-2-2-3 2V2z"/><path d="M8 8h8M8 12h8"/>'), '#b45309', 'Business & Bill Studio', '/tools/gst-invoice.html', p.includes('gst-invoice')],
-      [sv('<path d="M22 10l-10-5L2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'), '#4f46e5', 'Career & Docs Studio', '/tools/biodata-maker.html', p.includes('biodata-maker') || p.includes('ats-checker')]
+    const drawerGroups = [
+      ['Documents & Forms', [
+        '/tools/pdf-merge.html',
+        '/tools/image-resizer.html',
+        '/tools/form-pad.html'
+      ]],
+      ['Everyday & Life', [
+        '/tools/bengali-calendar.html',
+        '/tools/greetings.html',
+        '/tools/qr-generator.html'
+      ]],
+      ['Money & Calculators', [
+        '/tools/age-calculator.html',
+        '/tools/math-studio.html',
+        '/tools/investment-calc.html',
+        '/tools/percentage-emi.html'
+      ]],
+      ['Work & Utilities', [
+        '/tools/gst-invoice.html',
+        '/tools/biodata-maker.html',
+        '/tools/word-counter.html',
+        '/tools/hardware-tester.html'
+      ]]
     ];
+    const renderDrLink = item => {
+      const studio = typeof item === 'string';
+      const [ico, bgCol, lbl, href, act] = studio
+        ? [window.kpIdentity.icon(item), 'transparent', window.kpIdentity.name(item), item,
+           window.kpIdentity.idFor(item) === window.kpIdentity.idFor(p)]
+        : item;
+      return `<a class="kp-dr-link${act ? ' is-active' : ''}" href="${href}"${act ? ' aria-current="page"' : ''}><span class="kp-dr-ico${studio ? ' tv-studio-mark' : ''}" style="background:${bgCol};color:#fff" aria-hidden="true">${ico}</span><span class="kp-dr-lbl">${lbl}</span><span class="kp-dr-ch" aria-hidden="true">›</span></a>`;
+    };
+    const isHomeNow = /\/daily-tools(\.html)?\/?$/i.test(p);
 
     drawer.innerHTML = `
       <div class="kp-dr-head">
@@ -1728,11 +1839,10 @@
         <span class="kp-dr-soon">SOON</span>
       </button>
       <div class="kp-dr-scroll">
-        <div class="kp-dr-sec">Studios</div>
-        ${studios.map(([ico, bgCol, lbl, href, act]) =>
-          `<a class="kp-dr-link${act ? ' is-active' : ''}" href="${href}"${act ? ' aria-current="page"' : ''}><span class="kp-dr-ico" style="background:${bgCol};color:#fff" aria-hidden="true">${ico}</span><span class="kp-dr-lbl">${lbl}</span><span class="kp-dr-ch" aria-hidden="true">›</span></a>`
-        ).join('')}
-        <div class="kp-dr-sec">Quick Actions</div>
+        ${renderDrLink([sv('<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>'), 'linear-gradient(145deg,#f97316,#e11d48)', 'All Studios (Home)', '/daily-tools.html', isHomeNow])}
+        ${drawerGroups.map(([sec, list]) => `<div class="kp-dr-sec">${sec}</div>${list.map(renderDrLink).join('')}`).join('')}
+        <div class="kp-dr-sec">Help &amp; Support</div>
+        <button type="button" class="kp-dr-link" data-dr-act="support" data-support hidden aria-haspopup="dialog"><span class="kp-dr-ico" style="background:#bc3655;color:white" aria-hidden="true">${sv('<path d="M12 21 3.5 12.5A5.8 5.8 0 0 1 12 4.6a5.8 5.8 0 0 1 8.5 7.9Z"/>')}</span><span class="kp-dr-lbl" data-copy="0">Support Us</span><span class="kp-dr-ch" aria-hidden="true">›</span></button>
         <button type="button" class="kp-dr-link" data-dr-act="guide"><span class="kp-dr-ico" style="background:#475569;color:#fff" aria-hidden="true">${sv('<circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/>')}</span><span class="kp-dr-lbl">How to Use</span><span class="kp-dr-ch" aria-hidden="true">›</span></button>
         <a class="kp-dr-link" href="/daily-tools.html#tool-feedback"><span class="kp-dr-ico" style="background:#2563eb;color:#fff" aria-hidden="true">${sv('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}</span><span class="kp-dr-lbl">Send Feedback</span><span class="kp-dr-ch" aria-hidden="true">›</span></a>
         <button type="button" class="kp-dr-link" data-dr-act="share"><span class="kp-dr-ico" style="background:#7c3aed;color:#fff" aria-hidden="true">${sv('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>')}</span><span class="kp-dr-lbl">Share App</span><span class="kp-dr-ch" aria-hidden="true">›</span></button>
@@ -1755,12 +1865,15 @@
         drawer.classList.add('is-open');
       });
       drawer.setAttribute('aria-hidden', 'false');
+      moreBtn.setAttribute('aria-expanded', 'true');
       document.documentElement.classList.add('kp-dr-lock');
     };
+    window.KP_OPEN_DRAWER = openDrawer;
     const closeDrawer = () => {
       bg.classList.remove('is-open');
       drawer.classList.remove('is-open');
       drawer.setAttribute('aria-hidden', 'true');
+      moreBtn.setAttribute('aria-expanded', 'false');
       document.documentElement.classList.remove('kp-dr-lock');
       setTimeout(() => { if (!drawer.classList.contains('is-open')) bg.hidden = true; }, 220);
     };
@@ -1862,6 +1975,7 @@
     moreBtn.className = 'kp-more-btn';
     moreBtn.setAttribute('aria-label', 'Open menu drawer');
     moreBtn.setAttribute('aria-controls', 'kp-app-drawer');
+    moreBtn.setAttribute('aria-expanded', 'false');
     moreBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
     nav.appendChild(moreBtn);
     moreBtn.addEventListener('click', e => {
@@ -1946,8 +2060,8 @@
   window.KP_TOOLS_LANG = lang;
   window.KP_SET_TOOLS_LANG = setLang;
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); injectAppShell(); initInstantNav(); });
+    document.addEventListener('DOMContentLoaded', () => { injectBar(); applyPage(); injectQuickSearch(); applyPwaAppShell(); injectAppShell(); initInstantNav(); });
   } else {
-    injectBar(); injectToolFeedbackBar(); applyPage(); enhanceUpiSupport(); injectQuickSearch(); applyPwaAppShell(); injectAppShell(); initInstantNav();
+    injectBar(); applyPage(); injectQuickSearch(); applyPwaAppShell(); injectAppShell(); initInstantNav();
   }
 })();
