@@ -1,7 +1,7 @@
 /* KP ToolVerse Service Worker — Hybrid: Stale-While-Revalidate for instant CSS/JS/icon load + Network-First (3.5s timeout fallback) for HTML pages. */
 'use strict';
 
-const CACHE = 'kp-toolverse-v40';
+const CACHE = 'kp-toolverse-v41';
 const CORE = [
   '/tools/bengali-calendar.html',
   '/tools/greetings.html',
@@ -14,7 +14,7 @@ const CORE = [
   '/presence.css',
   '/announcements.css',
   '/professional.css',
-  '/tools-ui.css?v=20270101p',
+  '/tools-ui.css?v=20270101q',
   '/tools/pdf-workspace.css?v=20270101o',
   '/tools/studio-catalog.css?v=20270101ap',
   '/tools/studio-icons.js?v=20270101j',
