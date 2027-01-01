@@ -275,7 +275,7 @@
  .dt-dropzone{padding:20px 14px}
 }
 </style>
-<link rel="stylesheet" data-kp-tools-ui href="/tools-ui.css?v=20270101p">
+<link rel="stylesheet" data-kp-tools-ui href="/tools-ui.css?v=20270101q">
 <link rel="stylesheet" href="/tools/support.css?v=20270101p">
 </head>
 <body id="top">
@@ -293,7 +293,7 @@
 <section class="hub-studio-hero dt-neo-hero" aria-labelledby="dt-hero-title">
 <div class="hub-hero-copy">
 <span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>KP ToolVerse · 100% On-Device</span>
-<h1 id="dt-hero-title">Your Daily Tool Studio.</h1>
+<h1 id="dt-hero-title">Your Daily <span class="kp-hero-rot" id="kp-hero-rot">PDF</span> Studio.</h1>
 <p>PDF, Photo, Forms, Calendar &amp; Calculators — fast, offline-ready, 100% private.</p>
 <div class="biz-actions">
 <a class="biz-btn primary" href="#tools-catalog">Open Studios ↓</a>
@@ -1960,5 +1960,17 @@
   .kp-ann-ticker{border:1px solid var(--kp-soft-border)!important;background:#141821!important;box-shadow:none!important}
   .kp-ann-ticker-label{background:#e11d48!important}
 </style>
+<script>
+(()=>{
+  const el=document.getElementById('kp-hero-rot');
+  if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const ws=['PDF','Photo','Calendar','Form & Sign','Calculator'];
+  let i=0;
+  setInterval(()=>{
+    el.classList.add('is-out');
+    setTimeout(()=>{i=(i+1)%ws.length;el.textContent=ws[i];el.classList.remove('is-out');},240);
+  },2400);
+})();
+</script>
 </body>
 </html>
