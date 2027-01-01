@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kp-verse.css">
-<link rel="stylesheet" href="analytics-dashboard.css?v=notice2">
-<script src="analytics-dashboard.js?v=notice2" defer></script>
+<link rel="stylesheet" href="analytics-dashboard.css?v=20270101a">
+<script src="analytics-dashboard.js?v=20270101a" defer></script>
 </head>
 <body class="ka-body">
 <div class="ka-aurora" aria-hidden="true"></div>
@@ -28,7 +28,7 @@
       <div class="ka-auth-brand-inner">
         <div class="ka-auth-brand-top">
           <a href="index.html" class="ka-brand ka-brand-light">
-            <svg class="ka-atom" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true"><ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-30 18 18)"/><ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(35 18 18)"/><circle cx="18" cy="18" r="3.4" fill="#22d3ee"/></svg>
+            <img src="/kp-toolverse-192.png" width="32" height="32" alt="">
             <span>KP</span><span class="ka-accent-txt">Verse.</span>
           </a>
           <span class="ka-live-badge"><i class="ka-beep-sm" aria-hidden="true"></i>Live</span>
@@ -144,7 +144,7 @@
 <div id="ka-report" class="ka-shell" hidden>
   <aside class="ka-sidebar" aria-label="Owner Hub navigation">
     <div class="ka-sidebar-head">
-      <a href="index.html" class="ka-brand"><span class="ka-brand-dot" aria-hidden="true"></span>KP <span>Verse.</span></a>
+      <a href="index.html" class="ka-brand"><img src="/kp-toolverse-192.png" width="32" height="32" alt="">KP <span>Verse.</span></a>
       <span class="ka-env-pill">Owner</span>
     </div>
 
@@ -452,9 +452,10 @@
         <div class="ka-card-head">
           <div>
             <h2>Site Controls</h2>
-            <p id="ka-ctrl-updated">Manage availability pill, KAI assistant, public links, and planned product statuses live — zero redeploy.</p>
+            <p id="ka-ctrl-updated">Manage site settings and ToolVerse payments.</p>
           </div>
-          <button type="button" id="ka-ctrl-save" class="ka-btn-primary">Save &amp; Publish Live</button>
+          <a class="ka-upi-jump" href="#ka-upi">UPI &amp; QR ↓</a>
+          <button disabled type="button" id="ka-ctrl-save" class="ka-btn-primary">Save &amp; Publish Live</button>
         </div>
 
         <div class="ka-grid-two">
@@ -509,11 +510,11 @@
           </div>
         </article>
 
-        <article class="ka-ann-card">
-          <h3>Daily Tools · Support via UPI <small style="font-weight:500;color:var(--ka-muted)">(shown cleanly on Free Tools)</small></h3>
+        <article class="ka-ann-card" id="ka-upi" tabindex="-1">
+          <h3>ToolVerse · Support via UPI</h3>
           <label class="ka-switch">
             <input type="checkbox" id="ka-ctrl-upi-enabled" checked>
-            <span>Show Support via UPI card on Daily Tools pages</span>
+            <span>Show Support Us on ToolVerse pages</span>
           </label>
           <div class="ka-ann-grid">
             <label class="ka-lbl">UPI ID
@@ -528,6 +529,15 @@
             <label class="ka-lbl">Short Note
               <input type="text" id="ka-ctrl-upi-note" maxlength="80" placeholder="Support KP Daily Tools">
             </label>
+          </div>
+          <div class="ka-upi-preview">
+            <div id="ka-upi-code" role="img" aria-label="Draft UPI QR code" hidden></div>
+            <div>
+              <strong>QR preview</strong>
+              <p id="ka-upi-details" role="status"></p>
+              <p>Scan to check the recipient in your UPI app. No payment is needed. Changes apply only after publishing.</p>
+              <a href="#ka-ctrl-save" class="ka-upi-jump">Review &amp; publish ↑</a>
+            </div>
           </div>
         </article>
 

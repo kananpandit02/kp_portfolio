@@ -1,0 +1,128 @@
+/* Shared footer and opt-in support sheet */
+body {
+  --tv-paper: #fff;
+  --tv-soft: #f5f6f8;
+  --tv-ink: #0f172a;
+  --tv-muted: #536176;
+  --tv-rule: rgb(15 23 42 / 12%);
+}
+[data-kp-theme="dark"] body {
+  --tv-paper: #12151c;
+  --tv-soft: #1e2330;
+  --tv-ink: #f8fafc;
+  --tv-muted: #b3bed0;
+  --tv-rule: rgb(255 255 255 / 14%);
+}
+body#top [data-support][hidden], #tv-support [hidden], #tv-support:not([open]),
+body#top .tv-result-support[hidden] { display: none !important }
+#tv-footer, #tv-support, .tv-result-support {
+  color: var(--tv-ink);
+  font: 500 14px/1.5 Inter,"Noto Sans Bengali",system-ui,sans-serif;
+  text-align: center;
+}
+#tv-footer {
+  width: min(1120px,calc(100% - 32px));
+  margin: 20px auto 0;
+  border-top: 1px solid var(--tv-rule);
+  padding: 12px 0 32px;
+}
+#tv-footer small { display: block; font-size: 12px; color: var(--tv-muted) }
+#tv-footer a { color: inherit; text-decoration: none }
+.tv-foot-links, .tv-result-support, .tv-pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+#tv-footer .tv-foot-links a, body#top #tv-footer button, body#top #tool-main :is(#studio,#img-studio) button.tv-support-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 10px;
+  background: transparent !important;
+  color: var(--tv-ink) !important;
+  font: 600 14px/1.35 Inter,"Noto Sans Bengali",system-ui,sans-serif;
+  cursor: pointer;
+}
+.tv-support-link svg { color: #ed526c }
+#tv-footer a:hover, .tv-support-link:hover { text-decoration: underline }
+.tv-result-support { border-top: 1px solid var(--tv-rule); color: var(--tv-muted); font-size: 13px }
+#tv-support {
+  width: min(414px,94vw);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--tv-rule);
+  border-radius: 22px;
+  background: var(--tv-paper);
+  box-shadow: 0 16px 60px #0003;
+  overscroll-behavior: contain;
+}
+#tv-support::backdrop { background: rgb(6 11 22 / 58%) }
+html:has(#tv-support[open]) { overflow: hidden }
+.tv-pay-body { display: grid; gap: 12px; padding: 22px; grid-template-columns: minmax(0,1fr) }
+.tv-pay-body > img { margin: auto; border-radius: 12px }
+#tv-support h2 { font-size: 21px; line-height: 1.25; color: inherit; margin: 0 22px }
+#tv-support p { color: var(--tv-muted); margin: 0 }
+#tv-support button, #tv-support #tv-pay, #tv-support input {
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 600;
+  padding: 8px;
+  border: 1px solid var(--tv-rule);
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--tv-paper);
+  color: var(--tv-ink);
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: none;
+}
+#tv-support #tv-pay, #tv-support button[aria-pressed=true] {
+  background: var(--tv-ink);
+  color: var(--tv-paper);
+  display: grid;
+  place-items: center;
+}
+#tv-support button:disabled, #tv-support #tv-pay[aria-disabled=true] { opacity: .48; cursor: default }
+#tv-support button[data-dismiss] { background: transparent; border: 0; color: var(--tv-muted) }
+.tv-pay-close { position: absolute; top: 8px; right: 8px; width: 44px; font-size: 24px !important }
+#tv-pay-choices { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px }
+.tv-pay-recipient { display: grid; padding: 9px; background: var(--tv-soft); border-radius: 12px; overflow-wrap: anywhere }
+#tv-pay-id { user-select: text; color: var(--tv-muted) }
+.tv-custom { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+#tv-support input { max-width: 48%; font-size: 16px; cursor: text }
+.tv-pay-actions button { flex: 1 }
+#tv-qr svg { display: block; background: white; width: min(210px,100%); height: auto; margin: auto }
+#tv-pay-status:empty { display: none }
+@media(max-width: 820px) {
+  #tv-footer { padding-bottom: calc(108px + env(safe-area-inset-bottom)) }
+  #tv-support { width: 100%; max-width: 100%; margin: auto auto 0; border-radius: 22px 22px 0 0 }
+  .tv-pay-body { padding: 18px 16px calc(14px + env(safe-area-inset-bottom)) }
+}
+@media print {
+  #tv-footer, #tv-support, .tv-result-support { display: none !important }
+}
+
+/* Do not duplicate the same invitation directly below a completed document. */
+body:has([data-support-result]:not([hidden]) .tv-result-support:not([hidden])):not(:has(.ks-browse)):not(.ks-browse) #tv-footer [data-support] { display: none !important }
+
+/* Keep amount choices and both payment paths within reach on short phones. */
+#tv-support { overflow-y: auto; box-sizing: border-box }
+#tv-support :is(.tv-pay-actions button, #tv-pay, .tv-custom) { min-width: 0; overflow-wrap: anywhere }
+#tv-support #tv-pay-choices { grid-template-columns: repeat(4,minmax(0,1fr)) }
+@media (max-width: 480px), (max-height: 680px) {
+  #tv-support { max-height: calc(100dvh - 12px - env(safe-area-inset-top)) }
+  #tv-support .tv-pay-body { gap: 8px; padding: 12px 12px calc(8px + env(safe-area-inset-bottom)) }
+  #tv-support .tv-pay-body > img { position: absolute; top: 14px; left: 14px; width: 34px; height: 34px; border-radius: 9px }
+  #tv-support h2 { display: grid; align-items: center; min-height: 40px; margin-inline: 42px; font-size: 17px; line-height: 1.3 }
+  #tv-support p { font-size: 13px; line-height: 1.4 }
+  #tv-support .tv-pay-recipient { padding: 6px }
+  #tv-support #tv-pay-choices button { padding-inline: 2px }
+  #tv-support input { min-width: 0 }
+}

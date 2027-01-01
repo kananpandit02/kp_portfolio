@@ -30,9 +30,8 @@
 <link rel="stylesheet" href="../innovation-hub.css">
 <link rel="stylesheet" href="../presence.css">
 <link rel="stylesheet" href="../announcements.css">
-<script defer src="../kp-brand.js"></script>
+<script src="/toolverse-brand.js?v=20270101k"></script>
 <link rel="stylesheet" href="../professional.css">
-<link rel="stylesheet" data-kp-tools-ui href="../tools-ui.css?v=20261230f">
 <style>
   .bc-time-panel{margin:0 14px 14px;padding:14px;border:1px solid #8b5cf655;border-radius:16px;line-height:1.65;background:#8b5cf509}
   .bc-time-panel input{font:inherit;border:1px solid #8b5cf580;background:transparent;color:inherit;padding:4px 8px;border-radius:10px}
@@ -156,10 +155,16 @@
     .bc-hero{padding:16px}
   }
 </style>
+<link rel="stylesheet" data-kp-tools-ui href="/tools-ui.css?v=20270101p">
+<link rel="stylesheet" href="./studio-catalog.css?v=20270101ap">
+<link rel="stylesheet" href="/tools/support.css?v=20270101p">
 </head>
-<body id="top">
+<body id="top" class="ks-page">
 <a class="biz-skip" href="#tool-main">Skip to main content</a>
-<div class="topbar"><nav class="nav wrap" aria-label="Main navigation"><a class="brand" href="/daily-tools.html" aria-label="KP ToolVerse">KP <span>ToolVerse.</span></a><div class="navlinks"><a href="/daily-tools.html">All Tools</a><a href="/tools/pdf-merge.html">PDF Studio</a><a href="/tools/image-resizer.html">Image Studio</a><a href="/tools/age-calculator.html">Calc Studio</a></div><button class="kp-theme" type="button" aria-label="Switch to dark appearance" aria-pressed="false">Dark</button></nav></div>
+<div class="topbar tv-header"><nav class="nav wrap" aria-label="KP ToolVerse">
+  <a class="brand" href="/daily-tools.html" aria-label="KP ToolVerse — All Studios"><img src="/kp-toolverse-192.png" alt="" width="28" height="28">KP <span>ToolVerse</span></a>
+  <button class="kp-theme" type="button" aria-label="Switch appearance" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="tv-moon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/><g class="tv-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
+</nav></div>
 
 <main class="biz wrap bc-wrap" id="tool-main">
   <div class="hub-back-nav">
@@ -167,7 +172,7 @@
     <nav class="hub-sibling-links" aria-label="Daily tools"><a href="/tools/bengali-calendar.html" aria-current="page">পঞ্জিকা</a><a href="/tools/age-calculator.html">AGE</a><a href="/tools/pdf-merge.html">PDF</a><a href="/tools/image-resizer.html">IMG</a><a href="/tools/qr-generator.html">QR</a></nav>
   </div>
 
-  <section class="bc-hero">
+  <section data-ks-for="month hol mar sub tit" class="bc-hero">
     <div class="bc-hero-main">
       <span class="bc-today-badge">আজ · TODAY · বাংলা পঞ্জিকা</span>
       <h1 id="bc-hero-bn">বাংলা ও ইংরেজি ক্যালেন্ডার</h1>
@@ -180,7 +185,7 @@
     </div>
   </section>
 
-  <section class="bc-card" aria-label="Bengali and English Calendar">
+  <section data-ks-for="month hol mar sub tit" class="bc-card" aria-label="Bengali and English Calendar">
     <div class="bc-nav">
       <button type="button" class="bc-nbtn" id="bc-prev" aria-label="Previous month">‹</button>
       <div class="bc-mtitle">
@@ -211,7 +216,7 @@
     </div>
   </section>
 
-  <section class="bc-card">
+  <section data-ks-for="month hol mar sub tit" class="bc-card">
     <div class="bc-detail" id="bc-detail"></div>
     <div class="bc-pgrid" id="bc-pgrid"></div>
     <section class="bc-time-panel">
@@ -233,7 +238,7 @@
     <div class="bc-note">কলকাতা · তিথি ও নক্ষত্র সূর্যোদয় অনুযায়ী। Astronomy Engine ও আনুমানিক লাহিড়ী অয়নাংশ ব্যবহৃত। বাংলা তারিখ স্থির ১৫ এপ্রিল ভিত্তিক। অনুষ্ঠানের আগে স্থানীয় পঞ্জিকা মিলিয়ে নিন।</div>
   </section>
 
-  <div class="bc-tabs" id="bc-tabs" role="tablist">
+  <div data-ks-for="month hol mar sub tit" class="bc-tabs" id="bc-tabs" role="tablist">
     <button type="button" class="bc-tab act" data-f="all">সব (All Events)</button>
     <button type="button" class="bc-tab" data-f="hol">🎉 ছুটি ও উৎসব (Holidays)</button>
     <button type="button" class="bc-tab" data-f="mar">💍 শুভ বিবাহ (Marriage)</button>
@@ -241,11 +246,11 @@
     <button type="button" class="bc-tab" data-f="tit">🌙 পূর্ণিমা / অমাবস্যা / একাদশী</button>
   </div>
 
-  <section class="bc-card">
+  <section data-ks-for="month hol mar sub tit" class="bc-card">
     <div class="bc-ev-list" id="bc-ev-list"></div>
   </section>
 
-  <section class="bc-card">
+  <section data-ks-for="dates" class="bc-card">
     <div style="padding:16px 16px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
       <div>
         <strong style="font-size:1.02rem;display:block">📅 English → বাংলা তারিখ কনভার্টার (Date Converter)</strong>
@@ -689,7 +694,10 @@
   renderGrid(); renderDetail(selected); renderEventsList();
 })();
 </script>
-<div class="wrap"><footer class="footer kp-gw-footer"><div class="footer-main"><a class="footer-brand" href="/index.html#home">KP Verse<span>.</span></a><p class="footer-note">Building intelligent systems, one idea at a time.</p></div><div class="footer-bottom"><span>© <span data-kp-year>2026</span> Kanan Pandit. All rights reserved.</span><a href="/daily-tools.html" class="back-to-top">← Daily Tools</a><a href="#top" class="back-to-top">Top ↑</a></div></footer></div>
-<script src="../tools-i18n.js?v=20261230f" defer></script>
+<footer id="tv-footer"></footer>
+<script src="./studio-icons.js?v=20270101j" defer></script>
+<script src="./studio-catalog.js?v=20270101p" defer></script>
+<script src="../tools-i18n.js?v=20270101l" defer></script>
+<script src="/tools-upi.js?v=20270101n" defer></script>
 </body>
 </html>

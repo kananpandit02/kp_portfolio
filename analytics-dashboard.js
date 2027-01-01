@@ -526,6 +526,11 @@
 
   function showTab(name) {
     activeTab = name;
+    const nav = document.querySelector('.ka-nav');
+    const tab = nav?.querySelector('[data-ka-tab="'+name+'"]');
+    if (tab && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollLeft += tab.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - tab.offsetWidth)/2;
+    }
     if ($('ka-view-title')) $('ka-view-title').textContent = VIEW_TITLES[name] || 'Overview';
     document.querySelectorAll('[data-ka-tab]').forEach(btn => {
       const on = btn.dataset.kaTab === name;
@@ -1161,7 +1166,63 @@
     });
   }
 
+  const upiField = key => $('ka-ctrl-upi-' + key);
+  const preview = $('ka-upi-code');
+  const details = $('ka-upi-details');
+  let qrLoading = false, previewTimer;
+  function upiError() {
+    if (!upiField('enabled').checked) return '';
+    if (!/^[^@\s]+@[^@\s]+$/.test(upiField('id').value.trim())) return 'Enter a UPI ID such as name@bank.';
+    if (!upiField('name').value.trim()) return 'Enter the recipient name.';
+    const amount = upiField('amount').value.trim();
+    if (amount && (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount)<1)) return 'Enter ₹1 or more with up to two decimal places, or leave the amount blank.';
+    return '';
+  }
+  function previewUpi() {
+    clearTimeout(previewTimer);
+    preview.hidden = true;
+    preview.replaceChildren();
+    if (!upiField('enabled').checked) {
+      details.textContent = 'Support Us is switched off in this draft.';
+      return;
+    }
+    const error = upiError();
+    if (error) { details.textContent = error; return; }
+    if (!window.qrcode) {
+      details.textContent = 'Preparing preview…';
+      if (qrLoading) return;
+      qrLoading = true;
+      const script = document.createElement('script');
+      script.src = '/tools/vendor/qrcode-1.4.4.js';
+      script.onload = () => { qrLoading = false; previewUpi(); };
+      script.onerror = () => { qrLoading = false; details.textContent = 'Preview unavailable. Check your connection and edit a field to retry.'; };
+      document.head.append(script);
+      return;
+    }
+    const pa = upiField('id').value.trim(), pn = upiField('name').value.trim();
+    const amount = upiField('amount').value.trim();
+    const params = new URLSearchParams({pa,pn});
+    if (amount) params.set('am',Number(amount).toFixed(2));
+    params.set('cu','INR');
+    params.set('tn',upiField('note').value.trim() || 'Support KP Daily Tools');
+    details.textContent = [pn,pa,amount ? '₹'+amount : 'Any amount'].join(' · ');
+    try {
+      const code = window.qrcode(0,'M');
+      code.addData('upi://pay?'+params.toString().replaceAll('+','%20'));
+      code.make();
+      preview.innerHTML = code.createSvgTag(4,16);
+      preview.hidden = false;
+    } catch { details.textContent = 'Unable to generate this QR. Check the payment details.'; }
+  }
+  $('ka-upi').addEventListener('input',()=>{
+    preview.hidden = true;
+    details.textContent = '';
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(previewUpi,180);
+  });
+
   async function loadSiteControls() {
+    $('ka-ctrl-save').disabled = true;
     try {
       const r = await apiFetch('/api/admin/records', { method: 'POST', body: JSON.stringify({ action: 'getSiteControls' }) });
       if (r.status === 401) { lock('Session expired. Please sign in again.'); return; }
@@ -1176,6 +1237,8 @@
       };
       if (data.updatedAt) $('ka-ctrl-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live across KP Verse within ~30–60s.`;
       renderSiteControls();
+      previewUpi();
+      $('ka-ctrl-save').disabled = false;
     } catch {
       toast('Could not load Site Controls', true);
     }
@@ -1183,6 +1246,11 @@
 
   $('ka-ctrl-save')?.addEventListener('click', async () => {
     const btn = $('ka-ctrl-save');
+    if (upiError()) {
+      previewUpi();
+      $('ka-upi').focus();
+      return;
+    }
     btn.disabled = true;
     const payload = {
       availability: {
@@ -1216,6 +1284,7 @@
       ctrlState = data.config;
       $('ka-ctrl-updated').textContent = `Last published ${fmtDate(data.updatedAt)} · Live across KP Verse within ~30–60s.`;
       renderSiteControls();
+      previewUpi();
       toast('Site controls published live!');
     } catch {
       toast('Save failed — try again', true);
