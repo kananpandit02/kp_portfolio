@@ -1,7 +1,7 @@
 // PDF Studio: local adapters and export pipeline. No document data leaves the tab.
 window.PDFStudioEngine=(()=>{
  'use strict';
- const base=new URL('./pdf-assets/',document.currentScript.src);
+ const base=new URL('./pdf-assets/',(document.currentScript&&document.currentScript.src)||location.href);
  const loads=new Map();
  function load(name){
   if(!loads.has(name))loads.set(name,new Promise((resolve,reject)=>{

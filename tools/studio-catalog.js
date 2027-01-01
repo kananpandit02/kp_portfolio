@@ -6,6 +6,7 @@
       ['Edit & resize', 'ছবি সম্পাদনা', 'फ़ोटो एडिट करें', [
         ["resize","Resize & KB","Change size or format","মাপ বা সাইজ বদলান","आकार बदलें","scaling"],
         ["crop","Crop & Edit","Trim, rotate or flip","কাটুন বা ঘোরান","काटें या घुमाएँ","crop"],
+        ["draw","Draw & Text","Mark, highlight or label","আঁকুন বা নাম লিখুন","चित्र पर लिखें","file-pen-line"],
         ["blur","Privacy Blur","Hide sensitive details","তথ্য ঢেকে দিন","जानकारी छिपाएँ","blend"],
         ["batch","Batch ZIP","Resize multiple photos","একসঙ্গে অনেক ছবি","कई फ़ोटो बदलें","folder-archive"]
       ]],

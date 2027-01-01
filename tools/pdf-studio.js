@@ -1,6 +1,18 @@
 (()=>{
  'use strict';
- const E=window.PDFStudioEngine,$=id=>document.getElementById(id);
+ let E=window.PDFStudioEngine;const $=id=>document.getElementById(id);
+ let engineLoad;
+ async function ensureEngine(){
+  if(E||window.PDFStudioEngine)return (E=window.PDFStudioEngine);
+  if(!engineLoad)engineLoad=new Promise((resolve,reject)=>{
+   const s=document.createElement('script');
+   s.src=new URL('./pdf-engine.js?v=20270102j',location.href).href;
+   s.onload=()=>{E=window.PDFStudioEngine;E?resolve(E):reject(Error('PDF engine failed to initialize'));};
+   s.onerror=()=>{engineLoad=null;reject(Error('Could not load PDF engine (pdf-engine.js)'));};
+   document.head.append(s);
+  });
+  return engineLoad;
+ }
  const root=$('studio'),all=q=>Array.from(root.querySelectorAll(q));
  const modes={
   merge:['Merge','যুক্ত করুন','Combine files (ফাইল জুড়ুন)','Add PDFs or photos, then arrange the pages. (ফাইল বেছে পৃষ্ঠা সাজান।)','Create PDF (তৈরি করুন)','M4 3h10v4M4 3v13h4M9 8h11v13H9zM12 14h5m-2.5-2.5v5'],
@@ -225,12 +237,13 @@
   const total=files.reduce((n,f)=>n+f.size,0);
   if(total>50000000&&!await ask('Large files may exceed device memory. Continue? (বড় ফাইল, এগোবেন?)'))return;
   await run('Opening files (ফাইল খুলছে)',async signal=>{
+   const eng=await ensureEngine();
    const added=[],failures=[];
    for(const [i,file] of files.entries()){
     if(signal.aborted){reclaim();abort();}
     progress('Opening '+(i+1)+' / '+files.length+' · '+file.name,i/files.length);
     try{
-     const src=await E.source(file,ask,signal);
+     const src=await eng.source(file,ask,signal);
      if(signal.aborted){src.doc?.destroy();abort();}
      inputs.add(src);
      for(let j=0;j<src.count;j++)added.push(newPage(src,j));

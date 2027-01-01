@@ -13,9 +13,15 @@
   sign:['Signature','স্বাক্ষর','Signature Background Cleaner (সই পরিষ্কার)','Remove paper background cleanly with black or blue ink.','Export Clean Sign (সই সেভ করুন)','M4 17l4-1 10-10-3-3L5 13l-1 4zM14 6l3 3M4 21h16'],
   blur:['Blur','ব্লার','Aadhaar & Privacy Blur (তথ্য লুকান)','Drag over sensitive details to blur, pixelate or blackout.','Save Safe Copy (সেভ করুন)','M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
   idcard:['ID Card','আইডি কার্ড','ID / PVC Card Print Sheet (সামনে ও পেছনে)','Print Front & Back of Aadhaar, PAN, or Voter card at exact size.','Create ID Sheet (শিট তৈরি করুন)','M2 5h20v14H2zM6 10h4M6 14h6M15 9h3v5h-3z'],
+  draw:['Draw & Text','আঁকুন ও লিখুন','Draw & Text (ছবিতে আঁকুন ও লিখুন)','Draw with your finger, highlight a detail or tap to place a name.','Create marked PNG (তৈরি করুন)','M4 20l4-1L21 6l-3-3L5 16zM15 6l3 3'],
   batch:['Batch ZIP','একাধিক ছবি','Batch Resize & Convert (একসাথে ZIP)','Convert or resize many photos at once and download as ZIP.','Convert & ZIP (ZIP তৈরি করুন)','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z']
  };
  const KEYS=Object.keys(MODES);
+ const launch=new URLSearchParams(location.search);
+ const exam=['photo','sign'].includes(launch.get('exam'))&&['w','h','kb'].every(k=>{
+  const n=Number(launch.get(k));
+  return Number.isInteger(n)&&n>=(k==='kb'?1:16)&&n<=(k==='kb'?50000:6000);
+ });
 
  const PRESETS=[
   {label:'Custom',w:0,h:0,kb:50,bgTip:''},
@@ -47,10 +53,12 @@
  let cropDrag=null;
  let blurRects=[];      // [{x,y,w,h}] in normalized [0..1]
  let blurDrag=null;
+ let marks=[],draft=null;
  let activeSlot='main'; // 'main' | 'second'
  let ratioLock=true;
  let editState={rot:0,flipH:1,flipV:1,filter:'original',bri:0,con:0,sat:0};
- let aiSegmenterPromise=null,aiMaskCache=null,aiFailed=false,aiBusy=false;
+ let aiSegmenterPromise=null,aiMaskCache=null,aiFailed=false,maskJob=null;
+ let building=false,revision=0;
  let bgTransparent=false;
  let histPast=[],histFuture=[];
 
@@ -58,7 +66,15 @@
  const mkBtn=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b;};
  const fmt=n=>n>=1e6?(n/1e6).toFixed(2)+' MB':n>=1000?(n/1000).toFixed(1)+' KB':n+' B';
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
- const say=t=>{$('is-notice').textContent=t||'';if(t)$('is-notice').scrollIntoView({block:'nearest'});};
+ let noticeTimer;
+ const say=(t,brief=false)=>{
+  clearTimeout(noticeTimer);
+  const notice=$('is-notice');
+  notice.classList.toggle('is-reset-note',brief);
+  notice.textContent=t||'';
+  if(brief)noticeTimer=setTimeout(()=>say(''),3500);
+  else if(t)notice.scrollIntoView({block:'nearest'});
+ };
  const val=id=>$(id).value;
  const num=id=>Number($(id).value);
  const chk=id=>$(id).checked;
@@ -70,6 +86,8 @@
  }
 
  function clearResult(){
+  revision++;
+  if(maskJob&&!building&&!needsMask(maskJob.src))progress();
   if(result){URL.revokeObjectURL(result.url);result=null;}
   $('is-result').hidden=true;
  }
@@ -119,7 +137,13 @@
  }
 
  function openMode(){
-  mode=currentMode();clearResult();say('');
+  draft=null;
+  mode=currentMode();
+  if(mode==='draw')updateMarkTools();
+  if(maskJob&&!building&&!needsMask(maskJob.src))progress();
+  const nextGroup=['batch','idcard','sign'].includes(mode)?mode:'photo';
+  if(group!==nextGroup){current=null;group=nextGroup;}
+  clearResult();say('');
   $('is-more-tools').hidden=true;$('is-more').setAttribute('aria-expanded','false');
   $('is-more').innerHTML=icon(KEYS.indexOf(mode)>2?mode:'more').replace('<span>',' ▾<span>');
   $('is-more').setAttribute('aria-pressed',String(KEYS.indexOf(mode)>2));
@@ -127,6 +151,10 @@
   all('[data-sec]').forEach(s=>s.hidden=!s.dataset.sec.split(' ').includes(mode));
   $('is-title').textContent=MODES[mode][2];
   $('is-hint').textContent=MODES[mode][3];
+  if(exam&&mode==='resize'){
+   $('is-title').textContent=launch.get('exam')==='sign'?'Exam Signature':'Exam Photo';
+   $('is-hint').textContent=launch.get('w')+' × '+launch.get('h')+' px · '+launch.get('kb')+' KB · JPG';
+  }
   $('is-build').textContent=MODES[mode][4];
 
   if(mode!=='crop'){
@@ -137,7 +165,8 @@
   $('is-drop-single').hidden=dual;
   $('is-drop-dual').hidden=!dual;
   const cur=activeMain();
-  $('is-batch-box').hidden=mode!=='batch'||!batchItems.length;
+  const inBatch=mode==='batch'&&(batchItems.length>0||!!current);
+  $('is-batch-box').hidden=!inBatch;
   $('is-stage-box').hidden=mode==='batch'||!cur;
   if(mode==='join'){
    $('is-slot1-title').textContent='① Passport Photo (ছবি)';
@@ -146,12 +175,15 @@
    $('is-slot1-title').textContent='① Card Front (সামনের দিক)';
    $('is-slot2-title').textContent='② Card Back (পেছনের দিক)';
   }
-  const hasContent=mode==='batch'?batchItems.length>0:!!cur;
+  const hasContent=mode==='batch'?inBatch:!!cur;
+  $('is-desk').dataset.mode=mode;
+  $('is-desk').dataset.title=MODES[mode][0];
   $('is-desk').classList.toggle('active',hasContent);
   $('is-options').hidden=!hasContent;
   $('is-drop-single').classList.toggle('compact',hasContent);
   $('is-count').hidden=!hasContent;
-  $('is-fresh').hidden=!hasContent;
+  $('is-history').hidden=!hasContent;
+  if(!current||!hasContent)resetHistory();
   $('is-file').multiple=mode==='batch';
   updatePreview();
  }
@@ -175,15 +207,17 @@
   say('');clearResult();
   try{
    if(mode==='batch'){
+    const previousCount=batchItems.length;
     for(const f of files){
      try{
       const loaded=await loadImage(f);
-      const thumb=URL.createObjectURL(f);
-      batchItems.push({...loaded,url:thumb});
+      batchItems.push(loaded);
      }catch{}
     }
+    if(batchItems.length===previousCount)return say('Choose a JPG, PNG or WebP image.');
     renderBatch();
-    openMode();
+    record();openMode();
+    $('is-desk').dispatchEvent(new Event('is-files-loaded'));
     return;
    }
    const loaded=await loadImage(files[0]);
@@ -202,15 +236,27 @@
     aiMaskCache=null;
     editState={rot:0,flipH:1,flipV:1,filter:'original',bri:0,con:0,sat:0};
     cropBox={x:.08,y:.08,w:.84,h:.84};
-    blurRects=[];
+    blurRects=[];marks=[];draft=null;
     $('is-w').value=loaded.w;
     $('is-h').value=loaded.h;
     $('is-unit').value='px';
+    if(mode==='resize'){
+     const preset=PRESETS[Number(launch.get('preset'))];
+     if(exam){
+      $('is-w').value=launch.get('w');$('is-h').value=launch.get('h');
+      $('is-kb').value=launch.get('kb');$('is-fmt').value='image/jpeg';
+      $('is-fit').value='fit';
+     }else if(preset?.w){
+      $('is-w').value=preset.w;$('is-h').value=preset.h;
+     }
+    }
     $('is-filename').value=(loaded.name.replace(/\.[^.]+$/,'')||'image')+'-studio';
     if(mode==='join')renderDualThumbs();
    }
+   if(activeSlot==='second')record();else current=null;
    activeSlot='main';
    openMode();
+   $('is-desk').dispatchEvent(new Event('is-files-loaded'));
   }catch(e){say(e.message||'Could not load image.');}
  }
 
@@ -222,16 +268,19 @@
  }
 
  function renderBatch(){
-  const grid=$('is-batch-grid');grid.replaceChildren();
+  const grid=$('is-batch-grid');
+  grid.querySelectorAll('img').forEach(im=>URL.revokeObjectURL(im.src));
+  grid.replaceChildren();
+  if(!batchItems.length)grid.textContent='Queue empty. Undo to restore images or add files.';
   batchItems.forEach((item,i)=>{
    const card=el('div',null,'is-batch-card');
-   const im=el('img');im.src=item.url;im.alt=item.name;
+   const im=el('img');im.src=URL.createObjectURL(item.file);im.alt=item.name;
    const nm=el('strong',item.name);nm.title=item.name;
    const info=el('small',`${item.w}×${item.h} · ${fmt(item.size)}`);
-   const rm=mkBtn('Remove ×',()=>{URL.revokeObjectURL(item.url);batchItems.splice(i,1);renderBatch();openMode();},'is-chip');
+   const rm=mkBtn('Remove ×',()=>{batchItems.splice(i,1);record();renderBatch();openMode();},'is-chip');
    card.append(im,nm,info,rm);grid.append(card);
   });
-  $('is-count').textContent=`${batchItems.length} images`;
+  $('is-count').textContent=`${batchItems.length} ${batchItems.length===1?'image':'images'}`;
  }
 
  /* ===== Core rendering helpers ===== */
@@ -844,7 +893,7 @@
   const nh=Math.max(1,Math.round(renderSrc.height*scale));
   // Only reallocate canvas backing store when dimensions actually change (prevents white/checkerboard flashing!)
   if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh;}
-  if(mode==='resize'||mode==='crop'||mode==='sign')ctx.clearRect(0,0,nw,nh);
+  ctx.clearRect(0,0,nw,nh);
   if(mode==='sign'&&chk('is-sign-trans')){
    cv.style.background='repeating-conic-gradient(#e2e8f0 0% 25%,#ffffff 0% 50%) 50% / 16px 16px';
   }else{
@@ -854,6 +903,7 @@
    cv.style.maxHeight='220px';cv.style.width='auto';cv.style.maxWidth='100%';cv.style.margin='auto';cv.style.display='block';
   }
   ctx.drawImage(renderSrc,0,0,nw,nh);
+  if(mode==='draw')paintMarks(cv);
   runOfficialPhotoCheck(cur.bitmap);
 
   if(mode==='crop'){
@@ -868,7 +918,7 @@
    });
    ctx.restore();
   }
-  cv.classList.toggle('interactive',mode==='crop'||mode==='blur');
+  cv.classList.toggle('interactive',mode==='crop'||mode==='blur'||mode==='draw');
   stageInfo.textContent=`${cur.w} × ${cur.h} px · ${fmt(cur.size)}`;
   $('is-count').textContent=`${cur.w}×${cur.h} · ${fmt(cur.size)}`;
  }
@@ -959,9 +1009,57 @@
   return aiSegmenterPromise;
  }
 
- async function computeAiMask(src){
+ const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+ const needsMask=src=>mainImg?.bitmap===src&&chk('is-bg-replace')&&['resize','crop','passport'].includes(mode);
+ function progress(title='',note=''){
+  const btn=$('is-build'),busy=!!title;
+  $('is-progress-title').textContent=title;
+  $('is-progress-note').textContent=note;
+  $('is-progress').hidden=!busy;
+  btn.disabled=busy;
+  btn.setAttribute('aria-busy',String(busy));
+  btn.textContent=title||MODES[mode][4];
+ }
+ function computeAiMask(src){
+  if(aiMaskCache?.src===src)return Promise.resolve(aiMaskCache.mask);
+  if(maskJob?.src===src){
+   if($('is-progress').hidden)progress(languageText('Changing background…','ব্যাকগ্রাউন্ড বদলাচ্ছে…','बैकग्राउंड बदल रहा है…'));
+   return maskJob.promise;
+  }
+  // MediaPipe has one results callback. Serialize requests when the photo changes.
+  const previous=maskJob?.promise;
+  const job={src};
+  job.promise=(async()=>{
+   if(previous)await previous.catch(()=>{});
+   if(!needsMask(src))return;
+   const first=!aiSegmenterPromise;
+   progress(first?languageText('Loading background AI…','ব্যাকগ্রাউন্ড AI লোড হচ্ছে…','बैकग्राउंड AI लोड हो रहा है…')
+    :languageText('Changing background…','ব্যাকগ্রাউন্ড বদলাচ্ছে…','बैकग्राउंड बदल रहा है…'),
+    first?languageText('The first use may take longer.','প্রথমবার একটু বেশি সময় লাগতে পারে।','पहली बार थोड़ा समय लग सकता है।'):'');
+   await nextPaint();
+   return runMask(src);
+  })().finally(()=>{
+   if(maskJob===job){
+    maskJob=null;
+    if(!building)progress();
+   }
+  });
+  maskJob=job;
+  return job.promise;
+ }
+ async function runMask(src){
   if(aiMaskCache?.src===src)return aiMaskCache.mask;
-  const seg=await getAiSegmenter();
+  let timer,seg;
+  try{
+   seg=await Promise.race([getAiSegmenter(),new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(new Error('AI load timeout')),30000);
+   })]);
+  }catch(error){aiFailed=true;throw error;}
+  finally{clearTimeout(timer);}
+  if(!needsMask(src))return;
+  progress(languageText('Changing background…','ব্যাকগ্রাউন্ড বদলাচ্ছে…','बैकग्राउंड बदल रहा है…'),
+   languageText('Processing on your device','আপনার ডিভাইসেই কাজ চলছে','आपके डिवाइस पर काम जारी है'));
+  await nextPaint();
   const maxSide=960,scale=Math.min(1,maxSide/Math.max(src.width,src.height));
   const input=makeCanvas(src.width*scale,src.height*scale);
   input.getContext('2d').drawImage(src,0,0,input.width,input.height);
@@ -976,7 +1074,7 @@
    });
    Promise.resolve(seg.send({image:input})).catch(err=>{clearTimeout(timer);reject(err);});
   });
-  aiMaskCache={src,mask:maskCanvas};
+  if(mainImg?.bitmap===src)aiMaskCache={src,mask:maskCanvas};
   return maskCanvas;
  }
 
@@ -1049,20 +1147,17 @@
  }
 
  async function ensureAiMaskAndRedraw(){
-  if(!mainImg||!chk('is-bg-replace')||aiBusy)return;
+  if(!mainImg||!chk('is-bg-replace'))return;
   if(aiMaskCache?.src===mainImg.bitmap){drawOverlayStage();return;}
-  if(aiFailed){drawOverlayStage();return;}
-  aiBusy=true;
-  say('Removing background with AI (একটু অপেক্ষা করুন)…');
-  try{
-   await computeAiMask(mainImg.bitmap);
-   say('');
-  }catch{
-   say('AI offline — plain-color BG mode used (এক রঙের ব্যাকগ্রাউন্ডে সেরা).');
-  }finally{
-   aiBusy=false;
-   drawOverlayStage();
-  }
+  const src=mainImg.bitmap;
+  say('');
+  if(!aiFailed)try{await computeAiMask(src);}catch{}
+  if(!needsMask(src))return;
+  drawOverlayStage();
+  if(aiMaskCache?.src===src)say(languageText('✓ Background updated','✓ ব্যাকগ্রাউন্ড বদলেছে','✓ बैकग्राउंड बदल गया'),true);
+  else say(languageText('AI unavailable. Using basic background removal. Check the edges.',
+   'AI লোড হয়নি। সাধারণ পদ্ধতি ব্যবহার করা হয়েছে। ছবির কিনারা দেখে নিন।',
+   'AI उपलब्ध नहीं है। सामान्य तरीके से बैकग्राउंड हटाया है। किनारे जाँचें।'));
  }
 
  /* Fallback flood-fill plain photo background from top/left/right borders (when offline). */
@@ -1250,9 +1345,92 @@
    paintCropOverlayOnly();
   }else cropFrameCanvas=null;
  };
+ // Committed strokes use normalized coordinates and are shared across undo states.
+ // Only the in-progress stroke is mutable. Export paints at source resolution.
+ const markTool=$('is-mark-tool');
+ function updateMarkTools(){
+  const text=markTool.value==='text';
+  $('is-mark-label').hidden=!text;
+  $('is-mark-help').textContent=text
+   ?languageText('Type a name, then tap the photo to place it.','নাম লিখে ছবির যেখানে চান সেখানে চাপুন।','नाम लिखें और तस्वीर पर टैप करें।')
+   :languageText('Drag on the image. Undo removes the last mark.','ছবিতে আঙুল টানুন। শেষ দাগ মুছতে Undo চাপুন।','तस्वीर पर खींचें। आखिरी निशान हटाने के लिए Undo दबाएँ।');
+  $('is-mark-remove').disabled=!marks.length;
+  $('is-mark-apply').disabled=!marks.length;
+  for(const sw of $('is-mark-swatches').children)sw.setAttribute('aria-pressed',String(sw.value===val('is-mark-color')));
+ }
+ for(const [name,color] of Object.entries({Red:'#e11d48',Blue:'#2563eb',Green:'#059669',Yellow:'#facc15',Black:'#111827',White:'#ffffff'})){
+  const sw=mkBtn('',()=>{$('is-mark-color').value=color;updateMarkTools();});
+  sw.title=name;sw.setAttribute('aria-label',name);sw.value=color;
+  sw.style.setProperty('--mark',color);
+  $('is-mark-swatches').append(sw);
+ }
+ markTool.onchange=updateMarkTools;
+ $('is-mark-color').oninput=updateMarkTools;
+ $('is-rs-draw').onclick=()=>navigate('draw');
+ $('is-mark-remove').onclick=()=>{marks=[];updateMarkTools();updatePreview();};
+ $('is-mark-apply').onclick=()=>{
+  if(!mainImg||!marks.length)return;
+  mainImg={...mainImg,bitmap:markedBitmap()};marks=[];aiMaskCache=null;
+  record();navigate('resize');
+ };
+ function paintMarks(target){
+  const ctx=target.getContext('2d'),w=target.width,h=target.height;
+  const unit=Math.min(w,h)/500;
+  for(const mark of draft?[...marks,draft]:marks){
+   const {tool,color,size,points,text}=mark;
+   const [a,b]=points[0],[u,v]=points[points.length-1];
+   const x=a*w,y=b*h,endX=u*w,endY=v*h;
+   ctx.save();
+   ctx.strokeStyle=ctx.fillStyle=color;
+   ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=size*unit;
+   ctx.beginPath();
+   if(tool==='text'){
+    const px=(size*3+14)*unit;
+    ctx.font='bold '+px+'px "Noto Sans Bengali",system-ui,sans-serif';
+    ctx.textBaseline='middle';
+    const width=Math.min(ctx.measureText(text).width,w*.96);
+    ctx.fillText(text,clamp(endX-width/2,0,w-width),clamp(endY,px*.65,h-px*.65),w*.96);
+   }else if(tool==='box'){
+    ctx.strokeRect(x,y,endX-x,endY-y);
+   }else if(tool==='arrow'){
+    const angle=Math.atan2(endY-y,endX-x);
+    const length=Math.min(Math.hypot(endX-x,endY-y)*.5,unit*(size*2+15));
+    ctx.moveTo(x,y);ctx.lineTo(endX,endY);
+    for(const dir of [-.55,.55]){
+     ctx.moveTo(endX,endY);
+     ctx.lineTo(endX-length*Math.cos(angle+dir),endY-length*Math.sin(angle+dir));
+    }
+    ctx.stroke();
+   }else{
+    if(tool==='highlight'){ctx.globalAlpha=.4;ctx.lineWidth*=4;}
+    ctx.moveTo(x,y);
+    for(const [px,py] of points)ctx.lineTo(px*w,py*h);
+    ctx.stroke();
+   }
+   ctx.restore();
+  }
+ }
+ function markedBitmap(){
+  const out=makeCanvas(mainImg.bitmap.width,mainImg.bitmap.height);
+  out.getContext('2d').drawImage(mainImg.bitmap,0,0);
+  paintMarks(out);
+  return out;
+ }
+ cv.onpointercancel=()=>{if(draft){draft=null;updatePreview();}};
+
  cv.onpointerdown=e=>{
   if(!mainImg||!e.isPrimary)return;
   const [x,y]=cvNorm(e);
+  if(mode==='draw'){
+   const tool=markTool.value,text=val('is-mark-text').trim();
+   if(tool==='text'&&!text){
+    say(languageText('Enter text first.','??? ??? ?? ???? ????','???? ??? ??????'),true);
+    if($('is-mark-text').getClientRects().length)$('is-mark-text').focus();
+    return;
+   }
+   draft={tool,text,size:num('is-mark-size'),color:val('is-mark-color'),points:[[x,y]]};
+   cv.setPointerCapture(e.pointerId);updatePreview();return;
+  }
   if(mode==='crop'){
    if(!cropFrameCanvas)drawOverlayStage();
    const hit=cropHitTest(x,y);
@@ -1263,6 +1441,9 @@
   }
  };
  cv.onpointermove=e=>{
+  if(draft&&cv.hasPointerCapture(e.pointerId)){
+   draft.points.push(cvNorm(e));updatePreview();return;
+  }
   const [x,y]=cvNorm(e);
   if(mode==='crop'&&!cropDrag&&mainImg){
    const hit=cropHitTest(x,y);
@@ -1295,12 +1476,17 @@
   }
  };
  cv.onpointerup=e=>{
-  if(mode==='crop'&&cropDrag){cropDrag=null;paintCropOverlayOnly();}
+  if(draft&&e.isPrimary){
+   draft.points.push(cvNorm(e));
+   marks=[...marks,draft];draft=null;
+   updateMarkTools();record();updatePreview();return;
+  }
+  if(mode==='crop'&&cropDrag){cropDrag=null;paintCropOverlayOnly();record();}
   if(mode==='blur'&&blurDrag){
    const [x,y]=cvNorm(e);
    const rw=Math.abs(x-blurDrag.x),rh=Math.abs(y-blurDrag.y);
    if(rw>.015&&rh>.015)blurRects.push({x:Math.min(x,blurDrag.x),y:Math.min(y,blurDrag.y),w:rw,h:rh});
-   blurDrag=null;drawOverlayStage();
+   blurDrag=null;drawOverlayStage();record();
   }
  };
  $('is-crop-ratio').onchange=()=>{cropBox=applyAspectToBox(cropBox,'se');scheduleCropPaint();};
@@ -1314,17 +1500,49 @@
   return window.PDFLib;
  }
  async function build(){
+  if(building||(maskJob&&needsMask(maskJob.src)))return;
   say('');clearResult();
+  const version=revision;
+  const title=mode==='batch'?languageText('Preparing files…','ফাইল তৈরি হচ্ছে…','फ़ाइलें बन रही हैं…')
+   :mode==='resize'?languageText('Checking file size…','ফাইলের সাইজ যাচাই হচ্ছে…','फ़ाइल का आकार जाँच रहे हैं…')
+   :languageText('Preparing image…','ছবি তৈরি হচ্ছে…','तस्वीर बन रही है…');
+  building=true;
+  progress(title);
+  try{
+   await nextPaint();
+   if(version!==revision)return;
+   if(['resize','crop','passport'].includes(mode)&&mainImg&&chk('is-bg-replace')&&aiMaskCache?.src!==mainImg.bitmap&&!aiFailed){
+    try{await computeAiMask(mainImg.bitmap);}catch{}
+    if(version!==revision)return;
+    progress(title);
+   }
+   await createOutput(version);
+  }catch{
+   if(version===revision)say(languageText('Could not prepare the file. Try again with a smaller image.',
+    'ফাইল তৈরি হয়নি। ছোট ছবি দিয়ে আবার চেষ্টা করুন।','फ़ाइल नहीं बनी। छोटी तस्वीर के साथ फिर कोशिश करें।'));
+  }finally{
+   building=false;
+   if(!maskJob||!needsMask(maskJob.src))progress();
+  }
+ }
+
+ async function createOutput(version){
+  function finish(...args){
+   if(version===revision)showResult(...args);
+  }
+  const batchProgress=i=>progress(languageText('Preparing files…','ফাইল তৈরি হচ্ছে…','फ़ाइलें बन रही हैं…'),
+   languageText('Image','ছবি','तस्वीर')+' '+(i+1)+' / '+batchItems.length);
   if(mode==='batch'){
    if(!batchItems.length)return say('Add images first (আগে ছবি বাছুন)');
    const mime=val('is-batch-fmt');
    const maxW=num('is-batch-w')||1600,kb=num('is-batch-kb')*1000;
    if(mime==='application/pdf'){
-    say('Building PDF (PDF তৈরি হচ্ছে)…');
     const PDFLib=await loadPdfLibForBatch();
     const doc=await PDFLib.PDFDocument.create();
     let totalOrig=0;
-    for(const it of batchItems){
+    for(const [i,it] of batchItems.entries()){
+     if(version!==revision)return;
+     batchProgress(i);
      totalOrig+=it.size;
      const scale=Math.min(1,maxW/it.bitmap.width);
      const out=makeCanvas(it.bitmap.width*scale,it.bitmap.height*scale);
@@ -1337,14 +1555,15 @@
      page.drawImage(img,{x:(595.28-dw)/2,y:(841.89-dh)/2,width:dw,height:dh});
     }
     const bytes=await doc.save();
-    say('');
-    showResult(new Blob([bytes],{type:'application/pdf'}),'pdf',0,0,totalOrig,0);
+    finish(new Blob([bytes],{type:'application/pdf'}),'pdf',0,0,totalOrig,0);
     return;
    }
    if(!window.fflate?.zipSync)return say('ZIP helper not loaded. Refresh the page.');
    const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
    const files={};let totalOrig=0,totalOut=0;
    for(const [idx,it] of batchItems.entries()){
+    if(version!==revision)return;
+    batchProgress(idx);
     totalOrig+=it.size;
     const scale=Math.min(1,maxW/it.bitmap.width);
     const out=makeCanvas(it.bitmap.width*scale,it.bitmap.height*scale);
@@ -1356,7 +1575,7 @@
    }
    const zipped=window.fflate.zipSync(files);
    const blob=new Blob([zipped],{type:'application/zip'});
-   showResult(blob,'zip',0,0,totalOrig,0);
+   finish(blob,'zip',0,0,totalOrig,0);
    return;
   }
 
@@ -1364,22 +1583,13 @@
   if(!curMain)return say('Upload an image first (আগে ছবি বাছুন)');
   let outCanvas,mime='image/jpeg',targetBytes=0;
   if(mode==='resize'){
-   if(chk('is-bg-replace')&&aiMaskCache?.src!==mainImg.bitmap&&!aiFailed){
-    try{await computeAiMask(mainImg.bitmap);}catch{}
-   }
    outCanvas=resizeForOutput(mainImg.bitmap);
    mime=(bgTransparent&&chk('is-bg-replace'))?'image/png':val('is-fmt');
    targetBytes=num('is-kb')*1000;
   }else if(mode==='crop'){
-   if(chk('is-bg-replace')&&aiMaskCache?.src!==mainImg.bitmap&&!aiFailed){
-    try{await computeAiMask(mainImg.bitmap);}catch{}
-   }
    outCanvas=applyFilterCanvas(getBgReplacedSource(mainImg.bitmap),editState);
    mime=(bgTransparent&&chk('is-bg-replace'))?'image/png':'image/jpeg';
   }else if(mode==='passport'){
-   if(chk('is-bg-replace')&&aiMaskCache?.src!==mainImg.bitmap&&!aiFailed){
-    try{await computeAiMask(mainImg.bitmap);}catch{}
-   }
    outCanvas=buildPassportSheet(mainImg.bitmap);
    mime='image/jpeg';
   }else if(mode==='join'){
@@ -1390,6 +1600,9 @@
    outCanvas=buildSignatureCanvas(signImg.bitmap);
    mime=chk('is-sign-trans')?'image/png':'image/jpeg';
    targetBytes=(num('is-sign-kb')||0)*1000;
+  }else if(mode==='draw'){
+   outCanvas=markedBitmap();
+   mime='image/png';
   }else if(mode==='blur'){
    outCanvas=buildBlurCanvas(mainImg.bitmap);
    mime='image/jpeg';
@@ -1403,7 +1616,7 @@
    blob=await setJpegDpi(blob,300);
   }
   const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
-  showResult(blob,ext,outCanvas.width,outCanvas.height,curMain.size,targetBytes);
+  finish(blob,ext,outCanvas.width,outCanvas.height,curMain.size,targetBytes);
  }
 
  function showResult(blob,ext,w,h,origBytes,targetBytes){
@@ -1412,7 +1625,14 @@
   const url=URL.createObjectURL(file);
   result={blob,file,url,w,h,origBytes,ext};
 
-  $('is-res-title').textContent=`✓ ${file.name} · Ready (তৈরি হয়েছে)`;
+  const over=targetBytes>0&&file.size>targetBytes;
+  const ready=$('is-ready');
+  ready.classList.toggle('over-limit',over);
+  ready.textContent=over
+   ?languageText('Above target. Reduce the dimensions and rebuild.','সাইজ বেশি। মাপ কমিয়ে আবার তৈরি করুন।','आकार ज़्यादा है। माप घटाकर फिर बनाएँ।')
+   :languageText('✓ Ready to download','✓ ডাউনলোডের জন্য তৈরি','✓ डाउनलोड के लिए तैयार');
+  ready.textContent+=' · '+ext.toUpperCase()+' · '+fmt(file.size);
+  $('is-res-title').textContent=file.name;
   const saving=origBytes>file.size?` · ${Math.floor(100*(1-file.size/origBytes))}% smaller`:'';
   $('is-res-stats').textContent=`${w?`${w}×${h} px · `:''}Original ${fmt(origBytes)} → ${fmt(file.size)}${saving}`;
 
@@ -1437,16 +1657,16 @@
   try{$('is-share').hidden=!(navigator.share&&navigator.canShare?.({files:[file]}));}catch{$('is-share').hidden=true;}
   $('is-next').replaceChildren();
   if(isImg){
-   for(const k of ['resize','crop','passport','sign','blur'].filter(x=>x!==mode)){
+   for(const k of ['resize','crop','passport','sign','blur','draw'].filter(x=>x!==mode)){
     $('is-next').append(mkBtn(`${MODES[k][0]} (${MODES[k][1]})`,async()=>{
      const loaded=await loadImage(result.file);
-     mainImg=loaded;blurRects=[];editState={rot:0,flipH:1,flipV:1,filter:'original',bri:0,con:0,sat:0};
+     current=null;mainImg=loaded;blurRects=[];marks=[];editState={rot:0,flipH:1,flipV:1,filter:'original',bri:0,con:0,sat:0};
      navigate(k);
     },'is-chip'));
    }
   }
   $('is-result').hidden=false;
-  $('is-result').scrollIntoView({block:'nearest'});
+  $('is-result').scrollIntoView({block:'start'});
  }
 
  /* ===== Wire controls ===== */
@@ -1458,7 +1678,6 @@
  $('is-slot1').onclick=()=>{activeSlot='main';$('is-file').click();};
  $('is-slot2').onclick=()=>{activeSlot='second';$('is-file').click();};
  $('is-file').onchange=e=>{const fs=[...e.target.files];e.target.value='';handleFiles(fs);};
- $('is-batch-clear').onclick=()=>{batchItems.forEach(x=>URL.revokeObjectURL(x.url));batchItems=[];renderBatch();openMode();};
  $('is-build').onclick=build;
  $('is-share').onclick=async()=>{try{await navigator.share({files:[result.file]});}catch{say('Download the file and share manually.');}};
  $('is-view-btn').onclick=()=>{
@@ -1490,7 +1709,7 @@
    a.download=`${base}-${paper}.pdf`;
    document.body.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-   say(`✓ Exact ${paper==='A4'?'A4':'4×6 in'} Print PDF downloaded!`);
+   say(`✓ ${paper==='A4'?'A4':'4×6 in'} PDF download started`,true);
   }catch{say('Could not build PDF — try Download JPG.');}
   finally{btn.disabled=false;btn.textContent=orig;}
  };
@@ -1505,51 +1724,153 @@
   if(!tab)return say('Popup blocked — download and print directly.');
   tab.opener=null;tab.document.open();tab.document.write(html);tab.document.close();
  };
- $('is-fresh').onclick=()=>{
-  mainImg=null;signImg=null;idFrontImg=null;idBackImg=null;secondImg=null;aiMaskCache=null;bgTransparent=false;histPast=[];histFuture=[];updateUndoUI();
-  batchItems.forEach(x=>URL.revokeObjectURL(x.url));batchItems=[];blurRects=[];
-  $('is-bg-replace').checked=false;$('is-bg-tol-wrap').hidden=true;$('is-bg-tol').value=36;$('is-bg').value='#ffffff';$('is-bg-tip').hidden=true;markSwatch('#ffffff');
-  clearResult();renderBatch();openMode();
- };
-
  // Aspect lock on width/height
  $('is-lock').onchange=()=>{ratioLock=chk('is-lock');};
  $('is-w').oninput=()=>{if(ratioLock&&mainImg&&val('is-unit')==='px')$('is-h').value=Math.max(1,Math.round(num('is-w')*mainImg.h/mainImg.w));clearResult();};
  $('is-h').oninput=()=>{if(ratioLock&&mainImg&&val('is-unit')==='px')$('is-w').value=Math.max(1,Math.round(num('is-h')*mainImg.w/mainImg.h));clearResult();};
 
+ // Keep canvas references, never copies of the pixels, for up to 15 edits.
+ const fields=all('#is-options input:not([type=file]),#is-options select');
+ const toggles=all('[data-pp-look],[data-preset],[data-pp-person]');
+ const readFields=()=>fields.map(f=>f.type==='checkbox'?f.checked:f.value);
+ const defaults=readFields();
+ const pressed=()=>toggles.map(b=>b.getAttribute('aria-pressed'));
+ const initialPressed=pressed();
+ function writeControls(values,states){
+  fields.forEach((f,i)=>{if(f.type==='checkbox')f.checked=values[i];else f.value=values[i];});
+  toggles.forEach((b,i)=>states[i]==null?b.removeAttribute('aria-pressed'):b.setAttribute('aria-pressed',states[i]));
+  updateMarkTools();
+  ratioLock=chk('is-lock');
+  $('is-bg-tol-wrap').hidden=!chk('is-bg-replace');
+  $('is-pp-person-switch').hidden=$('is-pp-p2-rm').hidden=!ppSecondImg;
+  $('v-sign-th').textContent=val('is-sign-thresh');
+  markSwatch(val('is-bg'));updateSliderBadges();
+ }
+ function snapshot(){
+  return {
+   mainImg,signImg,idFrontImg,idBackImg,secondImg,ppSecondImg,marks,batch:batchItems.slice(),
+   data:JSON.stringify({values:readFields(),states:pressed(),editState,cropBox,blurRects,
+    bgTransparent,ppProfiles,ppActivePerson,tip:$('is-bg-tip').textContent,hideTip:$('is-bg-tip').hidden})
+  };
+ }
+ let current=null,group='',editing=null;
  function updateUndoUI(){
   $('is-undo').disabled=!histPast.length;
   $('is-redo').disabled=!histFuture.length;
-  if($('is-rs-undo'))$('is-rs-undo').disabled=!histPast.length;
-  if($('is-tone-undo'))$('is-tone-undo').disabled=!histPast.length;
  }
- function pushHistory(){
-  if(!mainImg)return;
-  histPast.push({bitmap:mainImg.bitmap,w:mainImg.w,h:mainImg.h,mask:aiMaskCache?.src===mainImg.bitmap?aiMaskCache.mask:null});
-  if(histPast.length>15)histPast.shift();
-  histFuture=[];
+ function resetHistory(){
+  histPast=[];histFuture=[];editing=null;
+  current=$('is-history').hidden?null:snapshot();
   updateUndoUI();
  }
- $('is-undo').onclick=()=>{
-  if(!histPast.length||!mainImg)return;
-  histFuture.push({bitmap:mainImg.bitmap,w:mainImg.w,h:mainImg.h,mask:aiMaskCache?.src===mainImg.bitmap?aiMaskCache.mask:null});
-  const prev=histPast.pop();
-  mainImg={...mainImg,bitmap:prev.bitmap,w:prev.w,h:prev.h};
-  aiMaskCache=prev.mask?{src:prev.bitmap,mask:prev.mask}:null;
-  $('is-w').value=prev.w;$('is-h').value=prev.h;
-  updateUndoUI();clearResult();drawOverlayStage();
-  if(chk('is-bg-replace')&&!aiMaskCache&&!aiFailed)ensureAiMaskAndRedraw();
+ function record(field=null){
+  if(!current)return;
+  const next=snapshot();
+  if(next.data===current.data && next.marks===current.marks && ['mainImg','signImg','idFrontImg','idBackImg','secondImg','ppSecondImg'].every(k=>next[k]===current[k])
+    && next.batch.length===current.batch.length && next.batch.every((item,i)=>item===current.batch[i]))return;
+  if(!field||field!==editing){
+   histPast.push(current);
+   if(histPast.length>15)histPast.shift();
+  }
+  editing=field;current=next;histFuture=[];
+  clearResult();updateUndoUI();
+ }
+ function step(from,to){
+  if(!from.length)return;
+  to.push(current);current=from.pop();editing=null;
+  const data=JSON.parse(current.data);
+  ({mainImg,signImg,idFrontImg,idBackImg,secondImg,ppSecondImg,marks}=current);
+  draft=null;
+  ({editState,cropBox,blurRects,bgTransparent,ppActivePerson}=data);
+  Object.assign(ppProfiles,data.ppProfiles);
+  batchItems=current.batch.slice();
+  if(aiMaskCache?.src!==mainImg?.bitmap)aiMaskCache=null;
+  $('is-bg-tip').textContent=data.tip;$('is-bg-tip').hidden=data.hideTip;
+  writeControls(data.values,data.states);
+  if(mode==='batch')renderBatch();
+  if(mode==='join'||mode==='idcard')renderDualThumbs();
+  say('');clearResult();updateUndoUI();updatePreview();
+  if(mainImg&&chk('is-bg-replace')&&!aiMaskCache&&!aiFailed)ensureAiMaskAndRedraw();
+ }
+ $('is-undo').onclick=()=>step(histPast,histFuture);
+ $('is-redo').onclick=()=>step(histFuture,histPast);
+ // A slider gesture or a typed value is one edit, independent of event count.
+ const options=$('is-options');
+ options.addEventListener('input',e=>{if(fields.includes(e.target))record(e.target);});
+ options.addEventListener('change',e=>{
+  if(fields.includes(e.target)){record(e.target);editing=null;}
+ });
+ options.addEventListener('focusout',()=>{editing=null;});
+ options.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(button&&button.id!=='is-build')record();
+ });
+
+ // Reset the shared photo without changing a separate signature, ID or batch job.
+ function resetPhotoEdits(){
+  if(mainImg){
+   const bitmap=mainImg.origBitmap;
+   if(mainImg.bitmap!==bitmap)mainImg={...mainImg,bitmap,w:bitmap.width,h:bitmap.height};
+   $('is-w').value=bitmap.width;$('is-h').value=bitmap.height;$('is-unit').value='px';
+  }
+  aiMaskCache=null;cropFrameCanvas=null;cropDrag=blurDrag=null;
+  blurRects=[];if(marks.length)marks=[];draft=null;bgTransparent=false;ppActivePerson=1;
+  ppProfiles[1]=defaultPpProfile();ppProfiles[2]=defaultPpProfile();
+  editState={rot:0,flipH:1,flipV:1,filter:'original',bri:0,con:0,sat:0};
+  cropBox={x:.08,y:.08,w:.84,h:.84};
+  $('is-bg-tip').hidden=true;$('is-bg-tip').textContent='';
+ }
+ const languageText=(en,bn,hi)=>({bn,hi}[document.documentElement.lang]||en);
+ $('is-reset').onclick=()=>{
+  const values=readFields();
+  fields.forEach((field,i)=>{
+   const section=field.closest('[data-sec]')?.dataset.sec.split(' ')[0];
+   if(!section||field.id==='is-pp-shop')return;
+   const owner=['batch','sign','idcard'].includes(section)?section:'photo';
+   if(owner===group)values[i]=defaults[i];
+  });
+  writeControls(values,group==='photo'?initialPressed:pressed());
+  if(group==='photo'){
+   resetPhotoEdits();updateMarkTools();
+   if(mode==='join')renderDualThumbs();
+  }
+  const previous=current;
+  record();
+  if(previous!==current)updatePreview();
+  say(previous===current
+   ?languageText('Already at the starting settings.','আগের সেটিংসই আছে।','सेटिंग पहले से मूल स्थिति में है।')
+   :languageText('Images kept. Undo to restore edits.','ছবি রাখা হয়েছে। এডিট ফেরাতে Undo চাপুন।','तस्वीरें सुरक्षित हैं। बदलाव वापस पाने के लिए Undo दबाएँ।'),true);
  };
- $('is-redo').onclick=()=>{
-  if(!histFuture.length||!mainImg)return;
-  histPast.push({bitmap:mainImg.bitmap,w:mainImg.w,h:mainImg.h,mask:aiMaskCache?.src===mainImg.bitmap?aiMaskCache.mask:null});
-  const next=histFuture.pop();
-  mainImg={...mainImg,bitmap:next.bitmap,w:next.w,h:next.h};
-  aiMaskCache=next.mask?{src:next.bitmap,mask:next.mask}:null;
-  $('is-w').value=next.w;$('is-h').value=next.h;
-  updateUndoUI();clearResult();drawOverlayStage();
-  if(chk('is-bg-replace')&&!aiMaskCache&&!aiFailed)ensureAiMaskAndRedraw();
+
+ const clearDialog=$('is-clear-dialog');
+ $('is-fresh').onclick=()=>{
+  const images=[mainImg,secondImg,ppSecondImg,signImg,idFrontImg,idBackImg,...batchItems].filter(Boolean);
+  $('is-clear-files').replaceChildren(...images.map(image=>el('li',image.name)));
+  $('is-clear-title').textContent=languageText('Clear Image Studio?','সব ছবি সরাবেন?','सभी तस्वीरें हटाएँ?');
+  $('is-clear-note').textContent=languageText(
+   'This removes all images and edits from Image Studio. You can’t undo this. Files on your device are safe. To keep your images, cancel and choose Reset.',
+   'স্টুডিওর সব ছবি ও এডিট সরানো হবে। Undo করা যাবে না। ডিভাইসের ফাইল অক্ষত থাকবে। ছবি রাখতে চাইলে বাতিল করে Reset চাপুন।',
+   'स्टूडियो से सभी तस्वीरें और बदलाव हट जाएँगे। इसे वापस नहीं कर सकते। डिवाइस की फ़ाइलें सुरक्षित रहेंगी। तस्वीरें रखने के लिए रद्द करें और Reset दबाएँ।');
+  clearDialog.querySelector('[value=cancel]').textContent=languageText('Cancel','বাতিল','रद्द करें');
+  clearDialog.querySelector('[value=clear]').textContent=languageText('Clear all','সব সরান','सब हटाएँ');
+  clearDialog.returnValue='';clearDialog.showModal();
  };
+ clearDialog.onclose=()=>{
+  $('is-clear-files').replaceChildren();
+  if(clearDialog.returnValue!=='clear')return;
+  mainImg=signImg=idFrontImg=idBackImg=secondImg=ppSecondImg=aiMaskCache=null;
+  activeSlot='main';_joinSignCache={src:null,cv:null};batchItems=[];
+  resetPhotoEdits();
+  writeControls(defaults,initialPressed);
+  $('is-bg-tip').hidden=true;
+  for(const id of ['is-slot1-prev','is-slot2-prev']){
+   $(id).hidden=true;$(id).removeAttribute('src');
+  }
+  cv.width=cv.height=1;
+  current=null;renderBatch();openMode();
+  requestAnimationFrame(()=>$(mode==='join'||mode==='idcard'?'is-slot1':'is-choose').focus());
+ };
+
 
  function transformBitmap(src,deg,flipH){
   const rot=((deg%360)+360)%360;
@@ -1578,27 +1899,25 @@
   say('✓ Cropped! Ready to adjust BG, tone & exact KB.');
  };
  if($('is-rs-rotl'))$('is-rs-rotl').onclick=()=>{
-  if(!mainImg)return;pushHistory();
+  if(!mainImg)return;
   const out=transformBitmap(mainImg.bitmap,-90,1);
   mainImg={...mainImg,bitmap:out,w:out.width,h:out.height};aiMaskCache=null;
   $('is-w').value=out.width;$('is-h').value=out.height;
   clearResult();drawOverlayStage();say('↶ Rotated 90° left');
  };
  if($('is-rs-rotr'))$('is-rs-rotr').onclick=()=>{
-  if(!mainImg)return;pushHistory();
+  if(!mainImg)return;
   const out=transformBitmap(mainImg.bitmap,90,1);
   mainImg={...mainImg,bitmap:out,w:out.width,h:out.height};aiMaskCache=null;
   $('is-w').value=out.width;$('is-h').value=out.height;
   clearResult();drawOverlayStage();say('↷ Rotated 90° right');
  };
  if($('is-rs-fliph'))$('is-rs-fliph').onclick=()=>{
-  if(!mainImg)return;pushHistory();
+  if(!mainImg)return;
   const out=transformBitmap(mainImg.bitmap,0,-1);
   mainImg={...mainImg,bitmap:out,w:out.width,h:out.height};aiMaskCache=null;
   clearResult();drawOverlayStage();say('↔ Flipped horizontally');
  };
- if($('is-rs-undo'))$('is-rs-undo').onclick=()=>$('is-undo').click();
- if($('is-tone-undo'))$('is-tone-undo').onclick=()=>$('is-undo').click();
 
  // Crop & Edit controls
  $('is-apply-crop').onclick=async()=>{
@@ -1607,7 +1926,7 @@
   if(hadBgReplace&&aiMaskCache?.src!==mainImg.bitmap&&!aiFailed){
    try{await computeAiMask(mainImg.bitmap);}catch{}
   }
-  pushHistory();
+
   const filtered=applyFilterCanvas(getBgReplacedSource(mainImg.bitmap),editState);
   const sx=Math.round(cropBox.x*filtered.width),sy=Math.round(cropBox.y*filtered.height);
   const sw=Math.max(10,Math.round(cropBox.w*filtered.width)),sh=Math.max(10,Math.round(cropBox.h*filtered.height));
@@ -1624,7 +1943,7 @@
   cropBox={x:.05,y:.05,w:.9,h:.9};
   $('is-bri').value=$('is-con').value=$('is-sat').value=0;$('is-filter').value='original';
   $('is-w').value=sw;$('is-h').value=sh;
-  clearResult();drawOverlayStage();say('Crop applied (ক্রপ হয়েছে)');
+  record();clearResult();drawOverlayStage();say('Crop applied (ক্রপ হয়েছে)');
  };
  $('is-rot-l').onclick=()=>{editState.rot-=90;drawOverlayStage();};
  $('is-rot-r').onclick=()=>{editState.rot+=90;drawOverlayStage();};
@@ -1634,15 +1953,6 @@
  for(const [id,key] of [['is-bri','bri'],['is-con','con'],['is-sat','sat']]){
   $(id).oninput=()=>{editState[key]=num(id);drawOverlayStage();};
  }
- $('is-edit-reset').onclick=()=>{
-  if(!mainImg)return;
-  mainImg={...mainImg,bitmap:mainImg.origBitmap,w:mainImg.origBitmap.width,h:mainImg.origBitmap.height};
-  aiMaskCache=null;
-  editState={rot:0,flipH:1,flipV:1,filter:'original',bri:0,con:0,sat:0};
-  cropBox={x:.08,y:.08,w:.84,h:.84};
-  $('is-bri').value=$('is-con').value=$('is-sat').value=0;$('is-filter').value='original';
-  clearResult();drawOverlayStage();
- };
 
  // Live BG swatches & replace toggle (uses AI segmentation with graceful offline fallback)
  markSwatch(val('is-bg'));
@@ -1687,7 +1997,7 @@
  splitStage.onpointerdown=e=>{splitStage.setPointerCapture(e.pointerId);const r=splitStage.getBoundingClientRect();setSplit((e.clientX-r.left)/r.width*100);};
  splitStage.onpointermove=e=>{if(!splitStage.hasPointerCapture(e.pointerId))return;const r=splitStage.getBoundingClientRect();setSplit((e.clientX-r.left)/r.width*100);};
  window.addEventListener('keydown',e=>{
-  if(!mainImg||mode!=='crop')return;
+  if($('is-history').hidden||root.closest('.ks-browse')||clearDialog.open||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();$('is-undo').click();}
   else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();$('is-redo').click();}
  });
@@ -1704,7 +2014,6 @@
   $(id).addEventListener('input',()=>{clearResult();updatePreview();});
   $(id).addEventListener('change',()=>{clearResult();updatePreview();});
  }
- $('is-blur-undo').onclick=()=>{blurRects.pop();clearResult();drawOverlayStage();};
  $('is-blur-clear').onclick=()=>{blurRects=[];clearResult();drawOverlayStage();};
 
  // Pro Drag & Drop (box + whole page, no flicker, Files guard) + Ctrl+V Paste
@@ -1734,31 +2043,87 @@
  let camStream=null,camFacing='environment',camDeviceId='',camScanMode='photo';
  const camDlg=$('is-cam-dlg'),camVid=$('is-cam-video'),camTorch=$('is-cam-torch'),camMsg=t=>{$('is-cam-msg').textContent=t||'';};
  function stopCam(){
+  camRequest++;
   if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
   camVid.srcObject=null;$('is-cam-snap').disabled=true;
   if(camTorch){camTorch.hidden=true;camTorch.setAttribute('aria-pressed','false');}
  }
- camDlg.querySelectorAll('[data-cmode]').forEach(btn=>{
-  btn.onclick=()=>{
-   camScanMode=btn.dataset.cmode||'photo';
-   camDlg.querySelectorAll('[data-cmode]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-  };
- });
+ // Use the same sRGB transform for the live viewfinder and captured pixels.
+ const luma=[.299,.587,.114];
+ const scanFilters={
+  doc:{color:1.5,gray:-.16,offset:142-118*1.34},
+  bw:{color:0,gray:255/47,offset:-105*255/47}
+ };
+ for(const [key,{color,gray,offset}] of Object.entries(scanFilters)){
+  const rows=luma.map((_,i)=>[...luma.map((weight,j)=>weight*gray+(i===j?color:0)),0,offset/255]);
+  $('scan-'+key).querySelector('feColorMatrix').setAttribute('values',[...rows.flat(),0,0,0,1,0].join(' '));
+ }
+ const scanModes={
+  photo:()=>[languageText('Photo','ছবি','फ़ोटो'),languageText('Keep the original colors. Use for portraits and photos.','ছবি বা মুখের স্বাভাবিক রং রাখুন।','फ़ोटो और चेहरे के असली रंग रखें।')],
+  doc:()=>[languageText('Document','রঙিন নথি','दस्तावेज़'),languageText('Boost contrast on forms and IDs while keeping color.','ফর্ম ও আইডির রং রেখে লেখা স্পষ্ট করুন।','फ़ॉर्म और आईडी के रंग रखते हुए लिखावट उभारें।')],
+  bw:()=>[languageText('B&W','সাদাকালো','ब्लैक व्हाइट'),languageText('Make printed text stand out. Removes color.','ছাপা লেখা স্পষ্ট করুন। সব রং বাদ যাবে।','छपे अक्षर उभारें। रंग हट जाएँगे।')]
+ };
+ function selectScanMode(key){
+  camScanMode=key;
+  camVid.style.filter=key==='photo'?'none':'url(#scan-'+key+')';
+  $('is-cam-help').textContent=scanModes[key]()[1];
+  camDlg.querySelectorAll('[data-cmode]').forEach(btn=>{
+   btn.textContent=scanModes[btn.dataset.cmode]()[0];
+   btn.setAttribute('aria-pressed',String(btn.dataset.cmode===key));
+  });
+ }
+ camDlg.querySelectorAll('[data-cmode]').forEach(btn=>btn.onclick=()=>selectScanMode(btn.dataset.cmode));
+ const soundButton=$('is-cam-sound');
+ let shutterAudio,camRequest=0;
+ function setSound(on){
+  soundButton.setAttribute('aria-pressed',String(on));
+  soundButton.title=on?languageText('Mute shutter','ক্লিকের শব্দ বন্ধ করুন','शटर की आवाज़ बंद करें'):languageText('Enable shutter sound','ক্লিকের শব্দ চালু করুন','शटर की आवाज़ चालू करें');
+ }
+ soundButton.onclick=()=>{
+  const on=soundButton.getAttribute('aria-pressed')!=='true';
+  setSound(on);
+  try{localStorage.setItem('kp-scan-sound',on?'on':'off');}catch{}
+ };
+ // A short mechanical shutter with separate opening and closing clicks.
+ function shutterClick(){
+  if(soundButton.getAttribute('aria-pressed')!=='true')return;
+  try{
+   const ctx=shutterAudio??=new (window.AudioContext||window.webkitAudioContext)();
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.17),ctx.sampleRate);
+   const samples=buffer.getChannelData(0);
+   for(const [delay,level,hz] of [[0,.34,1250],[.012,.13,2000],[.068,.43,780],[.081,.1,480]]){
+    const start=Math.floor(delay*ctx.sampleRate);
+    for(let i=start;i<samples.length;i++){
+     const t=(i-start)/ctx.sampleRate;
+     samples[i]+=level*Math.exp(-t*120)*(Math.random()*2-1+.4*Math.sin(2*Math.PI*hz*t));
+    }
+   }
+   const source=ctx.createBufferSource();
+   source.buffer=buffer;source.connect(ctx.destination);source.start();
+  }catch{} // Silent devices can still capture.
+ }
+
  async function startCam(opts={}){
-  stopCam();$('is-cam-stage-wrap').hidden=true;
+  stopCam();
+  const request=camRequest;
+  $('is-cam-select').hidden=true;
+  $('is-cam-flip').disabled=true;
   const media=navigator.mediaDevices;
   if(!window.isSecureContext||!media?.getUserMedia){
-   camMsg('Camera needs HTTPS or localhost. Use gallery button below. (নিরাপদ সংযোগে খুলুন বা ছবি বাছুন)');
+   camMsg(languageText('Use HTTPS to open the camera, or choose a photo from Gallery.','নিরাপদ সংযোগে খুলুন বা গ্যালারি থেকে ছবি নিন।','सुरक्षित कनेक्शन खोलें या गैलरी से फ़ोटो चुनें।'));
    return;
   }
-  camMsg('Opening camera (ক্যামেরা খুলছে)…');
+  camMsg(languageText('Opening camera…','ক্যামেরা খুলছে…','कैमरा खुल रहा है…'));
   try{
    const videoConstraint=opts.deviceId?{deviceId:{exact:opts.deviceId}}:{facingMode:{ideal:camFacing}};
    const s=await media.getUserMedia({video:{...videoConstraint,width:{ideal:1920},height:{ideal:1080}},audio:false});
-   if(!camDlg.open){s.getTracks().forEach(t=>t.stop());return;}
+   if(request!==camRequest||!camDlg.open){s.getTracks().forEach(t=>t.stop());return;}
    camStream=s;camVid.srcObject=s;await camVid.play();
-   $('is-cam-stage-wrap').hidden=false;$('is-cam-snap').disabled=false;
-   camMsg('Keep document inside corners · Tap Shutter (ছবি তুলুন)');
+   if(request!==camRequest||!camDlg.open)return;
+   $('is-cam-snap').disabled=false;
+   $('is-cam-flip').disabled=false;
+   camMsg('');
    const track=s.getVideoTracks()[0];
    if(camTorch){
     const caps=track.getCapabilities?track.getCapabilities():{};
@@ -1768,13 +2133,17 @@
    camDeviceId=track.getSettings?.().deviceId||opts.deviceId||'';
    if(media.enumerateDevices){
     const cams=(await media.enumerateDevices().catch(()=>[])).filter(c=>c.kind==='videoinput'&&c.deviceId);
+    if(request!==camRequest)return;
+    $('is-cam-flip').disabled=cams.length===1;
     const sel=$('is-cam-select');
     sel.replaceChildren(...cams.map((c,i)=>new Option(c.label||'Camera '+(i+1),c.deviceId)));
     if(camDeviceId)sel.value=camDeviceId;
     sel.hidden=cams.length<2;
    }
   }catch{
-   camMsg('Camera unavailable or permission denied. Allow access or pick a photo below.');
+   if(request!==camRequest)return;
+   stopCam();
+   camMsg(languageText('Allow camera access or choose a photo from Gallery.','ক্যামেরার অনুমতি দিন বা গ্যালারি থেকে ছবি নিন।','कैमरे की अनुमति दें या गैलरी से फ़ोटो चुनें।'));
   }
  }
  if(camTorch){
@@ -1785,14 +2154,25 @@
    try{
     await track.applyConstraints({advanced:[{torch:on}]});
     camTorch.setAttribute('aria-pressed',String(on));
-    camMsg(on?'🔦 Flashlight ON':'Flashlight OFF');
+    camMsg('');
    }catch{
     camTorch.hidden=true;
     camMsg('Flashlight unavailable on this camera.');
    }
   };
  }
- $('is-cam-btn').onclick=()=>{activeSlot='main';camDlg.showModal();startCam();};
+ $('is-cam-btn').onclick=()=>{
+  if(camDlg.open)return;
+  activeSlot='main';
+  selectScanMode('photo');
+  let sound=true;
+  try{sound=localStorage.getItem('kp-scan-sound')!=='off';}catch{}
+  setSound(sound);
+  $('is-cam-file').querySelector('span').textContent=languageText('Gallery','গ্যালারি','गैलरी');
+  $('is-cam-flip').querySelector('span').textContent=languageText('Flip','ক্যামেরা বদল','कैमरा बदलें');
+  $('is-cam-snap').setAttribute('aria-label',languageText('Capture photo','ছবি তুলুন','फ़ोटो लें'));
+  camDlg.showModal();startCam();
+ };
  $('is-cam-close').onclick=()=>camDlg.close();
  camDlg.onclose=stopCam;
  $('is-cam-flip').onclick=()=>{
@@ -1808,37 +2188,53 @@
  $('is-cam-select').onchange=e=>startCam({deviceId:e.target.value});
  function applyScanModeFilter(cvs,mode){
   if(mode==='photo')return;
+  const {color,gray,offset}=scanFilters[mode];
   const ctx=cvs.getContext('2d'),im=ctx.getImageData(0,0,cvs.width,cvs.height),d=im.data;
   for(let i=0;i<d.length;i+=4){
-   if(mode==='doc'){
-    const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
-    const b=v=>Math.max(0,Math.min(255,(v-118)*1.34+142+(v-lum)*0.16));
-    d[i]=b(d[i]);d[i+1]=b(d[i+1]);d[i+2]=b(d[i+2]);
-   }else if(mode==='bw'){
-    const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
-    const v=g>152?255:g<105?0:(g-105)*255/47;
-    d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,v));
-   }
+   const base=(luma[0]*d[i]+luma[1]*d[i+1]+luma[2]*d[i+2])*gray+offset;
+   d[i]=color*d[i]+base;d[i+1]=color*d[i+1]+base;d[i+2]=color*d[i+2]+base;
   }
   ctx.putImageData(im,0,0);
  }
- $('is-cam-snap').onclick=()=>{
-  if(!camVid.videoWidth)return;
-  try{navigator.vibrate?.(30);}catch{}
-  const fl=$('is-cam-flash');
-  if(fl){fl.classList.remove('pop');void fl.offsetWidth;fl.classList.add('pop');}
-  const snap=makeCanvas(camVid.videoWidth,camVid.videoHeight);
-  snap.getContext('2d').drawImage(camVid,0,0);
-  applyScanModeFilter(snap,camScanMode);
-  snap.toBlob(async blob=>{
-   if(!blob)return;
-   const file=new File([blob],'scan-'+camScanMode+'.jpg',{type:'image/jpeg'});
+ async function prepareScan(snap,key){
+  applyScanModeFilter(snap,key);
+  const blob=await new Promise(resolve=>snap.toBlob(resolve,'image/jpeg',.95));
+  if(!blob)throw new Error('Capture failed');
+  return new File([blob],'scan-'+key+'.jpg',{type:'image/jpeg'});
+ }
+ $('is-cam-snap').onclick=async()=>{
+  if(!camVid.videoWidth||!camStream||$('is-cam-snap').disabled)return;
+  const request=camRequest,key=camScanMode;
+  $('is-cam-snap').disabled=true;
+  try{
+   const snap=makeCanvas(camVid.videoWidth,camVid.videoHeight);
+   snap.getContext('2d').drawImage(camVid,0,0);
+   shutterClick();
+   try{navigator.vibrate?.(25);}catch{}
+   const fl=$('is-cam-flash');
+   fl.classList.remove('pop');void fl.offsetWidth;fl.classList.add('pop');
+   await nextPaint();
+   const file=await prepareScan(snap,key);
+   if(request!==camRequest||!camDlg.open)return;
    camDlg.close();
    await handleFiles([file]);
-  },'image/jpeg',.95);
+  }catch{
+   if(request!==camRequest)return;
+   $('is-cam-snap').disabled=false;
+   camMsg(languageText('Capture failed. Try again.','ছবি তোলা যায়নি। আবার চেষ্টা করুন।','फ़ोटो नहीं ली जा सकी। फिर कोशिश करें।'));
+  }
  };
- $('is-cam-file').onclick=()=>{stopCam();camDlg.close();$('is-cam-fallback').click();};
- $('is-cam-fallback').onchange=e=>{const fs=[...e.target.files];e.target.value='';handleFiles(fs);};
+ $('is-cam-file').onclick=()=>$('is-cam-fallback').click();
+ $('is-cam-fallback').onchange=async e=>{
+  const file=e.target.files[0],key=camScanMode;e.target.value='';
+  if(!file)return;
+  stopCam();camDlg.close();
+  try{
+   const photo=key==='photo'?file:await prepareScan((await loadImage(file)).bitmap,key);
+   await handleFiles([photo]);
+  }catch{say(languageText('Could not read this image.','ছবিটি খোলা যায়নি।','तस्वीर नहीं खुली।'));}
+ };
+
 
   $('is-pp-paper').addEventListener('change',updatePassportInfo);
   $('is-pp-size').addEventListener('change',updatePassportInfo);
@@ -1870,7 +2266,7 @@
     saveActivePpProfile();
     ppSecondImg=await loadImage(f);
     $('is-pp-p2-rm').hidden=false;
-    $('is-pp-person-switch').hidden=false;
+    $('is-pp-person-switch').hidden=false;record();
     clearResult();updatePreview();
     say('✓ 2nd person added! Switch Person 1 / Person 2 to adjust separately.');
    }catch(err){say(err.message);}
@@ -1946,7 +2342,7 @@
    btn.disabled=true;btn.textContent='Restoring…';
    requestAnimationFrame(()=>{
     try{
-     pushHistory();
+
      const src=mainImg.bitmap;
      const sw=src.width,sh=src.height,maxSide=Math.max(sw,sh);
      // 1. Smart 2x upscale for low-res webcam / WhatsApp photos (cap at 1600px)
@@ -2020,7 +2416,7 @@
      aiMaskCache=prevMask?{src:sharpOut,mask:prevMask}:null;
      $('is-w').value=sharpOut.width;$('is-h').value=sharpOut.height;
      $('is-pp-bri').value=0;$('is-pp-con').value=5;$('is-pp-warm').value=4;$('is-pp-sat').value=6;$('is-pp-sharp').value=15;
-     updateSliderBadges();clearResult();drawOverlayStage();
+     updateSliderBadges();record();clearResult();drawOverlayStage();
      if(chk('is-bg-replace')&&!aiMaskCache&&!aiFailed)ensureAiMaskAndRedraw();
      say(`✨ Studio HD Restore done (${sw}×${sh} → ${sharpOut.width}×${sharpOut.height}px: WB, face lift, smooth skin & HD sharp)! Tap ↶ Undo to compare.`);
     }catch(e){
@@ -2060,9 +2456,8 @@
    say(`🪄 Smart Enhance applied (Bright ${bri>=0?'+':''}${bri}, Contrast +${con}, Sharp +${sharp})`);
   };
   $('is-pp-reset').onclick=()=>{
-   $('is-pp-zoom').value=1;$('is-pp-pos-x').value=50;$('is-pp-pos').value=25;$('is-pp-sharp').value=0;
-   $('is-pp-border-style').value='hairline';ppSecondImg=null;$('is-pp-p2-rm').hidden=true;
-   setPpLook('natural');say('Passport adjustments reset');
+   $('is-pp-zoom').value=1;$('is-pp-pos-x').value=50;$('is-pp-pos').value=25;
+   updateSliderBadges();clearResult();updatePreview();say('Face position reset');
   };
   $('is-pp-go-crop').onclick=()=>{
    navigate('crop');
@@ -2078,7 +2473,7 @@
    if($('is-pp-zoom'))$('is-pp-zoom').value=1;
    if($('is-pp-pos-x'))$('is-pp-pos-x').value=50;
    if($('is-pp-pos'))$('is-pp-pos').value=25;
-   navigate('passport');
+   record();navigate('passport');
    say('✓ Exact Passport crop applied — ready to print!');
   };
   updatePassportInfo();

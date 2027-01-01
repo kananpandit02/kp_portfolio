@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="../professional.css">
 <link rel="stylesheet" href="../chatbot/kai.css?v=release-7">
 <link rel="stylesheet" data-kp-tools-ui href="/tools-ui.css?v=20270101p">
-<link rel="stylesheet" href="./image-studio.css">
+<link rel="stylesheet" href="./image-studio.css?v=20270102h">
 <link rel="stylesheet" href="./studio-catalog.css?v=20270101ap">
 <link rel="stylesheet" href="/tools/support.css?v=20270101p">
 </head>
@@ -68,7 +68,6 @@
       </div>
       <div class="is-row" style="gap:7px">
         <span id="is-count" hidden></span>
-        <button type="button" id="is-fresh" class="is-chip" hidden>✕ Clear (মুছুন)</button>
       </div>
     </div>
     <div class="is-steps" aria-label="Quick workflow">
@@ -96,7 +95,7 @@
           <button id="is-choose" class="is-primary" type="button">＋ Choose image (ছবি বাছুন)</button>
           <button id="is-cam-btn" type="button" aria-haspopup="dialog">Camera (ক্যামেরা)</button>
         </div>
-        <input id="is-cam-fallback" type="file" accept="image/*" capture="environment" hidden>
+        <input id="is-cam-fallback" type="file" accept="image/jpeg,image/png,image/webp" hidden>
         <p>Drop image anywhere or press <strong>Ctrl+V</strong> · JPG, PNG, WebP · <strong>Best up to 25 MB</strong> (no server upload)</p>
       </div>
     </div>
@@ -118,6 +117,24 @@
 
     <div id="is-desk">
       <div id="is-stage-wrap">
+        <div id="is-progress" role="status" aria-live="polite" aria-atomic="true" hidden>
+          <strong id="is-progress-title"></strong>
+          <span id="is-progress-note"></span>
+        </div>
+        <div id="is-history" role="group" aria-label="Edit history" hidden>
+          <button type="button" id="is-undo" title="Undo last edit (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11a7 7 0 0 1 7 7"/></svg>Undo
+          </button>
+          <button type="button" id="is-redo" title="Redo edit (Ctrl+Y)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 6 6-6 6m6-6H10a7 7 0 0 0-7 7"/></svg>Redo
+          </button>
+          <button type="button" id="is-reset" title="Reset edits and keep your images">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset
+          </button>
+          <button type="button" id="is-fresh" aria-haspopup="dialog" title="Remove all images from Image Studio">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Clear
+          </button>
+        </div>
         <div id="is-stage-box">
           <div class="is-stage">
             <canvas id="is-canvas" width="1" height="1" aria-label="Image preview"></canvas>
@@ -131,7 +148,6 @@
         <div id="is-batch-box" hidden>
           <div class="is-row" style="justify-content:space-between;margin-bottom:8px">
             <strong>Batch queue</strong>
-            <button type="button" id="is-batch-clear" class="is-chip">Clear all</button>
           </div>
           <div id="is-batch-grid" class="is-batch-grid"></div>
         </div>
@@ -140,58 +156,82 @@
       <aside id="is-options" hidden>
         <!-- RESIZE & KB -->
         <div data-sec="resize" class="is-section">
-          <div class="is-row" style="justify-content:space-between;align-items:center;margin-bottom:6px;padding:7px 9px;border-radius:10px;background:#f5f3ff;border:1.5px solid #c4b5fd;gap:6px">
+          <div data-panel="Edit" class="is-row" style="justify-content:space-between;align-items:center;margin-bottom:6px;padding:7px 9px;border-radius:10px;background:#f5f3ff;border:1.5px solid #c4b5fd;gap:6px">
             <strong style="font-size:12.5px;color:#3b0764">Quick Edit (সব একসাথে)</strong>
             <div class="is-row" style="gap:5px">
               <button type="button" id="is-rs-crop" class="is-chip" style="background:#ffda70;border-color:#191931;color:#191931;font-weight:800">✂ Crop &amp; Frame</button>
+              <button type="button" id="is-rs-draw" class="is-chip">Draw &amp; Text</button>
               <button type="button" id="is-rs-rotl" class="is-chip" title="Rotate left 90°">↶ 90°</button>
               <button type="button" id="is-rs-rotr" class="is-chip" title="Rotate right 90°">↷ 90°</button>
               <button type="button" id="is-rs-fliph" class="is-chip" title="Flip horizontal">↔ Flip</button>
-              <button type="button" id="is-rs-undo" class="is-chip" title="Undo last edit" disabled>↶ Undo</button>
             </div>
           </div>
-          <h3>Portal Presets (১-ক্লিক সাইজ)</h3>
-          <div id="is-presets" class="is-chips"></div>
-          <div class="is-fields">
+          <h3 data-panel="Preset">Portal Presets (১-ক্লিক সাইজ)</h3>
+          <div data-panel="Preset" id="is-presets" class="is-chips"></div>
+          <div data-panel="Size" class="is-fields">
             <label>Target size (KB)<input id="is-kb" type="number" min="1" max="50000" value="50"></label>
             <label>Format (ফরম্যাট)<select id="is-fmt"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></label>
           </div>
-          <div class="is-fields-3">
+          <div data-panel="Size" class="is-fields-3">
             <label>Width<input id="is-w" type="number" min="1" max="6000" value="600"></label>
             <label>Height<input id="is-h" type="number" min="1" max="6000" value="600"></label>
             <label>Unit<select id="is-unit"><option value="px">px</option><option value="cm">cm</option><option value="mm">mm</option></select></label>
           </div>
-          <div class="is-row" style="justify-content:space-between">
+          <div data-panel="Size" class="is-row" style="justify-content:space-between">
             <label class="is-inline"><input id="is-lock" type="checkbox" checked> Lock ratio</label>
             <label class="is-inline">Fit <select id="is-fit" style="width:auto;min-height:34px;padding:4px 8px;font-size:13px"><option value="fill">Fill &amp; crop</option><option value="fit">Fit with BG</option></select></label>
             <label class="is-inline">BG <input id="is-bg" type="color" value="#ffffff"></label>
           </div>
         </div>
 
+        <div data-sec="draw" class="is-section" hidden>
+          <div data-panel="Draw" class="is-mark-group">
+            <label>Tool (কী করতে চান?)
+              <select id="is-mark-tool">
+                <option value="pen">Pen · আঁকুন</option>
+                <option value="highlight">Highlighter · হাইলাইট</option>
+                <option value="arrow">Arrow · তীরচিহ্ন</option>
+                <option value="box">Rectangle · বক্স</option>
+                <option value="text">Text · নাম লিখুন</option>
+              </select>
+            </label>
+            <label id="is-mark-label" hidden>Name or note (নাম বা লেখা)
+              <input id="is-mark-text" maxlength="80" placeholder="Type here, then tap the image">
+            </label>
+            <small id="is-mark-help" aria-live="polite"></small>
+            <div class="is-row">
+              <button type="button" class="is-chip" id="is-mark-remove">Remove marks</button>
+              <button type="button" class="is-chip" id="is-mark-apply">Apply &amp; resize →</button>
+            </div>
+          </div>
+          <div data-panel="InkColor" class="is-mark-group">
+            <label>Color (রং)<input type="color" id="is-mark-color" value="#e11d48"></label>
+            <div class="is-row" id="is-mark-swatches" aria-label="Quick colors"></div>
+            <label>Size (মাপ)<input id="is-mark-size" type="range" min="1" max="24" value="6"></label>
+          </div>
+        </div>
+
         <!-- CROP & EDIT -->
         <div data-sec="crop" class="is-section" hidden>
-          <h3>Crop &amp; Transform (ক্রপ ও ঘোরান)</h3>
-          <label>Aspect Ratio<select id="is-crop-ratio"><option value="free">Free</option><option value="1">1:1 (Square)</option><option value="0.777">3.5 × 4.5 (Passport)</option><option value="0.75">3:4 (Portrait)</option><option value="1.333">4:3 (Landscape)</option><option value="1.777">16:9 (Wide)</option></select></label>
-          <div class="is-row">
+          <h3 data-panel="Edit">Crop &amp; Transform (ক্রপ ও ঘোরান)</h3>
+          <label data-panel="Edit">Aspect Ratio<select id="is-crop-ratio"><option value="free">Free</option><option value="1">1:1 (Square)</option><option value="0.777">3.5 × 4.5 (Passport)</option><option value="0.75">3:4 (Portrait)</option><option value="1.333">4:3 (Landscape)</option><option value="1.777">16:9 (Wide)</option></select></label>
+          <div data-panel="Edit" class="is-row">
             <button type="button" id="is-apply-crop" class="is-chip" style="background:var(--pop);color:var(--ink)">✓ Apply crop</button>
             <button type="button" id="is-apply-to-rs" class="is-chip" hidden style="background:#059669;color:#fff;font-weight:700">✓ Apply &amp; Back to Resize →</button>
             <button type="button" id="is-apply-to-pp" class="is-chip" hidden style="background:#4f46e5;color:#fff;font-weight:700">✓ Apply &amp; Print Passport →</button>
-            <button type="button" id="is-undo" class="is-chip" disabled>↶ Undo</button>
-            <button type="button" id="is-redo" class="is-chip" disabled>↷ Redo</button>
             <button type="button" id="is-rot-l" class="is-chip">↶ 90°</button>
             <button type="button" id="is-rot-r" class="is-chip">↷ 90°</button>
             <button type="button" id="is-flip-h" class="is-chip">↔ Flip</button>
             <button type="button" id="is-flip-v" class="is-chip">↕ Flip</button>
-            <button type="button" id="is-edit-reset" class="is-chip">Reset</button>
           </div>
-          <label>Filter (রঙ)<select id="is-filter"><option value="original">Original</option><option value="vibrant">Vibrant</option><option value="gray">Grayscale</option><option value="bw">Black &amp; White</option><option value="warm">Warm</option><option value="cool">Cool</option></select></label>
-          <label>Brightness<input id="is-bri" type="range" min="-60" max="60" value="0"></label>
-          <label>Contrast<input id="is-con" type="range" min="-60" max="80" value="0"></label>
-          <label>Saturation<input id="is-sat" type="range" min="-100" max="100" value="0"></label>
+          <label data-panel="Filter">Filter (রঙ)<select id="is-filter"><option value="original">Original</option><option value="vibrant">Vibrant</option><option value="gray">Grayscale</option><option value="bw">Black &amp; White</option><option value="warm">Warm</option><option value="cool">Cool</option></select></label>
+          <label data-panel="Filter">Brightness<input id="is-bri" type="range" min="-60" max="60" value="0"></label>
+          <label data-panel="Filter">Contrast<input id="is-con" type="range" min="-60" max="80" value="0"></label>
+          <label data-panel="Filter">Saturation<input id="is-sat" type="range" min="-100" max="100" value="0"></label>
         </div>
 
         <!-- SHARED AI BACKGROUND CHANGER (Resize, Crop & Passport) -->
-        <div data-sec="resize crop passport" class="is-bg-box">
+        <div data-panel="BG" data-sec="resize crop passport" class="is-bg-box">
           <div class="is-row" style="justify-content:space-between">
             <label class="is-inline"><input id="is-bg-replace" type="checkbox"> Replace photo background</label>
             <small id="is-bg-tip" class="is-bg-tip" hidden></small>
@@ -209,14 +249,13 @@
         </div>
 
         <!-- SHARED STUDIO TONE, SHARPNESS & NAME/DATE (Resize, Crop & Passport) -->
-        <div data-sec="resize crop passport" class="is-bg-box">
+        <div data-panel="Tone" data-sec="resize crop passport" class="is-bg-box">
           <div class="is-row" style="justify-content:space-between;align-items:center">
             <label>Studio Look (ফেস, চোখ ও প্রো টোন)</label>
-            <div class="is-row" style="gap:6px">
-              <button type="button" id="is-hd-restore" class="is-chip" style="background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;border-color:#191931;font-weight:800" title="Upscale, brighten dark face, denoise &amp; sharpen (Undo supported)">✨ HD Restore</button>
+            <div class="is-tone-actions">
+              <button type="button" id="is-hd-restore" class="is-chip" title="Upscale, brighten dark face, denoise &amp; sharpen (Undo supported)">✨ HD Restore</button>
               <button type="button" id="is-smart-enhance" class="is-chip" style="background:var(--hot);color:var(--ink);font-weight:800;display:inline-flex;align-items:center;gap:5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/></svg>Auto Enhance</button>
-              <button type="button" id="is-tone-undo" class="is-chip" title="Undo last edit" disabled>↶ Undo</button>
-              <button type="button" id="is-tone-reset" class="is-chip">↺ Reset</button>
+              <button type="button" id="is-tone-reset" class="is-chip">↺ Reset tone only</button>
             </div>
           </div>
           <div class="is-row" id="is-pp-looks" style="gap:6px;flex-wrap:wrap">
@@ -249,26 +288,26 @@
 
         <!-- PASSPORT SHEET -->
         <div data-sec="passport" class="is-section" hidden>
-          <div class="is-row" style="justify-content:space-between;align-items:center">
+          <div data-panel="Paper" class="is-row" style="justify-content:space-between;align-items:center">
             <h3 style="margin:0">Printable Passport Sheet (300 DPI)</h3>
             <button type="button" id="is-pp-go-crop" class="is-chip" style="background:#ffda70;border-color:#191931;color:#191931;font-weight:800">✂ Crop / Rotate</button>
           </div>
-          <div class="is-fields">
+          <div data-panel="Paper" class="is-fields">
             <label>Paper<select id="is-pp-paper"><option value="4x6">4 × 6 inch</option><option value="A4">A4 Sheet</option></select></label>
             <label>Photo Size<select id="is-pp-size"><option value="in">35 × 45 mm (India)</option><option value="us">2 × 2 inch (US)</option></select></label>
           </div>
-          <label>Copies (সংখ্যা)<input id="is-pp-count" type="number" min="1" max="30" value="8"></label>
-          <div id="is-pp-person-switch" class="is-row" hidden style="gap:6px;padding:6px;border-radius:10px;background:#ede9fe;border:1.5px solid #6d28d9">
+          <label data-panel="Paper">Copies (সংখ্যা)<input id="is-pp-count" type="number" min="1" max="30" value="8"></label>
+          <div data-panel="Face" id="is-pp-person-switch" class="is-row" hidden style="gap:6px;padding:6px;border-radius:10px;background:#ede9fe;border:1.5px solid #6d28d9">
             <small style="font-weight:800;color:#3b0764;margin-right:4px">Editing:</small>
             <button type="button" class="is-chip" data-pp-person="1" aria-pressed="true">Person 1</button>
             <button type="button" class="is-chip" data-pp-person="2" aria-pressed="false">Person 2</button>
           </div>
-          <label><span>Face Zoom (জুম) <em id="v-zoom">1.0×</em></span><input id="is-pp-zoom" type="range" min="1" max="2" step="0.05" value="1"></label>
-          <div class="is-fields">
+          <label data-panel="Face"><span>Face Zoom (জুম) <em id="v-zoom">1.0×</em></span><input id="is-pp-zoom" type="range" min="1" max="2" step="0.05" value="1"></label>
+          <div data-panel="Face" class="is-fields">
             <label>Left / Right (ডানে/বামে)<input id="is-pp-pos-x" type="range" min="0" max="100" step="1" value="50"></label>
             <label>Head / Hair Space (মাথা ও চুল উপরে/নিচে)<input id="is-pp-pos" type="range" min="0" max="100" step="1" value="25"></label>
           </div>
-          <details class="is-adv">
+          <details data-panel="Layout" class="is-adv">
             <summary>Border, 2nd Person &amp; Studio Footer (আরও অপশন)</summary>
             <div class="is-fields">
               <label>Border &amp; Cut Marks<select id="is-pp-border-style"><option value="hairline">Hairline Cut Border</option><option value="dashed">Dashed Cut Line (- - -)</option><option value="frame">White Frame + Cut Marks</option><option value="cutter">Paper Cutter Grid Guides</option><option value="none">No Border</option></select></label>
@@ -283,33 +322,33 @@
               <label class="is-inline" style="align-self:end;padding-bottom:8px"><input id="is-pp-footer" type="checkbox" checked> Lab footer strip</label>
             </div>
           </details>
-          <div class="is-row" style="justify-content:space-between;align-items:center">
-            <button type="button" id="is-pp-reset" class="is-chip">↺ Reset</button>
+          <div data-panel="Layout" class="is-row" style="justify-content:space-between;align-items:center">
+            <button type="button" id="is-pp-reset" class="is-chip">↺ Reset face position</button>
           </div>
-          <small id="is-pp-info" style="display:block;color:var(--muted,#475569);font-weight:600"></small>
+          <small data-panel="Paper" id="is-pp-info" style="display:block;color:var(--muted,#475569);font-weight:600"></small>
         </div>
 
         <!-- PHOTO + SIGN JOINER -->
         <div data-sec="join" class="is-section" hidden>
-          <h3>Photo + Signature Joiner</h3>
-          <div class="is-row" id="is-join-presets" style="gap:6px;flex-wrap:wrap">
+          <h3 data-panel="Join">Photo + Signature Joiner</h3>
+          <div data-panel="Join" class="is-row" id="is-join-presets" style="gap:6px;flex-wrap:wrap">
             <button type="button" class="is-chip" data-join-preset="vertical,50">SSC / Rail (50 KB)</button>
             <button type="button" class="is-chip" data-join-preset="vertical,100">UPSC (100 KB)</button>
             <button type="button" class="is-chip" data-join-preset="vertical,80">WBPSC (80 KB)</button>
             <button type="button" class="is-chip" data-join-preset="vertical,50">IBPS / Bank (50 KB)</button>
             <button type="button" class="is-chip" data-join-preset="side,30">PAN Card (30 KB)</button>
           </div>
-          <div class="is-fields">
+          <div data-panel="Join" class="is-fields">
             <label>Layout<select id="is-join-dir"><option value="vertical">Top &amp; Bottom</option><option value="side">Side by Side</option></select></label>
             <label>Target KB<input id="is-join-kb" type="number" min="5" max="5000" value="50"></label>
           </div>
-          <label>Candidate Name (Optional)<input id="is-join-name" maxlength="40" placeholder="e.g. KANAN PANDIT"></label>
-          <label>Date (Optional)<input id="is-join-date" maxlength="20" placeholder="e.g. 28/12/2026"></label>
-          <label class="is-inline"><input id="is-join-clean" type="checkbox" checked> Auto-clean signature to Pure White (সই সাদা করুন)</label>
+          <label data-panel="Text">Candidate Name (Optional)<input id="is-join-name" maxlength="40" placeholder="e.g. KANAN PANDIT"></label>
+          <label data-panel="Text">Date (Optional)<input id="is-join-date" maxlength="20" placeholder="e.g. 28/12/2026"></label>
+          <label data-panel="Join" class="is-inline"><input id="is-join-clean" type="checkbox" checked> Auto-clean signature to Pure White (সই সাদা করুন)</label>
         </div>
 
         <!-- SIGNATURE CLEANER -->
-        <div data-sec="sign" class="is-section" hidden>
+        <div data-panel="Ink" data-sec="sign" class="is-section" hidden>
           <h3>Signature Background Remover</h3>
           <div class="is-row" id="is-sign-presets" style="gap:6px;flex-wrap:wrap">
             <button type="button" class="is-chip" data-sign-preset="10,#111111,1">PAN (10 KB)</button>
@@ -329,38 +368,37 @@
         </div>
 
         <!-- PRIVACY BLUR -->
-        <div data-sec="blur" class="is-section" hidden>
+        <div data-panel="Blur" data-sec="blur" class="is-section" hidden>
           <h3>Drag on image to hide details</h3>
           <div class="is-fields">
             <label>Style<select id="is-blur-style"><option value="blur">Blur</option><option value="pixel">Pixelate</option><option value="black">Solid Black</option></select></label>
             <label>Strength<input id="is-blur-str" type="range" min="8" max="40" value="20"></label>
           </div>
           <div class="is-row">
-            <button type="button" id="is-blur-undo" class="is-chip">↶ Undo box</button>
-            <button type="button" id="is-blur-clear" class="is-chip">Clear all</button>
+            <button type="button" id="is-blur-clear" class="is-chip">Remove all masks</button>
           </div>
         </div>
 
         <!-- ID CARD SHEET -->
         <div data-sec="idcard" class="is-section" hidden>
-          <h3>ID / PVC Card Sheet (85.6 × 54 mm)</h3>
-          <div class="is-fields">
+          <h3 data-panel="Paper">ID / PVC Card Sheet (85.6 × 54 mm)</h3>
+          <div data-panel="Paper" class="is-fields">
             <label>Paper<select id="is-id-paper"><option value="A4">A4 Sheet</option><option value="4x6">4 × 6 inch</option></select></label>
             <label>Layout<select id="is-id-layout"><option value="side">Side by Side</option><option value="stack">Top &amp; Bottom</option></select></label>
           </div>
-          <div class="is-fields">
+          <div data-panel="Tone" class="is-fields">
             <label>Brightness (আলো)<input id="is-id-bri" type="range" min="-40" max="60" step="1" value="0"></label>
             <label>Contrast (স্পষ্টতা)<input id="is-id-con" type="range" min="-30" max="60" step="1" value="0"></label>
           </div>
-          <div class="is-row" style="gap:6px">
+          <div data-panel="Tone" class="is-row" style="gap:6px">
             <button type="button" id="is-id-enhance" class="is-chip" style="background:var(--hot);color:var(--ink);font-weight:800;display:inline-flex;align-items:center;gap:5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/></svg>Enhance Card Scan</button>
-            <button type="button" id="is-id-reset" class="is-chip">↺ Reset</button>
+            <button type="button" id="is-id-reset" class="is-chip">↺ Reset colors only</button>
           </div>
-          <label class="is-inline"><input id="is-id-gray" type="checkbox"> Black &amp; White photocopy style</label>
+          <label data-panel="Tone" class="is-inline"><input id="is-id-gray" type="checkbox"> Black &amp; White photocopy style</label>
         </div>
 
         <!-- BATCH CONVERT & ZIP -->
-        <div data-sec="batch" class="is-section" hidden>
+        <div data-panel="Batch" data-sec="batch" class="is-section" hidden>
           <h3>Batch Convert &amp; Resize (ZIP)</h3>
           <div class="is-fields">
             <label>Format<select id="is-batch-fmt"><option value="image/jpeg">JPG (ZIP)</option><option value="image/webp">WebP (ZIP)</option><option value="image/png">PNG (ZIP)</option><option value="application/pdf">PDF (All in 1 A4 PDF)</option></select></label>
@@ -370,12 +408,13 @@
         </div>
 
         <!-- COMMON EXPORT -->
-        <label>File name (ফাইলের নাম)<input id="is-filename" maxlength="90" value="image-studio"></label>
-        <button id="is-build" class="is-primary" type="button">Build &amp; Check Size</button>
+        <label data-panel="Save">File name (ফাইলের নাম)<input id="is-filename" maxlength="90" value="image-studio"></label>
+        <button data-panel="Save" id="is-build" class="is-primary" type="button">Build &amp; Check Size</button>
       </aside>
     </div>
 
     <section id="is-result" data-support-result hidden>
+      <div id="is-ready" role="status" aria-live="polite" aria-atomic="true"></div>
       <h2 id="is-res-title"></h2>
       <p id="is-res-stats"></p>
       <p id="is-limit" hidden></p>
@@ -406,6 +445,15 @@
       </div>
     </section>
   </div>
+  <dialog id="is-clear-dialog" aria-labelledby="is-clear-title" aria-describedby="is-clear-note">
+    <h3 id="is-clear-title">Remove all images?</h3>
+    <ul id="is-clear-files"></ul>
+    <p id="is-clear-note">This clears all images, edits and undo history from Image Studio. Files on your device are safe. To keep your images, cancel and choose Reset.</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="clear">Clear all</button>
+    </form>
+  </dialog>
   <dialog id="is-view-dlg" aria-label="Full size preview" style="width:min(96vw,920px);max-height:94dvh">
     <div class="is-row" style="justify-content:space-between;margin-bottom:10px">
       <strong id="is-view-title" style="font-size:16px">Preview</strong>
@@ -418,32 +466,47 @@
       <img id="is-view-img" alt="Full size output preview" style="max-width:100%;max-height:72dvh;height:auto;border-radius:6px;background:#fff;box-shadow:0 8px 28px #19193138">
     </div>
   </dialog>
-  <dialog id="is-cam-dlg" class="kp-cam-dlg" aria-labelledby="is-cam-title">
-    <div class="kp-cam-head">
-      <h2 id="is-cam-title" style="display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>KP Smart Scan</h2>
-      <button type="button" id="is-cam-close" class="kp-cam-x" aria-label="Close camera">✕</button>
-    </div>
-    <p id="is-cam-msg" class="kp-cam-msg" role="status" aria-live="polite"></p>
-    <div id="is-cam-stage-wrap" hidden>
-      <div class="is-cam-stage kp-cam-stage">
+  <dialog id="is-cam-dlg" aria-labelledby="is-cam-title">
+    <header class="scan-head">
+      <h2 id="is-cam-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M4 12h16"/></svg>Smart Scan</h2>
+      <button type="button" id="is-cam-torch" aria-label="Flashlight" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>
+      </button>
+      <button type="button" id="is-cam-sound" aria-label="Shutter sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z"/><path class="scan-wave" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="scan-muted" d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
+      <button type="button" id="is-cam-close" aria-label="Close camera">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </header>
+    <div id="is-cam-stage-wrap">
+      <div class="is-cam-stage">
+        <svg class="scan-filters" aria-hidden="true" style="position:absolute;width:0;height:0">
+          <filter id="scan-doc" color-interpolation-filters="sRGB"><feColorMatrix type="matrix"/></filter>
+          <filter id="scan-bw" color-interpolation-filters="sRGB"><feColorMatrix type="matrix"/></filter>
+        </svg>
         <video id="is-cam-video" autoplay muted playsinline></video>
-        <div class="kp-cam-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div id="is-cam-flash" class="kp-cam-flash" aria-hidden="true"></div>
+        <p id="is-cam-msg" role="status" aria-live="polite"></p>
       </div>
-      <div class="kp-cam-modes" role="group" aria-label="Scan mode">
-        <button type="button" class="kp-cam-mode" data-cmode="photo" aria-pressed="true">Photo</button>
-        <button type="button" class="kp-cam-mode" data-cmode="doc" aria-pressed="false">Doc Clean</button>
-        <button type="button" class="kp-cam-mode" data-cmode="bw" aria-pressed="false">B&amp;W Scan</button>
+      <div class="scan-controls">
+        <select id="is-cam-select" aria-label="Choose camera" hidden></select>
+        <div class="scan-modes" role="group" aria-label="Scan mode">
+          <button type="button" data-cmode="photo" aria-pressed="true">Photo</button>
+          <button type="button" data-cmode="doc" aria-pressed="false">Document</button>
+          <button type="button" data-cmode="bw" aria-pressed="false">B&amp;W</button>
+        </div>
+        <p id="is-cam-help" aria-live="polite"></p>
+        <div class="scan-bar">
+          <button type="button" id="is-cam-file">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg><span>Gallery</span>
+          </button>
+          <button type="button" id="is-cam-snap" aria-label="Capture photo" disabled></button>
+          <button type="button" id="is-cam-flip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a9 9 0 0 0-15-2L3 9m0-6v6h6m-5 7a9 9 0 0 0 15 2l2-3m0 6v-6h-6"/><circle cx="12" cy="12" r="2"/></svg><span>Flip</span>
+          </button>
+        </div>
       </div>
-      <div class="kp-cam-bar">
-        <button type="button" id="is-cam-flip" class="kp-cam-act" title="Flip camera" style="display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
-        <button type="button" id="is-cam-snap" class="kp-cam-shutter" aria-label="Capture photo" disabled></button>
-        <button type="button" id="is-cam-torch" class="kp-cam-act" aria-pressed="false" hidden style="display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Flash</button>
-      </div>
-      <select id="is-cam-select" aria-label="Choose camera" hidden style="width:100%;margin-top:8px"></select>
-    </div>
-    <div class="is-row" style="justify-content:center;margin-top:10px">
-      <button type="button" id="is-cam-file" class="is-chip" style="display:inline-flex;align-items:center;gap:7px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Gallery / Camera (ছবি বাছুন)</button>
     </div>
   </dialog>
 </div>
@@ -485,11 +548,11 @@
 
 
 <script src="./pdf-assets/zip.js" defer></script>
-<script src="./image-studio.js?v=20270101t" defer></script>
+<script src="./image-studio.js?v=20270102h" defer></script>
 <script src="./studio-icons.js?v=20270101j" defer></script>
-<script src="./studio-catalog.js?v=20270101p" defer></script>
-<script src="./mobile-dock.js?v=20270101a" defer></script>
-<script src="../tools-i18n.js?v=20270101l" defer></script>
+<script src="./studio-catalog.js?v=20270102h" defer></script>
+<script src="./mobile-dock.js?v=20270102i" defer></script>
+<script src="../tools-i18n.js?v=20270102h" defer></script>
 <script src="/tools-upi.js?v=20270101n" defer></script>
 <script src="../innovation-hub.js" defer></script>
 </body>
