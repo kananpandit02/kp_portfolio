@@ -1,7 +1,7 @@
 /* KP ToolVerse Service Worker — Hybrid: Stale-While-Revalidate for instant CSS/JS/icon load + Network-First (3.5s timeout fallback) for HTML pages. */
 'use strict';
 
-const CACHE = 'kp-toolverse-v41';
+const CACHE = 'kp-toolverse-v47';
 const CORE = [
   '/tools/bengali-calendar.html',
   '/tools/greetings.html',
@@ -14,15 +14,20 @@ const CORE = [
   '/presence.css',
   '/announcements.css',
   '/professional.css',
+  '/tools-ui.css?v=20270102e',
   '/tools-ui.css?v=20270101q',
-  '/tools/pdf-workspace.css?v=20270101o',
+  '/tools/pdf-workspace.css?v=20270102k',
   '/tools/studio-catalog.css?v=20270101ap',
   '/tools/studio-icons.js?v=20270101j',
-  '/tools/studio-catalog.js?v=20270101p',
-  '/tools/mobile-dock.js?v=20270101a',
-  '/tools/pdf-studio.js?v=20270101r',
-  '/tools/image-studio.js?v=20270101t',
+  '/tools/studio-catalog.js?v=20270102h',
+  '/tools/mobile-dock.js?v=20270102k',
+  '/tools/pdf-engine.js?v=20270102j',
+  '/tools/pdf-studio.js?v=20270102j',
+  '/tools/image-studio.css?v=20270102h',
+  '/tools/image-studio.js?v=20270102h',
   '/tools/form-studio.js?v=20270101d',
+  '/tools/ssc-photo-resizer.html',
+  '/tools-i18n.js?v=20270102h',
   '/tools-i18n.js?v=20270101l',
   '/tools-i18n.js?v=20261230f',
   '/tools-i18n.js?v=apkshare1',

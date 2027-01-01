@@ -275,7 +275,7 @@
  .dt-dropzone{padding:20px 14px}
 }
 </style>
-<link rel="stylesheet" data-kp-tools-ui href="/tools-ui.css?v=20270101q">
+<link rel="stylesheet" data-kp-tools-ui href="/tools-ui.css?v=20270102e">
 <link rel="stylesheet" href="/tools/support.css?v=20270101p">
 </head>
 <body id="top">
@@ -293,7 +293,7 @@
 <section class="hub-studio-hero dt-neo-hero" aria-labelledby="dt-hero-title">
 <div class="hub-hero-copy">
 <span class="hub-live-pill"><span class="hub-live-dot" aria-hidden="true"></span>KP ToolVerse · 100% On-Device</span>
-<h1 id="dt-hero-title">Your Daily <span class="kp-hero-rot" id="kp-hero-rot">PDF</span> Studio.</h1>
+<h1 id="dt-hero-title" aria-label="Your Daily Tool Studio."><span class="kp-hero-prefix">Your</span> <span class="kp-hero-name"><span id="kp-hero-rot">PDF</span> <span class="kp-hero-suffix">Studio.</span></span></h1>
 <p>PDF, Photo, Forms, Calendar &amp; Calculators — fast, offline-ready, 100% private.</p>
 <div class="biz-actions">
 <a class="biz-btn primary" href="#tools-catalog">Open Studios ↓</a>
@@ -306,6 +306,7 @@
   <span class="dt-neo-badge">No Sign-Up</span>
 </div>
 </div>
+<div id="kp-hero-tools" aria-hidden="true"></div>
 </section>
 
 <section class="dt-launchpad" aria-label="Quick Launch Studios">
@@ -1068,7 +1069,7 @@
   </div>
 </div>
 </section>
-<script src="/tools-i18n.js?v=20270101l" defer></script>
+<script src="/tools-i18n.js?v=20270102h" defer></script>
 <script src="/tools-upi.js?v=20270101n" defer></script>
 <script>
 (()=>{
@@ -1738,28 +1739,6 @@
   const fBrand=document.querySelector('footer.kp-gw-footer .footer-brand');
   if(fBrand)fBrand.innerHTML='KP <span style="color:#e11d48">ToolVerse</span>';
 
-  // Subtle rotating hero subtitle (pure lightweight vanilla JS, zero app-size impact!)
-  const hp=document.querySelector('#dt-hero-title + p');
-  if(hp&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const PHRASES=[
-      'PDF, Photo, Forms, Calendar & Calculators — free & private.',
-      'Merge, compress & sign PDFs — files never leave your device.',
-      'Resize SSC, UPSC & PAN photos to exact KB in seconds.',
-      'Bengali Panjika, Royal Wedding Cards & Self-Attested Stamps.',
-      'SIP, FD, EMI, GST Bills & Graphing Math — all offline-ready.'
-    ];
-    let idx=0;
-    hp.classList.add('kp-hero-rot');
-    hp.textContent=PHRASES[0];
-    setInterval(()=>{
-      hp.classList.add('out');
-      setTimeout(()=>{
-        idx=(idx+1)%PHRASES.length;
-        hp.textContent=PHRASES[idx];
-        hp.classList.remove('out');
-      },260);
-    },3200);
-  }
 })();
 </script>
 <style>
@@ -1901,7 +1880,6 @@
   #tv-apk-hint{display:none!important}
   /* Sleek flat Hero (no grid noise, balanced horizontal copy) */
   .dt-neo-hero{padding:20px 24px!important;background:#fff!important;border-radius:18px!important}
-  .dt-neo-hero::before,.dt-neo-hero::after{display:none!important}
   .dt-neo-hero .hub-hero-copy{max-width:720px!important}
   .dt-neo-hero h1{font-size:clamp(1.4rem,2.6vw,2rem)!important;margin:6px 0 8px!important}
   .dt-neo-hero .dt-neo-badges{display:none!important}
@@ -1935,20 +1913,13 @@
     footer.kp-gw-footer .footer-social a{width:34px!important;height:34px!important}
     footer.kp-gw-footer .footer-bottom{font-size:.72rem!important;gap:4px!important;padding-top:6px!important}
   }
-  /* Balanced Desktop Hero (Left copy + Right compact 3-stat architectural panel!) */
-  @media (min-width:900px){
-    .dt-neo-hero{display:grid!important;grid-template-columns:minmax(0,1fr) 260px!important;align-items:center!important;gap:28px!important}
-  }
   .kp-hero-stats{display:none;gap:8px}
   @media (min-width:900px){.kp-hero-stats{display:grid}}
   .kp-hs-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;background:rgba(15,23,42,.035);border:1px solid var(--kp-soft-border);font-size:.82rem;font-weight:600;color:#475569}
   .kp-hs-row b{font-size:.95rem;font-weight:750;color:#0f172a;letter-spacing:-.02em}
   [data-kp-theme="dark"] .kp-hs-row{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);color:#94a3b8}
   [data-kp-theme="dark"] .kp-hs-row b{color:#f8fafc}
-  /* Subtle rotating hero line */
-  .kp-hero-rot{display:inline-block;transition:opacity .32s ease,transform .32s cubic-bezier(.16,1,.3,1);will-change:opacity,transform}
-  .kp-hero-rot.out{opacity:0;transform:translateY(-6px)}
-  @media (prefers-reduced-motion:reduce){.kp-hero-rot{transition:none!important}}
+
   /* Crisp Touch-Down Color Bloom on Studio Cards & Quick Launch (instant tactile response!) */
   #dt-tools-grid .hub-product-card:active{transform:scale(.968)!important;background:rgba(225,29,72,.075)!important;border-color:rgba(225,29,72,.38)!important;box-shadow:0 0 0 3px rgba(225,29,72,.12)!important}
   [data-kp-theme="dark"] #dt-tools-grid .hub-product-card:active{background:rgba(244,63,94,.15)!important;border-color:rgba(251,113,133,.48)!important;box-shadow:0 0 0 3px rgba(244,63,94,.18)!important}
@@ -1962,14 +1933,45 @@
 </style>
 <script>
 (()=>{
-  const el=document.getElementById('kp-hero-rot');
-  if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const ws=['PDF','Photo','Calendar','Form & Sign','Calculator'];
-  let i=0;
-  setInterval(()=>{
-    el.classList.add('is-out');
-    setTimeout(()=>{i=(i+1)%ws.length;el.textContent=ws[i];el.classList.remove('is-out');},240);
-  },2400);
+  const title=document.getElementById('dt-hero-title');
+  const art=document.getElementById('kp-hero-tools');
+  const word=document.getElementById('kp-hero-rot');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const names=[
+    ['pdf-merge','PDF','PDF','PDF'],
+    ['image-resizer','Image','ছবি','फ़ोटो'],
+    ['form-pad','Form & Sign','ফর্ম ও সই','फ़ॉर्म और साइन'],
+    ['bengali-calendar','Calendar','ক্যালেন্ডার','कैलेंडर'],
+    ['age-calculator','Calculator','ক্যালকুলেটর','कैलकुलेटर']
+  ];
+  const icons=names.map(([id])=>{
+    const tile=document.createElement('span');
+    tile.innerHTML=window.kpIdentity?.icon(id)||'';
+    art.append(tile);
+    return tile;
+  });
+  let index=0,timer,swap;
+  function render(){
+    const locale={bn:2,hi:3}[document.documentElement.lang]||1;
+    title.querySelector('.kp-hero-prefix').textContent=['','Your','আপনার','आपका'][locale];
+    title.querySelector('.kp-hero-suffix').textContent=['','Studio.','স্টুডিও।','स्टूडियो।'][locale];
+    word.textContent=names[index][locale];
+    icons.forEach((tile,i)=>tile.dataset.slot=(i-index+names.length)%names.length);
+    word.classList.remove('is-out');
+  }
+  function play(){
+    clearInterval(timer);clearTimeout(swap);
+    render();
+    if(motion.matches||document.hidden)return;
+    timer=setInterval(()=>{
+      word.classList.add('is-out');
+      swap=setTimeout(()=>{index=(index+1)%names.length;render();},230);
+    },3000);
+  }
+  motion.addEventListener('change',play);
+  document.addEventListener('visibilitychange',play);
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  play();
 })();
 </script>
 </body>

@@ -14,7 +14,6 @@
 <title>SSC, UPSC, WBCS Photo &amp; Signature Resizer (10KB, 20KB, 50KB, 100KB) | KP ToolVerse</title>
 <link rel="canonical" href="https://kananpandit.vercel.app/tools/ssc-photo-resizer.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KP ToolVerse Exam Photo & Signature Resizer","url":"https://kananpandit.vercel.app/tools/ssc-photo-resizer.html","image":"https://kananpandit.vercel.app/kp-toolverse-512.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Kanan Pandit","url":"https://kananpandit.vercel.app/"},"description":"Exact-KB photo and signature resizer for SSC CGL/CHSL/MTS, UPSC CSE/OTR (with Name & Date), WBCS, IBPS, SBI & PAN card forms. 100% private client-side tool."}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the SSC signature size requirement?","acceptedAnswer":{"@type":"Answer","text":"SSC forms typically require a JPG/JPEG signature between 10 KB and 20 KB with dimensions around 140 × 60 pixels (4 × 2 cm) signed with black/blue ink on white paper."}},{"@type":"Question","name":"How to resize a UPSC photo with Name and Date (20KB–300KB)?","acceptedAnswer":{"@type":"Answer","text":"Open Image Studio, select the Passport / Photo+Sign tool to add your Name and Date of Photo (DOP) strip, then set the target KB between 20 KB and 300 KB and download as JPG."}},{"@type":"Question","name":"How to resize photos to exact 20KB, 50KB or 100KB safely?","acceptedAnswer":{"@type":"Answer","text":"Upload your photo in Image Studio, enter your exact KB limit, and download instantly. Processing runs 100% inside your browser — nothing is uploaded to any server."}},{"@type":"Question","name":"Can I make a printable 4×6 passport photo sheet?","acceptedAnswer":{"@type":"Answer","text":"Yes. Switch to the Passport tab in Image Studio to create a 300 DPI 4×6 inch sheet with multiple 3.5×4.5 cm passport copies ready to print."}}]}</script>
 <meta property="og:site_name" content="KP ToolVerse">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kananpandit.vercel.app/tools/ssc-photo-resizer.html">
@@ -33,31 +32,59 @@
 <script src="/toolverse-brand.js?v=20270101k"></script>
 <link rel="stylesheet" href="../professional.css">
 <style>
-  .seo-hero{padding:28px 24px;border-radius:22px;border:2px solid #0f172a;background:linear-gradient(135deg,#ecfdf5 0%,#ffffff 52%,#e0e7ff 100%);box-shadow:5px 5px 0 #0f172a;margin:14px 0 22px}
-  [data-kp-theme="dark"] .seo-hero{background:linear-gradient(135deg,#0f172a 0%,#064e3b 55%,#1e1b4b 100%);border-color:rgba(255,255,255,.18);box-shadow:0 12px 32px rgba(0,0,0,.4)}
-  .seo-kicker{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:#0f172a;color:#fde047;font-size:.74rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-  .seo-hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.6rem,3.5vw,2.45rem);line-height:1.14;margin:12px 0 10px}
-  .seo-hero p{font-size:1.02rem;line-height:1.58;max-width:72ch;opacity:.88;margin:0 0 18px}
-  .seo-cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .seo-cta{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:800;text-decoration:none;border:2px solid #0f172a;box-shadow:3px 3px 0 #0f172a;transition:transform .12s ease}
-  .seo-cta:hover{transform:translate(-1px,-1px)}
-  .seo-cta.primary{background:#059669;color:#fff}
-  .seo-cta.secondary{background:#fff;color:#0f172a}
-  [data-kp-theme="dark"] .seo-cta.secondary{background:#1e293b;color:#f8fafc;border-color:rgba(255,255,255,.2)}
-  .exam-wrap{overflow-x:auto;border-radius:16px;border:1.5px solid rgba(15,23,42,.12);background:var(--card,#fff);box-shadow:0 4px 16px rgba(15,23,42,.06);margin:18px 0 26px}
-  [data-kp-theme="dark"] .exam-wrap{background:#0f172a;border-color:rgba(255,255,255,.12)}
-  .exam-tbl{width:100%;border-collapse:collapse;font-size:.92rem;min-width:600px}
-  .exam-tbl th,.exam-tbl td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(15,23,42,.08)}
-  [data-kp-theme="dark"] .exam-tbl th,[data-kp-theme="dark"] .exam-tbl td{border-bottom-color:rgba(255,255,255,.08)}
-  .exam-tbl th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;opacity:.72}
-  .exam-btn{display:inline-block;padding:6px 12px;border-radius:8px;background:#2563eb;color:#fff!important;font-weight:700;font-size:.82rem;text-decoration:none}
+  #tool-main .exam-card {background:var(--ks-surface);border:1px solid var(--ks-line);color:var(--ks-text);border-radius:20px;padding:clamp(14px,3vw,30px);box-shadow:0 8px 24px #0f172a08}
+  .exam-intro {display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  #exam-title {font-size:clamp(21px,3vw,30px);line-height:1.2;letter-spacing:-.03em;margin:0}
+  .exam-intro p {color:var(--ks-muted);font-size:14px;margin:5px 0 0}
+  .exam-symbol {flex:none;background:linear-gradient(135deg,#ff8358,#df2556);color:white;border-radius:15px;padding:11px;line-height:0}
+  .exam-symbol svg {width:30px;height:30px}
+  #exam-form {display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+  #exam-form * {min-width:0;box-sizing:border-box}
+  .exam-tabs,.exam-choices,.exam-dims {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .exam-tabs {padding:4px;border-radius:14px;background:var(--ks-bg);margin-bottom:12px}
+  .exam-tabs label {position:relative;cursor:pointer;text-align:center;padding:10px 2px;font-weight:700;font-size:14px;border-radius:11px}
+  .exam-tabs input {position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .exam-tabs label:has(:checked),#exam-form .exam-go {background:var(--ks-text)!important;color:var(--ks-surface)!important}
+  .exam-tabs label:has(:focus-visible){outline:2px solid #e11d48}
+  .exam-choices[hidden]{display:none}
+  .exam-picker {display:none}
+  #exam-form button {line-height:1.4;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:13px!important;padding:12px!important;text-align:left;border:1px solid var(--ks-line)!important;background:var(--ks-surface)!important;color:var(--ks-text)!important;box-shadow:none!important}
+  #exam-form button[aria-pressed=true]{background:color-mix(in srgb,#fb7185 10%,var(--ks-surface))!important;border-color:#f15d70!important}
+  #exam-form button[aria-pressed=true]::after{content:'✓';position:absolute;right:8px;top:8px;color:#e11d48}
+  #exam-form button {position:relative}
+  #exam-form small {display:block;color:var(--ks-muted);font-size:12px;font-weight:500;margin-top:4px;line-height:1.45}
+  .exam-config {background:var(--ks-bg);border-radius:16px;padding:18px}
+  .exam-preview {height:124px;display:grid;place-items:center;background:radial-gradient(#94a3b84d 1px,transparent 1px) 0 0/12px 12px}
+  #exam-shape {background:white;fill:#91a5c2;color:#253b62;border:1px dashed #7588ad;box-shadow:0 3px 10px #0f172a19}
+  #exam-form:has([value=sign]:checked) .exam-portrait,#exam-form:has([value=photo]:checked) .exam-ink{display:none}
+  .exam-dims {grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+  .exam-dims label {font-size:12px;font-weight:700}
+  #exam-form .exam-dims input{display:block;width:100%;padding:8px!important;font-size:16px;margin-top:5px;border:1px solid var(--ks-line);border-radius:10px;background:var(--ks-surface);color:var(--ks-text);min-height:44px}
+  #exam-form .exam-go {width:100%;text-align:center;margin-bottom:5px;min-height:46px}
+  .exam-more {display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;margin:20px 0}
+  .exam-more a {text-decoration:underline;text-underline-offset:4px}
+  @media(max-width:780px){
+    #exam-form {grid-template-columns:minmax(0,1fr);gap:12px}
+    .exam-choices {display:none}
+    .exam-picker {display:grid;gap:6px;font-size:13px;font-weight:700}
+    #exam-picker {width:100%;min-height:46px;font-size:15px;padding:8px;border:1px solid var(--ks-line);border-radius:12px;background:var(--ks-surface);color:var(--ks-text)}
+    .exam-symbol,.exam-preview {display:none}
+    .exam-intro {margin-bottom:14px}
+    #exam-form button{padding:10px 7px!important;font-size:13px}
+    #exam-form small{font-size:11px}
+    .exam-config{padding:10px}
+    .exam-dims{margin:0 0 10px;gap:6px}
+    .exam-dims label{font-size:11px}
+    #exam-form .exam-go {scroll-margin-bottom:100px}
+  }
+
   .seo-faq{margin:26px 0}
   .seo-faq details{padding:14px 16px;border-radius:14px;border:1.5px solid rgba(15,23,42,.12);background:var(--card,#fff);margin-bottom:10px}
   [data-kp-theme="dark"] .seo-faq details{background:#0f172a;border-color:rgba(255,255,255,.12)}
   .seo-faq summary{font-weight:700;cursor:pointer}
   .seo-faq p{margin:8px 0 0;opacity:.85;line-height:1.55}
 </style>
-<link rel="stylesheet" data-kp-tools-ui href="/tools-ui.css?v=20270101p">
+<link rel="stylesheet" data-kp-tools-ui href="/tools-ui.css?v=20270102e">
 <link rel="stylesheet" href="./studio-catalog.css?v=20270101ap">
 <link rel="stylesheet" href="/tools/support.css?v=20270101p">
 </head>
@@ -75,42 +102,117 @@
   </div>
 
   <a class="ks-return" href="./image-resizer.html">← Image Studio</a>
-<section class="seo-hero">
-    <span class="seo-kicker">100% Private · Zero Upload · Exact KB</span>
-    <h1>SSC, UPSC &amp; WBCS Photo &amp; Signature Resizer</h1>
-    <p>Resize photos and signatures to exact <strong>10 KB, 20 KB, 50 KB, or 100 KB</strong> for Indian government exams — SSC CGL/CHSL/MTS, UPSC CSE/OTR (with Name &amp; Date), WBCS/WBPSC, IBPS, SBI, and PAN Card forms. Runs 100% inside your browser.</p>
-    <div class="seo-cta-row">
-      <a class="seo-cta primary" href="/tools/image-resizer.html#resize">Open Photo &amp; Sign Resizer →</a>
-      <a class="seo-cta secondary" href="/tools/pdf-merge.html#compress">Compress Document PDF to 100KB</a>
-      <a class="seo-cta secondary" href="/tools/form-pad.html#check">Open Exam Form Pad</a>
-    </div>
+  <section class="exam-card" aria-labelledby="exam-title">
+    <header class="exam-intro">
+      <div class="exam-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M5 16q4-5 8 0m2-6h4m-4 4h3"/></svg></div>
+      <div><h1 id="exam-title">Exam Photo &amp; Signature</h1>
+      <p>Choose a starting size, then adjust it to match your application notice.</p></div>
+    </header>
+    <form action="./image-resizer.html#resize" method="get" id="exam-form">
+      <div>
+        <div class="exam-tabs">
+          <label><input type="radio" name="exam" value="photo" checked> Photo</label>
+          <label><input type="radio" name="exam" value="sign"> Signature</label>
+        </div>
+        <label class="exam-picker">Preset (পরীক্ষা বাছুন)
+          <select id="exam-picker"></select>
+        </label>
+        <div class="exam-choices" id="exam-photo">
+          <button type="button" data-size="413 531 45" aria-pressed="true">SSC / Govt</button>
+          <button type="button" data-size="350 350 90">UPSC</button>
+          <button type="button" data-size="413 531 50">WBCS / PSC</button>
+          <button type="button" data-size="200 230 40">IBPS / SBI</button>
+          <button type="button" data-size="413 531 100">NEET / JEE</button>
+          <button type="button" data-size="350 450 50">Railway</button>
+          <button type="button" data-size="213 213 20">PAN</button>
+          <button type="button" data-size="300 360 50">College</button>
+        </div>
+        <div class="exam-choices" id="exam-sign" hidden>
+          <button type="button" data-size="140 60 18">SSC / Bank</button>
+          <button type="button" data-size="400 200 10">PAN</button>
+          <button type="button" data-size="472 236 18">Signature</button>
+        </div>
+      </div>
+      <div class="exam-config">
+        <div class="exam-preview" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" id="exam-shape">
+            <g class="exam-portrait"><circle cx="50" cy="34" r="19"/><path d="M9 100C10 45 90 45 91 100Z"/></g>
+            <path class="exam-ink" d="M3 65Q55 -5 23 52T55 45Q48 80 66 50T95 48M10 78L92 66" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="exam-dims">
+          <label>Width (px)<input name="w" value="413" type="number" min="16" max="6000" required></label>
+          <label>Height (px)<input name="h" value="531" type="number" min="16" max="6000" required></label>
+          <label>Max KB<input name="kb" value="45" type="number" min="1" max="50000" required></label>
+        </div>
+        <button class="exam-go" type="submit">Open photo editor →</button>
+        <small>JPG · Edit on your device. Check the final size before uploading.</small>
+      </div>
+    </form>
   </section>
-
-  <h2>Quick Exam Photo &amp; Signature Size Chart</h2>
-  <div class="exam-wrap">
-    <table class="exam-tbl">
-      <thead><tr><th>Exam / Form</th><th>Item</th><th>Size Limit</th><th>Dimensions / Tip</th><th>Action</th></tr></thead>
-      <tbody>
-        <tr><td><strong>SSC CGL / CHSL / MTS</strong></td><td>Signature</td><td>10 KB – 20 KB</td><td>~140 × 60 px (4 × 2 cm) JPG</td><td><a class="exam-btn" href="/tools/image-resizer.html#resize">Resize →</a></td></tr>
-        <tr><td><strong>SSC (Legacy Photo)</strong></td><td>Passport Photo</td><td>20 KB – 50 KB</td><td>3.5 × 4.5 cm JPG</td><td><a class="exam-btn" href="/tools/image-resizer.html#resize">Resize →</a></td></tr>
-        <tr><td><strong>UPSC CSE / OTR</strong></td><td>Photo + Name &amp; Date</td><td>20 KB – 300 KB</td><td>Min 350×350 px JPG</td><td><a class="exam-btn" href="/tools/image-resizer.html#resize">Resize →</a></td></tr>
-        <tr><td><strong>WBCS / WBPSC</strong></td><td>Photo &amp; Signature</td><td>20 KB – 100 KB</td><td>Clear JPG, white background</td><td><a class="exam-btn" href="/tools/image-resizer.html#resize">Resize →</a></td></tr>
-        <tr><td><strong>IBPS / SBI Bank</strong></td><td>Photo &amp; Signature</td><td>20–50 KB / 10–20 KB</td><td>200×230 px / 140×60 px</td><td><a class="exam-btn" href="/tools/image-resizer.html#resize">Resize →</a></td></tr>
-        <tr><td><strong>PAN Card (NSDL/UTIITSL)</strong></td><td>Photo &amp; Signature</td><td>Under 50 KB</td><td>3.5 × 2.5 cm / 2 × 4.5 cm</td><td><a class="exam-btn" href="/tools/image-resizer.html#resize">Resize →</a></td></tr>
-      </tbody>
-    </table>
-  </div>
+  <nav class="exam-more" aria-label="Related tools">
+    <a href="./image-resizer.html#sign">Clean signature</a>
+    <a href="./image-resizer.html#join">Join photo &amp; signature</a>
+    <a href="./pdf-merge.html#compress">Compress PDF</a>
+    <a href="./form-pad.html#check">Form checklist</a>
+  </nav>
+  <script>
+  (()=>{
+    const form=document.getElementById('exam-form');
+    const {w,h,kb,exam}=form.elements;
+    const choices=[...form.querySelectorAll('[data-size]')];
+    const picker=document.getElementById('exam-picker');
+    function preview(){
+      const width=Math.max(1,Number(w.value)),height=Math.max(1,Number(h.value));
+      const shape=document.getElementById('exam-shape');
+      shape.style.width=Math.min(164,104*width/height)+'px';
+      shape.style.height=Math.min(104,164*height/width)+'px';
+      const key=[w.value,h.value,kb.value].join(' ');
+      choices.forEach(b=>b.setAttribute('aria-pressed',String(!b.parentElement.hidden&&b.dataset.size===key)));
+      picker.value=choices.some(b=>b.getAttribute('aria-pressed')==='true')?key:'';
+    }
+    function choose(b){
+      [w.value,h.value,kb.value]=b.dataset.size.split(' ');
+      preview();
+    }
+    choices.forEach(b=>{
+      const [x,y,k]=b.dataset.size.split(' ');
+      const info=document.createElement('small');
+      info.textContent=x+' × '+y+' px · '+k+' KB';
+      b.append(info);
+      b.onclick=()=>choose(b);
+    });
+    function switchType(){
+      const sign=exam.value==='sign';
+      document.getElementById('exam-photo').hidden=sign;
+      document.getElementById('exam-sign').hidden=!sign;
+      picker.replaceChildren(...choices.filter(b=>!b.parentElement.hidden).map(b=>
+        new Option(b.firstChild.textContent+' · '+b.lastChild.textContent,b.dataset.size)
+      ),new Option('Custom size',''));
+      form.querySelector('.exam-go').textContent=sign?'Open signature editor →':'Open photo editor →';
+      choose(document.querySelector('#exam-'+exam.value+' button'));
+    }
+    form.addEventListener('input',e=>{
+      if(e.target.name==='exam')switchType();
+      else if(e.target===picker){
+        if(picker.value)choose(choices.find(b=>b.dataset.size===picker.value));
+        else w.focus();
+      }else preview();
+    });
+    switchType();
+  })();
+  </script>
 
   <section class="seo-faq" aria-label="Frequently Asked Questions">
     <h2>Frequently Asked Questions</h2>
     <details open><summary>Are my personal photos or signatures uploaded anywhere?</summary><p>No. Everything is processed 100% locally in your browser using the HTML5 Canvas API. Your files never leave your phone or PC.</p></details>
-    <details><summary>Can I clean a dark/shadowy signature photo taken on my phone?</summary><p>Yes! Open the Signature Cleaner tab in <a href="/tools/image-resizer.html">Image Studio</a> to make the background pure white and ink sharp black.</p></details>
+    <details><summary>Can I clean a dark/shadowy signature photo taken on my phone?</summary><p>Yes! Open the Signature Cleaner tab in <a href="/tools/image-resizer.html#sign">Image Studio</a> to make the background pure white and ink sharp black.</p></details>
     <details><summary>How do I make a 4×6 passport sheet to print at a cyber café?</summary><p>Use the Passport tab in Image Studio to arrange multiple 3.5 × 4.5 cm copies on a crisp 300 DPI 4×6 inch sheet and download.</p></details>
   </section>
 </main>
 <footer id="tv-footer"></footer>
 
-<script src="../tools-i18n.js?v=20270101l" defer></script>
+<script src="../tools-i18n.js?v=20270102h" defer></script>
 <script src="/tools-upi.js?v=20270101n" defer></script>
 </body>
 </html>

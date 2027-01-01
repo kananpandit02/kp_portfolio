@@ -174,7 +174,7 @@
     const ui = document.createElement('link');
     ui.rel = 'stylesheet';
     ui.dataset.kpToolsUi = '1';
-    ui.href = '/tools-ui.css?v=20270101p';
+    ui.href = '/tools-ui.css?v=20270102e';
     document.head.appendChild(ui);
   }
   // Instant top progress bar + smart slow-load indicator (>650ms) + ultra-light 8ms haptic tap tick
@@ -643,7 +643,8 @@
         pill.replaceChildren(...(dot ? [dot] : []), document.createTextNode(h.pill));
       }
       const h1 = document.getElementById('dt-hero-title');
-      if (h1) h1.textContent = h.h1;
+      if (h1?.querySelector('#kp-hero-rot')) h1.setAttribute('aria-label', h.h1);
+      else if (h1) h1.textContent = h.h1;
       const hp = document.querySelector('.hub-hero-copy p');
       if (hp) hp.textContent = h.heroP;
       const btns = document.querySelectorAll('.hub-hero-copy .biz-actions a');
@@ -764,6 +765,8 @@
       {t:'ID / PVC Card Sheet (Front & Back)',k:'id card pvc aadhaar pan voter front back print',u:'/tools/image-resizer.html#idcard'},
       {t:'Photo + Signature Joiner',k:'photo sign signature join merge exam combined',u:'/tools/image-resizer.html#join'},
       {t:'Aadhaar Privacy Blur',k:'blur hide privacy aadhaar redact',u:'/tools/image-resizer.html#blur'},
+      {t:'Draw & Text on Photos',k:'draw pen highlight arrow box markup text name annotate photo ছবি আঁকা নাম লিখুন',u:'/tools/image-resizer.html#draw'},
+      {t:'Exam Photo & Signature',k:'exam photo signature size ssc upsc ibps wbpsc neet পরীক্ষার ছবি সই',u:'/tools/ssc-photo-resizer.html'},
       {t:'Batch Image Resize & ZIP',k:'batch zip multiple bulk resize convert',u:'/tools/image-resizer.html#batch'},
       {t:'Pro Visual PDF Editor (Rotate & Sign)',k:'pdf edit text replace whiteout redact highlight sign signature rotate rotate signature straighten',u:'/tools/pdf-editor.html'},
       {t:'PDF Studio — Merge, Split & Compress',k:'pdf merge split compress extract unlock protect convert jpg reader night mode',u:'/tools/pdf-merge.html'},
